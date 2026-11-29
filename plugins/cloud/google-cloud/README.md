@@ -467,6 +467,16 @@ else, your agent explains the error and the fix.
     Operator, so your agent waits and tries again. In any other organization,
     an administrator grants you the Gemini Cloud Assist User role
     (`roles/geminicloudassist.user`); your agent helps you ask for it.
+-   **The console's agent creation page shows "URL not found":** first check
+    that the `organizationId` in the URL is your organization and that the
+    browser is signed in with the same account as `gcloud`. If both are right,
+    check whether the organization appears in `gcloud organizations list` (or,
+    without gcloud, whether you can open it in the console's project picker).
+    If it doesn't, your account can't read the organization: an administrator of
+    the organization can grant you the Organization Viewer role
+    (`roles/resourcemanager.organizationViewer`) on it; then reload the page.
+    If the organization does appear, that role won't help: Cloud Operator
+    likely isn't available for your organization yet.
 -   **You sign in with a personal Google Account (for example, @gmail.com):**
     Cloud Operator doesn't support personal accounts yet. Developer Knowledge
     and the other skills still work.

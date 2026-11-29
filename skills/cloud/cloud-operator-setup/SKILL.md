@@ -1,7 +1,7 @@
 ---
 name: cloud-operator-setup
 metadata:
-  version: "1.5.0"
+  version: "1.6.0"
   category: CloudInfrastructureAndServices
 description: >-
   Sets up the user's personal operator agent in a Google Cloud organization via
@@ -121,7 +121,8 @@ is optional: use one only to find its organization.
         until it shows **Launch agent** (up to 5 minutes). If the page asks to
         enable Gemini for the organization, says to contact an administrator,
         or shows a permission error, see
-        [Turned off or no access](#turned-off-or-no-access).
+        [Turned off or no access](#turned-off-or-no-access). If it shows "URL
+        not found", see [Other errors](#other-errors).
 
      Once the agent exists, run the check call above (waiting about a minute
      and retrying up to 3 times if the new agent isn't ready yet). If the user
@@ -178,13 +179,20 @@ there. Two cases need no administrator:
 
 Otherwise only an administrator of the organization can fix either. Use the
 `cloud-operator-admin-setup` skill from its "Coming from setup" section, with
-the organization ID and the case (turned off, or no access): it
+the organization ID and the case (turned off, or no access; for no access, add
+whether the organization appears in `gcloud organizations list` for their
+account, since the agent is created in the console): it
 checks whether the user is an administrator, lets an administrator turn it on
 or grant access after confirming, and gives anyone else a message for their
 administrator. Without that skill, tell the user an administrator turns it on
 at
 `https://console.cloud.google.com/gemini/admin/onboarding?organizationId={org_id}`,
-or grants them `roles/geminicloudassist.user` on the organization.
+or grants them `roles/geminicloudassist.user` on the organization. For no
+access, if they'll create the agent in the console and the organization isn't
+in `gcloud organizations list` for their account, also say the administrator
+should grant them the Organization Viewer role
+(`roles/resourcemanager.organizationViewer`) on the organization in the same
+request: without it the console's agent creation page shows "URL not found".
 
 Offer another organization meanwhile. When it's fixed, wait about a minute (a
 few minutes after a role grant, repeating the check call about every 2 minutes
@@ -237,7 +245,8 @@ When an answer below means Cloud Operator can't be used there (a project
 without an organization, `RUN_NOT_ALLOWED` on all 3 attempts with
 `organization`, `ORG_DISABLED` or `AGENTS_DISABLED` (or `getOrgEnablement`
 showing it off) that stays off, "organization-level agents are not enabled",
-or a personal account), remember it with what it applies to and the date, so
+the console's "URL not found" for an organization the account can list, or a
+personal account), remember it with what it applies to and the date, so
 that you don't call it there again until the user asks to try again. Write a
 `RUN_NOT_ALLOWED` note exactly as "Cloud Operator: not available for
 organization {org_id} (RUN_NOT_ALLOWED with organization), {date}": the
@@ -250,6 +259,7 @@ organization {org_id} (RUN_NOT_ALLOWED with organization), {date}": the
 | "agent … is not ready to serve yet" | The agent was just created | Wait about a minute and retry the check call, up to 3 times. |
 | "This method is not available in this project." (`RUN_NOT_ALLOWED`) from a call that set `project` | Cloud Operator doesn't take project-level calls; this says nothing about the organization | Don't retry with `project`, and don't remember that Cloud Operator isn't available. Make the check call again with `organization` set to the project's organization. |
 | "This method is not available in this project." (`RUN_NOT_ALLOWED`) from a call that set `organization` | Cloud Operator isn't available for that organization yet | This check can fail intermittently, especially just after the agent is created, so retry up to 2 more times, about 30 seconds apart (3 attempts in all). If all 3 fail, tell the user Cloud Operator isn't available for that organization yet, remember it, and don't send them to create an agent. |
+| The console's agent creation page shows "URL not found" | Either the account can't read the organization (`resourcemanager.organizations.get`), so the console can't tell that Cloud Operator is available there (usually an account from another domain), or Cloud Operator isn't available for that organization | First check that the page's `organizationId` is the organization from step 1, and that the browser is signed in with the same account as `gcloud` (`gcloud config get-value account`). If both are right, check whether the organization appears in `gcloud organizations list`. Without a working gcloud (not installed, not signed in, or the list command fails), don't treat that as an unlisted organization: ask whether they can open the organization in the console's project picker, and if they can't tell, explain both causes. If it doesn't appear in a listing that worked, or they can't open it in the console, the account can't read it: tell the user that an administrator of the organization can grant them the Organization Viewer role (`roles/resourcemanager.organizationViewer`) on the organization (`gcloud organizations add-iam-policy-binding {org_id} --member="user:{email}" --role="roles/resourcemanager.organizationViewer" --condition=None`), then reload the page. Don't run it unless the user says they're an administrator of the organization and asks you to. If the organization is listed, the account can already read it, so that role won't help: tell the user Cloud Operator isn't available for that organization yet, remember it, and don't send them back to the page. |
 | "AutoCloud is disabled for organization …" (`ORG_DISABLED`), or "… agents are disabled …" (`AGENTS_DISABLED`) | An administrator turned Cloud Operator off for the organization, or hasn't turned it on | See [Turned off or no access](#turned-off-or-no-access). |
 | "Permission denied on resource project {id}" | If `{id}` is the organization ID, `organization` was sent without the `organizations/` prefix. Otherwise the project ID is wrong, or the account can't see the project | Send `organizations/{org_id}`, or check the project ID with the user. |
 | An error that personal accounts aren't supported, or the user signs in with a personal Google Account (for example @gmail.com) | Cloud Operator doesn't support personal Google Accounts yet | Tell the user. |
