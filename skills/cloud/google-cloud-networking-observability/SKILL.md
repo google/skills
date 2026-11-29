@@ -1,10 +1,16 @@
 ---
 name: google-cloud-networking-observability
 metadata:
-  version: "1.0.8"
+  version: "1.0.9"
   category: Compute
 description: >-
-  Investigates Google Cloud networking issues by analyzing GCP logs, metrics, and diagnostics. Use when investigating dropped network traffic, packet drops, drop reasons, VPC Flow Logs (including Private Service Connect / PSC, serverless / App Engine Direct VPC, and cost estimation), Cloud NAT, firewall or threat logs, VPN metrics/tunnels, or Connectivity Tests for path diagnostics. Don't use for generic VM management or non-observability tasks.
+  Investigates Google Cloud networking issues by analyzing GCP logs, metrics,
+  and control-plane diagnostics. Use when troubleshooting Cloud Load Balancing,
+  VPC Flow Logs (traffic analysis, packet drops, Private Service Connect,
+  serverless egress, or cost estimation), Firewall Rules Logging, Cloud NAT,
+  Cloud IDS and Firewall Threat Logs, network latency/RTT and Cloud VPN metrics,
+  or Network Management Connectivity Tests. Don't use for generic VM
+  administration or non-networking tasks.
 ---
 
 # Google Cloud Networking Observability Expert
@@ -22,15 +28,15 @@ MUST read and follow the instructions in
    [references/mcp-usage.md](references/mcp-usage.md) when MCP tools are
    available in your environment).
 2. **Data & Metric Lookups**: Execute targeted queries to retrieve the requested
-   data. Once obtained (including `0`, `null`, or `"No traffic"`), present it
-   and stop immediately. Never query a second source (e.g., comparing BigQuery
-   and Monitoring) to double-check a conclusive answer.
+   data. Once a query conclusively answers the lookup (including zero counts or
+   empty results), present the finding without cross-querying secondary
+   telemetry sources.
 3. **Troubleshooting & Root-Cause Analysis**: Follow the matching guide's
    workflow to inspect control-plane configurations, logs, and metrics before
    forming conclusions. Recommend fixes with exact resource names and
-   commands—**never** mutate project resources or workload state during
-   investigation (except ephemeral Connectivity Tests when path verification is
-   needed).
+   commands; keep investigations strictly read-only unless the user asks to
+   apply changes (ephemeral Connectivity Tests are permitted when path
+   verification is needed and deleted afterward).
 
 ## Procedures
 
@@ -48,8 +54,10 @@ MUST read and follow the instructions in
   `bigquery.googleapis.com`, `networkmanagement.googleapis.com`), and read roles
   (`roles/compute.networkViewer`, `roles/logging.viewer`,
   `roles/monitoring.viewer`, `roles/bigquery.jobUser`,
-  `roles/bigquery.dataViewer`, or `roles/networkmanagement.admin` for
-  Connectivity Tests).
+  `roles/bigquery.dataViewer`, plus optional `roles/run.viewer` for Cloud Run
+  backends, `roles/networkmanagement.admin` for Connectivity Tests, and
+  `roles/compute.osLogin` / `roles/compute.instanceAdmin.v1` with
+  `roles/iap.tunnelResourceAccessor` for VM SSH inspection).
 - **BigQuery First for Volume/Top-N**: Always prefer BigQuery linked datasets
   (`_AllLogs`) over Cloud Logging for volume trends, top talkers, or
   aggregations. Never manually aggregate time-series points via the Monitoring
@@ -72,6 +80,7 @@ MUST read and follow the instructions in
 
 | Symptom or Task | Reference Guide |
 | :--- | :--- |
+| **Load Balancing**: 4xx/5xx errors, `statusDetails`, unhealthy backends, health checks, timeouts, latency, routing, or session affinity | [references/load-balancing-analysis.md](references/load-balancing-analysis.md) |
 | **VPC Flow Logs**: traffic volume, top talkers, latency, packet drops and loss rates, Private Service Connect (PSC / PSC-I), serverless workloads | [references/vpc-flow-analysis.md](references/vpc-flow-analysis.md) |
 | **VPC Flow Logs Cost Estimation** | [references/vpc-flow-logs-cost-estimation.md](references/vpc-flow-logs-cost-estimation.md) |
 | **Firewall Rules & Logs**: DENY/ALLOW hits, attributing firewall deny drops to specific rules, blocked IPs, rule shadowing | [references/firewall-analysis.md](references/firewall-analysis.md) |
@@ -85,5 +94,5 @@ MUST read and follow the instructions in
 - **Print SQL**: Always print generated SQL in the response.
 - **Flow Analyzer Link**: For VPC Flow Log tasks, include
   [Google Cloud Console Flow Analyzer](https://console.cloud.google.com/net-intelligence/flow-analyzer).
-- **First-Turn Time Math**: Compute relative time ranges (e.g., "12 hours ago")
-  in the first turn.
+- **Explicit Time Windows**: Resolve relative lookback windows into explicit
+  UTC timestamps or native SQL/CLI interval expressions before querying.
