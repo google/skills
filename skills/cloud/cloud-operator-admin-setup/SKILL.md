@@ -1,7 +1,7 @@
 ---
 name: cloud-operator-admin-setup
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   category: CloudInfrastructureAndServices
 description: >-
   Sets up and manages the Cloud Operator Agent ("Gemini for Google Cloud
@@ -203,6 +203,13 @@ else.
   (in their home organization, asking to restore access instead). On any other
   error, you can't tell: cover both in one reply.
 
+  If the organization doesn't appear in `gcloud organizations list` for their
+  account, they'll also need the Organization Viewer role
+  (`roles/resourcemanager.organizationViewer`) on the organization: without it
+  the console's agent creation page shows "URL not found". Include it in the
+  same self-grant offer or administrator message, so it takes one round
+  trip.
+
 ## Give a user access
 
 Users can create an agent without a role only in their home organization;
@@ -218,11 +225,21 @@ means they can't read the settings. Get the member
 caller gave it. Confirm once what it allows (creating and using their own
 operator agent in that organization) and wait for their yes, even when they
 named the member; skip this only when another skill sent you here after the
-user agreed there. Then grant only that role:
+user agreed there. Then grant that role (no other, except as below):
 
 ```bash
 gcloud organizations add-iam-policy-binding {org_id} \
   --member="{member}" --role="roles/geminicloudassist.user" --condition=None
+```
+
+When coming from setup with an offer that also included Organization Viewer
+(because the organization isn't in `gcloud organizations list` for their
+account), grant that role too. Tell them it lets their account read the
+organization, which the console needs to show the agent creation page:
+
+```bash
+gcloud organizations add-iam-policy-binding {org_id} \
+  --member="{member}" --role="roles/resourcemanager.organizationViewer" --condition=None
 ```
 
 A permission error means the account can't change the organization's IAM
@@ -315,6 +332,10 @@ terms on behalf of your organization. You can turn it off at any time."
   organization {org_id} so I can create my Gemini for Google Cloud operations
   (Cloud Operator) agent:
   `gcloud organizations add-iam-policy-binding {org_id} --member="user:{email}"
-  --role="roles/geminicloudassist.user" --condition=None`"
+  --role="roles/geminicloudassist.user" --condition=None`" If they can't read
+  the organization, add: "and roles/resourcemanager.organizationViewer, which
+  the console needs to show the agent creation page:
+  `gcloud organizations add-iam-policy-binding {org_id} --member="user:{email}"
+  --role="roles/resourcemanager.organizationViewer" --condition=None`"
 
 Adjust it to what they need, for example "turn it back on".
