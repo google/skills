@@ -7,8 +7,8 @@ build on Google Cloud. Built on the open
 -   **Skills** for `gcloud`, authentication, onboarding and Cloud Operator.
 -   **Developer Knowledge** (MCP server): answers from Google's developer
     documentation.
--   **Autocloud** (MCP server): the Cloud Operator Agent, which designs,
-    reviews, operates and troubleshoots infrastructure in your projects.
+-   **Google Cloud operator** (MCP server): designs, reviews, operates and
+    troubleshoots infrastructure in your projects.
 
 --------------------------------------------------------------------------------
 
@@ -214,7 +214,7 @@ Say you're new to Google Cloud and ask your agent:
     answers grounded in official Google documentation.
 -   **[cloud-operator](./skills/cloud-operator)**: sends requests about your
     projects (questions, architecture, Terraform and Kubernetes review,
-    rollouts, incidents, cost) to the Cloud Operator Agent.
+    rollouts, incidents, cost) to Google Cloud operator.
 -   **[cloud-operator-setup](./skills/cloud-operator-setup)**: finds your
     project's organization, checks or creates your operator agent there, then
     offers to share your Google Cloud context with it.
@@ -230,7 +230,7 @@ Say you're new to Google Cloud and ask your agent:
 | Server | Name | What it does | Endpoint |
 | :--- | :--- | :--- | :--- |
 | [Developer Knowledge](https://developers.google.com/knowledge/mcp) | `developer-knowledge` | Up-to-date grounding in official Google developer documentation | `https://developerknowledge.googleapis.com/mcp` |
-| Autocloud | `autocloud` | The `ask_cloud_operator`, `search_operator_sessions` and `fetch_operator_session` tools: hand Google Cloud work to your operator agent in the project's organization, which sees your live resources, logs, metrics, billing and policies. Calls can run for up to 20 minutes | `https://geminicloudassist.googleapis.com/mcp/autocloud` |
+| Google Cloud operator | `google-cloud-operator` | The `ask_cloud_operator`, `search_operator_sessions` and `fetch_operator_session` tools: hand Google Cloud work to your operator agent in the project's organization, which sees your live resources, logs, metrics, billing and policies. Calls can run for up to 20 minutes | `https://geminicloudassist.googleapis.com/mcp/gemini` |
 
 Each agent reads the servers from its own file: `mcp.json` (Agent Plugins
 clients), `.mcp.json` (Claude Code), `mcp_config.json` (Antigravity),
@@ -296,7 +296,7 @@ In a sandbox or behind a firewall or proxy, allow these URLs and commands.
 | Domain / Endpoint | Used By | Purpose |
 | :--- | :--- | :--- |
 | `https://developerknowledge.googleapis.com` | `developer-knowledge` MCP, `retrieving-developer-knowledge` | The MCP server (`/mcp`) and its REST fallback (`/v1/documents:*`, `/v1:answerQuery`). |
-| `https://geminicloudassist.googleapis.com` | `autocloud` MCP, `cloud-operator`, `cloud-operator-setup`, `cloud-operator-admin-setup`, `cloud-operator-share-context` | The Autocloud MCP server (`/mcp/autocloud`), and the REST calls `:getOrgEnablement` (setup) and `agentAdminSettings` (admin setup). |
+| `https://geminicloudassist.googleapis.com` | `google-cloud-operator` MCP, `cloud-operator`, `cloud-operator-setup`, `cloud-operator-admin-setup`, `cloud-operator-share-context` | The Google Cloud operator MCP server (`/mcp/gemini`), and the REST calls `:getOrgEnablement` (setup) and `agentAdminSettings` (admin setup). |
 | `https://oauth2.googleapis.com` | Both MCP servers, `gcloud` | Refreshes your Google credentials. |
 | `https://*.googleapis.com` | `gcloud`, `google-cloud-recipe-auth`, `google-cloud-recipe-onboarding`, `cloud-operator`, `cloud-operator-admin-setup` | `gcloud` commands against Google Cloud APIs. |
 | `https://docs.cloud.google.com`, `https://developers.google.com` | `gcloud`, `google-cloud-recipe-auth`, `google-cloud-recipe-onboarding`, `cloud-operator` | Official documentation (`*.md.txt`). |
@@ -397,9 +397,6 @@ else, your agent explains the error and the fix.
 -   **A server, or `ask_cloud_operator`, is missing:** restart your agent.
     -   Antigravity: turn the plugin on in `/plugin`; a new install can start
         off.
-    -   Claude Code: run `claude mcp get autocloud`. If it shows an `autocloud`
-        entry of your own (for example, from the standalone Cloud Operator
-        plugin), remove it: `claude mcp remove autocloud -s <scope>`.
 -   **Codex shows "Not logged in", or no tools:** run
     [Codex CLI step 2](#codex-cli) again, then restart Codex.
 -   **Codex setup prints "Codex config update failed":** run it again. If it
@@ -457,9 +454,10 @@ else, your agent explains the error and the fix.
     3 times, about 30 seconds apart. If all fail, Cloud Operator isn't on for
     your organization yet; your agent stops calling it there until you ask it
     to try again.
--   **"AutoCloud is disabled for organization ..." (`ORG_DISABLED`), or "The
-    caller does not have permission":** an administrator of your organization
-    controls access to Cloud Operator. Ask them.
+-   **"AutoCloud is disabled for organization ..." (`ORG_DISABLED`; AutoCloud
+    is the operator's backend name), or "The caller does not have
+    permission":** an administrator of your organization controls access to
+    Cloud Operator. Ask them.
 -   **Permission `geminicloudassist.agents.invoke` or
     `geminicloudassist.agents.create` denied:** using or creating an operator
     agent needs access in that organization. You get it automatically in your
@@ -497,7 +495,7 @@ else, your agent explains the error and the fix.
 
     ```bash
     codex plugin remove google-cloud@google-plugins
-    codex mcp remove autocloud
+    codex mcp remove google-cloud-operator
     codex mcp remove developer-knowledge
     ```
 

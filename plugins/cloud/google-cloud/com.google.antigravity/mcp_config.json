@@ -3,7 +3,7 @@
     "developer-knowledge": {
       "authProviderType": "google_credentials"
     },
-    "autocloud": {
+    "google-cloud-operator": {
       "authProviderType": "google_credentials",
       "timeoutSeconds": 1200
     }

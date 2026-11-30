@@ -1,29 +1,29 @@
 ---
 name: cloud-operator
 metadata:
-  version: "1.6.0"
+  version: "1.7.0"
   category: CloudInfrastructureAndServices
 description: >-
-  Google Cloud (GCP) assistant and operator via the `autocloud` MCP server. Use
-  for any GCP request: how-to, resources, Terraform/Kubernetes/Helm, rollouts,
-  incidents, costs. Invoke it before answering a GCP question from your own
-  knowledge or documentation search, and before proposing an architecture or
-  backend, even when no cloud is named. Invoke it before reading or editing
-  local *.tf or Kubernetes YAML. Don't use for non-GCP tasks or local machine
-  setup like installing gcloud and setting up GCP.
+  Google Cloud (GCP) assistant and operator via the `google-cloud-operator` MCP
+  server. Use for any GCP request: how-to, resources, Terraform/Kubernetes/Helm,
+  rollouts, incidents, costs. Invoke it before answering a GCP question from
+  your own knowledge or documentation search, and before proposing an
+  architecture or backend, even when no cloud is named. Invoke it before reading
+  or editing local *.tf or Kubernetes YAML. Don't use for non-GCP tasks or local
+  machine setup like installing gcloud and setting up GCP.
 ---
 
 # Cloud Operator
 
 Delegate GCP work (questions, design, Terraform/Kubernetes/Helm generation and
 review, resource management, rollouts, incidents, costs) to the **Cloud Operator
-Agent**, through `ask_cloud_operator` (on the `autocloud` MCP server in the
-plugins). Keep using it for GCP follow-ups in the same conversation.
+Agent**, through `ask_cloud_operator` (on the `google-cloud-operator` MCP server
+in the plugins). Keep using it for GCP follow-ups in the same conversation.
 
-If the `autocloud` MCP server doesn't offer `ask_cloud_operator`, or its calls
-fail with a sign-in error, it's disconnected, usually because the user's sign-in
-expired. Don't answer the request yet, not even in part: tell the user Cloud
-Operator is disconnected and how to sign in again
+If the `google-cloud-operator` MCP server doesn't offer `ask_cloud_operator`, or
+its calls fail with a sign-in error, it's disconnected, usually because the
+user's sign-in expired. Don't answer the request yet, not even in part: tell the
+user Cloud Operator is disconnected and how to sign in again
 (`gcloud auth application-default login`) and reconnect, and ask whether to
 retry after that or answer now without it. The steps are in
 [Server not connected](#server-not-connected).
@@ -353,8 +353,8 @@ Make one call per logical request. If a call fails, see
 
 ### Server not connected
 
-Follow these steps when the `autocloud` MCP server offers no tools, or a call
-fails with a sign-in error (for example a 401, "invalid authentication
+Follow these steps when the `google-cloud-operator` MCP server offers no tools,
+or a call fails with a sign-in error (for example a 401, "invalid authentication
 credentials", "Incompatible auth server", or "Authentication required"):
 
 1. Don't answer the request yet, not even with a warning, until the user
@@ -373,14 +373,14 @@ credentials", "Incompatible auth server", or "Authentication required"):
    - **If you can't check the sign-in** (for example, gcloud doesn't run in
      your sandbox), give both steps below: sign in again, then reconnect.
    - **Sign in again.** The user runs `gcloud auth application-default login`
-     (you can't: it opens a browser). If a call failed, see the errors below;
-     if `autocloud` offers no tools, still reconnect. If the server instead
-     signs in through your own MCP settings (OAuth), the user signs in again
-     there.
-   - **Reconnect the server.** In Claude Code: `/mcp`, select `autocloud`,
-     **Reconnect** (for ADC servers, **Authenticate** doesn't work). In other
-     agents, the user restarts the agent. Don't name a command or menu you
-     aren't sure you have.
+     (you can't: it opens a browser). If a call failed, see the errors below; if
+     `google-cloud-operator` offers no tools, still reconnect. If the server
+     instead signs in through your own MCP settings (OAuth), the user signs in
+     again there.
+   - **Reconnect the server.** In Claude Code: `/mcp`, select
+     `google-cloud-operator`, **Reconnect** (for ADC servers, **Authenticate**
+     doesn't work). In other agents, the user restarts the agent. Don't name a
+     command or menu you aren't sure you have.
 4. Ask whether to retry after the user reconnects, or answer now with the
    other available tools and skills. If the user chooses to answer now, say in
    that answer that it doesn't come from Cloud Operator, and don't ask again in
@@ -392,8 +392,8 @@ credentials", "Incompatible auth server", or "Authentication required"):
 
 For example: "Cloud Operator is disconnected: your Google sign-in may have
 expired. To fix it, run `gcloud auth application-default login`, then run
-`/mcp`, select `autocloud`, and choose **Reconnect**. Should I retry after
-that, or answer now without Cloud Operator?"
+`/mcp`, select `google-cloud-operator`, and choose **Reconnect**. Should I retry
+after that, or answer now without Cloud Operator?"
 
 Some agents report any 403 as a sign-in error, including when Cloud Operator
 isn't available for the organization, is turned off there, or the user has no
@@ -408,7 +408,7 @@ access there: that's why step 3 checks the organization first.
 | "agent … is not ready to serve yet" | The agent was just created | Wait about a minute and retry, up to 3 times. |
 | "This method is not available in this project." (`RUN_NOT_ALLOWED`) from a call that set `project` | Cloud Operator doesn't take project-level calls; this says nothing about the organization | Don't retry with `project`, and don't remember that Cloud Operator isn't available. Tell the user in one line that Cloud Operator works per organization, find the project's organization ([Organization and agent](#organization-and-agent)), and send the request again with `organization`, naming the project in `userQuery`. |
 | "This method is not available in this project." (`RUN_NOT_ALLOWED`) from a call that set `organization` | Cloud Operator isn't available for that organization yet | This check can fail intermittently, especially just after the agent is created, so retry up to 2 more times, about 30 seconds apart (3 attempts in all). If all 3 fail, tell the user Cloud Operator isn't available for that organization yet, remember that ([When Cloud Operator can't be used](#when-cloud-operator-cant-be-used)), and offer to handle the request with the other available skills. Don't retry beyond that, and don't send them to create an agent: neither helps. |
-| "AutoCloud is disabled for organization …" (`ORG_DISABLED`), or "… agents are disabled …" (`AGENTS_DISABLED`) | An administrator turned Cloud Operator off for the organization, or hasn't turned it on | Tell the user, and use the `cloud-operator-admin-setup` skill's "Coming from setup" section if it's installed (case: turned off) (an administrator can turn it on; anyone else gets a message for their administrator). Without it, an administrator turns it on at `https://console.cloud.google.com/gemini/admin/onboarding?organizationId={org_id}`. Meanwhile, offer another organization or the other available skills. When it's on, wait about a minute and retry the request. If it stays off, remember it ([When Cloud Operator can't be used](#when-cloud-operator-cant-be-used)). |
+| "AutoCloud is disabled for organization …" (`ORG_DISABLED`; AutoCloud is the operator's backend name), or "… agents are disabled …" (`AGENTS_DISABLED`) | An administrator turned Cloud Operator off for the organization, or hasn't turned it on | Tell the user, and use the `cloud-operator-admin-setup` skill's "Coming from setup" section if it's installed (case: turned off) (an administrator can turn it on; anyone else gets a message for their administrator). Without it, an administrator turns it on at `https://console.cloud.google.com/gemini/admin/onboarding?organizationId={org_id}`. Meanwhile, offer another organization or the other available skills. When it's on, wait about a minute and retry the request. If it stays off, remember it ([When Cloud Operator can't be used](#when-cloud-operator-cant-be-used)). |
 | "agent_id must be explicitly specified when authenticating as a service account" | The credentials belong to a service account, not to the user | The user signs in with their own account: `gcloud auth application-default login`. If `GOOGLE_APPLICATION_CREDENTIALS` points to a key file, they unset it, because it overrides that sign-in. Don't offer an agent ID instead: their personal operator agent needs their own sign-in. |
 | `Permission 'geminicloudassist.agents.invoke' denied`, or "The caller does not have permission" | No access to Cloud Operator in that organization: users get it automatically only in their own (home) organization, and only a few minutes after anyone there first uses or creates an operator agent; elsewhere an administrator grants `roles/geminicloudassist.user` | If the domain of their account (`gcloud config get-value account`) is the organization's display name (`gcloud organizations describe {org_id} --format="value(displayName)"`), or they say it's their own company's, the automatic access may not have applied yet: tell them, wait about 2 minutes, and retry, for up to about 10 minutes. Otherwise, or if that keeps failing, tell the user, and use the `cloud-operator-admin-setup` skill's "Coming from setup" section if it's installed (case: no access). Without it, tell them an administrator of that organization grants `roles/geminicloudassist.user`. Meanwhile, offer another organization or the other available skills. When access is granted, tell them it can take several minutes to apply, and retry about every 2 minutes for up to about 15 minutes before asking them to check the grant. |
 | `Permission 'aiplatform.agents.get' denied` on a call with an `agentId` | That agent isn't theirs, or the ID is wrong | Omit `agentId` to use their own agent, and tell the user. |

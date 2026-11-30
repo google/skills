@@ -1,28 +1,36 @@
 ---
 name: cloud-operator-setup
 metadata:
-  version: "1.6.0"
+  version: "1.7.0"
   category: CloudInfrastructureAndServices
 description: >-
   Sets up the user's personal operator agent in a Google Cloud organization via
-  the `autocloud` MCP server: finds the organization, checks or creates
-  the agent, saves the organization (and the project, if any), and offers to
-  share the user's existing Google Cloud operating context with the operator
-  agent's memory. Use when the user runs this skill, asks to set up Cloud
-  Operator or their operator agent (also in a named organization, but not for
-  the whole organization as its administrator), asks to create their agent, or
-  chooses setup when the cloud-operator skill asks. Don't use for ordinary GCP
-  requests or installing gcloud.
+  the `google-cloud-operator` MCP server: finds the organization, checks or
+  creates the agent, saves the organization (and the project, if any), and
+  offers to share the user's existing Google Cloud operating context with the
+  operator agent's memory. Use when the user runs this skill, asks to set up
+  Cloud Operator or their operator agent (also in a named organization, but not
+  for the whole organization as its administrator), asks to create their agent,
+  or chooses setup when the cloud-operator skill asks. Don't use for ordinary
+  GCP requests or installing gcloud.
 ---
 
 # Set up the operator agent
 
+If the user asks to set up Cloud Operator and it isn't clear whether they want
+their own operator agent or to set it up for the whole organization as its
+administrator (for example "Set up Cloud Operator for my organization" or
+"... for organization 123456789012"), ask them which, in one short question,
+before anything else, including asking for or looking up the organization.
+For the whole organization, use the `cloud-operator-admin-setup` skill if it's
+installed.
+
 Walk the user through setting up the operator agent one step at a time, in
 plain terms (don't name this skill's steps, sections or cases). Follow
-the `cloud-operator` skill's `agentId` rules if installed. If the `autocloud`
-MCP server doesn't offer `ask_cloud_operator`, it's disconnected: don't set it
-up another way. Tell the user how
-to sign in again and reconnect, and stop until it's connected
+the `cloud-operator` skill's `agentId` rules if installed. If the
+`google-cloud-operator` MCP server doesn't offer `ask_cloud_operator`, it's
+disconnected: don't set it up another way. Tell the user how to sign in again
+and reconnect, and stop until it's connected
 ([Server not connected](#server-not-connected)).
 
 If the `cloud-operator` skill sent you here after a call returned "not found"
@@ -205,9 +213,9 @@ remember it (see [Troubleshooting](#troubleshooting)).
 
 ### Server not connected
 
-When the `autocloud` MCP server offers no tools, or a call fails with a sign-in
-error (for example a 401, "invalid authentication credentials", "Incompatible
-auth server", or "Authentication required"):
+When the `google-cloud-operator` MCP server offers no tools, or a call fails
+with a sign-in error (for example a 401, "invalid authentication credentials",
+"Incompatible auth server", or "Authentication required"):
 
 1. Tell the user in one line that Cloud Operator is disconnected, and why if
    you know (for example, their sign-in expired).
@@ -224,13 +232,13 @@ auth server", or "Authentication required"):
      your sandbox), give both steps below: sign in again, then reconnect.
    - **Sign in again.** The user runs `gcloud auth application-default login`
      (you can't: it opens a browser). If a call failed, see
-     [Other errors](#other-errors); if `autocloud` offers no tools, still
-     reconnect. If the server instead signs in through your own
-     MCP settings (OAuth), the user signs in again there.
-   - **Reconnect the server.** In Claude Code: `/mcp`, select `autocloud`,
-     **Reconnect** (for ADC servers, **Authenticate** doesn't work). In other
-     agents, the user restarts the agent. Don't name a command or menu you
-     aren't sure you have.
+     [Other errors](#other-errors); if `google-cloud-operator` offers no tools,
+     still reconnect. If the server instead signs in through your own MCP
+     settings (OAuth), the user signs in again there.
+   - **Reconnect the server.** In Claude Code: `/mcp`, select
+     `google-cloud-operator`, **Reconnect** (for ADC servers, **Authenticate**
+     doesn't work). In other agents, the user restarts the agent. Don't name a
+     command or menu you aren't sure you have.
 3. Otherwise, stop, and continue the setup once the user says it's connected.
    If it still fails after the user reconnects, don't repeat these steps: say
    their sign-in and the organization look fine, suggest quitting and
@@ -260,6 +268,6 @@ organization {org_id} (RUN_NOT_ALLOWED with organization), {date}": the
 | "This method is not available in this project." (`RUN_NOT_ALLOWED`) from a call that set `project` | Cloud Operator doesn't take project-level calls; this says nothing about the organization | Don't retry with `project`, and don't remember that Cloud Operator isn't available. Make the check call again with `organization` set to the project's organization. |
 | "This method is not available in this project." (`RUN_NOT_ALLOWED`) from a call that set `organization` | Cloud Operator isn't available for that organization yet | This check can fail intermittently, especially just after the agent is created, so retry up to 2 more times, about 30 seconds apart (3 attempts in all). If all 3 fail, tell the user Cloud Operator isn't available for that organization yet, remember it, and don't send them to create an agent. |
 | The console's agent creation page shows "URL not found" | Either the account can't read the organization (`resourcemanager.organizations.get`), so the console can't tell that Cloud Operator is available there (usually an account from another domain), or Cloud Operator isn't available for that organization | First check that the page's `organizationId` is the organization from step 1, and that the browser is signed in with the same account as `gcloud` (`gcloud config get-value account`). If both are right, check whether the organization appears in `gcloud organizations list`. Without a working gcloud (not installed, not signed in, or the list command fails), don't treat that as an unlisted organization: ask whether they can open the organization in the console's project picker, and if they can't tell, explain both causes. If it doesn't appear in a listing that worked, or they can't open it in the console, the account can't read it: tell the user that an administrator of the organization can grant them the Organization Viewer role (`roles/resourcemanager.organizationViewer`) on the organization (`gcloud organizations add-iam-policy-binding {org_id} --member="user:{email}" --role="roles/resourcemanager.organizationViewer" --condition=None`), then reload the page. Don't run it unless the user says they're an administrator of the organization and asks you to. If the organization is listed, the account can already read it, so that role won't help: tell the user Cloud Operator isn't available for that organization yet, remember it, and don't send them back to the page. |
-| "AutoCloud is disabled for organization …" (`ORG_DISABLED`), or "… agents are disabled …" (`AGENTS_DISABLED`) | An administrator turned Cloud Operator off for the organization, or hasn't turned it on | See [Turned off or no access](#turned-off-or-no-access). |
+| "AutoCloud is disabled for organization …" (`ORG_DISABLED`; AutoCloud is the operator's backend name), or "… agents are disabled …" (`AGENTS_DISABLED`) | An administrator turned Cloud Operator off for the organization, or hasn't turned it on | See [Turned off or no access](#turned-off-or-no-access). |
 | "Permission denied on resource project {id}" | If `{id}` is the organization ID, `organization` was sent without the `organizations/` prefix. Otherwise the project ID is wrong, or the account can't see the project | Send `organizations/{org_id}`, or check the project ID with the user. |
 | An error that personal accounts aren't supported, or the user signs in with a personal Google Account (for example @gmail.com) | Cloud Operator doesn't support personal Google Accounts yet | Tell the user. |

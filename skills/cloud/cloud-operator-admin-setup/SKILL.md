@@ -1,12 +1,12 @@
 ---
 name: cloud-operator-admin-setup
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   category: CloudInfrastructureAndServices
 description: >-
-  Sets up and manages the Cloud Operator Agent ("Gemini for Google Cloud
-  operations" in the console) for a Google Cloud organization: turning it on or
-  off, its organization-wide settings, and user access. Use when an
+  Sets up and manages the organization-wide settings of the Cloud Operator
+  Agent ("Gemini for Google Cloud operations" in the console): turning it on or
+  off for the organization, its settings, and user access. Use when an
   organization administrator wants to set it up for the whole organization or
   change it, or when Cloud Operator is turned off for the organization or the
   user has no access there. Don't use when someone asks to set up Cloud
@@ -15,6 +15,13 @@ description: >-
 ---
 
 # Set up Cloud Operator for an organization
+
+If the user asks to set up Cloud Operator and it isn't clear whether they want
+their own operator agent or to set it up for the whole organization as its
+administrator (for example "Set up Cloud Operator for my organization" or
+"... for organization 123456789012"), ask them which, in one short question,
+before anything else, including asking for or looking up the organization.
+For their own agent, use the `cloud-operator-setup` skill if it's installed.
 
 Go through the steps in order: show the current value, explain each option in
 a sentence, and wait for their answer. Ask Steps 5–7 together, in one message:

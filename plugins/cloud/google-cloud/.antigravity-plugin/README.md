@@ -5,8 +5,8 @@ safety guardrails, and live documentation grounding for building on Google
 Cloud.
 
 This plugin bundles curated Agent Skills, routing rules, and configuration for
-two MCP servers, **Developer Knowledge** and **Autocloud** (the Cloud Operator
-Agent), into a single portable package.
+two MCP servers, **Developer Knowledge** and **Google Cloud operator**, into a
+single portable package.
 
 ## Setup
 
@@ -81,8 +81,8 @@ in; ask your admin.
     Grounded retrieval of official Google documentation.
 -   **[cloud-operator](./skills/cloud-operator)**:
     Routes Google Cloud requests about your projects (questions, architecture,
-    Terraform and Kubernetes review, rollouts, incidents, cost) to the Cloud
-    Operator Agent. If you haven't set up an operator agent yet, it hands you to
+    Terraform and Kubernetes review, rollouts, incidents, cost) to Google Cloud
+    operator. If you haven't set up an operator agent yet, it hands you to
     `cloud-operator-setup`.
 -   **[cloud-operator-setup](./skills/cloud-operator-setup)**: Finds the
     organization of a project you choose, checks your operator agent there or
@@ -101,8 +101,8 @@ in; ask your admin.
 -   **[Developer Knowledge MCP server](https://developers.google.com/knowledge/mcp)**:
     Provides AI agents with up-to-date grounding in official Google developer
     documentation over streamable HTTP.
--   **Autocloud MCP server** (`autocloud`): Gives AI agents the
-    `ask_cloud_operator`, `search_operator_sessions` and
+-   **Google Cloud operator MCP server** (`google-cloud-operator`): Gives AI
+    agents the `ask_cloud_operator`, `search_operator_sessions` and
     `fetch_operator_session` tools, which hand Google Cloud work to your
     operator agent in the project's organization. It sees your live
     resources, logs, metrics, billing and policies, and calls can run for up
@@ -169,7 +169,7 @@ and terminal commands.
 | `https://raw.githubusercontent.com` (`githubusercontent.com`) | `finding-google-skills` | Fetches the `index.json` catalog and on-demand `SKILL.md` / reference files from `google/skills`. |
 | `https://github.com`, `https://api.github.com` | Installer, `finding-google-skills`, `google-cloud-discovery` | Installs the plugin and queries the GitHub Trees API fallback (`/repos/google/skills/git/trees/main`). |
 | `https://developerknowledge.googleapis.com` | `developer-knowledge` MCP, `retrieving-developer-knowledge` | Connects to the remote MCP server (`/mcp`) and REST API v1 fallback (`/v1/documents:*`, `/v1:answerQuery`). |
-| `https://geminicloudassist.googleapis.com` | `autocloud` MCP, `cloud-operator`, `cloud-operator-setup`, `cloud-operator-admin-setup`, `cloud-operator-share-context` | Connects to the Autocloud MCP server (`/mcp/autocloud`), and the REST calls `:getOrgEnablement` (setup) and `agentAdminSettings` (admin setup). |
+| `https://geminicloudassist.googleapis.com` | `google-cloud-operator` MCP, `cloud-operator`, `cloud-operator-setup`, `cloud-operator-admin-setup`, `cloud-operator-share-context` | Connects to the Google Cloud operator MCP server (`/mcp/gemini`), and the REST calls `:getOrgEnablement` (setup) and `agentAdminSettings` (admin setup). |
 | `https://oauth2.googleapis.com` | Both MCP servers | Refreshes your Google credentials. |
 | `https://*.googleapis.com` | `gcloud`, `google-cloud-recipe-auth`, `google-cloud-recipe-onboarding`, `cloud-operator-admin-setup` | Authenticates and executes `gcloud` CLI commands against Google Cloud APIs. |
 | `https://docs.cloud.google.com`, `https://developers.google.com` | `gcloud`, `google-cloud-recipe-auth`, `google-cloud-recipe-onboarding` | Reads official Google Cloud documentation (`*.md.txt`). |
