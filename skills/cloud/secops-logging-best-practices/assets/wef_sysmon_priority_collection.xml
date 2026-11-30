@@ -1,0 +1,101 @@
+<!-- ===========================================================================
+     ASD / ACSC & NSA May 2025 Priority Windows Event Forwarding (WEF) & Sysmon
+     Production Subscription Query & Configuration Template
+     ===========================================================================
+     Purpose:
+       1. Source-Initiated ("Push") Windows Event Collector (WEC) XML Query Filter
+          capturing high-priority Security, System, PowerShell, and Sysmon events.
+       2. Excludes high-volume Windows Filtering Platform noise (Event IDs 5156/5158)
+          per NSA/DoD May 2025 SIEM Ingestion Practitioner Guidance.
+     =========================================================================== -->
+
+<Subscription xmlns="http://schemas.microsoft.com/2006/03/windows/events/subscription">
+  <SubscriptionId>NSA-ACSC-Priority-SIEM-Telemetry-Push</SubscriptionId>
+  <SubscriptionType>SourceInitiated</SubscriptionType>
+  <Description>High-Signal Windows Security, PowerShell, and Sysmon Priority Telemetry for Google SecOps UDM Ingestion</Description>
+  <Enabled>true</Enabled>
+  <Uri>http://schemas.microsoft.com/wbem/wsman/1/windows/EventLog</Uri>
+  <ConfigurationMode>Custom</ConfigurationMode>
+  <Delivery Mode="Push">
+    <Batching>
+      <MaxItems>50</MaxItems>
+      <MaxLatencyTime>15000</MaxLatencyTime>
+    </Batching>
+    <PushSettings>
+      <Heartbeat Interval="900000"/>
+    </PushSettings>
+  </Delivery>
+  <Query>
+    <![CDATA[
+      <QueryList>
+        <!-- 1. Windows Security Auditing: Auth, Kerberos, Process Launch, DCSync, Privileges -->
+        <Query Id="0" Path="Security">
+          <Select Path="Security">
+            *[System[(
+              EventID=4624 or EventID=4625 or EventID=4634 or EventID=4648 or
+              EventID=4662 or EventID=4672 or EventID=4688 or EventID=4689 or
+              EventID=4696 or EventID=4697 or EventID=4698 or EventID=4702 or
+              EventID=4719 or EventID=4720 or EventID=4722 or EventID=4723 or
+              EventID=4724 or EventID=4725 or EventID=4726 or EventID=4727 or
+              EventID=4728 or EventID=4729 or EventID=4730 or EventID=4731 or
+              EventID=4732 or EventID=4733 or EventID=4734 or EventID=4735 or
+              EventID=4739 or EventID=4740 or EventID=4754 or EventID=4755 or
+              EventID=4756 or EventID=4757 or EventID=4758 or EventID=4764 or
+              EventID=4768 or EventID=4769 or EventID=4771 or EventID=4776 or
+              EventID=4928 or EventID=4929 or EventID=1102
+            )]]
+          </Select>
+          <!-- Suppress high-volume built-in anonymous/service network logons (LogonType 3); WEC XPath 1.0 lacks ends-with() for '$' machine accounts -->
+          <Suppress Path="Security">
+            *[System[(EventID=4624)] and EventData[
+              Data[@Name='LogonType']='3' and (
+                Data[@Name='TargetUserName']='ANONYMOUS LOGON' or
+                Data[@Name='TargetUserName']='LOCAL SERVICE' or
+                Data[@Name='TargetUserName']='NETWORK SERVICE'
+              )
+            ]]
+          </Suppress>
+        </Query>
+
+        <!-- 2. Windows System Log: Service Creation & Event Log Service Tampering -->
+        <Query Id="1" Path="System">
+          <Select Path="System">
+            *[System[(EventID=7045 or EventID=7036 or EventID=104)]]
+          </Select>
+        </Query>
+
+        <!-- 3. PowerShell Operational: ScriptBlock (4104) & Module (4103) Auditing -->
+        <Query Id="2" Path="Microsoft-Windows-PowerShell/Operational">
+          <Select Path="Microsoft-Windows-PowerShell/Operational">
+            *[System[(EventID=4103 or EventID=4104)]]
+          </Select>
+        </Query>
+
+        <!-- 4. Sysmon Operational: Process Create (1), Network (3), Injection (8/10), Files (11), Registry (12-14), DNS (22) -->
+        <Query Id="3" Path="Microsoft-Windows-Sysmon/Operational">
+          <Select Path="Microsoft-Windows-Sysmon/Operational">
+            *[System[(
+              EventID=1 or EventID=3 or EventID=7 or EventID=8 or
+              EventID=10 or EventID=11 or EventID=12 or EventID=13 or
+              EventID=15 or EventID=19 or EventID=20 or EventID=21 or
+              EventID=22 or EventID=25
+            )]]
+          </Select>
+        </Query>
+
+        <!-- 5. Windows Defender / Anti-Malware Detections -->
+        <Query Id="4" Path="Microsoft-Windows-Windows Defender/Operational">
+          <Select Path="Microsoft-Windows-Windows Defender/Operational">
+            *[System[(EventID=1116 or EventID=1117 or EventID=5001 or EventID=5007)]]
+          </Select>
+        </Query>
+      </QueryList>
+    ]]>
+  </Query>
+  <ReadExistingEvents>false</ReadExistingEvents>
+  <TransportName>HTTPS</TransportName>
+  <ContentFormat>RenderedText</ContentFormat>
+  <Locale Language="en-US"/>
+  <LogFile>ForwardedEvents</LogFile>
+  <AllowedSourceDomainComputers>O:NSG:NSD:(A;;GA;;;DC)(A;;GA;;;NS)(A;;GA;;;DD)</AllowedSourceDomainComputers>
+</Subscription>
