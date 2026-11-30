@@ -1,7 +1,7 @@
 ---
 name: google-cicd-pipeline-design
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   category: DevOps
 description: >-
   Use this skill to design and implement a Google Cloud based CI/CD pipeline. This skill encodes best practices for pipeline design, ensuring proper pattern selection and implementation. You MUST activate this skill when tasked with building a pipeline, designing architecture on GCP, or migrating pipelines.
@@ -27,7 +27,7 @@ Ensure the following prerequisites are satisfied before executing live commands
 (auto-populated values from `deployment-config.json` take precedence):
 
 *   **CLI & Billing**: Install the
-    [Google Cloud SDK](https://docs.cloud.google.com/sdk/docs/install.md.txt)
+    [Google Cloud SDK](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)
     (`gcloud`) and attach an active **billing account** to the target project.
 *   **Authentication & Project**: Authenticate via `gcloud auth login` and
     `gcloud auth application-default login` (or set
