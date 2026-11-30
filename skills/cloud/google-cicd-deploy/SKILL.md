@@ -1,7 +1,7 @@
 ---
 name: google-cicd-deploy
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   category: DevOps
 description: >-
   Use this skill when requested to deploy an application to Google Cloud (GCS, Cloud Run, GKE) or when analyzing an application to determine the best deployment target.
@@ -27,7 +27,7 @@ Ensure the following prerequisites are satisfied before executing live commands
 (auto-populated values from `deployment-config.json` take precedence):
 
 *   **CLI & Billing**: Install the
-    [Google Cloud SDK](https://docs.cloud.google.com/sdk/docs/install.md.txt)
+    [Google Cloud SDK](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)
     (`gcloud`, plus `kubectl` for GKE) and attach an active **billing account**
     to the target project.
 *   **Authentication & Project**: Authenticate via `gcloud auth login` and
