@@ -2,7 +2,7 @@
 name: cloud-armor-crs-rule-upgrader
 metadata:
   category: Security
-  version: "1.0.1"
+  version: "1.0.2"
 description: >-
   Upgrades Google Cloud Armor security policies from OWASP CRS 3.0 and 3.3 to OWASP CRS 4.22. Preserves signature opt-in and opt-out lists, translates evaluatePreconfiguredExpr to native evaluatePreconfiguredWaf dictionary parameters, remaps signature IDs to v042200, drops retired signature IDs, and updates structured preconfiguredWafConfig fine-tuning exclusions. Evaluates operational risk (High Breaking Change, Medium Attention Required, Low Clean Upgrade) including Method Enforcement breaking changes (PUT/PATCH/DELETE blocking) and sensitivity coverage expansions. Supports both in-place rule upgrades and smooth preview mode deployments with priority spacing and a 200-rule quota guardrail. Use when a user or agent needs to audit, upgrade, or transition Cloud Armor WAF rules to CRS 4.22. Don't use for non-WAF Cloud Armor rules (IP rate-limiting, geo-blocking, reCAPTCHA) or AWS/Azure WAF migrations.
 ---
@@ -74,7 +74,10 @@ following prerequisites are met:
         --security-policy="POLICY_NAME"`) or standalone test policies (`gcloud
         compute security-policies delete TEST_POLICY_NAME`) after cutover to
         avoid leaving orphan rules that consume policy quota or incur recurring
-        rule charges.
+        rule charges. Before deleting a standalone or legacy security policy,
+        first detach it from all backend services (by assigning the replacement
+        policy or `--security-policy=""`), otherwise the Cloud Armor API
+        rejects the deletion with HTTP 400.
 
 --------------------------------------------------------------------------------
 
@@ -277,6 +280,13 @@ For rules with structured `preconfiguredWafConfig.exclusions[]`:
 
 ### Step 5: Execution Delivery and Verification
 
+Prefer generating CLI commands via `scripts/upgrade_policy.py --format=gcloud`
+(or transformed policy JSON via `--format=json` for `security-policies import`)
+rather than hand-typing nested CEL quotes or hand-editing policy JSON. The
+script deterministically handles open preview priorities, shell quote escaping,
+retired signature removal, `preconfiguredWafConfig` ruleset alignment, and Cloud
+Armor's 256-character rule description limit.
+
 #### Delivering In-Place Upgrade
 
 Execute `gcloud compute security-policies rules update`:
@@ -341,10 +351,15 @@ gcloud logging read '
     enforcement, update the original `ENFORCED_PRIORITY` rule in-place to CRS
     4.22 and delete `PREVIEW_PRIORITY` rather than promoting `PREVIEW_PRIORITY`
     in place.
-5.  **Atomic Import for Structured Exclusions**: When a policy contains complex
-    `preconfiguredWafConfig` blocks, prefer exporting the policy JSON,
-    transforming it, and applying it via `gcloud compute security-policies
-    import` to ensure atomic updates.
+5.  **Atomic Import for Structured Exclusions (Avoiding HTTP 400)**: When a
+    policy contains complex `preconfiguredWafConfig` blocks, export the policy
+    JSON, transform it with `scripts/upgrade_policy.py` (rather than
+    hand-editing JSON), and apply it via `gcloud compute security-policies
+    import` to ensure atomic updates. Before importing, ensure every
+    `preconfiguredWafConfig.exclusions[].targetRuleSet` matches the upgraded
+    `v422` ruleset name in the rule expression, no retired signature IDs remain,
+    and all rule descriptions are `<= 256` characters (`upgrade_policy.py`
+    enforces all three automatically).
 6.  **Preserve Standalone CVE Signatures (`cve-canary`)**: `cve-canary` is an
     out-of-band rule for specific vulnerabilities (for example, Log4j
     CVE-2021-44228 / CVE-2021-45046, React RCE CVE-2025-55182). Its signature
