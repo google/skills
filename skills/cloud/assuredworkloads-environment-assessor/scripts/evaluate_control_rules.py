@@ -27,6 +27,7 @@ CONTROL_PLANE_SERVICE_PREFIXES: frozenset[str] = frozenset({
     "orgpolicy.googleapis.com",
     "cloudasset.googleapis.com",
     "accesscontextmanager.googleapis.com",
+    "serviceusage.googleapis.com",
 })
 
 CONTROL_PLANE_ASSET_TYPES: frozenset[str] = frozenset({
@@ -133,6 +134,16 @@ def _extract_string_list_from_param_value(
   return []
 
 
+def _extract_oneof_name(param_val: dict[str, Any]) -> str:
+  """Extracts the oneofValue branch name if present."""
+  if not isinstance(param_val, dict):
+    return ""
+  oneof_val = param_val.get("oneofValue")
+  if isinstance(oneof_val, dict):
+    return str(oneof_val.get("name", "")).strip()
+  return ""
+
+
 def parse_framework_org_policy_spec(
     frameworks: list[dict[str, Any]], framework_id: str
 ) -> dict[str, Any]:
@@ -162,7 +173,9 @@ def parse_framework_org_policy_spec(
     )
 
   allowed_locations: set[str] = set()
+  denied_locations: set[str] = set()
   allowed_services: set[str] = set()
+  denied_services: set[str] = set()
   cmek_services: set[str] = set()
   cmek_required = False
 
@@ -173,20 +186,26 @@ def parse_framework_org_policy_spec(
 
     if control_id == "builtin-restrict-resource-locations":
       for param in params:
-        if param.get("name") in ("locations", "allowedLocations"):
-          allowed_locations.update(
-              _extract_string_list_from_param_value(
-                  param.get("parameterValue", {})
-              )
-          )
+        param_name = param.get("name", "")
+        if param_name in ("locations", "allowedLocations", "deniedLocations"):
+          param_val = param.get("parameterValue", {})
+          values = _extract_string_list_from_param_value(param_val)
+          oneof_name = _extract_oneof_name(param_val)
+          if param_name == "deniedLocations" or oneof_name == "deniedLocations":
+            denied_locations.update(values)
+          else:
+            allowed_locations.update(values)
     elif control_id == "builtin-enforce-service-usage-restrictions":
       for param in params:
-        if param.get("name") in ("serviceUsage", "allowedServices"):
-          allowed_services.update(
-              _extract_string_list_from_param_value(
-                  param.get("parameterValue", {})
-              )
-          )
+        param_name = param.get("name", "")
+        if param_name in ("serviceUsage", "allowedServices", "deniedServices"):
+          param_val = param.get("parameterValue", {})
+          values = _extract_string_list_from_param_value(param_val)
+          oneof_name = _extract_oneof_name(param_val)
+          if param_name == "deniedServices" or oneof_name == "deniedServices":
+            denied_services.update(values)
+          else:
+            allowed_services.update(values)
     elif control_id == "builtin-require-cmek":
       cmek_required = True
       for param in params:
@@ -200,32 +219,32 @@ def parse_framework_org_policy_spec(
   return {
       "framework_id": clean_framework_id,
       "allowed_locations": allowed_locations,
+      "denied_locations": denied_locations,
       "allowed_services": allowed_services,
+      "denied_services": denied_services,
       "cmek_services": cmek_services,
       "cmek_required": cmek_required,
   }
 
 
-def is_location_allowed(location: str, allowed_locations: set[str]) -> bool:
-  """Checks whether a CAIS resource location satisfies resourceLocations."""
-  if not allowed_locations:
-    return True
+def _location_matches_any(location: str, location_rules: set[str]) -> bool:
+  """Returns True if location matches any region, prefix, or group token."""
   loc = location.strip().lower()
   region = "-".join(loc.split("-")[:2]) if "-" in loc else loc
 
-  normalized_allowed = {
-      allowed_loc.strip().lower() for allowed_loc in allowed_locations
-  }
+  normalized_rules = {rule.strip().lower() for rule in location_rules}
   if (
-      loc in normalized_allowed
-      or region in normalized_allowed
-      or f"in:{loc}-locations" in normalized_allowed
-      or f"in:{region}-locations" in normalized_allowed
+      loc in normalized_rules
+      or region in normalized_rules
+      or f"is:{loc}" in normalized_rules
+      or f"is:{region}" in normalized_rules
+      or f"in:{loc}-locations" in normalized_rules
+      or f"in:{region}-locations" in normalized_rules
   ):
     return True
 
   for group_token, prefixes in LOCATION_GROUP_PREFIXES.items():
-    if group_token in normalized_allowed:
+    if group_token in normalized_rules:
       if any(
           loc == prefix
           or loc.startswith(prefix)
@@ -236,11 +255,24 @@ def is_location_allowed(location: str, allowed_locations: set[str]) -> bool:
         return True
 
   for group_token, exact_regions in LOCATION_GROUP_EXACT_REGIONS.items():
-    if group_token in normalized_allowed:
+    if group_token in normalized_rules:
       if loc in exact_regions or region in exact_regions:
         return True
 
   return False
+
+
+def is_location_allowed(
+    location: str,
+    allowed_locations: set[str],
+    denied_locations: set[str] | None = None,
+) -> bool:
+  """Checks whether a CAIS resource location satisfies resourceLocations."""
+  if denied_locations and _location_matches_any(location, denied_locations):
+    return False
+  if allowed_locations:
+    return _location_matches_any(location, allowed_locations)
+  return True
 
 
 def get_target_asset_types(
@@ -356,6 +388,7 @@ def evaluate_telemetry(
 
   # 1. Location Org Policy Check (constraints/gcp.resourceLocations)
   allowed_locations: set[str] = spec["allowed_locations"]
+  denied_locations: set[str] = spec.get("denied_locations", set())
   loc_targets = [
       resource
       for resource in workload_resources
@@ -365,7 +398,7 @@ def evaluate_telemetry(
   out_of_boundary_locations: list[dict[str, Any]] = []
   for resource in loc_targets:
     loc = resource.get("location", "")
-    if is_location_allowed(loc, allowed_locations):
+    if is_location_allowed(loc, allowed_locations, denied_locations):
       compliant_loc_count += 1
     else:
       out_of_boundary_locations.append(
@@ -379,12 +412,17 @@ def evaluate_telemetry(
 
   # 2. Service Usage Restriction Check (constraints/gcp.restrictServiceUsage)
   allowed_services: set[str] = spec["allowed_services"]
+  denied_services: set[str] = spec.get("denied_services", set())
   compliant_svc_count = 0
   unapproved_services: list[dict[str, Any]] = []
   for resource in workload_resources:
     asset_type = resource.get("assetType", "")
     prefix = asset_type.split("/")[0] if "/" in asset_type else asset_type
-    if not allowed_services or prefix in allowed_services:
+    if prefix == "k8s.io" or prefix.endswith(".k8s.io"):
+      prefix = "container.googleapis.com"
+    is_denied = bool(denied_services and prefix in denied_services)
+    is_allowed = not allowed_services or prefix in allowed_services
+    if is_allowed and not is_denied:
       compliant_svc_count += 1
     else:
       unapproved_services.append(

@@ -1,7 +1,7 @@
 ---
 name: assuredworkloads-environment-assessor
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   category: SecurityAndCompliance
 description: >-
   Discover Google Cloud resource telemetry and effective Org Policies, evaluate brownfield workloads against
@@ -348,6 +348,12 @@ To guarantee 100% coverage across the scope hierarchy while keeping payloads com
 Present an executive report structured around the **Minto Pyramid Principle**
 (Bottom Line Up Front -> Core Value Pillars -> Supporting Evidence -> Action
 Plan):
+
+* **Output Hygiene**: Never mention internal helper script filenames (e.g.,
+  `scripts/evaluate_control_rules.py`, `evaluate_control_rules.py`) or raw
+  intermediate telemetry/cache filenames (e.g., `macro_telemetry.json`,
+  `deep_telemetry.json`, `frameworks.json`) anywhere in the user-facing
+  assessment report, table captions, or notes.
 
 ```markdown
 # Compliance Environment Assessment Report: [Scope URI]
