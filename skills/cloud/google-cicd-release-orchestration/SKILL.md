@@ -1,7 +1,7 @@
 ---
 name: google-cicd-release-orchestration
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   category: DevOps
 description: >-
   Use this skill when you need to design Cloud Deploy delivery pipelines or manage releases for applications deploying to Cloud Run or Google Kubernetes Engine (GKE). This skill encodes best practices for multi-environment deployment, deployment strategies (like canary), and release management (including rollbacks and automations). Always activate this skill for these tasks to ensure robust and consistent configuration.
@@ -30,7 +30,7 @@ Ensure the following prerequisites are satisfied before executing live commands
 (auto-populated values from `deployment-config.json` take precedence):
 
 *   **CLI & Billing**: Install the
-    [Google Cloud SDK](https://docs.cloud.google.com/sdk/docs/install.md.txt)
+    [Google Cloud SDK](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)
     (`gcloud`, `skaffold`, plus `kubectl` for GKE) and attach an active
     **billing account** to the target project.
 *   **Authentication & Project**: Authenticate via `gcloud auth login` and
@@ -269,7 +269,7 @@ gcloud deploy releases create release-$DATE-$TIME --delivery-pipeline=<DELIVERY_
 located.
 
 Reference documentation for `gcloud deploy releases create`:
-https://docs.cloud.google.com/sdk/gcloud/reference/deploy/releases/create.md.txt.
+https://docs.cloud.google.com/sdk/gcloud/reference/deploy/releases/create.
 
 ### Promote a release
 
@@ -288,7 +288,7 @@ gcloud deploy promote --release=<RELEASE_ID> --delivery-pipeline=<DELIVERY_PIPEL
 `<RELEASE_ID>-to-<TARGET_ID>`.
 
 Reference documentation for `gcloud deploy releases promote`:
-https://docs.cloud.google.com/sdk/gcloud/reference/deploy/releases/promote.md.txt.
+https://docs.cloud.google.com/sdk/gcloud/reference/deploy/releases/promote.
 
 ### Monitor a release
 
