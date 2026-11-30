@@ -9,10 +9,10 @@ an OWASP CRS 4.22 migration.
 ## Table of Contents
 
 -   [1. Policy Audit and Inspection](#1-policy-audit-and-inspection): Lines 19-40
--   [2. In-Place Upgrade Recipes](#2-in-place-upgrade-recipes): Lines 43-90
--   [3. Preview Mode Recipes](#3-preview-mode-recipes): Lines 93-173
--   [4. Monitoring and Telemetry in Cloud Logging](#4-monitoring-and-telemetry-in-cloud-logging): Lines 176-205
--   [5. Cutover: Transitioning from Preview Mode to Full Enforcement](#5-cutover-transitioning-from-preview-mode-to-full-enforcement): Lines 208-255
+-   [2. In-Place Upgrade Recipes](#2-in-place-upgrade-recipes): Lines 43-93
+-   [3. Preview Mode Recipes](#3-preview-mode-recipes): Lines 96-176
+-   [4. Monitoring and Telemetry in Cloud Logging](#4-monitoring-and-telemetry-in-cloud-logging): Lines 179-208
+-   [5. Cutover: Transitioning from Preview Mode to Full Enforcement](#5-cutover-transitioning-from-preview-mode-to-full-enforcement): Lines 211-258
 
 --------------------------------------------------------------------------------
 
@@ -67,7 +67,10 @@ gcloud compute security-policies rules update 1000 \
 ### Option B: Atomic Policy Import (Recommended for Complex Policies)
 
 When rules include `preconfiguredWafConfig` fine-tuning or multiple rules, use
-atomic export/import:
+atomic export/import via `scripts/upgrade_policy.py` (avoid hand-editing the
+exported JSON, as mismatched `targetRuleSet` values, lingering retired signature
+IDs, or descriptions exceeding Cloud Armor's 256-character limit cause
+`security-policies import` to fail with HTTP 400):
 
 ```bash
 # 1. Export current policy

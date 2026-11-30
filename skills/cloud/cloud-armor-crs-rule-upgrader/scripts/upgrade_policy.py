@@ -12,6 +12,7 @@ from collections.abc import Mapping, Sequence
 import copy
 import json
 import re
+import shlex
 import sys
 from typing import Any
 
@@ -355,6 +356,9 @@ _RE_WAF_EXPR_PATTERN = re.compile(
 _RE_CRS_SIGNATURE_FULL = re.compile(r'owasp-crs-v\d{6}-(id\d+-[a-z0-9]+)')
 _RE_SIGNATURE_NUMBER = re.compile(r'\bid(\d+)\b', re.IGNORECASE)
 _RE_IN_IP_RANGE = re.compile(r'\binIPRange\b')
+
+# Cloud Armor enforces a hard 256-character limit on rule descriptions.
+_MAX_RULE_DESCRIPTION_LENGTH = 256
 
 # Backward-compatibility aliases
 SIGNATURE_COUNTS_30 = _SIGNATURE_COUNTS_30
@@ -773,6 +777,14 @@ def transform_preconfigured_waf_config(
   return updated_config, remapped, dangling
 
 
+def _build_preview_description(prio: int, desc: str) -> str:
+  """Builds a preview rule description capped at Cloud Armor's 256-char limit."""
+  full_desc = (
+      f'PREVIEW: Upgraded CRS 4.22 Rule (Target Priority {prio}) - {desc}'
+  ).strip(' -')
+  return full_desc[:_MAX_RULE_DESCRIPTION_LENGTH].rstrip()
+
+
 def _is_rule_already_422(
     original_expr: str,
     tx_res: Mapping[str, Any],
@@ -1025,9 +1037,7 @@ def upgrade_policy(
       preview_r['priority'] = candidate_prio
       preview_r['preview'] = True
       preview_r['action'] = action
-      preview_r['description'] = (
-          f'PREVIEW: Upgraded CRS 4.22 Rule (Target Priority {prio}) - {desc}'
-      ).strip(' -')
+      preview_r['description'] = _build_preview_description(prio, desc)
       preview_r['match']['expr']['expression'] = upgraded_expr
       if updated_waf_cfg is not None:
         if updated_waf_cfg.get('exclusions'):
@@ -1086,16 +1096,18 @@ def generate_gcloud_commands(
         ' are exempted before cutover.\n'
     )
 
+  safe_pol = shlex.quote(str(pol_name))
+
   if mode == 'in-place':
     for r in report['rule_summaries']:
       if r.get('type') == 'pass-through':
         continue
-      prio = r['priority']
-      expr = r['upgraded_expression']
+      prio = shlex.quote(str(r['priority']))
+      safe_expr = shlex.quote(str(r['upgraded_expression']))
       commands.append(
           f'gcloud compute security-policies rules update {prio} \\\n'
-          f'  --security-policy="{pol_name}" \\\n'
-          f'  --expression="{expr}"'
+          f'  --security-policy={safe_pol} \\\n'
+          f'  --expression={safe_expr}'
       )
   elif mode == 'preview':
     for r in policy.get('rules', []):
@@ -1103,18 +1115,20 @@ def generate_gcloud_commands(
       if r.get('preview') and desc.startswith(
           'PREVIEW: Upgraded CRS 4.22 Rule'
       ):
-        prio = r['priority']
-        action = r.get('action', 'deny(403)')
+        prio = shlex.quote(str(r['priority']))
+        action = shlex.quote(str(r.get('action', 'deny(403)')))
         expr = r.get('match', {}).get('expr', {}).get('expression')
         if not expr:
           continue
+        safe_expr = shlex.quote(str(expr))
+        safe_desc = shlex.quote(str(desc))
         commands.append(
             f'gcloud compute security-policies rules create {prio} \\\n'
-            f'  --security-policy="{pol_name}" \\\n'
-            f'  --expression="{expr}" \\\n'
-            f'  --action="{action}" \\\n'
+            f'  --security-policy={safe_pol} \\\n'
+            f'  --expression={safe_expr} \\\n'
+            f'  --action={action} \\\n'
             '  --preview \\\n'
-            f'  --description="{desc}"'
+            f'  --description={safe_desc}'
         )
 
   return commands
