@@ -1,16 +1,17 @@
 ---
 name: google-cloud-networking-observability
 metadata:
-  version: "1.0.10"
+  version: "1.0.11"
   category: Compute
 description: >-
-  Investigates Google Cloud networking issues by analyzing GCP logs, metrics,
-  and control-plane diagnostics. Use when troubleshooting Cloud Load Balancing,
-  VPC Flow Logs (traffic analysis, packet drops, Private Service Connect,
-  serverless egress, or cost estimation), Firewall Rules Logging, Cloud NAT,
-  Cloud IDS and Firewall Threat Logs, network latency/RTT and Cloud VPN metrics,
-  or Network Management Connectivity Tests. Don't use for generic VM
-  administration or non-networking tasks.
+  Investigates Google Cloud networking issues by analyzing Google Cloud logs,
+  metrics, and control-plane diagnostics. Use when troubleshooting Cloud Load
+  Balancing, VPC Flow Logs (traffic analysis, packet drops, Private Service
+  Connect, serverless egress, or cost estimation), Firewall Rules Logging,
+  Cloud NAT, Cloud IDS and Firewall Threat Logs, Cloud VPN tunnels and metrics,
+  Cloud Router BGP sessions and route policies, network latency/RTT, or Network
+  Management Connectivity Tests. Don't use for generic VM administration or
+  non-networking tasks.
 ---
 
 # Google Cloud Networking Observability Expert
@@ -36,7 +37,12 @@ MUST read and follow the instructions in
    forming conclusions. Recommend fixes with exact resource names and
    commands; keep investigations strictly read-only unless the user asks to
    apply changes (ephemeral Connectivity Tests are permitted when path
-   verification is needed and deleted afterward).
+   verification is needed and deleted afterward, and the in-VM probes in the
+   [Cloud VPN & Cloud Router guide](references/vpn-and-router-analysis.md)
+   default to giving the user the commands directly and run over
+   `gcloud compute ssh` only with explicit user approval for that VM, as that
+   guide's approval steps describe—never manually edit or remove existing
+   `ssh-keys` metadata).
 
 ## Procedures
 
@@ -51,7 +57,8 @@ MUST read and follow the instructions in
   and [locations](https://docs.cloud.google.com/about/locations) — never install
   tools without explicit user approval), enabled APIs (`compute.googleapis.com`,
   `logging.googleapis.com`, `monitoring.googleapis.com`,
-  `bigquery.googleapis.com`, `networkmanagement.googleapis.com`), and read roles
+  `bigquery.googleapis.com`, `networkmanagement.googleapis.com`, plus optional
+  `networkconnectivity.googleapis.com`), and read roles
   (`roles/compute.networkViewer`, `roles/logging.viewer`,
   `roles/monitoring.viewer`, `roles/bigquery.jobUser`,
   `roles/bigquery.dataViewer`, plus optional `roles/run.viewer` for Cloud Run
@@ -74,7 +81,13 @@ MUST read and follow the instructions in
 - **Tool Priority**: Prefer MCP servers
   ([references/mcp-usage.md](references/mcp-usage.md)) when declared in your
   tools; otherwise use `gcloud`/`bq`. Never use `gcloud monitoring`; use REST
-  `curl` templates in [references/metrics-analysis.md](references/metrics-analysis.md).
+  `curl` templates in
+  [references/metrics-analysis.md](references/metrics-analysis.md) or the
+  [Cloud VPN & Cloud Router guide](references/vpn-and-router-analysis.md).
+- **Non-Interactive Safety**: Pass `--quiet` on read/list `gcloud` commands when
+  querying optional APIs (such as `networkconnectivity.googleapis.com`) so a
+  disabled API fails fast instead of waiting on an enablement prompt; report
+  the disabled API and ask the user before running `gcloud services enable`.
 
 ### 2. Analysis Guides (Read Only the Single Matching Guide)
 
@@ -86,7 +99,8 @@ MUST read and follow the instructions in
 | **Firewall Rules & Logs**: DENY/ALLOW hits, attributing firewall deny drops to specific rules, blocked IPs, rule shadowing | [references/firewall-analysis.md](references/firewall-analysis.md) |
 | **Cloud NAT**: gateway discovery, NAT IP/port mapping audit, port exhaustion drops, allocated connection counts | [references/cloud-nat-analysis.md](references/cloud-nat-analysis.md) |
 | **Threat Logs**: Cloud IDS / Firewall Plus high-severity alerts and top attackers | [references/threat-analysis.md](references/threat-analysis.md) |
-| **Metrics & VPN**: internal/external RTT, VM throughput, packet loss, or Cloud VPN (`vpn_gateway` health, traffic, drops) | [references/metrics-analysis.md](references/metrics-analysis.md) |
+| **Cloud VPN & Cloud Router**: HA/Classic VPN gateways and tunnels, IKE/IPsec negotiation, Cloud Router BGP sessions, route advertisements, BGP route policies, VPN metrics (`vpn_gateway` health, traffic, drops), and tunnel data-plane/MTU issues | [references/vpn-and-router-analysis.md](references/vpn-and-router-analysis.md) |
+| **Metrics**: internal/external VM RTT, VM throughput, and active probing SLO | [references/metrics-analysis.md](references/metrics-analysis.md) |
 | **Connectivity Tests**: reachability path `create`, `describe`, `delete` | [references/connectivity-tests.md](references/connectivity-tests.md) |
 
 ## Boundaries (CRITICAL)

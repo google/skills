@@ -1,10 +1,9 @@
 # Networking Metrics Reference
 
 Use Cloud Monitoring (`list_timeseries` MCP or the v3 REST API via `curl`) to
-analyze network latency (RTT), VM throughput, packet drops, and Cloud VPN
-gateway health.
+analyze network latency (RTT), VM throughput, and active probing SLO metrics.
 
-## 1. Standard Networking & Cloud VPN Metrics
+## 1. Standard Networking Metrics
 
 Use these monitored resource types, metric kinds, labels, and aligners directly
 without querying `metricDescriptors` first:
@@ -34,25 +33,8 @@ without querying `metricDescriptors` first:
     -   `compute.googleapis.com/instance/network/sent_bytes_count`,
         `received_bytes_count`, `sent_packets_count`, `received_packets_count`
         — `DELTA` `INT64` (`ALIGN_SUM` or `ALIGN_RATE`).
--   **Cloud VPN Gateways & Tunnels (`resource.type="vpn_gateway"`)**:
-    -   **Gateway Discovery**:
-        ```bash
-        gcloud compute vpn-gateways list --project={project_id}
-        gcloud compute target-vpn-gateways list --project={project_id}
-        gcloud compute vpn-tunnels list --project={project_id}
-        ```
-    -   **Labels**: `resource.labels.{gateway_id, region, project_id}`,
-        `metric.labels.{gateway_name, tunnel_name}`.
-    -   **Tunnel Health**: `vpn.googleapis.com/tunnel_established` (`GAUGE`
-        `DOUBLE`, `ALIGN_MEAN`; values `> 0` indicate an established tunnel).
-    -   **Traffic Volume**: `vpn.googleapis.com/network/sent_bytes_count` and
-        `vpn.googleapis.com/network/received_bytes_count` (`DELTA` `INT64`,
-        `ALIGN_SUM` + `REDUCE_SUM` grouped by `metric.labels.gateway_name` or
-        `metric.labels.tunnel_name`).
-    -   **Packet Drops**:
-        `vpn.googleapis.com/network/dropped_sent_packets_count` and
-        `vpn.googleapis.com/network/dropped_received_packets_count` (`DELTA`
-        `INT64`, `ALIGN_SUM` + `REDUCE_SUM`).
+-   **Cloud VPN & Cloud Router Metrics**: See
+    [vpn-and-router-analysis.md](vpn-and-router-analysis.md).
 
 ## 2. REST API Query Pattern (`curl`)
 
@@ -82,7 +64,3 @@ curl -s -G \
   --data-urlencode 'filter=metric.type=starts_with("{prefix}")' \
   | jq -r '.metricDescriptors[] | "\(.type) (\(.metricKind)/\(.valueType)): \(.description)"'
 ```
-
-## Reference Documentation
-
--   [Cloud VPN logs and metrics](https://docs.cloud.google.com/network-connectivity/docs/vpn/how-to/viewing-logs-metrics.md.txt)
