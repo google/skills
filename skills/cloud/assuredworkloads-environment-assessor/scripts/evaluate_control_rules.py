@@ -363,8 +363,8 @@ def evaluate_telemetry(
   evaluation_note = (
       "Pre-flight readiness indicators evaluate high-confidence Organization"
       " Policy parameters (location, service usage, CMEK) over CAIS metadata."
-      " Authoritative CES and REST control evaluations run server-side via the"
-      " Continuous Evaluation Service (CES) after framework deployment."
+      " Authoritative control evaluations run server-side via Assured"
+      " Workloads Monitoring after framework deployment."
   )
 
   if total_assets == 0:
