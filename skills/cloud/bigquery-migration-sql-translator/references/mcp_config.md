@@ -6,19 +6,16 @@ request headers for the remote BigQuery Migration Service (BQMS) MCP server.
 ## Table of Contents
 
 -   [Connection Troubleshooting & Permissions](#connection-troubleshooting-permissions)
-    (lines 23–43)
--   [Connection Parameters](#connection-parameters) (lines 45–59)
+    (lines 20–40)
+-   [Connection Parameters](#connection-parameters) (lines 42–56)
 -   [Verifying Endpoint Connectivity](#verifying-endpoint-connectivity) (lines
-    61–76)
--   [Option A: Quick Automatic Install via `add-mcp`](#option-a-quick-automatic-install-via-add-mcp)
-    (lines 78–121)
--   [Option B: Manual JSON Configuration](#option-b-manual-json-configuration)
-    (lines 123–144)
+    58–73)
+-   [Configuring MCP Clients](#configuring-mcp-clients) (lines 75–96)
 -   [Example Configuration Blocks](#example-configuration-blocks) (lines
-    146–218)
--   [Initiating the Connection](#initiating-the-connection) (lines 220–241)
+    98–170)
+-   [Initiating the Connection](#initiating-the-connection) (lines 172–193)
 -   [Sample Prompts for MCP Clients](#sample-prompts-for-mcp-clients) (lines
-    243–256)
+    195–208)
 
 ## Connection Troubleshooting & Permissions
 
@@ -75,55 +72,10 @@ A successful response returns a JSON-RPC envelope listing all available BigQuery
 Migration Service (BQMS) MCP tools (`translate_query`, `get_translation`,
 `explain_translation`, `generate_ddl_suggestion`, `fetch_ddl_suggestion`, etc.).
 
-## Option A: Quick Automatic Install via `add-mcp`
+## Configuring MCP Clients
 
-You do **not** need to manually locate or edit configuration files when using
-[`add-mcp`](https://github.com/neondatabase/add-mcp). The `add-mcp` tool
-automatically detects your installed AI clients (Claude Code, Cursor, Gemini
-CLI, VS Code, etc.) and registers the remote Streamable HTTP BigQuery Migration
-Service (BQMS) MCP server into their configuration paths:
-
--   **All Auto-Detected Clients**:
-
-    ```bash
-    npx -y add-mcp@latest https://bigquerymigration.googleapis.com/mcp --name bqms --header "x-goog-user-project: {project_id}"
-    ```
-
--   **Claude Code**:
-
-    ```bash
-    npx -y add-mcp@latest https://bigquerymigration.googleapis.com/mcp --name bqms --header "x-goog-user-project: {project_id}" -a claude-code
-    ```
-
--   **Cursor**:
-
-    ```bash
-    npx -y add-mcp@latest https://bigquerymigration.googleapis.com/mcp --name bqms --header "x-goog-user-project: {project_id}" -a cursor
-    ```
-
--   **Gemini CLI**:
-
-    ```bash
-    npx -y add-mcp@latest https://bigquerymigration.googleapis.com/mcp --name bqms --header "x-goog-user-project: {project_id}" -a gemini-cli
-    ```
-
--   **VS Code**:
-
-    ```bash
-    npx -y add-mcp@latest https://bigquerymigration.googleapis.com/mcp --name bqms --header "x-goog-user-project: {project_id}" -a vscode
-    ```
-
-> **Note on Google Cloud Authentication (`google_credentials`)**: `add-mcp`
-> emits standard MCP fields and does not automatically add Google Cloud
-> credential settings. After running `add-mcp`, add your Google Cloud
-> authentication settings (`"authProviderType": "google_credentials"` in Gemini
-> CLI, or an `"Authorization": "Bearer {access_token}"` header in other clients)
-> as shown in [Example Configuration Blocks](#example-configuration-blocks).
-
-## Option B: Manual JSON Configuration
-
-If you prefer to edit configuration files manually, locate the file for your
-tool or IDE below and add the corresponding configuration from
+Locate the configuration file for your AI client or IDE below and merge the
+corresponding JSON entry from
 [Example Configuration Blocks](#example-configuration-blocks):
 
 -   **Gemini CLI**:
