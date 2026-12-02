@@ -2,22 +2,21 @@
 name: litert-google-tensor
 description: >-
   Compiles LiteRT (.tflite) models ahead-of-time for Google Tensor TPUs
-  (Tensor G5 on Pixel 10, Tensor G6 on Pixel 11) locally on Linux x86_64 or
-  on Google Colab (--colab on macOS, Windows, or ARM hosts),
-  benchmarks them on a USB-attached Pixel with LiteRT's benchmark_model
-  (NPU latency, peak memory, TPU tile time, TPU energy, optional CPU baseline),
-  and packages compiled models for an Android Gradle app as a Google Play AI
-  pack with the Tensor NPU runtime module and a Kotlin loader, applies it to
-  the app and verifies it on a Pixel. Use when the
-  user asks to compile, AOT-compile, or prepare a .tflite model for the Pixel
-  TPU/NPU, check whether a .tflite is already Tensor-compiled, measure
-  on-device NPU performance of a compiled model, or package or deploy a
-  compiled model into their Android app (or replace the one it ships). Don't
-  use for Qualcomm, MediaTek, or Samsung NPUs, GPU-only benchmarking,
-  LiteRT-LM or LLM (.litertlm) models, on-device JIT compilation, non-Gradle
-  builds, or publishing to Google Play.
+  (Tensor G5 on Pixel 10, Tensor G6 on Pixel 11) on Linux x86_64 or Google
+  Colab (--colab on macOS, Windows, ARM), benchmarks them with LiteRT's
+  benchmark_model on a USB Pixel or a remote Pixel in Developer Device Platform
+  (DDP) (NPU latency, memory, TPU tile time and energy, optional CPU baseline),
+  and packages them for an Android Gradle app as a Google Play AI pack with the
+  Tensor NPU runtime and a Kotlin loader, applies it and verifies it on a
+  Pixel. Use when the user asks to compile, AOT-compile, or prepare a .tflite
+  model for the Pixel TPU/NPU, check whether a .tflite is Tensor-compiled,
+  measure on-device NPU performance (also without their own phone), or package
+  or deploy a compiled model into their Android app (or replace the one it
+  ships). Don't use for Qualcomm, MediaTek, or Samsung NPUs, GPU-only
+  benchmarking, LiteRT-LM or LLM (.litertlm) models, on-device JIT
+  compilation, non-Gradle builds, or publishing to Google Play.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   category: AiAndMachineLearning
 ---
 
@@ -55,6 +54,7 @@ Path | Purpose
 [references/benchmark-flags.md](references/benchmark-flags.md) | What the benchmark runs, binaries, writing the report, example output
 [references/app-integration.md](references/app-integration.md) | Packaging for an app: contents, checks, delivery modes, applying the plan, checking on a Pixel
 [references/troubleshooting.md](references/troubleshooting.md) | Symptom -> fix tables
+[references/remote-devices-ddp.md](references/remote-devices-ddp.md) | Steps 3 and 7 on a remote Pixel in Developer Device Platform (DDP)
 [references/contributing.md](references/contributing.md) | Maintainers: adopting a new LiteRT release
 
 Every script supports `--help` and `--dry-run` and is Python 3 standard library
@@ -74,6 +74,7 @@ works; the Beta SDK is not needed).
 | Host OS | Linux **x86_64**, >= 16 GB RAM | any OS (`colab` CLI on PATH; runs on a remote Colab Linux `x86_64` VM) | any OS with `adb` | any OS where `ai-edge-litert` installs (the compile venv's Linux `x86_64` host works) |
 | Python environment | Local venv with `ai-edge-litert` + `ai-edge-litert-sdk-google-tensor` at the version in `versions.json` (`compile_model.py --print-install`) | Any local `python3` + `google-colab-cli` (`compile_model.py --print-install --colab`); SDK is installed on the Colab VM automatically | any `python3` (stdlib only) | a Python with `ai-edge-litert` (the compile venv works; the SDK package is not needed) |
 | `adb` on PATH, Pixel 10/11 with USB debugging enabled | - | - | required | step 7 (install and check the app) |
+| No Pixel of your own: a remote Pixel in Developer Device Platform (DDP), billed to your Google Cloud project, via the `developer-device-platform-basics` skill ([references/remote-devices-ddp.md](references/remote-devices-ddp.md)) | - | - | instead of USB | instead of USB (step 7) |
 | A JDK the app's Gradle supports (`JAVA_HOME`), the Android SDK, the project's `./gradlew` | - | - | - | steps 6-7 (build, install); bundletool is downloaded once |
 | `libLiteRtDispatch_GoogleTensor.so` - downloaded automatically from the public LiteRT binaries bucket (same directory as `benchmark_model`), or supplied with `--dispatch-lib` | - | - | required | - (the app gets it from Google Maven) |
 | Internet | once for `pip install` | required (Colab VM + `pip install`) | once to fetch `benchmark_model` + dispatch lib (cached in `~/.cache/litert-google-tensor/`) unless supplied locally | - (the app's Gradle build downloads the LiteRT Maven artifacts) |
@@ -92,6 +93,7 @@ Goal                                | check only, compile only, benchmark only, 
 Target SoC                          | For a **compile**, the user's stated device wins (Pixel 10 family = `Tensor_G5`, Pixel 11 family = `Tensor_G6`), even if a different Pixel is attached. For a **benchmark**, the attached phone decides: `adb shell getprop ro.soc.model` -> `Tensor G5` => `Tensor_G5`, `Tensor G6` => `Tensor_G6` (the benchmark script reads and enforces this itself).
 Output path                         | Default `<output-dir>/<stem>_Google_<target>.tflite`. `compile_model.py` refuses to overwrite an existing file (exit 2): run `check_compiled.py` on the existing file and reuse it, or pass `--output-name`, or `--overwrite` after asking. When a second build is needed next to an existing one, name it `<stem>_Google_<target>.<YYYYMMDD-HHMM>.tflite` (e.g. `--output-name model_Google_Tensor_G5.20260107-0930.tflite`) or, for a flag variant, `<stem>_Google_<target>.<flag-summary>.tflite` (`...G5.half-maxsharding.tflite`); keep the `_Google_<target>` part so the file stays recognisable.
 Device serial                       | Only if `adb devices` lists more than one device.
+Remote device (DDP)                 | Steps 3 and 7 only, when no qualifying Pixel is connected or the user asks for DDP / Google Cloud: follow [references/remote-devices-ddp.md](references/remote-devices-ddp.md) (device choice, billing and upload consent, `--serial localhost:<port>`, cancel afterwards; for a plan only, reserve nothing). Pixel 10 and Pixel 10a are not available there right now; say so and offer the devices listed in that reference.
 Dispatch library / benchmark binary | Optional. Both are downloaded automatically from the same public bucket directory and cached. Only ask if the user wants a specific build, or if the host is offline: then `--benchmark-bin <benchmark_model>` plus `--dispatch-lib <libLiteRtDispatch_GoogleTensor.so \| dir \| .zip \| .aar>` (also env `LITERT_GOOGLE_TENSOR_DISPATCH_LIB`) use local copies and no network is touched.
 CPU baseline                        | Optional; needs the path of the **original uncompiled** model (ask for it if only a compiled file was given; the benchmark script rejects a compiled file here with exit 2).
 Run counts / mode                   | Defaults 5 warmup / 50 measured, `burst` performance mode. `benchmark_model` treats counts as **minimums** and also runs at least 0.5 s warmup / 1 s measured, so fast models execute more runs than requested. If the user states exact counts, say so and ask whether to disable the floors (`--extra-arg=--min_secs=0 --extra-arg=--warmup_min_secs=0`); "steady-state" / "sustained" requests map to `--performance-mode sustained_performance`.
@@ -168,20 +170,12 @@ install commands for the LiteRT version the skill pins in `versions.json`:
 python3 SKILL_DIR/scripts/compile_model.py --print-install [--colab]
 ```
 
-**Local Linux `x86_64`** (`--print-install`): runs with any `python3` and prints
-comment lines (the pinned version, when and on what it was last verified, the
-supported Python range, and whether this host and Python qualify) followed by:
-
-```text
-python3 -m venv ~/.venvs/litert-tensor && source ~/.venvs/litert-tensor/bin/activate
-pip install --upgrade pip
-export GOOGLE_TENSOR_SDK_BETA=/abs/path/litert_plugin_compiler.tar.gz   # from the Beta e-mail
-pip install --no-cache-dir ai-edge-litert==<pinned> ai-edge-litert-sdk-google-tensor==<pinned>
-```
-
-**Remote Google Colab** (`--print-install --colab`) - for macOS, Windows,
-non-x86 Linux, or when compiling on Colab without a local Linux venv: installs
-`google-colab-cli` into `~/.venvs/colab-cli`
+**Local Linux `x86_64`** (`--print-install`, any `python3`): prints the pin,
+whether this host and Python qualify, then the commands - create and activate
+a venv, `export GOOGLE_TENSOR_SDK_BETA=<tarball>`, then the pinned
+`pip install` ([details](references/compile-flags.md#package-versions)).
+**Remote Google Colab** (`--print-install --colab`; macOS, Windows, non-x86
+Linux): installs `google-colab-cli` into `~/.venvs/colab-cli`
 ([how `--colab` works](references/compile-flags.md#compiling-on-google-colab---colab)).
 Never ask the user to run a terminal command for OAuth: when `--colab` needs
 one-time OAuth, show its printed URL in chat, ask the user for the code, and
@@ -275,6 +269,8 @@ options (`--num-runs`, `--performance-mode`, `--signature`,
 *   **Offline host:** pass both `--benchmark-bin` and `--dispatch-lib`; a
     `--dry-run` then shows `user-provided: <path>` for both binaries without
     touching the phone or the network - the proof the user wants first.
+*   **No phone of their own:** a remote DDP Pixel, `--serial localhost:<port>`
+    ([remote-devices-ddp.md](references/remote-devices-ddp.md)).
 *   **Binary versions:** keep `benchmark_model` and the dispatch library from
     the **same** bucket release (the default does; `--benchmark-url
     .../binaries/<release>/android_arm64/benchmark_model` pins another one and
@@ -425,6 +421,8 @@ the user to open it while the script waits. Report the script's block
 verbatim: `"path":"npu"` is the pass; for `"path":"cpu"` on a phone the app
 has a build for, the `npu_error` says why. Requirements and exit codes:
 [references/app-integration.md](references/app-integration.md#checking-on-a-pixel-skillmd-step-7).
+On a remote DDP Pixel, build the app before reserving, then pass `--serial
+localhost:<port>` ([remote-devices-ddp.md](references/remote-devices-ddp.md)).
 
 ## Rules
 
@@ -440,8 +438,8 @@ has a build for, the `npu_error` says why. Requirements and exit codes:
     interrupted run list the base first, then remove only its `run-*` entries:
     `adb shell ls -la <base>` and `adb shell rm -rf <base>/run-*`, where
     `<base>` is `/data/local/tmp/litert_benchmark` or the `--device-dir` that
-    was used). NEVER `rm -rf` the base directory itself - users keep their own
-    binaries and models there.
+    was used). NEVER remove the base directory itself (no `rm -rf`, no `rmdir`,
+    even when empty) - users keep their own binaries and models there.
 *   NEVER combine `--use_cpu=true` with `--require_full_delegation=true` -
     `benchmark_model` aborts on that combination.
 *   NEVER install packages into the system interpreter or without telling the
@@ -458,7 +456,8 @@ has a build for, the `npu_error` says why. Requirements and exit codes:
 *   NEVER leave adb, benchmark, or Colab VM sessions running in the background -
     every command here is bounded by a timeout and returns before the next step
     (`compile_model.py --colab` stops any Colab VM it creates unless
-    `--keep-colab-session` is passed).
+    `--keep-colab-session` is passed). Only a DDP device's ADB connection may
+    stay up, during step 3 or 7; cancel the session (time is billed) after.
 *   NEVER guess compile flags or overwrite an existing output without asking
     (`compile_model.py` exits 2; use `--output-name` or ask before
     `--overwrite`).
