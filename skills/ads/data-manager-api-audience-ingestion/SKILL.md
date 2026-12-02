@@ -8,7 +8,8 @@ description: >-
   conversions (use the data-manager-api-event-ingestion skill), or for debugging errors, checking
   request status, or investigating low match rates (use the data-manager-api-troubleshooting skill).
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
+  publisher: google
   category: GoogleAds
 ---
 

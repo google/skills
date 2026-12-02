@@ -6,7 +6,8 @@ description: >-
   when the task involves setting up banner ads in a mobile application. Don't
   use for other ad formats like interstitial or rewarded ads.
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
+  publisher: google
   category: GoogleAds
 ---
 # Google Mobile Ads SDK - Banner Ads

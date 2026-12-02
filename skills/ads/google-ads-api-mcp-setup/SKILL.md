@@ -4,7 +4,8 @@ description: Guides developers through downloading, configuring, and installing 
 compatibility: Python 3.10+, pipx
 metadata:
   author: google-ads-api-team
-  version: "1.1.1"
+  version: "1.1.2"
+  publisher: google
   category: GoogleAds
 ---
 # Google Ads API MCP Server Installation

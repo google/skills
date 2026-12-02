@@ -8,7 +8,8 @@ description: >-
 license: Apache-2.0
 metadata:
   author: Google LLC
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: GoogleAds
 ---
 # IMA SDK client-side

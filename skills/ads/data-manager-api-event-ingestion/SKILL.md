@@ -11,7 +11,8 @@ description: >-
   errors, checking request status, or investigating missing conversions (use
   the data-manager-api-troubleshooting skill).
 metadata:
-  version: "1.3.1"
+  version: "1.3.2"
+  publisher: google
   category: GoogleAds
 ---
 # Data Manager API Event Ingestion

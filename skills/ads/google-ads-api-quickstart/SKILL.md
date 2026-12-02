@@ -11,7 +11,8 @@ description: |
 compatibility: "Outbound HTTPS connectivity required to access the Google Ads API and documentation. Note: If network access is restricted, the agent will fall back to using the last-known stable versions cached within the skill resources."
 metadata:
   author: google-ads-api-team
-  version: "1.1.1"
+  version: "1.1.2"
+  publisher: google
   category: GoogleAds
 ---
 # Google Ads API Quickstart
@@ -43,7 +44,7 @@ To ensure the integration is secure, stable, and up-to-date, you **MUST** resolv
 1.  **Pre-Flight Version Resolution:** Use your web search or URL-reading tools to inspect the latest entry in the [Google Ads API Release Notes](https://developers.google.com/google-ads/api/docs/release-notes.md.txt) or the highest versioned directory in the [Googleapis Github Repository](https://github.com/googleapis/googleapis/tree/master/google/ads/googleads) to resolve `RESOLVED_API_VERSION` (e.g., `v24`). If using Java, you **MUST** also resolve the latest stable release version of the Google Ads Java Client Library (referred to as `RESOLVED_LIBRARY_VERSION`, e.g., `34.0.0`).
 
 2.  **Mandatory Response Anchor:** You **MUST** output the following confirmation block as the **very first line** of your response to the user. Do not output any greeting, pleasantries, or introductory text before this block.
-    
+
     ```text
     [SYSTEM: Using Google Ads API version: RESOLVED_API_VERSION (Resolved from release notes)]
     ```
@@ -149,7 +150,7 @@ project with Google Ads API access and four authentication parameters.
 
     #### 2. Execute the Login Flow:
     Run the following command in your terminal, passing the path to the `client_secrets.json` file downloaded in the previous step:
-    
+
     ```bash
     gcloud auth application-default login \
       --scopes=https://www.googleapis.com/auth/adwords,https://www.googleapis.com/auth/cloud-platform \

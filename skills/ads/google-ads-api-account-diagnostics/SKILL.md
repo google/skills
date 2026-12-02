@@ -4,9 +4,10 @@ description: >-
   Diagnoses Google Ads account performance issues such as conversion loss (value or volume), low lead flow/volume, and lost impression share (opportunities) due to ad rank, bids, or budgets. Use when troubleshooting sudden performance drops, analyzing campaign impression share metrics, investigating low lead flow, or searching for bidding and budget constraints. Don't use for setting up new campaigns, uploading conversion events directly, or general Google Mobile Ads SDK integration issues (use gma-android-integrate instead).
 compatibility: "Google Ads MCP Server (tools: search, list_accessible_customers, get_resource_metadata); see the google-ads-api-mcp-setup skill."
 metadata:
+  publisher: google
   category: GoogleAds
   author: google-ads-api-team
-  version: "1.0.3"
+  version: "1.0.4"
 ---
 
 # Google Ads API Account Performance Diagnostics Skill
