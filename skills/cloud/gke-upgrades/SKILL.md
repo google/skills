@@ -1,7 +1,7 @@
 ---
 name: gke-upgrades
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
   category: Containers
 description: >-
   Plans, executes, and validates Google Kubernetes Engine (GKE) cluster upgrades
@@ -180,18 +180,46 @@ Produce checklists as copyable markdown with checkboxes. See [`references/checkl
 
 ## Maintenance runbooks
 
-Produce step-by-step runbooks with actual `gcloud` and `kubectl` commands. See `references/runbook-template.md` for the standard command sequences.
+Produce step-by-step runbooks with actual `gcloud` and `kubectl` commands. See
+[`references/runbook-template.md`](references/runbook-template.md) for the
+standard command sequences.
 
-**Any runbook that relaxes a safety control must restore it in the same runbook.** This applies above all to PDBs during a node-pool migration or rollback: back the PDBs up before draining, and make re-applying them a numbered step with its own verification, not a closing remark. A runbook that patches `maxUnavailable: 100%` to unblock a drain and never reverts it leaves the cluster without disruption protection, and the gap is invisible until the next voluntary eviction. The same rule covers maintenance exclusions, cordons, and autoscaler `minNodes` overrides added to get through the procedure.
+**Any runbook that relaxes a safety control must restore it in the same
+runbook.** This applies above all to PDBs during a node-pool migration or
+rollback: back the PDBs up before draining, and make restoring them by patch a
+numbered step with its own verification, not a closing remark. A runbook that
+patches `maxUnavailable: 100%` to unblock a drain and never reverts it leaves
+the cluster without disruption protection, and the gap is invisible until the
+next voluntary eviction. The same rule covers maintenance exclusions, cordons,
+and autoscaler `minNodes` overrides added to get through the procedure.
 
 ## Maintenance Window Pauses
 
-When diagnosing a \"stuck\" upgrade, consider if it was paused by a maintenance window:
+When diagnosing a "stuck" upgrade, consider if it was paused by a maintenance
+window:
 
-- **Silent Pause Behavior:** If a maintenance window closes before an upgrade (auto or manual) completes, GKE intentionally pauses the rollout to prevent disruption outside allowed times.
+- **Silent Pause Behavior:** If a maintenance window closes before an automatic
+  surge upgrade completes (manual `gcloud container clusters upgrade` operations
+  bypass maintenance windows), GKE intentionally pauses the rollout to prevent
+  disruption outside allowed times. A blue-green node-pool upgrade does not
+  pause: it continues past the window to completion (see
+  [`references/troubleshooting.md`](references/troubleshooting.md)), so for a
+  blue-green pool the window is not the cause and the rest of this section does
+  not apply.
 - **Mixed-Version State:** The cluster is left in a stable mixed-version state (some nodes upgraded, some not). You MUST explicitly state that this is a supported and safe intended outcome.
 - **Resumption:** The upgrade will automatically resume when the next maintenance window opens.
-- **Mitigation for immediate completion:** If the user wants to complete the upgrade immediately, you MUST suggest **temporarily widening the maintenance window** to include the current time (e.g., using `gcloud container clusters update ... --maintenance-window-start ... --maintenance-window-duration ...`). Do not suggest re-triggering the manual upgrade or bypassing the window.
+- **Mitigation for immediate completion:** If the user wants to complete the
+  upgrade immediately, you MUST suggest **temporarily widening the maintenance
+  window** to include the current time (at least 4 hours total with well over
+  1 hour remaining, because GKE will not start an auto-upgrade with under
+  1 hour left in the window and resumption takes ~5-30 minutes): first save the
+  current `maintenancePolicy` (`gcloud container clusters describe ...
+  --format="yaml(maintenancePolicy)"`), run `gcloud container clusters update`
+  with `--maintenance-window-start`, `--maintenance-window-end`, and
+  `--maintenance-window-recurrence`, and restore the saved `maintenancePolicy`
+  once the upgrade finishes. Do not suggest triggering a manual upgrade or
+  bypassing the window unless the user explicitly asks, so agents keep upgrades
+  inside the user's configured maintenance policy.
 
 ## Troubleshooting
 

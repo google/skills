@@ -1,22 +1,24 @@
+<!-- disableFinding(LINK_ID) --><!-- disableFinding(LIST_NO_LINE) -->
+
 # Troubleshooting GKE Upgrade Issues
 
 ## Diagnostic flowchart
 
 ## Table of Contents
-- [Diagnostic flowchart](#diagnostic-flowchart) (Line 3-21)
-- [1. PDB blocking drain (most common)](#1-pdb-blocking-drain-most-common) (Line 23-44)
-- [2. Resource constraints (no room for pods)](#2-resource-constraints-no-room-for-pods) (Line 46-65)
-- [3. Bare pods blocking drain](#3-bare-pods-blocking-drain) (Line 67-75)
-- [4. Admission webhooks rejecting pod creation](#4-admission-webhooks-rejecting-pod-creation) (Line 77-97)
-- [5. PVC attachment issues](#5-pvc-attachment-issues) (Line 99-107)
-- [6. Long termination grace periods](#6-long-termination-grace-periods) (Line 119-126)
-- [7. Upgrade operation stuck at GKE level](#7-upgrade-operation-stuck-at-gke-level) (Line 119-126)
-- [8. Stockout during critical upgrades (e.g. cert expiration)](#8-stockout-during-critical-upgrades-eg-cert-expiration) (Line 128-154)
-- [9. GPU node upgrade regressions (CrashLoopBackOff, driver issues)](#9-gpu-node-upgrade-regressions-crashloopbackoff-driver-issues) (Line 156-195)
-- [10. Upgrade paused or partially completed (check auto-upgrade status)](#10-upgrade-paused-or-partially-completed-check-auto-upgrade-status) (Line 197-228)
-- [11. Upgrade too slow or too disruptive (tune blue-green soak)](#11-upgrade-too-slow-or-too-disruptive-tune-blue-green-soak) (Line 230-248)
-- [12. New nodes fail to become Ready / control plane unhealthy](#12-new-nodes-fail-to-become-ready--control-plane-unhealthy) (Line 250-266)
-- [Validation after applying a fix](#validation-after-applying-a-fix) (Line 268-279)
+- [Diagnostic flowchart](#diagnostic-flowchart) (Line 5-23)
+- [1. PDB blocking drain (most common)](#1-pdb-blocking-drain-most-common) (Line 25-58)
+- [2. Resource constraints (no room for pods)](#2-resource-constraints-no-room-for-pods) (Line 60-80)
+- [3. Bare pods blocking drain](#3-bare-pods-blocking-drain) (Line 82-90)
+- [4. Admission webhooks rejecting pod creation](#4-admission-webhooks-rejecting-pod-creation) (Line 92-112)
+- [5. PVC attachment issues](#5-pvc-attachment-issues) (Line 114-122)
+- [6. Long termination grace periods](#6-long-termination-grace-periods) (Line 124-132)
+- [7. Upgrade operation stuck at GKE level](#7-upgrade-operation-stuck-at-gke-level) (Line 134-142)
+- [8. Stockout during critical upgrades (e.g. cert expiration)](#8-stockout-during-critical-upgrades-eg-cert-expiration) (Line 144-171)
+- [9. GPU node upgrade regressions (CrashLoopBackOff, driver issues)](#9-gpu-node-upgrade-regressions-crashloopbackoff-driver-issues) (Line 173-217)
+- [10. Upgrade paused or partially completed (check auto-upgrade status)](#10-upgrade-paused-or-partially-completed-check-auto-upgrade-status) (Line 219-251)
+- [11. Upgrade too slow or too disruptive (tune blue-green soak)](#11-upgrade-too-slow-or-too-disruptive-tune-blue-green-soak) (Line 253-271)
+- [12. New nodes fail to become Ready / control plane unhealthy](#12-new-nodes-fail-to-become-ready--control-plane-unhealthy) (Line 273-289)
+- [Validation after applying a fix](#validation-after-applying-a-fix) (Line 291-304)
 
 When an upgrade is stuck or failing, work through these checks in order. Each section has the diagnosis command, what to look for, and the fix.
 
@@ -29,19 +31,31 @@ kubectl get pdb -A -o wide
 kubectl describe pdb PDB_NAME -n NAMESPACE
 ```
 
-**Fix — temporarily relax the PDB:**
+**Fix — temporarily relax the PDB, and restore it in the same procedure:**
 ```bash
-# Option A: Allow all disruptions temporarily
+# 1. Record the original values before touching anything (do not re-run step 1
+#    after step 2, or it overwrites the backup with the relaxed spec)
+kubectl get pdb PDB_NAME -n NAMESPACE -o yaml > pdb-backup-NAMESPACE-PDB_NAME.yaml
+
+# 2. Allow all disruptions temporarily
 kubectl patch pdb PDB_NAME -n NAMESPACE \
-  -p '{"spec":{"minAvailable":null,"maxUnavailable":"100%"}}'
+  --type merge -p '{"spec":{"minAvailable":null,"maxUnavailable":"100%"}}'
 
-# Option B: Back up and edit
-kubectl get pdb PDB_NAME -n NAMESPACE -o yaml > pdb-backup.yaml
-# Edit minAvailable/maxUnavailable, then:
-kubectl apply -f pdb-backup.yaml
+# 3. Once the upgrade completes, RESTORE (mandatory): patch back the value
+#    pdb-backup-NAMESPACE-PDB_NAME.yaml records and clear the other field. Do
+#    not `kubectl apply` the backup file: its stale resourceVersion is rejected
+#    with a conflict.
+#    If it set minAvailable:
+kubectl patch pdb PDB_NAME -n NAMESPACE \
+  --type merge -p '{"spec":{"maxUnavailable":null,"minAvailable":ORIGINAL_MIN_AVAILABLE}}'
+#    If it set maxUnavailable:
+kubectl patch pdb PDB_NAME -n NAMESPACE \
+  --type merge -p '{"spec":{"maxUnavailable":ORIGINAL_MAX_UNAVAILABLE}}'
+#    (an integer as-is, a percentage quoted, e.g. "50%")
+
+# 4. Verify the restore: the spec matches pdb-backup-NAMESPACE-PDB_NAME.yaml again
+kubectl get pdb PDB_NAME -n NAMESPACE -o yaml | grep -E 'minAvailable|maxUnavailable'
 ```
-
-Restore original PDB after upgrade completes.
 
 ## 2. Resource constraints (no room for pods)
 
@@ -53,7 +67,8 @@ kubectl top nodes
 kubectl describe nodes | grep -A 5 "Allocated resources"
 ```
 
-**Fix — increase surge capacity:**
+**Fix — increase surge capacity (Standard clusters only; Autopilot manages node
+upgrades automatically):**
 ```bash
 gcloud container node-pools update NODE_POOL_NAME \
   --cluster CLUSTER_NAME \
@@ -120,7 +135,8 @@ kubectl get pods -A -o json | \
 
 **Diagnose:**
 ```bash
-gcloud container operations list --cluster CLUSTER_NAME --zone ZONE --filter="operationType=UPGRADE_NODES"
+gcloud container operations list --location LOCATION \
+  --filter="operationType=UPGRADE_NODES AND targetLink ~ /clusters/CLUSTER_NAME"
 ```
 
 **Fix:** If the operation shows no progress for >2 hours after resolving pod-level issues, contact GKE support with cluster name, zone, and operation ID.
@@ -131,7 +147,8 @@ gcloud container operations list --cluster CLUSTER_NAME --zone ZONE --filter="op
 Upgrade is failing with `ZONE_RESOURCE_POOL_EXHAUSTED` or `QUOTA_EXCEEDED` errors, and the cluster has a critical pending deadline (e.g., control plane certificate expiring soon).
 
 **Fix:**
-1. **Change Upgrade Strategy**: Modify the node pool to use a rolling in-place upgrade (no surge) to bypass quota limits:
+1. **Change Upgrade Strategy (Standard clusters only)**: Modify the node pool
+   to use a rolling in-place upgrade (no surge) to bypass quota limits:
    ```bash
    gcloud container node-pools update NODE_POOL_NAME \
      --cluster CLUSTER_NAME \
@@ -178,19 +195,24 @@ GPU nodes upgrade successfully, but ML pods are stuck in `CrashLoopBackOff` with
    ```
 
 **Fix:**
-1. **Pin Driver Version**: If the default driver version changed, update your node pool configuration to pin to the previous working driver version (e.g., `R535`):
+1. **Switch or Manually Pin Driver Version (Standard clusters only)**: GKE's
+   `--accelerator gpu-driver-version` flag accepts `default`, `latest`, or
+   `disabled` (not raw branch numbers). Switch from `latest` back to `default`,
+   or set `gpu-driver-version=disabled` and apply GKE's NVIDIA driver installer
+   DaemonSet to pin a specific branch (e.g., `R535`):
    ```bash
    gcloud container node-pools update NODE_POOL_NAME \
      --cluster CLUSTER_NAME \
-     --zone ZONE \
-     --accelerator type=GPU_TYPE,count=COUNT,gpu-driver-version=DRIVER_VERSION
+     --location LOCATION \
+     --accelerator type=GPU_TYPE,count=COUNT,gpu-driver-version=default
    ```
 2. **Update Workload Dependencies**: Rebuild container images with a CUDA version compatible with the new driver.
-3. **Rollback Node Pool**: If production is blocked, roll back the node pool to the previous GKE version:
+3. **Rollback Node Pool (Standard clusters only)**: If production is blocked,
+   roll back the node pool to the previous GKE version:
    ```bash
-   gcloud container node-pools upgrade NODE_POOL_NAME \
-     --cluster CLUSTER_NAME \
-     --zone ZONE \
+   gcloud container clusters upgrade CLUSTER_NAME \
+     --node-pool NODE_POOL_NAME \
+     --location LOCATION \
      --cluster-version PREVIOUS_VERSION
    ```
 
@@ -218,7 +240,8 @@ gcloud container node-pools get-upgrade-info POOL_NAME --cluster CLUSTER_NAME --
 - `CLUSTER_DISRUPTION_BUDGET` / `CLUSTER_DISRUPTION_BUDGET_MINOR_UPGRADE` — a post-operation cooldown protecting cluster stability.
 - `SYSTEM_CONFIG` — temporarily paused by GKE for technical or business reasons. **Do not force a manual upgrade unless it is required.**
 
-**Fix — resume a canceled/partially-completed node pool upgrade** by re-issuing the same upgrade:
+**Fix — resume a canceled/partially-completed node pool upgrade (Standard
+clusters only)** by re-issuing the same upgrade:
 ```bash
 gcloud container clusters upgrade CLUSTER_NAME \
   --node-pool=NODE_POOL_NAME \
@@ -236,7 +259,7 @@ Blue-green upgrades add batch/soak controls that surge upgrades don't have. Use 
 - `BATCH_SOAK_DURATION` — wait after each batch drain (default `0s`).
 - `NODE_POOL_SOAK_DURATION` — wait after all batches drain, before the blue pool is deleted (default `3600s`).
 
-**Update an existing node pool:**
+**Update an existing node pool (Standard clusters only):**
 ```bash
 gcloud container node-pools update NODE_POOL_NAME \
   --cluster CLUSTER_NAME --location LOCATION \
@@ -275,5 +298,7 @@ watch 'kubectl get nodes -o wide | grep -E "NAME|CURRENT_VERSION|TARGET_VERSION"
 kubectl get pods -A | grep -E "Terminating|Pending"
 
 # Confirm upgrade resuming
-gcloud container operations list --cluster CLUSTER_NAME --zone ZONE --limit=1
+gcloud container operations list --location LOCATION \
+  --filter="targetLink ~ /clusters/CLUSTER_NAME" \
+  --sort-by=~startTime --limit=1
 ```
