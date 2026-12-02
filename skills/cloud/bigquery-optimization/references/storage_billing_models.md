@@ -5,14 +5,20 @@ cost-efficiency under `LOGICAL` or `PHYSICAL` storage billing.
 
 ## Table of Contents
 
--   [1. Evaluation Workflow](#1-evaluation-workflow) (Lines 17-81)
-    -   [Step 1: Gather Target Metrics](#step-1-gather-target-metrics) (Lines 22-34)
-    -   [Step 2: Calculate Cost Comparison](#step-2-calculate-cost-comparison) (Lines 36-61)
-    -   [Step 3: Evaluate Decision Rules & Trade-offs](#step-3-evaluate-decision-rules-trade-offs) (Lines 63-81)
--   [2. Actionable Recommendations](#2-actionable-recommendations) (Lines 83-107)
-    -   [If Currently on Logical Billing:](#if-currently-on-logical-billing) (Lines 88-97)
-    -   [If Currently on Physical Billing:](#if-currently-on-physical-billing) (Lines 99-107)
--   [3. Critical Footguns](#3-critical-footguns) (Lines 109-129)
+-   [1. Evaluation Workflow](#1-evaluation-workflow) (Lines 23-87)
+    -   [Step 1: Gather Target Metrics](#step-1-gather-target-metrics) (Lines
+        28-40)
+    -   [Step 2: Calculate Cost Comparison](#step-2-calculate-cost-comparison)
+        (Lines 42-67)
+    -   [Step 3: Evaluate Decision Rules & Trade-offs](#step-3-evaluate-decision-rules-trade-offs)
+        (Lines 69-87)
+-   [2. Actionable Recommendations](#2-actionable-recommendations) (Lines
+    89-113)
+    -   [If Currently on Logical Billing:](#if-currently-on-logical-billing)
+        (Lines 94-103)
+    -   [If Currently on Physical Billing:](#if-currently-on-physical-billing)
+        (Lines 105-113)
+-   [3. Critical Footguns](#3-critical-footguns) (Lines 115-135)
 
 ## 1. Evaluation Workflow
 

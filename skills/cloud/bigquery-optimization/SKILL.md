@@ -1,8 +1,9 @@
 ---
 name: bigquery-optimization
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
   category: BigDataAndAnalytics
+  publisher: google
 description: >-
   Provides workflows to optimize BigQuery environments (capacity planning,
   editions), storage assets (partitioning, clustering, storage lifecycles,
@@ -10,8 +11,8 @@ description: >-
   migrations, rightsizing reservations, evaluating logical vs. physical storage,
   designing table partitioning/clustering, generating table DDL, migrating
   unpartitioned tables, managing partition expiration, optimizing individual SQL
-  queries, or evaluating acceleration structures (search indexes, materialized
-  views, BI Engine).
+  queries, including MERGE statements, or evaluating acceleration structures
+  (search indexes, materialized views, BI Engine).
 
   Do not use for raw usage reporting (use bigquery-observability), query
   execution plan analysis, error troubleshooting, or diagnosing why a specific
@@ -61,12 +62,32 @@ modifications:
     *   Verify an active Google Cloud Billing account is attached to
         `{project_id}`.
     *   Ensure appropriate IAM roles:
-        *   `roles/bigquery.admin` or `roles/bigquery.resourceAdmin`:
-            Reservation and capacity commitment management.
-        *   `roles/bigquery.dataEditor` or `roles/bigquery.admin`: Modifying
-            table schemas, partitioning, clustering, and storage billing
-            models.
-        *   `roles/bigquery.jobUser`: Running evaluation queries.
+        *   `roles/bigquery.jobUser`: Running evaluation queries and
+            SQL DDL/DML (pair with read/write roles below to query
+            `INFORMATION_SCHEMA`, `--dry_run` rewrites, or run DDL/DML).
+        *   `roles/bigquery.metadataViewer`: Inspecting table, storage,
+            index, and materialized view metadata (`TABLE_STORAGE`,
+            `COLUMNS`, `TABLE_OPTIONS`, `SEARCH_INDEXES`,
+            `MATERIALIZED_VIEWS`).
+        *   `roles/bigquery.dataViewer`: Dry-running (`--dry_run`) or
+            evaluating read-only `SELECT` queries against referenced user
+            tables and views (dry-running DML such as `MERGE` also requires
+            `roles/bigquery.dataEditor` on the target table).
+        *   `roles/bigquery.resourceViewer` or `roles/bigquery.admin`:
+            Inspecting project-, folder-, or organization-level jobs
+            (`JOBS_BY_PROJECT` for BI Engine and workload analysis) at
+            the matching resource scope, and reservation telemetry on
+            the reservations administration project.
+        *   `roles/bigquery.dataEditor` or `roles/bigquery.admin`:
+            Creating or modifying tables, partitioning, clustering,
+            search indexes, and materialized views; dry-running or
+            executing DML (`MERGE`, `UPDATE`) against target tables.
+        *   `roles/bigquery.dataOwner` or `roles/bigquery.admin`:
+            Updating dataset-level properties (`storage_billing_model`,
+            dataset Time Travel, and default expiration).
+        *   `roles/bigquery.resourceAdmin` or `roles/bigquery.admin`:
+            Managing reservations, capacity commitments, and BI Engine
+            reservations.
 
 6.  **Companion Skills Installation**:
     This skill is part of a 3-pillar operations suite (`bigquery-observability`,
@@ -87,8 +108,8 @@ Determine the optimization focus of the user's request and follow the relevant
 workflow:
 
 -   **Telemetry & Observability Baseline:** For direct raw usage telemetry,
-    `INFORMATION_SCHEMA` queries, and baseline metric calculations, consult
-    [bigquery-observability](../bigquery-observability)
+    `INFORMATION_SCHEMA` queries, and baseline metric calculations, consult the
+    [BigQuery observability skill](../bigquery-observability)
     (`bigquery_observability`). If the `bigquery-observability` companion skill
     is not available in the active environment, all optimization guidelines, DDL
     templates, and decision models across this skill and its reference guides
@@ -134,12 +155,11 @@ workflow:
         acceleration, diagnose `PARTIAL` or `DISABLED` BI Engine fallback
         reasons (`bi_engine_statistics`), and combine BI Engine with
         materialized views that pre-join or pre-aggregate the data.
--   **SQL Optimization:** Optimize individual SQL queries to reduce slot-time
-    and the amount of data read.
-    *   *Instructions:* Follow the instructions in
-        `references/sql_optimization.md` to provide recommendations to the user
-        on how to rewrite their SQL query to reduce slot-time and the amount of
-        data read.
+-   **SQL Optimization:** Optimize individual SQL queries, including `MERGE`
+    statements in incremental loads, to reduce slot-time and the amount of data
+    read.
+    *   *Instructions:* Follow `references/sql_optimization.md` to recommend how
+        to rewrite the user's SQL query or `MERGE` statement.
 
 ## Execution Guardrails
 

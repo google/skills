@@ -5,14 +5,21 @@ migrations, as well as rightsizing active Edition reservations and commitments.
 
 ## Table of Contents
 
--   [Framing & Guardrails](#framing-guardrails) (Lines 17-35)
--   [1. Unified Slot Estimator Engine](#1-unified-slot-estimator-engine) (Lines 37-55)
--   [2. On-Demand to Editions Migration](#2-on-demand-to-editions-migration) (Lines 57-94)
-    -   [Slot Estimator Migration Deep Links](#slot-estimator-migration-deep-links) (Lines 63-77)
-    -   [Navigation & Workload Profiling](#navigation-workload-profiling) (Lines 79-94)
--   [3. Existing Edition Capacity Rightsizing](#3-existing-edition-capacity-rightsizing) (Lines 96-138)
-    -   [Slot Estimator Rightsizing Deep Links](#slot-estimator-rightsizing-deep-links) (Lines 102-114)
-    -   [Edition-Level Rightsizing Decision Playbook](#edition-level-rightsizing-decision-playbook) (Lines 116-138)
+-   [Framing & Guardrails](#framing-guardrails) (Lines 24-42)
+-   [1. Unified Slot Estimator Engine](#1-unified-slot-estimator-engine) (Lines
+    44-62)
+-   [2. On-Demand to Editions Migration](#2-on-demand-to-editions-migration)
+    (Lines 64-101)
+    -   [Slot Estimator Migration Deep Links](#slot-estimator-migration-deep-links)
+        (Lines 70-84)
+    -   [Navigation & Workload Profiling](#navigation-workload-profiling) (Lines
+        86-101)
+-   [3. Existing Edition Capacity Rightsizing](#3-existing-edition-capacity-rightsizing)
+    (Lines 103-145)
+    -   [Slot Estimator Rightsizing Deep Links](#slot-estimator-rightsizing-deep-links)
+        (Lines 109-121)
+    -   [Edition-Level Rightsizing Decision Playbook](#edition-level-rightsizing-decision-playbook)
+        (Lines 123-145)
 
 ## Framing & Guardrails
 
