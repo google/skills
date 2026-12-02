@@ -7,7 +7,7 @@ Standard command sequences for GKE upgrades. Replace placeholders: `CLUSTER_NAME
 - [Control plane upgrade](#control-plane-upgrade) (Line 32-47)
 - [Node pool upgrade (Standard only)](#node-pool-upgrade-standard-only) (Line 48-72)
 - [Maintenance window configuration](#maintenance-window-configuration) (Line 73-110)
-- [Rollback/Downgrade guidance](#rollbackdowngrade-guidance) (Line 111-151)
+- [Rollback/Downgrade guidance](#rollbackdowngrade-guidance) (Line 111-185)
 
 ## Pre-flight
 
@@ -93,15 +93,15 @@ gcloud container clusters update CLUSTER_NAME \
   --add-maintenance-exclusion-name="EXCLUSION_NAME" \
   --add-maintenance-exclusion-start=START_TIME \
   --add-maintenance-exclusion-until-end-of-support \
-  --add-maintenance-exclusion-scope=no_upgrades
+  --add-maintenance-exclusion-scope=no_minor_or_node_upgrades
 
-# Add node pool level exclusion (during creation)
+# Add node pool level exclusion (during creation, Standard clusters only)
 gcloud container node-pools create NODE_POOL_NAME \
   --cluster CLUSTER_NAME \
   --zone ZONE \
   --add-maintenance-exclusion-until-end-of-support
 
-# Add node pool level exclusion (existing pool)
+# Add node pool level exclusion (existing pool, Standard clusters only)
 gcloud container node-pools update NODE_POOL_NAME \
   --cluster CLUSTER_NAME \
   --zone ZONE \
@@ -122,7 +122,7 @@ gcloud container clusters upgrade CLUSTER_NAME \
   --cluster-version TARGET_PREVIOUS_VERSION
 ```
 
-### Downgrade Node Pool (Direct)
+### Downgrade Node Pool (Direct, Standard only)
 ```bash
 gcloud container clusters upgrade CLUSTER_NAME \
   --zone ZONE \
@@ -130,13 +130,13 @@ gcloud container clusters upgrade CLUSTER_NAME \
   --cluster-version TARGET_PREVIOUS_VERSION
 ```
 
-### Downgrade Node Pool (Safe migration - recommended)
+### Downgrade Node Pool (Safe migration - recommended, Standard only)
 ```bash
 # Create replacement node pool at previous version
 gcloud container node-pools create NODE_POOL_NAME-rollback \
   --cluster CLUSTER_NAME \
   --zone ZONE \
-  --cluster-version PREVIOUS_VERSION \
+  --node-version PREVIOUS_VERSION \
   --num-nodes NUM_NODES \
   --machine-type MACHINE_TYPE
 
@@ -161,14 +161,21 @@ step of the same runbook — never as a follow-up someone may forget:
 # 1. Relax the blocking PDB (only after confirming the replacement pool is
 #    Ready and can accept the workload)
 kubectl patch pdb PDB_NAME -n NAMESPACE \
-  --type merge -p '{"spec":{"maxUnavailable":"100%"}}'
+  --type merge -p '{"spec":{"minAvailable":null,"maxUnavailable":"100%"}}'
 
 # 2. Drain, then verify workloads are Running on the replacement pool
 kubectl get pods -o wide --field-selector spec.nodeName!='' -A | grep NODE_POOL_NAME-rollback
 
-# 3. RESTORE the original PDB — mandatory, not optional. Re-apply from the
-#    backup rather than retyping the values.
-kubectl apply -f /tmp/pdb-backup-TIMESTAMP.yaml
+# 3. RESTORE the original PDB - mandatory, not optional. Patch back the value
+#    the backup records for PDB_NAME and clear the field step 1 set. Do not
+#    `kubectl apply` the backup: its stale resourceVersion is rejected with a
+#    conflict. If the PDB originally set minAvailable:
+kubectl patch pdb PDB_NAME -n NAMESPACE \
+  --type merge -p '{"spec":{"maxUnavailable":null,"minAvailable":ORIGINAL_MIN_AVAILABLE}}'
+#    If it originally set maxUnavailable:
+kubectl patch pdb PDB_NAME -n NAMESPACE \
+  --type merge -p '{"spec":{"maxUnavailable":ORIGINAL_MAX_UNAVAILABLE}}'
+#    (an integer as-is, a percentage quoted, e.g. "50%")
 
 # 4. Confirm the restore took effect
 kubectl get pdb -A   # ALLOWED DISRUPTIONS should match the pre-drain values
