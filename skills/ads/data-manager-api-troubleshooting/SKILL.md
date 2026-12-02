@@ -15,7 +15,8 @@ description: >-
   or data-manager-api-audience-ingestion skills) or first-time credential
   setup (use the data-manager-api-setup skill).
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
+  publisher: google
   category: GoogleAds
 ---
 

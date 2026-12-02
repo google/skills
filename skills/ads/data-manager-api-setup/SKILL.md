@@ -10,7 +10,8 @@ description: >-
   UNAUTHENTICATED, PERMISSION_DENIED, or other errors from requests after setup
   (use the data-manager-api-troubleshooting skill).
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
+  publisher: google
   category: GoogleAds
 ---
 # Data Manager API Setup

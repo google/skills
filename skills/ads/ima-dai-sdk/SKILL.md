@@ -12,7 +12,8 @@ description: >-
 license: Apache-2.0
 metadata:
   author: Google LLC
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: GoogleAds
 ---
 
