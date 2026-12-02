@@ -1,0 +1,84 @@
+# EXAMPLE TEMPLATE - DO NOT DEPLOY
+apiVersion: cloud.google.com/v1
+kind: ComputeClass
+metadata:
+  name: axion-arm64-general-purpose
+spec:
+  # Google Axion Arm64 primary tiers (n4a -> c4a) with an x86 (n4) Gen 4
+  # fallback floor for stateless workloads built as multi-architecture
+  # (linux/arm64 + linux/amd64) container images. All tiers use Gen 4 Hyperdisk
+  # (no Persistent Disk); n4a does not support Local SSD.
+  #
+  # IMPORTANT — GKE Arm64 taint handling for multi-arch Pods:
+  # GKE taints Arm64 nodes (including ComputeClass auto-created pools) with
+  # kubernetes.io/arch=arm64:NoSchedule and auto-adds the toleration ONLY if the
+  # Pod selects arm64. A multi-arch Pod without an arm64 selector will skip
+  # n4a/c4a and scale up n4 unless you EITHER:
+  #   1. Add this toleration to the Pod spec (works on all GKE versions without
+  #      pinning the Pod to arm64):
+  #        tolerations:
+  #        - key: kubernetes.io/arch
+  #          operator: Equal
+  #          value: arm64
+  #          effect: NoSchedule
+  #   2. Or, on GKE 1.36.2-gke.1498000+, uncomment nodePoolConfig.taintConfig
+  #      below to omit the architecture taint on auto-created pools.
+  #
+  # Replace <YOUR-ZONE-1>/<YOUR-ZONE-2> and align families with your CUDs.
+  # Version floors:
+  # - Auto-creating n4a pools (Autopilot and Standard nodePoolAutoCreation)
+  #   requires GKE 1.34.1-gke.3403001+.
+  # - On machineFamily priorities, storage.bootDiskSize requires GKE
+  #   1.34.1-gke.1431000+ on both Standard and Autopilot.
+  # - On machineFamily priorities, storage.bootDiskType: hyperdisk-balanced
+  #   requires GKE 1.34.1-gke.1431000+ on Standard. On Autopilot, omit
+  #   storage.bootDiskType (keep storage.bootDiskSize if needed) so webhook
+  #   admission succeeds across GKE versions and GKE auto-selects Hyperdisk
+  #   for Gen 4 families.
+  nodePoolAutoCreation:
+    enabled: true
+  # Optional (GKE 1.36.2-gke.1498000+): disable the automatic Arm64 taint so
+  # multi-arch Pods targeting only cloud.google.com/compute-class schedule on
+  # n4a/c4a without a Pod-level kubernetes.io/arch=arm64 toleration.
+  # nodePoolConfig:
+  #   taintConfig:
+  #     architectureTaintBehavior: NONE
+  activeMigration:
+    optimizeRulePriority: true
+  priorityDefaults:
+    location:
+      zones: ['<YOUR-ZONE-1>', '<YOUR-ZONE-2>']
+      locationPolicy: BALANCED
+  priorities:
+  # Priority 1: Google Axion N4A (general-purpose Arm64 price-performance)
+  - machineFamily: n4a  # IMPORTANT: Align machineFamily with your existing CUDs/Reservations
+    minCores: 4
+    spot: false
+    # Omit bootDiskType on Autopilot (GKE auto-selects Hyperdisk);
+    # bootDiskSize is supported on both Standard and Autopilot.
+    storage:
+      bootDiskType: hyperdisk-balanced
+      bootDiskSize: 100
+  # Priority 2: Google Axion C4A (high-performance Arm64 fallback)
+  - machineFamily: c4a  # IMPORTANT: Align machineFamily with your existing CUDs/Reservations
+    minCores: 4
+    spot: false
+    # Omit bootDiskType on Autopilot (GKE auto-selects Hyperdisk);
+    # bootDiskSize is supported on both Standard and Autopilot.
+    storage:
+      bootDiskType: hyperdisk-balanced
+      bootDiskSize: 100
+  # Priority 3: Gen 4 x86 fallback (requires multi-arch linux/arm64 + linux/amd64 images;
+  # remove this tier for strict Arm64-only fleets)
+  - machineFamily: n4  # IMPORTANT: Align machineFamily with your existing CUDs/Reservations
+    minCores: 4
+    spot: false
+    # Omit bootDiskType on Autopilot (GKE auto-selects Hyperdisk);
+    # bootDiskSize is supported on both Standard and Autopilot.
+    storage:
+      bootDiskType: hyperdisk-balanced
+      bootDiskSize: 100
+  # Default in GKE 1.33+: keeps Pods Pending instead of falling back via
+  # ScaleUpAnyway to the default cluster node config (which may not be Gen 4 or
+  # Hyperdisk).
+  whenUnsatisfiable: DoNotScaleUp

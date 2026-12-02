@@ -3,7 +3,7 @@ name: gke-compute-classes
 description: >-
   Configures, optimizes, and troubleshoots GKE ComputeClasses. Use when configuring Spot VMs with on-demand fallback, targeting specific accelerators (GPUs/TPUs) or machine families, restricting ComputeClass access, or debugging pending pods related to node pool auto-creation. Do not use for cluster-level Node Auto Provisioning configuration or general GKE cluster creation.
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   category: Containers
 ---
 
@@ -26,7 +26,7 @@ and append `agent-skills/1.0 (skill:gke-compute-classes)` to `User-Agent` header
 
 -   **Cost optimization:** Spot VMs with on-demand fallback.
 -   **GPU/TPU workloads:** Target specific accelerators (e.g., L4, H100, v5p).
--   **Performance tuning:** Select specific machine families (c3, c4, n4).
+-   **Performance & Arm64 tuning:** Select specific machine families (`c3`, `c4`, `n4`, or Google Axion Arm64 `n4a`, `c4a`).
 -   **Zone targeting:** Colocate workloads with zonal resources.
 
 --------------------------------------------------------------------------------
@@ -327,6 +327,42 @@ not block the user's initial request.** If asked for YAML/recommendations:
     hostNetwork / hostPath workloads are rejected** by Autopilot's user-space
     admission — keep those on a node-based class. Ref:
     `compute-class-autopilot-mode.md`.
+-   **Google Axion Arm64 (`n4a` / `c4a`) & mixed-architecture fallback:**
+    Google Axion Arm64 families (`n4a` for general-purpose price-performance,
+    GKE `1.34.1-gke.3403001+` for both Autopilot and Standard
+    `nodePoolAutoCreation`, Hyperdisk only, no `pd-*`, no Local SSD, 2 MB
+    hugepages only; `c4a` up to 72 vCPUs, Hyperdisk only, optional Local SSD on
+    `1.30.12+`/`1.31.8+`/`1.32.1+`) can be placed ahead of x86 (`n4`, `c4`) fallback rungs in `priorities[]` **only when workloads ship
+    multi-architecture (`linux/arm64` + `linux/amd64`) container images**.
+    **Arm64 taint handling (CRITICAL for mixed-arch classes):** GKE taints Arm64
+    nodes—including nodes created for custom ComputeClasses—with
+    `kubernetes.io/arch=arm64:NoSchedule`, and auto-adds the matching toleration
+    only if the Pod selects `arm64`. A multi-arch Pod selecting only
+    `cloud.google.com/compute-class` without an `arm64` selector will not
+    tolerate the taint and will skip `n4a`/`c4a` to scale up x86 (`n4`). Fix by
+    adding a Pod toleration for `kubernetes.io/arch=arm64:NoSchedule` (keeps x86
+    fallback working across all GKE versions), or—on GKE `1.36.2-gke.1498000+`—
+    setting `nodePoolConfig.taintConfig.architectureTaintBehavior: NONE` on the
+    ComputeClass. **Storage & `whenUnsatisfiable`:** Place `storage` settings
+    under each `priorities[]` entry (NOT under `priorityDefaults`, which only
+    accepts `enableNestedVirtualization`, `nodeSystemConfig`, or `location`).
+    On `machineFamily` priorities, `storage.bootDiskSize` requires GKE
+    `1.34.1-gke.1431000+` on both Standard and Autopilot, and
+    `storage.bootDiskType: hyperdisk-balanced` requires GKE
+    `1.34.1-gke.1431000+` on Standard clusters. On Autopilot, omit
+    `storage.bootDiskType` so admission succeeds across GKE versions and GKE
+    auto-selects Hyperdisk for Gen 4 families. Back stateful data PVs with
+    `dynamic-rwo`, and use
+    `whenUnsatisfiable: DoNotScaleUp` (default in GKE 1.33+) so unmet requests
+    do not fall back via `ScaleUpAnyway` to the default cluster node config
+    (which may not be Gen 4 or Hyperdisk). For `C4A` bare metal
+    (`c4a-highmem-96-metal`, GKE `1.35.3-gke.1389000+`), specify explicit
+    `machineType`—setting `machineFamily: c4a` provisions VMs, not bare metal—and
+    note no Local SSD or live migration. See
+    [Arm workloads on GKE](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/arm-on-gke.md.txt)
+    and
+    [Prepare an Arm workload for deployment](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/prepare-arm-workloads-for-deployment.md.txt);
+    asset `axion-arm64-compute-class.yaml`.
 -   **Preinstalled ComputeClasses startup delay:** On newly created clusters,
     preinstalled ComputeClasses (like `autopilot`) are not immediately
     available. This is due to a startup race condition: the GKE Common Webhook
@@ -400,6 +436,8 @@ spec:
 -   **Stateful StorageClass:** `assets/dynamic-rwo-storageclass.yaml` (built-in
     `dynamic-rwo` on GKE 1.35.3-gke.1290000+; for data PVs of stateful
     ComputeClasses).
+-   **Axion Arm64:** `assets/axion-arm64-compute-class.yaml` (`n4a` -> `c4a` ->
+    x86 `n4` fallback template for multi-architecture container workloads).
 -   **Governance:** `assets/computeclass-rbac-editor.yaml` (RBAC CRUD lock),
     `assets/restrict-computeclass-usage-vap.yaml` (consumption restriction VAP),
     `assets/capacity-quota-spillover.yaml` (scale-up cap with fallback spillover).
