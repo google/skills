@@ -5,19 +5,31 @@ query pruning optimization, and storage efficiency.
 
 ## Table of Contents
 
--   [1. Decision Matrix: Partitioning vs. Clustering vs. Hybrid](#1-decision-matrix-partitioning-vs-clustering-vs-hybrid) (Lines 22-32)
--   [2. Partitioning Design Principles](#2-partitioning-design-principles) (Lines 34-66)
-    -   [Partitioning Types by Column Type](#partitioning-types-by-column-type) (Lines 36-46)
-    -   [Core Partitioning Invariants & Rules](#core-partitioning-invariants-rules) (Lines 48-66)
--   [3. Clustering Design Principles](#3-clustering-design-principles) (Lines 68-88)
-    -   [Clustering Rules & Mechanics](#clustering-rules-mechanics) (Lines 70-88)
--   [4. Production DDL Templates](#4-production-ddl-templates) (Lines 90-178)
-    -   [Recommended Hybrid Pattern (Partition + Cluster)](#recommended-hybrid-pattern-partition-cluster) (Lines 92-112)
-    -   [Migrating an Existing Unpartitioned Table to Partitioned](#migrating-an-existing-unpartitioned-table-to-partitioned) (Lines 114-135)
-    -   [Modifying the Clustering Specification](#modifying-the-clustering-specification) (Lines 137-178)
--   [5. Table Design & Recommendation Workflow (Given a Table or Schema)](#5-table-design-recommendation-workflow-given-a-table-or-schema) (Lines 180-235)
--   [6. Table Design Anti-Patterns & Architecture Constraints](#6-table-design-anti-patterns-architecture-constraints) (Lines 237-263)
--   [7. Telemetry & Data Retrieval Reference](#7-telemetry-data-retrieval-reference) (Lines 265-287)
+-   [1. Decision Matrix: Partitioning vs. Clustering vs. Hybrid](#1-decision-matrix-partitioning-vs-clustering-vs-hybrid)
+    (Lines 34-44)
+-   [2. Partitioning Design Principles](#2-partitioning-design-principles)
+    (Lines 46-78)
+    -   [Partitioning Types by Column Type](#partitioning-types-by-column-type)
+        (Lines 48-58)
+    -   [Core Partitioning Invariants & Rules](#core-partitioning-invariants-rules)
+        (Lines 60-78)
+-   [3. Clustering Design Principles](#3-clustering-design-principles) (Lines
+    80-100)
+    -   [Clustering Rules & Mechanics](#clustering-rules-mechanics) (Lines
+        82-100)
+-   [4. Production DDL Templates](#4-production-ddl-templates) (Lines 102-190)
+    -   [Recommended Hybrid Pattern (Partition + Cluster)](#recommended-hybrid-pattern-partition-cluster)
+        (Lines 104-124)
+    -   [Migrating an Existing Unpartitioned Table to Partitioned](#migrating-an-existing-unpartitioned-table-to-partitioned)
+        (Lines 126-147)
+    -   [Modifying the Clustering Specification](#modifying-the-clustering-specification)
+        (Lines 149-190)
+-   [5. Table Design & Recommendation Workflow (Given a Table or Schema)](#5-table-design-recommendation-workflow-given-a-table-or-schema)
+    (Lines 192-247)
+-   [6. Table Design Anti-Patterns & Architecture Constraints](#6-table-design-anti-patterns-architecture-constraints)
+    (Lines 249-275)
+-   [7. Telemetry & Data Retrieval Reference](#7-telemetry-data-retrieval-reference)
+    (Lines 277-299)
 
 ## 1. Decision Matrix: Partitioning vs. Clustering vs. Hybrid
 

@@ -7,11 +7,11 @@ run it; never run it yourself.
 ## Table of Contents
 
 -   [When to Propose a Search Index](#when-to-propose-a-search-index) (Lines
-    16-34)
--   [Proposing the DDL](#proposing-the-ddl) (Lines 36-71)
--   [Verifying the Index](#verifying-the-index) (Lines 73-83)
+    16-33)
+-   [Proposing the DDL](#proposing-the-ddl) (Lines 35-70)
+-   [Verifying the Index](#verifying-the-index) (Lines 72-82)
 -   [Telemetry & Data Retrieval Reference](#telemetry-data-retrieval-reference)
-    (Lines 85-100)
+    (Lines 84-99)
 
 ## When to Propose a Search Index
 
@@ -26,12 +26,11 @@ Propose a search index when all of the following are true:
 *   The lookups use the `SEARCH` function, or can be rewritten to use `SEARCH`.
     Because `SEARCH` matches tokens rather than substrings, its results can
     differ from `REGEXP_CONTAINS` or `LIKE '%term%'` (wrap exact tokens
-    containing delimiters in backticks, such as `` '`req-7f3a9c`' ``, and
-    confirm with the user). For `REGEXP_CONTAINS` or `LIKE '%term%'` filters,
-    propose the index together with the `SEARCH` rewrite from the rule "Use
-    SEARCH on columns with a search index" in
-    [sql_optimization.md](sql_optimization.md), to apply once the index's
-    `coverage_percentage` is above 0.
+    containing delimiters in backticks, such as ``'`req-7f3a9c`'``, and confirm
+    with the user). For `REGEXP_CONTAINS` or `LIKE '%term%'` filters, propose
+    the index together with the `SEARCH` rewrite from the rule "Use SEARCH on
+    columns with a search index" in [sql_optimization.md](sql_optimization.md),
+    to apply once the index's `coverage_percentage` is above 0.
 
 ## Proposing the DDL
 
