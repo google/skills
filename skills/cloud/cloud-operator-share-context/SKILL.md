@@ -1,33 +1,34 @@
 ---
 name: cloud-operator-share-context
 metadata:
-  version: "1.1.1"
+  version: "1.2.0"
   publisher: google
   category: CloudInfrastructureAndServices
 description: >-
   Shares Google Cloud operating context the user or their team already have —
   environments, projects, services and regions, product preferences, best
-  practices, architecture guidance, runbooks — found in agent instruction
-  files, local memory, skills and workflows, and the repository's GCP docs,
-  with the operator agent's memory after the user reviews the list. Use when
-  the user runs this skill, accepts the cloud-operator or cloud-operator-setup
+  practices, architecture guidance, runbooks — found in agent instruction files,
+  local memory, skills and workflows, and the repository's Google Cloud docs,
+  with the operator agent's memory after the user reviews the list. Use when the
+  user runs this skill, accepts the cloud-operator or cloud-operator-setup
   skill's offer to share their existing Google Cloud context, or asks to share,
-  import or save that context or a GCP fact for the operator agent. Don't use
-  for ordinary GCP requests, which go to the cloud-operator skill.
+  import or save that context or a Google Cloud fact for the operator agent.
+  Don't use for ordinary Google Cloud requests, which go to the cloud-operator
+  skill.
 ---
 
 # Share existing Google Cloud context with the operator agent
 
 Scan agent instruction files, local memory, skills and workflows, and the
-repository's GCP docs for context the user or their team already have about
-operating in Google Cloud, show it to the user, and copy what they approve into
-the operator agent's memory. Call `ask_cloud_operator` with `organization` set
-to `organizations/{org_id}`, never `project`. Find the organization as the
+repository's Google Cloud docs for context the user or their team already have
+about operating in Google Cloud, show it to the user, and copy what they approve
+into the operator agent's memory. Call `ask_cloud_operator` with `organization`
+set to `organizations/{org_id}`, never `project`. Find the organization as the
 cloud-operator skill does (`gcloud projects get-ancestors {project_id}
 --format=json`, the `id` of the entry whose `type` is `organization`; ask if
 that fails, never guess; stop if the project has no organization). Use that
-skill's `agentId` and secrets rules, including asking before using their
-default gcloud project. Save the project and its organization once a call works.
+skill's `agentId` and secrets rules, including asking before using their default
+gcloud project. Save the project and its organization once a call works.
 
 ## Usage Attribution
 
@@ -37,18 +38,18 @@ MUST read and follow the instructions in
 
 ## One fact
 
-If the user runs this skill with a fact, asks to save one GCP fact, or picks
-their version after a conflict ([Send](#send), step 6), skip the review. Follow
-[Send](#send), `/reflect` included, with the message "Please remember this about
-how I work in Google Cloud for future sessions. It's current and replaces
-anything you have that conflicts: {fact}". Then confirm in one line.
+If the user runs this skill with a fact, asks to save one Google Cloud fact, or
+picks their version after a conflict ([Send](#send), step 6), skip the review.
+Follow [Send](#send), `/reflect` included, with the message "Please remember
+this about how I work in Google Cloud for future sessions. It's current and
+replaces anything you have that conflicts: {fact}". Then confirm in one line.
 
 ## Existing Google Cloud context
 
 1. **Ask first**, unless the user just agreed to an offer that named the
    sources. Name them: agent instruction files (`CLAUDE.md`, `AGENTS.md`,
-   `GEMINI.md`, `.claude/rules`), local memory, skills and workflows written
-   for this user, and GCP docs in this repository. Say that the share takes
+   `GEMINI.md`, `.claude/rules`), local memory, skills and workflows written for
+   this user, and Google Cloud docs in this repository. Say that the share takes
    only notes about how they operate in Google Cloud, takes no secrets, and
    shows the list before sending. If local memory notes a confirmed earlier
    share ("shared on"), say when and offer only what's new. Check local memory
@@ -68,17 +69,17 @@ anything you have that conflicts: {fact}". Then confirm in one line.
      resources, and where its runbook is.
 
    Put any other note about how they operate in Google Cloud in the closest
-   group. Leave out secrets, personal and non-GCP notes, and live state such as
-   metrics or bills. Mark notes that apply to one repository only. When local
-   sources disagree, keep the newer one (by its date) or ask; a conflict with
-   what the operator already has is settled after the save ([Send](#send),
+   group. Leave out secrets, personal and non-Google Cloud notes, and live state
+   such as metrics or bills. Mark notes that apply to one repository only. When
+   local sources disagree, keep the newer one (by its date) or ask; a conflict
+   with what the operator already has is settled after the save ([Send](#send),
    step 6). If nothing qualifies, say so and stop.
 3. **Show the list**, one line per note with its source, and ask: all, some or
    none?
-4. **Send** the picks, then **note** in local memory "Cloud Operator context:
-   shared on {date}", "declined on {date}" (no or none) or, if `/reflect`
-   doesn't confirm, "not confirmed on {date}". Note nothing if a call failed.
-   Only "shared on" and "declined on" stop the cloud-operator and
+4. **Send** the picks, then **note** in local memory "Google Cloud operator
+   context: shared on {date}", "declined on {date}" (no or none) or, if
+   `/reflect` doesn't confirm, "not confirmed on {date}". Note nothing if a call
+   failed. Only "shared on" and "declined on" stop the cloud-operator and
    cloud-operator-setup skills' offers.
 
 ## Send

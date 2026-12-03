@@ -28,17 +28,17 @@ skill walks you through it.
     ```
 
     Developer Knowledge bills its calls to that project, and your account needs
-    `serviceusage.services.use` there (Owners and Editors have it). Cloud
-    Operator needs neither a quota project nor an API turned on; it gives you a
+    `serviceusage.services.use` there (Owners and Editors have it). Google Cloud
+    operator needs neither a quota project nor an API turned on; it gives you a
     personal operator agent in each Google Cloud organization you work in, for
     projects in that organization. You don't need a role to create or use your
-    own agent; your organization's administrators decide whether Cloud Operator
-    is turned on.
+    own agent; your organization's administrators decide whether Google Cloud
+    operator is turned on.
 
-1.  Restart Antigravity, then ask it to **set up Cloud Operator**: it finds the
-    organization of a project you work in (`gcloud projects get-ancestors`),
-    finds your operator agent there or helps you create it, and checks the
-    connection with one call. To create the agent yourself, open
+1.  Restart Antigravity, then ask it to **set up Google Cloud operator**: it
+    finds the organization of a project you work in (`gcloud projects
+    get-ancestors`), finds your operator agent there or helps you create it, and
+    checks the connection with one call. To create the agent yourself, open
     `https://console.cloud.google.com/autocloud/agent/create?organizationId=<YOUR_ORGANIZATION_ID>`,
     signed in with the same account, and click **Get started**, then **Create
     agent**. If the servers don't appear, turn the plugin on in `/plugin` (a
@@ -56,12 +56,12 @@ in; ask your admin.
     project":** your Application Default Credentials have no quota project.
     Set one, then restart your agent:
     `gcloud auth application-default set-quota-project <YOUR_PROJECT_ID>`.
--   **Cloud Operator answers "This method is not available in this project."
-    (`RUN_NOT_ALLOWED`):** this check can fail intermittently, especially just
-    after the agent is created, so your agent tries up to 3 times, about 30
-    seconds apart. If all 3 fail, Cloud Operator isn't on for your organization
-    yet; your agent notes that in its local memory and stops calling it there
-    until you ask it to try again.
+-   **Google Cloud operator answers "This method is not available in this
+    project." (`RUN_NOT_ALLOWED`):** this check can fail intermittently,
+    especially just after the agent is created, so your agent tries up to 3
+    times, about 30 seconds apart. If all 3 fail, Google Cloud operator isn't on
+    for your organization yet; your agent notes that in its local memory and
+    stops calling it there until you ask it to try again.
 -   **Other errors:** Antigravity explains them and the fix when a call fails.
 
 ## What's Included
@@ -90,8 +90,9 @@ in; ask your admin.
     walks you through creating it, then offers to share your existing Google
     Cloud context with it.
 -   **[cloud-operator-admin-setup](./skills/cloud-operator-admin-setup)**:
-    Helps an organization administrator turn Cloud Operator on or off and set
-    its organization-wide controls, with gcloud or in the Google Cloud console.
+    Helps an organization administrator turn Google Cloud operator on or off and
+    set its organization-wide controls, with gcloud or in the Google Cloud
+    console.
 -   **[cloud-operator-share-context](./skills/cloud-operator-share-context)**:
     Finds Google Cloud operating context you already have (environments,
     product preferences, runbooks) in instruction files, memory and docs, and
@@ -188,7 +189,7 @@ and terminal commands.
     `gcloud projects describe`, `gcloud billing projects describe`,
     `gcloud billing accounts list`, `gcloud compute regions list`,
     `gcloud compute zones list`.
--   **Cloud Operator** (`cloud-operator`, `cloud-operator-setup`,
+-   **Google Cloud operator** (`cloud-operator`, `cloud-operator-setup`,
     `cloud-operator-admin-setup`, `cloud-operator-share-context`):
     `curl` for read-only REST calls (`:getOrgEnablement`,
     `agentAdminSettings` reads, `:testIamPermissions`);

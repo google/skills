@@ -4,7 +4,8 @@ Skills, safety guardrails and live documentation that help AI coding agents
 build on Google Cloud. Built on the open
 [Agent Plugins specification](https://agent-plugins.org/), it bundles:
 
--   **Skills** for `gcloud`, authentication, onboarding and Cloud Operator.
+-   **Skills** for `gcloud`, authentication, onboarding and Google Cloud
+    operator.
 -   **Developer Knowledge** (MCP server): answers from Google's developer
     documentation.
 -   **Google Cloud operator** (MCP server): designs, reviews, operates and
@@ -24,7 +25,8 @@ build on Google Cloud. Built on the open
     agy plugin install google-cloud
     ```
 
-**Next:** [Setup](#setup): sign in to Google Cloud and connect Cloud Operator.
+**Next:** [Setup](#setup): sign in to Google Cloud and connect
+Google Cloud operator.
 
 ### Claude Code
 
@@ -37,9 +39,10 @@ build on Google Cloud. Built on the open
 
 Works on native Windows too; no WSL needed.
 
-**Next:** [Setup](#setup): sign in to Google Cloud and connect Cloud Operator.
+**Next:** [Setup](#setup): sign in to Google Cloud and connect
+Google Cloud operator.
 
-### Codex CLI
+### Codex CLI and Desktop
 
 1.  Install the plugin:
 
@@ -80,7 +83,8 @@ Works on native Windows too; no WSL needed.
         export CODEX_HOME="$(cygpath -u "$USERPROFILE")/.codex"
         ```
 
-**Next:** [Setup](#setup): sign in to Google Cloud and connect Cloud Operator.
+**Next:** [Setup](#setup): sign in to Google Cloud and connect
+Google Cloud operator.
 
 ### OpenCode
 
@@ -109,7 +113,8 @@ opencode plugin remove 'github:google/skills#main::path:plugins/cloud/google-clo
 opencode plugin add 'github:google/skills#main::path:plugins/cloud/google-cloud'
 ```
 
-**Next:** [Setup](#setup): sign in to Google Cloud and connect Cloud Operator.
+**Next:** [Setup](#setup): sign in to Google Cloud and connect
+Google Cloud operator.
 
 ### Pi
 
@@ -132,7 +137,8 @@ To update the plugin, pull the clone, then restart Pi or run `/reload`:
 git -C skills pull
 ```
 
-**Next:** [Setup](#setup): sign in to Google Cloud and connect Cloud Operator.
+**Next:** [Setup](#setup): sign in to Google Cloud and connect
+Google Cloud operator.
 
 --------------------------------------------------------------------------------
 
@@ -158,12 +164,13 @@ project with you.
     -   `gcloud auth application-default login`: for the two MCP servers.
     -   The last two: Developer Knowledge bills its calls to that project. You
         need `serviceusage.services.use` there (Owners and Editors have it).
-    -   Cloud Operator needs neither. You get a personal operator agent in each
-        organization you work in, if its admins turned Cloud Operator on.
+    -   Google Cloud operator needs neither. You get a personal operator agent
+        in each organization you work in, if its admins turned Google Cloud
+        operator on.
 
-1.  Restart your agent and ask it to **set up Cloud Operator**. It finds your
-    project's organization, finds or helps you create your operator agent, and
-    tests the connection.
+1.  Restart your agent and ask it to **set up Google Cloud operator**. It finds
+    your project's organization, finds or helps you create your operator agent,
+    and tests the connection.
 
     To create the agent yourself, open this page with the same account, then
     click **Get started** and **Create agent**:
@@ -219,8 +226,9 @@ Say you're new to Google Cloud and ask your agent:
     project's organization, checks or creates your operator agent there, then
     offers to share your Google Cloud context with it.
 -   **[cloud-operator-admin-setup](./skills/cloud-operator-admin-setup)**:
-    helps an organization administrator turn Cloud Operator on or off and set
-    its organization-wide controls, with gcloud or in the Google Cloud console.
+    helps an organization administrator turn Google Cloud operator on or off and
+    set its organization-wide controls, with gcloud or in the Google Cloud
+    console.
 -   **[cloud-operator-share-context](./skills/cloud-operator-share-context)**:
     copies Google Cloud context you already have (environments, preferences,
     runbooks) into your operator agent's memory, with your approval.
@@ -247,11 +255,12 @@ the second reuses the token the first one just got, instead of asking gcloud
 again.
 
 -   **Claude Code** runs it for you.
--   **Codex** needs [Codex CLI step 2](#codex-cli), which adds to
+-   **Codex** needs [Codex step 2](#codex-cli-and-desktop), which adds to
     `~/.codex/config.toml` the settings in
     [com.google.codex-config/config.json](./com.google.codex-config/config.json):
     -   each server's URL and sign-in helper;
-    -   Cloud Operator's `X-Goog-Api-Client` header and a 20-minute timeout;
+    -   Google Cloud operator's `X-Goog-Api-Client` header and a 20-minute
+        timeout;
     -   `mcp_optional_startup_grace_ms = 0`, so Codex waits for the servers to
         start.
 
@@ -264,7 +273,7 @@ again.
 In OpenCode and Pi, the plugin's code in `src/` (named by `package.json`) adds
 the servers from that client's file, the skills and the routing rule. It runs
 the same helper and renews the token every 30 minutes, but never during a
-running Cloud Operator call.
+running Google Cloud operator call.
 
 ### Routing Rules
 
@@ -320,10 +329,10 @@ In a sandbox or behind a firewall or proxy, allow these URLs and commands.
     `scripts/adc-headers` (`scripts/adc-headers.cmd` on Windows) runs
     `gcloud auth application-default print-access-token` and
     `gcloud config list` when a server connects.
--   **Codex setup** ([Codex CLI step 2](#codex-cli)):
+-   **Codex setup** ([Codex step 2](#codex-cli-and-desktop)):
     `com.google.codex-config/setup` (`setup.cmd` on Windows) runs
     `codex app-server`.
--   **Cloud Operator** (`cloud-operator`, `cloud-operator-setup`,
+-   **Google Cloud operator** (`cloud-operator`, `cloud-operator-setup`,
     `cloud-operator-admin-setup`, `cloud-operator-share-context`):
     -   `gcloud projects get-ancestors`: finds the organization of the project
         a request is about.
@@ -398,7 +407,7 @@ else, your agent explains the error and the fix.
     -   Antigravity: turn the plugin on in `/plugin`; a new install can start
         off.
 -   **Codex shows "Not logged in", or no tools:** run
-    [Codex CLI step 2](#codex-cli) again, then restart Codex.
+    [Codex step 2](#codex-cli-and-desktop) again, then restart Codex.
 -   **Codex setup prints "Codex config update failed":** run it again. If it
     fails again, add the lines it prints to `config.toml` yourself, as it
     says.
@@ -440,29 +449,29 @@ else, your agent explains the error and the fix.
     gcloud services enable developerknowledge.googleapis.com --project=<YOUR_PROJECT_ID>
     ```
 
-### Cloud Operator
+### Google Cloud operator
 
 -   **Your agent answers Google Cloud questions itself:** uninstall the
-    standalone Cloud Operator plugin; its skill competes with this one.
+    standalone Google Cloud operator plugin; its skill competes with this one.
 -   **"personal operator agent ... has not been initialized yet":** you don't
     have an operator agent in that organization yet. Ask your agent to **set
-    up Cloud Operator**; it helps you create one.
+    up Google Cloud operator**; it helps you create one.
 -   **"agent ... is not ready to serve yet":** the agent was just created. Wait
     about a minute and ask again.
 -   **"This method is not available in this project." (`RUN_NOT_ALLOWED`):**
     this can fail for a while after you create the agent, so your agent tries
-    3 times, about 30 seconds apart. If all fail, Cloud Operator isn't on for
-    your organization yet; your agent stops calling it there until you ask it
-    to try again.
--   **"AutoCloud is disabled for organization ..." (`ORG_DISABLED`; AutoCloud
-    is the operator's backend name), or "The caller does not have
-    permission":** an administrator of your organization controls access to
-    Cloud Operator. Ask them.
+    3 times, about 30 seconds apart. If all fail, Google Cloud operator isn't on
+    for your organization yet; your agent stops calling it there until you ask
+    it to try again.
+-   **"Google Cloud operator is disabled for organization ..."
+    (`ORG_DISABLED`), or "The caller does not have permission":** an
+    administrator of your organization controls access to Google Cloud operator.
+    Ask them.
 -   **Permission `geminicloudassist.agents.invoke` or
     `geminicloudassist.agents.create` denied:** using or creating an operator
     agent needs access in that organization. You get it automatically in your
-    own organization a few minutes after anyone there first uses Cloud
-    Operator, so your agent waits and tries again. In any other organization,
+    own organization a few minutes after anyone there first uses Google Cloud
+    operator, so your agent waits and tries again. In any other organization,
     an administrator grants you the Gemini Cloud Assist User role
     (`roles/geminicloudassist.user`); your agent helps you ask for it.
 -   **The console's agent creation page shows "URL not found":** first check
@@ -473,13 +482,13 @@ else, your agent explains the error and the fix.
     If it doesn't, your account can't read the organization: an administrator of
     the organization can grant you the Organization Viewer role
     (`roles/resourcemanager.organizationViewer`) on it; then reload the page.
-    If the organization does appear, that role won't help: Cloud Operator
+    If the organization does appear, that role won't help: Google Cloud operator
     likely isn't available for your organization yet.
 -   **You sign in with a personal Google Account (for example, @gmail.com):**
-    Cloud Operator doesn't support personal accounts yet. Developer Knowledge
-    and the other skills still work.
--   **Your project isn't in an organization:** Cloud Operator works only with
-    projects in an organization.
+    Google Cloud operator doesn't support personal accounts yet. Developer
+    Knowledge and the other skills still work.
+-   **Your project isn't in an organization:** Google Cloud operator works only
+    with projects in an organization.
 
 --------------------------------------------------------------------------------
 
