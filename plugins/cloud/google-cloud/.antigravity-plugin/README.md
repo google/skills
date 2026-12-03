@@ -18,21 +18,22 @@ skill walks you through it.
 1.  Install the [Google Cloud CLI](https://cloud.google.com/sdk/docs/install)
     (`gcloud`).
 
-1.  Sign in, set the project that calls are billed to (usually a project you
-    work in), and enable both APIs there:
+1.  Sign in and turn on Developer Knowledge in a project you use:
 
     ```bash
     gcloud auth login
     gcloud auth application-default login
     gcloud auth application-default set-quota-project <YOUR_PROJECT_ID>
-    gcloud services enable developerknowledge.googleapis.com geminicloudassist.googleapis.com --project=<YOUR_PROJECT_ID>
+    gcloud services enable developerknowledge.googleapis.com --project=<YOUR_PROJECT_ID>
     ```
 
-    Your account needs `serviceusage.services.use` on that project (Owners and
-    Editors have it). Cloud Operator gives you a personal operator agent in each
-    Google Cloud organization you work in, for projects in that organization.
-    You don't need a role to create or use your own agent; your organization's
-    administrators decide whether Cloud Operator is turned on.
+    Developer Knowledge bills its calls to that project, and your account needs
+    `serviceusage.services.use` there (Owners and Editors have it). Cloud
+    Operator needs neither a quota project nor an API turned on; it gives you a
+    personal operator agent in each Google Cloud organization you work in, for
+    projects in that organization. You don't need a role to create or use your
+    own agent; your organization's administrators decide whether Cloud Operator
+    is turned on.
 
 1.  Restart Antigravity, then ask it to **set up Cloud Operator**: it finds the
     organization of a project you work in (`gcloud projects get-ancestors`),
