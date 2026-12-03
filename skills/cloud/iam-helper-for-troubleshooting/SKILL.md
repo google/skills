@@ -1,7 +1,8 @@
 ---
 name: iam-helper-for-troubleshooting
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
+  publisher: google
   category: Security
 description: >-
   Diagnoses, remediates, and manages Identity and Access Management (IAM)

@@ -13,7 +13,8 @@ description: >-
   or scale-in failures, Google Kubernetes Engine (GKE) clusters, application OOM
   debugging, or VPC firewall issues.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
+  publisher: google
   category: Compute
 ---
 

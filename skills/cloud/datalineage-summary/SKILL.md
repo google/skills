@@ -1,7 +1,8 @@
 ---
 name: datalineage-summary
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
+  publisher: google
   category: BigDataAndAnalytics
 description: >-
   Summarizes data lineage graphs on Google Cloud to help users debug data quality issues and understand data provenance for BigQuery and Cloud Storage.

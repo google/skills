@@ -9,7 +9,8 @@ description: >-
   Don't use for analyzing IAM v2 deny policies, VPC Service Controls, or performing
   general policy troubleshooting.
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: Security
 ---
 

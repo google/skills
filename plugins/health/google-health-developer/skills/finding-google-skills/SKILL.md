@@ -1,7 +1,8 @@
 ---
 name: finding-google-skills
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
+  publisher: google
   category: MultiProductSolutions
 description: >-
   Google platform decision and setup guidance, loaded on demand from Google's

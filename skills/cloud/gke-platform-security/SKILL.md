@@ -12,7 +12,8 @@ description: >-
   for Workload Identity (use gke-workload-identity) or workload-level security
   (SecretProviderClass, PSS, NetPol, gVisor pod runtimeClassName; use gke-workload-security).
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
+  publisher: google
   category: Security
 ---
 

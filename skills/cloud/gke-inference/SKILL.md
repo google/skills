@@ -8,7 +8,8 @@ description: >-
   GKE RAG with Cloud SQL/AlloyDB (use google-cloud-solution-rag-enterprise-search-gke-sqldb),
   or batch/HPC (use gke-batch-hpc).
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
+  publisher: google
   category: Containers
 ---
 

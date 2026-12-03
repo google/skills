@@ -1,7 +1,8 @@
 ---
 name: google-cloud-solution-event-driven-decoupling
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
+  publisher: google
   category: MultiProductSolutions
 description: >-
   Decouples tightly coupled services or monoliths with Google Cloud Pub/Sub so

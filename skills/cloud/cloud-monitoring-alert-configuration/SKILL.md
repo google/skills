@@ -1,7 +1,8 @@
 ---
 name: cloud-monitoring-alert-configuration
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
+  publisher: google
   category: CloudObservabilityAndMonitoring
   support_tier: team
   tags: "cloud-monitoring, alerting, terraform, promql, observability"

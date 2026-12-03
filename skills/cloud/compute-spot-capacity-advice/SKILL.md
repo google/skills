@@ -1,7 +1,8 @@
 ---
 name: compute-spot-capacity-advice
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: Compute
 description: >-
   Evaluates Google Compute Engine (GCE) Spot VM capacity obtainability, placement

@@ -1,7 +1,8 @@
 ---
 name: google-cloud-waf-reliability
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
+  publisher: google
   category: WellArchitectedFramework
 description: >-
   Evaluates, designs, and improves the reliability, resilience, availability,

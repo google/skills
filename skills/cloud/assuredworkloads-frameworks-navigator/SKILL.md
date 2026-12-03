@@ -2,7 +2,8 @@
 name: assuredworkloads-frameworks-navigator
 metadata:
   category: SecurityAndCompliance
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
 description: >-
   Acts as a Data Boundary Compliance Analyst that maps user compliance queries
   against Data Boundary Frameworks and cloud controls, validates matched

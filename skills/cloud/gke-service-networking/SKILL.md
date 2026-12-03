@@ -10,7 +10,8 @@ description: >-
   Don't use for core cluster IP planning, Dataplane V2 network policies, or
   node NAT egress (use gke-networking instead).
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
+  publisher: google
   category: Networking
 ---
 

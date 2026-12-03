@@ -1,7 +1,8 @@
 ---
 name: compute-future-reservations
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
+  publisher: google
   category: Compute
 description: >-
   Evaluates future GPU and TPU reservation feasibility and calendar-mode booking

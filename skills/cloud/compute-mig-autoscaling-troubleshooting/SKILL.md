@@ -11,7 +11,8 @@ description: >-
   (GKE) Horizontal Pod Autoscaler (HPA), GKE Cluster Autoscaler, standalone
   single-VM creation, or single-VM host maintenance reboots.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
+  publisher: google
   category: Compute
 ---
 

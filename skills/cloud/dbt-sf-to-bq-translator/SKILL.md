@@ -1,7 +1,8 @@
 ---
 name: dbt-sf-to-bq-translator
 metadata:
-  version: "1.1.3"
+  version: "1.1.4"
+  publisher: google
   category: BigDataAndAnalytics
 description: >-
   Translates Snowflake dbt SQL models to Standardized BigQuery SQL. Handles SQL

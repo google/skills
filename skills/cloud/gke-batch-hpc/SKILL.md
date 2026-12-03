@@ -6,7 +6,8 @@ description: >-
   up GKE job queues. Don't use for standard web application deployments (use
   gke-app-onboarding instead).
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: Containers
 ---
 

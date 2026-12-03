@@ -11,7 +11,8 @@ description: >-
   gke-ai-troubleshooting-tpu-dynamic-slices-monitoring) or general pod
   scheduling failures unrelated to TPU slices.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: Containers
 ---
 

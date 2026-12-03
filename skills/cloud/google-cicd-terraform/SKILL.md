@@ -1,7 +1,8 @@
 ---
 name: google-cicd-terraform
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: DevOps
 description: >-
   Architect, provision, and troubleshoot infrastructure on Google Cloud using Terraform. This skill ensures best practices like GCS backend usage and least-privilege IAM are followed. Enforces Google's Cloud Foundation Fabric patterns and rigorous validation protocols to ensure secure, idempotent, and scalable deployments across environments. Activate when the user requests infrastructure changes, pipeline design involving Terraform, or debugging Terraform issues.

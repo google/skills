@@ -1,7 +1,8 @@
 ---
 name: cloud-monitoring-notification-channels-configuration
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: CloudObservabilityAndMonitoring
 description: >-
   Generates Terraform HCL configurations for Cloud Monitoring notification

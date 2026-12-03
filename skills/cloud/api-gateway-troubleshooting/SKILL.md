@@ -1,7 +1,8 @@
 ---
 name: api-gateway-troubleshooting
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
+  publisher: google
   category: Serverless
 description: >-
   Diagnoses failing requests and deployment errors on Google Cloud API Gateway.

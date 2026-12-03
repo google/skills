@@ -17,7 +17,8 @@ description: >-
   Management (IAM) debugging.
 license: Apache-2.0
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: AiAndMachineLearning
 ---
 

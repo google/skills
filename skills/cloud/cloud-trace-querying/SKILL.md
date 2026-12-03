@@ -1,7 +1,8 @@
 ---
 name: cloud-trace-querying
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
+  publisher: google
   category: CloudObservabilityAndMonitoring
 description: >-
   Query Cloud Trace spans, filter by latency thresholds or error status,

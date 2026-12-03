@@ -1,7 +1,8 @@
 ---
 name: gke-ai-troubleshooting-jobset-interruption
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: Containers
 description: >-
   Diagnoses GKE JobSet interruptions, restarts, and preemptions for AI/ML training workloads autonomously.

@@ -1,7 +1,8 @@
 ---
 name: cloud-monitoring-promql-query
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: CloudObservabilityAndMonitoring
 description: >-
   Generates valid PromQL queries from Cloud Monitoring metric descriptors and

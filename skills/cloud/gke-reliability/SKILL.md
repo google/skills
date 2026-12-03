@@ -7,7 +7,8 @@ description: >-
   use for generating K8s YAML manifests (use gke-manifest-generation) or
   disaster recovery and cluster backups (use gke-backup-dr).
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: Containers
 ---
 

@@ -1,7 +1,8 @@
 ---
 name: spanner-graph-schema-best-practices
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
+  publisher: google
   category: Databases
 description: >-
   Designs, reviews, and optimizes physical table schemas, indexes, and graph

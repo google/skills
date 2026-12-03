@@ -2,7 +2,8 @@
 name: sign-in-with-google-web
 metadata:
   category: Identity
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
 description: >-
   Implement, configure, and secure Sign In With Google (SiwG) using Google Identity
   Services (GIS / `https://accounts.google.com/gsi/client`) across web architectures.

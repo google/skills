@@ -1,7 +1,8 @@
 ---
 name: datalineage-bigquery-asset-impact-analysis
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: BigDataAndAnalytics
 description: >-
   Analyzes the downstream impact (blast radius) using data lineage on Google Cloud when a BigQuery table or view is broken, stale, or modified.

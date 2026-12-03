@@ -1,7 +1,8 @@
 ---
 name: detection-engineering-coverage-evaluation
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
+  publisher: google
   category: Security
 description: >-
   Automates the end-to-end detection engineering workflow in Google SecOps using MCP tools.

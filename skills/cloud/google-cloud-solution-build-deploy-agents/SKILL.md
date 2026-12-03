@@ -1,7 +1,8 @@
 ---
 name: google-cloud-solution-build-deploy-agents
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: MultiProductSolutions
 description: >-
   Designs, builds, and deploys AI agents or multi-agent systems on Google Cloud.

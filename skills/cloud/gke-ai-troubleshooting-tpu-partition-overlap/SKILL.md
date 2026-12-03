@@ -10,7 +10,8 @@ description: >-
   gke-ai-troubleshooting-tpu-dynamic-slices-monitoring), quota exhaustion, or
   unresponsive TPU nodes.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: Containers
 ---
 

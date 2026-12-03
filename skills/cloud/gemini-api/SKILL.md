@@ -1,7 +1,8 @@
 ---
 name: gemini-api
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
+  publisher: google
   category: AiAndMachineLearning
 description: >-
   Integrates Gemini models on Gemini platform (formerly Gemini Enterprise Agent

@@ -1,7 +1,8 @@
 ---
 name: cloud-operator-admin-setup
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
+  publisher: google
   category: CloudInfrastructureAndServices
 description: >-
   Sets up and manages the organization-wide settings of the Cloud Operator

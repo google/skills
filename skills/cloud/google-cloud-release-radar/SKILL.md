@@ -1,7 +1,8 @@
 ---
 name: google-cloud-release-radar
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
+  publisher: google
   category: CloudInfrastructureAndServices
 description: >-
   Tracks, queries, and summarizes official Google Cloud release notes across

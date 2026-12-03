@@ -1,7 +1,8 @@
 ---
 name: google-agents-cli-onboarding
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
+  publisher: google
   category: DevOps
 description: >-
   Onboarding entrypoint for agents-cli on Google Cloud (Gemini Enterprise Agent

@@ -1,7 +1,8 @@
 ---
 name: retrieving-developer-knowledge
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: CloudInfrastructureAndServices
 description: >-
   Searches, retrieves, and synthesizes official Google developer documentation across Google Cloud,

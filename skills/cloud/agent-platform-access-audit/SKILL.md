@@ -2,7 +2,8 @@
 name: agent-platform-access-audit
 metadata:
   category: AiAndMachineLearning
-  version: "1.0.0"
+  version: "1.0.1"
+  publisher: google
 description: >-
   Audits AI agent data access, blast radius, and blocked policy operations in
   Google Cloud by querying Cloud Audit Logs via BigQuery. Use when

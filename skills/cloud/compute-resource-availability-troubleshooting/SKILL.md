@@ -11,7 +11,8 @@ description: >-
   stockouts, general greenfield VM creation, or unexpected host reboots on
   already-running VMs.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
+  publisher: google
   category: Compute
 ---
 

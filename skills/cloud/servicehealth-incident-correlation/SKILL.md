@@ -1,7 +1,8 @@
 ---
 name: servicehealth-incident-correlation
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
+  publisher: google
   category: CloudObservabilityAndMonitoring
 description: >-
   Checks Personalized Service Health (PSH) events and resource-level impacts to

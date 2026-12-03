@@ -1,7 +1,8 @@
 ---
 name: cloud-operator-share-context
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
+  publisher: google
   category: CloudInfrastructureAndServices
 description: >-
   Shares Google Cloud operating context the user or their team already have —

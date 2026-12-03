@@ -1,7 +1,8 @@
 ---
 name: cloud-run-alert-configuration
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
+  publisher: google
   category: Serverless
 description: >-
   Configures best-practice, high-signal alerting policies for Cloud Run

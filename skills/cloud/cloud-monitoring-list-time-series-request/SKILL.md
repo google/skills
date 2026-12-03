@@ -1,7 +1,8 @@
 ---
 name: cloud-monitoring-list-time-series-request
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: CloudObservabilityAndMonitoring
 description: >-
   Generates valid Cloud Monitoring ListTimeSeries requests and aggregation

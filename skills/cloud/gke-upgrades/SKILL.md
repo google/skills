@@ -1,7 +1,8 @@
 ---
 name: gke-upgrades
 metadata:
-  version: "1.1.2"
+  version: "1.1.3"
+  publisher: google
   category: Containers
 description: >-
   Plans, executes, and validates Google Kubernetes Engine (GKE) cluster upgrades

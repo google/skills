@@ -1,7 +1,8 @@
 ---
 name: google-cloud-filestore-autoscale
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
+  publisher: google
   category: Storage
 description: >-
   Inspects Filestore capacity and utilization on Google Cloud, evaluates storage

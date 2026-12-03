@@ -1,7 +1,8 @@
 ---
 name: google-cloud-slo-alert-configuration
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: CloudObservabilityAndMonitoring
 description: >-
   Configures Cloud Monitoring PromQL-based Service Level Objective (SLO)

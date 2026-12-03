@@ -1,7 +1,8 @@
 ---
 name: agent-platform-skill-registry
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: AiAndMachineLearning
 description: >
   Interact with the Gemini Enterprise Agent Platform Skill Registry to create

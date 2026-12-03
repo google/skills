@@ -5,7 +5,8 @@ description: >-
   Use when agent requests fail with 401/403/404/498/500/503 or Code 13, Egress request is not authorized, HTTP CONNECT fails with 404, Agent Runtime crashes on startup, or gateway/ACT/IAP/Model Armor/SGP configs fail validation.
   Don't use for general Google Cloud Identity and Access Management (IAM) debugging or networking issues unrelated to the Agent Platform stack.
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
+  publisher: google
   category: AiAndMachineLearning
 ---
 

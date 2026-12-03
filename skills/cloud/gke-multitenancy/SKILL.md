@@ -8,7 +8,8 @@ description: >-
   for single-tenant cluster configuration or general deployment instructions
   (use gke-basics or gke-app-onboarding instead).
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: Containers
 ---
 

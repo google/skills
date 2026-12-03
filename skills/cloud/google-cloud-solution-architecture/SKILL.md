@@ -1,7 +1,8 @@
 ---
 name: google-cloud-solution-architecture
 metadata:
-  version: "1.0.7"
+  version: "1.0.8"
+  publisher: google
   category: MultiProductSolutions
 description: >-
   Interactively discovers requirements and designs holistic, multi-product

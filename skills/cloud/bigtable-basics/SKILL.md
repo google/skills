@@ -1,7 +1,8 @@
 ---
 name: bigtable-basics
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: Databases
 description: >-
   Assists in provisioning instances/tables, designing performant schemas, and querying data in Bigtable. Use when designing Bigtable row keys, configuring column families, writing SQL queries or client library code (Java, Go, Python) for Bigtable, or diagnosing performance/hotspotting issues. Also use when provisioning Bigtable clusters using gcloud or cbt CLIs. Don't use for generic Cloud SQL administration.

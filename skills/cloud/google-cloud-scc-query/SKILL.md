@@ -1,7 +1,8 @@
 ---
 name: google-cloud-scc-query
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: Security
 description: >-
   Queries and retrieves active security findings, external exposures, toxic

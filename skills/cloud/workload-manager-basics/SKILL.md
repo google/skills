@@ -1,7 +1,8 @@
 ---
 name: workload-manager-basics
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: CloudObservabilityAndMonitoring
 description: >-
   Use this skill to manage Google Cloud Workload Manager evaluations, rules,

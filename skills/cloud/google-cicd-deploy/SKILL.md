@@ -1,7 +1,8 @@
 ---
 name: google-cicd-deploy
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: DevOps
 description: >-
   Use this skill when requested to deploy an application to Google Cloud (GCS, Cloud Run, GKE) or when analyzing an application to determine the best deployment target.

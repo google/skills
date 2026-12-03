@@ -3,7 +3,8 @@ name: secops-cases
 metadata:
   category: Security
   author: Google LLC
-  version: "1.1.3"
+  version: "1.1.4"
+  publisher: google
   status: published
 description: >-
   Manage Google Security Operations (SecOps) SOAR cases throughout their lifecycle.

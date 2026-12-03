@@ -1,7 +1,8 @@
 ---
 name: iam-helper-for-privileged-access-management
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: Security
 description: >-
   Manages the end-to-end lifecycle of on-demand, temporary access using

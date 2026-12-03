@@ -1,7 +1,8 @@
 ---
 name: spanner-relational-to-graph
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
+  publisher: google
   category: Databases
 description: >-
   Analyzes existing Spanner relational schemas on Google Cloud (DDL, foreign

@@ -1,7 +1,8 @@
 ---
 name: gke-workload-identity
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
+  publisher: google
   category: Security
 description: >-
   Configures and diagnoses Workload Identity Federation for GKE authentication failures for Pods

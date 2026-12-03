@@ -13,7 +13,8 @@ description: >-
   gke-ai-troubleshooting-jobset-interruption), or Slice custom resource
   lifecycle failures (use gke-ai-troubleshooting-tpu-dynamic-slices-monitoring).
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: Containers
 ---
 

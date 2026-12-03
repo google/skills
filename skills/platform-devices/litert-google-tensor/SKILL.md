@@ -16,7 +16,8 @@ description: >-
   benchmarking, LiteRT-LM or LLM (.litertlm) models, on-device JIT
   compilation, non-Gradle builds, or publishing to Google Play.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
+  publisher: google
   category: AiAndMachineLearning
 ---
 

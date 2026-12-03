@@ -11,7 +11,8 @@ description: >-
   git commands target a Gerrit host (refs/for/ pushes or branch cherry-picks).
   Don't use for local-only git operations or GitHub and GitLab pull requests.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
+  publisher: google
   category: DevOps
 ---
 

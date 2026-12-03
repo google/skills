@@ -1,7 +1,8 @@
 ---
 name: application-integration-authoring
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
+  publisher: google
   category: ApplicationDevelopment
 description: >-
   Builds, versions, publishes, tests, and executes Google Cloud Application Integration

@@ -1,7 +1,8 @@
 ---
 name: bigquery-udfs
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: BigDataAndAnalytics
 description: >-
   Creates, deploys, and troubleshoots BigQuery User-Defined Functions (UDFs)

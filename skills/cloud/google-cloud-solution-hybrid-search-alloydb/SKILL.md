@@ -1,7 +1,8 @@
 ---
 name: google-cloud-solution-hybrid-search-alloydb
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: MultiProductSolutions
 description: >-
   Discovers requirements and generates architectural, design, and deployment

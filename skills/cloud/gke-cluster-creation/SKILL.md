@@ -8,7 +8,8 @@ description: >-
   clusters. Don't use for application onboarding or deployment configuration
   (use gke-app-onboarding instead).
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: Containers
 ---
 

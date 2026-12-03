@@ -2,7 +2,8 @@
 name: google-cloud-scc-remediation
 metadata:
   category: Security
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
 description: >-
   Remediates Google Cloud Security Command Center findings, including IAM
   permission fixes, cloud resource misconfigurations, vulnerabilities, and Toxic

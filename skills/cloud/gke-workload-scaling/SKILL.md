@@ -7,7 +7,8 @@ description: >-
   cluster-level autoscaling (Cluster Autoscaler), static cluster sizing,
   or configuring node-level machine styles directly.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: Containers
 ---
 

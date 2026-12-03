@@ -1,7 +1,8 @@
 ---
 name: cloud-monitoring-chart-generation
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: CloudObservabilityAndMonitoring
 description: >-
   Generates Cloud Monitoring Server-Driven UI (SDUI) Widget and XyChart Protocol

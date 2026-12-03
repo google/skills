@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "google-health-developer",
   "displayName": "Google Health Developer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Search and retrieve official Google Health API documentation on developers.google.com/health through the Google Health Developer MCP server.",
   "logo": "https://www.gstatic.com/images/branding/productlogos/google_developers/v8/192px.svg",
   "author": {

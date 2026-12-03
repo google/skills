@@ -1,7 +1,8 @@
 ---
 name: cloud-databases-onboarding
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: Databases
 description: >-
   Guides users through discovering their database requirements, recommends a

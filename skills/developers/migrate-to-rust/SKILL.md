@@ -1,7 +1,8 @@
 ---
 name: migrate-to-rust
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
+  publisher: google
   category: ApplicationDevelopment
 description: >-
   Clones, analyzes, plans, and migrates legacy codebases (C++, Fortran, Java,

@@ -1,7 +1,8 @@
 ---
 name: gke-basics
 metadata:
-  version: "1.1.3"
+  version: "1.1.4"
+  publisher: google
   category: Containers
 description: >-
   Manages core GKE cluster provisioning, credentials, Autopilot vs Standard selection,

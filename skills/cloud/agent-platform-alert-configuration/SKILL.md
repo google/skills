@@ -1,7 +1,8 @@
 ---
 name: agent-platform-alert-configuration
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: AiAndMachineLearning
 description: >-
   Configures best-practice alerting policies for AI agents using OpenTelemetry

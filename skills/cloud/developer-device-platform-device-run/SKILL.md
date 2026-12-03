@@ -11,7 +11,8 @@ description: >-
   Don't use it for interactive device reservations, adb tunnels or screen
   streaming (use developer-device-platform-basics), or for local devices.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
+  publisher: google
   category: CloudInfrastructureAndServices
 ---
 

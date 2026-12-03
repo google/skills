@@ -11,7 +11,8 @@ description: >-
   or Pods, container orchestration, managing existing VMs, Managed Instance
   Groups (MIGs), or Instance Templates.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
+  publisher: google
   category: Compute
 ---
 
