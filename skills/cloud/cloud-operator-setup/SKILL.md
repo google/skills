@@ -1,7 +1,7 @@
 ---
 name: cloud-operator-setup
 metadata:
-  version: "1.7.1"
+  version: "1.8.0"
   publisher: google
   category: CloudInfrastructureAndServices
 description: >-
@@ -10,17 +10,17 @@ description: >-
   creates the agent, saves the organization (and the project, if any), and
   offers to share the user's existing Google Cloud operating context with the
   operator agent's memory. Use when the user runs this skill, asks to set up
-  Cloud Operator or their operator agent (also in a named organization, but not
-  for the whole organization as its administrator), asks to create their agent,
-  or chooses setup when the cloud-operator skill asks. Don't use for ordinary
-  GCP requests or installing gcloud.
+  Google Cloud operator or their operator agent (also in a named organization,
+  but not for the whole organization as its administrator), asks to create their
+  agent, or chooses setup when the cloud-operator skill asks. Don't use for
+  ordinary Google Cloud requests or installing gcloud.
 ---
 
 # Set up the operator agent
 
-If the user asks to set up Cloud Operator and it isn't clear whether they want
-their own operator agent or to set it up for the whole organization as its
-administrator (for example "Set up Cloud Operator for my organization" or
+If the user asks to set up Google Cloud operator and it isn't clear whether they
+want their own operator agent or to set it up for the whole organization as its
+administrator (for example "Set up Google Cloud operator for my organization" or
 "... for organization 123456789012"), ask them which, in one short question,
 before anything else, including asking for or looking up the organization.
 For the whole organization, use the `cloud-operator-admin-setup` skill if it's
@@ -74,10 +74,10 @@ is optional: use one only to find its organization.
      and use the result if there's exactly one. For a project, run
      `gcloud projects get-ancestors {project_id} --format=json` and use the
      `id` of the entry whose `type` is `organization`; if there's none, tell
-     the user Cloud Operator doesn't support projects outside an organization
-     yet, and stop. Only if they know neither the organization nor a project
-     in it, run `gcloud organizations list --format=json`, which only lists
-     the organizations they can see: if it shows one, use it; if it shows
+     the user Google Cloud operator doesn't support projects outside an
+     organization yet, and stop. Only if they know neither the organization nor
+     a project in it, run `gcloud organizations list --format=json`, which only
+     lists the organizations they can see: if it shows one, use it; if it shows
      several, ask which one, or for a project in it; if it shows none, ask
      them to get the organization ID or a project in it from an administrator
      or the Google Cloud console.
@@ -87,9 +87,9 @@ is optional: use one only to find its organization.
    you're using, and that the agent works per organization: "Your operator
    agent works per organization, so I'm setting it up in organization
    `{org_id}`." (add "for project `{project_id}`" when they named one). The
-   user asked for setup, so go on even if you remember that Cloud Operator
-   wasn't available there. Forget that once the check call works; if it still
-   isn't available, remember it (see [Troubleshooting](#troubleshooting)).
+   user asked for setup, so go on even if you remember that Google Cloud
+   operator wasn't available there. Forget that once the check call works; if it
+   still isn't available, remember it (see [Troubleshooting](#troubleshooting)).
 2. **Check or create the agent:**
    - Unless the user said they have no agent in that organization, check first:
      call `ask_cloud_operator` with `organization` set to
@@ -99,8 +99,8 @@ is optional: use one only to find its organization.
      creates nothing, and that it can take 1–3 minutes.
    - If it fails with "personal operator agent … has not been initialized yet",
      or with `agent "…/agents/{id}" not found` on a call without an `agentId`
-     (or the user said they have none), there's no agent there, or Cloud
-     Operator is turned off for the organization (the error doesn't say which):
+     (or the user said they have none), there's no agent there, or Google Cloud
+     operator is turned off for the organization (the error doesn't say which):
      1. **Check the organization, with gcloud.** Any user with access can make
         this call; it creates nothing:
 
@@ -146,35 +146,35 @@ is optional: use one only to find its organization.
      connection is the problem: see [Server not connected](#server-not-connected)
      rather than creating an agent. For another error, see
      [Troubleshooting](#troubleshooting).
-3. **Remember and offer to share context:** once the check call works,
-   remember the organization, with the project if there is one (and `agentId`
-   if not their own), and tell the user the operator works, with the
-   organization, the project if any, and the agent. In that same reply, if the
+3. **Remember and offer to share context:** once the check call works, remember
+   the organization, with the project if there is one (and `agentId` if not
+   their own), and tell the user the operator works, with the organization, the
+   project if any, and the agent. In that same reply, if the
    `cloud-operator-share-context` skill is available and you don't remember a
-   "Cloud Operator context: shared on" or "declined on" note, ask in one line
-   whether to scan agent instruction files, local memory, skills and
-   workflows, and the repository's GCP docs for context they or their team
-   already have about operating in Google Cloud (environments, projects,
+   "Google Cloud operator context: shared on" or "declined on" note, ask in one
+   line whether to scan agent instruction files, local memory, skills and
+   workflows, and the repository's Google Cloud docs for context they or their
+   team already have about operating in Google Cloud (environments, projects,
    product preferences, best practices, architecture guidance, runbooks) and
    share it with the operator agent's memory — noting they'll see the list
    first. Read nothing else until they agree.
    - **Yes:** run `cloud-operator-share-context` (from its collection step).
-   - **No:** remember "Cloud Operator context: declined on {date}", and don't
-     offer again in this conversation.
+   - **No:** remember "Google Cloud operator context: declined on {date}", and
+     don't offer again in this conversation.
    - **No answer:** remember nothing.
    Then send any request that was waiting when setup started (don't send
    it again if you already did in step 2).
 
 ## Turned off or no access
 
-Cloud Operator is turned off for the organization, or the user has no access
-there. Two cases need no administrator:
+Google Cloud operator is turned off for the organization, or the user has no
+access there. Two cases need no administrator:
 
 - **"organization-level agents are not enabled"** (it comes only from creating
-  an agent): Cloud Operator isn't available for that organization yet. Tell
-  the user, remember it (see [Troubleshooting](#troubleshooting)), and don't
-  name a role, retry, or send them to the console to create an agent: none of
-  that helps.
+  an agent): Google Cloud operator isn't available for that organization yet.
+  Tell the user, remember it (see [Troubleshooting](#troubleshooting)), and
+  don't name a role, retry, or send them to the console to create an agent: none
+  of that helps.
 - **No access in their home organization, just after the first use there:**
   users get access in their own (home) organization automatically, but only a
   few minutes after anyone there first uses or creates an operator agent. If
@@ -218,8 +218,8 @@ When the `google-cloud-operator` MCP server offers no tools, or a call fails
 with a sign-in error (for example a 401, "invalid authentication credentials",
 "Incompatible auth server", or "Authentication required"):
 
-1. Tell the user in one line that Cloud Operator is disconnected, and why if
-   you know (for example, their sign-in expired).
+1. Tell the user in one line that Google Cloud operator is disconnected, and why
+   if you know (for example, their sign-in expired).
 2. Give both fix steps, in order (but check the sign-in first if you can):
    - **If the sign-in works** (`gcloud auth application-default
      print-access-token` prints a token; you can run it yourself), don't tell
@@ -250,14 +250,14 @@ with a sign-in error (for example a 401, "invalid authentication credentials",
 For an error not listed here, follow the `cloud-operator` skill's
 troubleshooting table if it's installed.
 
-When an answer below means Cloud Operator can't be used there (a project
+When an answer below means Google Cloud operator can't be used there (a project
 without an organization, `RUN_NOT_ALLOWED` on all 3 attempts with
 `organization`, `ORG_DISABLED` or `AGENTS_DISABLED` (or `getOrgEnablement`
 showing it off) that stays off, "organization-level agents are not enabled",
 the console's "URL not found" for an organization the account can list, or a
 personal account), remember it with what it applies to and the date, so
 that you don't call it there again until the user asks to try again. Write a
-`RUN_NOT_ALLOWED` note exactly as "Cloud Operator: not available for
+`RUN_NOT_ALLOWED` note exactly as "Google Cloud operator: not available for
 organization {org_id} (RUN_NOT_ALLOWED with organization), {date}": the
 `cloud-operator` skill forgets one that doesn't say "with organization".
 
@@ -266,9 +266,9 @@ organization {org_id} (RUN_NOT_ALLOWED with organization), {date}": the
 | "… can only be created with an end-user credential" (`USER_CREDENTIAL_REQUIRED`), or "agent_id must be explicitly specified when authenticating as a service account" | The credentials belong to a service account, not to the user | The user signs in with their own account: `gcloud auth application-default login`. If `GOOGLE_APPLICATION_CREDENTIALS` points to a key file, they unset it, because it overrides that sign-in. |
 | A permission error when creating the agent, or "The caller does not have permission" | The account can't create or use an operator agent in that organization | See [Turned off or no access](#turned-off-or-no-access). |
 | "agent … is not ready to serve yet" | The agent was just created | Wait about a minute and retry the check call, up to 3 times. |
-| "This method is not available in this project." (`RUN_NOT_ALLOWED`) from a call that set `project` | Cloud Operator doesn't take project-level calls; this says nothing about the organization | Don't retry with `project`, and don't remember that Cloud Operator isn't available. Make the check call again with `organization` set to the project's organization. |
-| "This method is not available in this project." (`RUN_NOT_ALLOWED`) from a call that set `organization` | Cloud Operator isn't available for that organization yet | This check can fail intermittently, especially just after the agent is created, so retry up to 2 more times, about 30 seconds apart (3 attempts in all). If all 3 fail, tell the user Cloud Operator isn't available for that organization yet, remember it, and don't send them to create an agent. |
-| The console's agent creation page shows "URL not found" | Either the account can't read the organization (`resourcemanager.organizations.get`), so the console can't tell that Cloud Operator is available there (usually an account from another domain), or Cloud Operator isn't available for that organization | First check that the page's `organizationId` is the organization from step 1, and that the browser is signed in with the same account as `gcloud` (`gcloud config get-value account`). If both are right, check whether the organization appears in `gcloud organizations list`. Without a working gcloud (not installed, not signed in, or the list command fails), don't treat that as an unlisted organization: ask whether they can open the organization in the console's project picker, and if they can't tell, explain both causes. If it doesn't appear in a listing that worked, or they can't open it in the console, the account can't read it: tell the user that an administrator of the organization can grant them the Organization Viewer role (`roles/resourcemanager.organizationViewer`) on the organization (`gcloud organizations add-iam-policy-binding {org_id} --member="user:{email}" --role="roles/resourcemanager.organizationViewer" --condition=None`), then reload the page. Don't run it unless the user says they're an administrator of the organization and asks you to. If the organization is listed, the account can already read it, so that role won't help: tell the user Cloud Operator isn't available for that organization yet, remember it, and don't send them back to the page. |
-| "AutoCloud is disabled for organization …" (`ORG_DISABLED`; AutoCloud is the operator's backend name), or "… agents are disabled …" (`AGENTS_DISABLED`) | An administrator turned Cloud Operator off for the organization, or hasn't turned it on | See [Turned off or no access](#turned-off-or-no-access). |
+| "This method is not available in this project." (`RUN_NOT_ALLOWED`) from a call that set `project` | Google Cloud operator doesn't take project-level calls; this says nothing about the organization | Don't retry with `project`, and don't remember that Google Cloud operator isn't available. Make the check call again with `organization` set to the project's organization. |
+| "This method is not available in this project." (`RUN_NOT_ALLOWED`) from a call that set `organization` | Google Cloud operator isn't available for that organization yet | This check can fail intermittently, especially just after the agent is created, so retry up to 2 more times, about 30 seconds apart (3 attempts in all). If all 3 fail, tell the user Google Cloud operator isn't available for that organization yet, remember it, and don't send them to create an agent. |
+| The console's agent creation page shows "URL not found" | Either the account can't read the organization (`resourcemanager.organizations.get`), so the console can't tell that Google Cloud operator is available there (usually an account from another domain), or Google Cloud operator isn't available for that organization | First check that the page's `organizationId` is the organization from step 1, and that the browser is signed in with the same account as `gcloud` (`gcloud config get-value account`). If both are right, check whether the organization appears in `gcloud organizations list`. Without a working gcloud (not installed, not signed in, or the list command fails), don't treat that as an unlisted organization: ask whether they can open the organization in the console's project picker, and if they can't tell, explain both causes. If it doesn't appear in a listing that worked, or they can't open it in the console, the account can't read it: tell the user that an administrator of the organization can grant them the Organization Viewer role (`roles/resourcemanager.organizationViewer`) on the organization (`gcloud organizations add-iam-policy-binding {org_id} --member="user:{email}" --role="roles/resourcemanager.organizationViewer" --condition=None`), then reload the page. Don't run it unless the user says they're an administrator of the organization and asks you to. If the organization is listed, the account can already read it, so that role won't help: tell the user Google Cloud operator isn't available for that organization yet, remember it, and don't send them back to the page. |
+| "Google Cloud operator is disabled for organization …" (`ORG_DISABLED`), or "… agents are disabled …" (`AGENTS_DISABLED`) | An administrator turned Google Cloud operator off for the organization, or hasn't turned it on | See [Turned off or no access](#turned-off-or-no-access). |
 | "Permission denied on resource project {id}" | If `{id}` is the organization ID, `organization` was sent without the `organizations/` prefix. Otherwise the project ID is wrong, or the account can't see the project | Send `organizations/{org_id}`, or check the project ID with the user. |
-| An error that personal accounts aren't supported, or the user signs in with a personal Google Account (for example @gmail.com) | Cloud Operator doesn't support personal Google Accounts yet | Tell the user. |
+| An error that personal accounts aren't supported, or the user signs in with a personal Google Account (for example @gmail.com) | Google Cloud operator doesn't support personal Google Accounts yet | Tell the user. |
