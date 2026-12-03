@@ -5,10 +5,11 @@
 # no gcloud surface). See references/ca-capacity-buffers.md → Capacity Buffers.
 #
 # Provisioning strategies (set in spec.provisioningStrategy):
-#   buffer.x-k8s.io/active-capacity   default. Buffer pods are real, low-priority
-#                                     placeholder pods that get evicted to make
-#                                     room when real workloads arrive. Requires
-#                                     GKE 1.35.2-gke.1842000+.
+#   buffer.x-k8s.io/active-capacity   default. Cluster Autoscaler simulates
+#                                     buffer pods in memory so warm buffer nodes
+#                                     stay empty and real workloads schedule
+#                                     directly without eviction or preemption.
+#                                     Requires GKE 1.35.2-gke.1842000+.
 #   buffer.gke.io/standby-capacity    Nodes fully initialized, then suspended
 #                                     (pay disk+IP only; ~30s resume). Requires
 #                                     GKE 1.36.0-gke.2253000+.
