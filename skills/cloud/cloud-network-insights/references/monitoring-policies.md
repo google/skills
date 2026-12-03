@@ -6,14 +6,14 @@ This guide covers creating and deleting Network and Web Monitoring Policies
 
 ## Contents
 
--   [1. Set Up AppNeta API Access](#1-set-up-appneta-api-access): Lines 18-95
--   [2. Network Monitoring Policies](#2-network-monitoring-policies): Lines 99-164
--   [3. Web Monitoring Policies](#3-web-monitoring-policies): Lines 168-222
--   [4. Delete Policies and Monitoring Point Records](#4-delete-policies-and-monitoring-point-records): Lines 226-261
--   [5. Policy Script](#5-policy-script): Lines 265-438
-    -   [AppNeta Web UI](#appneta-web-ui): Lines 372-385
-    -   [Proxy VM](#proxy-vm): Lines 387-438
--   [6. Troubleshooting](#6-troubleshooting): Lines 442-461
+-   [1. Set Up AppNeta API Access](#1-set-up-appneta-api-access): Lines 18-103
+-   [2. Network Monitoring Policies](#2-network-monitoring-policies): Lines 107-173
+-   [3. Web Monitoring Policies](#3-web-monitoring-policies): Lines 177-231
+-   [4. Delete Policies and Monitoring Point Records](#4-delete-policies-and-monitoring-point-records): Lines 235-270
+-   [5. Policy Script](#5-policy-script): Lines 274-447
+    -   [AppNeta Web UI](#appneta-web-ui): Lines 381-394
+    -   [Proxy VM](#proxy-vm): Lines 396-447
+-   [6. Troubleshooting](#6-troubleshooting): Lines 451-470
 
 ## 1. Set Up AppNeta API Access
 
@@ -72,7 +72,7 @@ enabled in the Google Cloud console.
 
     ```bash
     curl -sS --connect-timeout 10 --max-time 30 -K WORK_DIR/appneta-auth \
-      "https://APPNETA_HOST/api/v4/organization" \
+      "https://APPNETA_HOST/api/v4/organization?limit=1000" \
       | jq '.[] | select(.name == "PROJECT_ID") | {id, name, externalAccountId}'
     ```
 
@@ -82,15 +82,23 @@ enabled in the Google Cloud console.
 
 Every later call starts with the same
 `curl -sS --connect-timeout 10 --max-time 30 -K WORK_DIR/appneta-auth` options;
-add `-H "Content-Type: application/json"` when you send a body. Never add `-v`,
-`--verbose`, or `--trace`: they print the `Authorization` header. Without `jq`,
-filter the JSON with any JSON tool, such as `python3 -c`, the same way.
+add `-H "Content-Type: application/json"` when you send a body. List calls
+return only 50 items unless you add `limit` (at most 1000), so the list commands
+in this guide pass `limit=1000`, plus `orgId=ORG_ID` where the call accepts it;
+if a list returns exactly 1000 items, request `page=2` (pages start at 1), and
+so on until a page returns fewer. Never add `-v`, `--verbose`, or `--trace`:
+they print the `Authorization` header. Without `jq`, filter the JSON with any
+JSON tool, such as `python3 -c`, the same way.
 
 -   **Reference Documentation**:
-    -   [Broadcom AppNeta REST API v4 Documentation](https://techdocs.broadcom.com/us/en/ca-enterprise-software/it-operations-management/appneta-for-google-cloud-network-insights/GA/api/api-v4.html):
-        Authentication headers, organization/policy/Monitoring Point ID lookup,
-        and valid `APPNETA_MP_TYPE` values.
-    -   **OpenAPI 3.0 Spec**:
+    -   [AppNeta API v4 endpoints and schemas](https://techdocs.broadcom.com/us/en/ca-enterprise-software/it-operations-management/appneta-for-google-cloud-network-insights/GA/api/api-v4.html#appneta-api-v4-endpoints-and-schemas):
+        the endpoints, parameters, and request and response schemas of the
+        AppNeta API for Cloud Network Insights, for calls this guide doesn't
+        show. Before any other call that changes or deletes data, such as
+        setting the organization's Monitoring Point deletion policy, which
+        deletes records automatically, get the user's explicit yes (`SKILL.md`
+        Rule 4).
+    -   **OpenAPI 3.0 Spec** of your AppNeta host (needs the token):
         `https://APPNETA_HOST/api/openapi.json?version=v4` (or Swagger UI at
         `https://APPNETA_HOST/api/swagger/index.html#/`).
 
@@ -99,15 +107,15 @@ filter the JSON with any JSON tool, such as `python3 -c`, the same way.
 ## 2. Network Monitoring Policies
 
 1.  **Check Existing Policies**: Query `GET /api/v4/monitoringPolicy` first to
-    verify whether a policy with the target `name` already exists. The list
-    includes policies from every organization the token can access, so look
-    only at your `ORG_ID`, and pipe the response straight into the filter
-    rather than pasting it into a script, where quoting errors can silently
-    skip the check:
+    verify whether a policy with the target `name` already exists. The token
+    also sees other projects' organizations, so ask only for your `ORG_ID` and
+    filter on it again, and pipe the response straight into the filter rather
+    than pasting it into a script, where quoting errors can silently skip the
+    check:
 
     ```bash
     curl -sS --connect-timeout 10 --max-time 30 -K WORK_DIR/appneta-auth \
-      "https://APPNETA_HOST/api/v4/monitoringPolicy" \
+      "https://APPNETA_HOST/api/v4/monitoringPolicy?orgId=ORG_ID&limit=1000" \
       | jq --argjson org ORG_ID '[.[] | select(.orgId == $org) | {id, name, target}]'
     ```
 
@@ -152,8 +160,9 @@ filter the JSON with any JSON tool, such as `python3 -c`, the same way.
     (dual-ended between two AppNeta Monitoring Points).
 -   `networkProtocol`: `"TCP"` (default) or `"UDP"`.
 -   `APPNETA_MP_TYPE`: Must match the AppNeta Monitoring Point type string
-    (such as `"c50 Container"`, `"Google CE"`, or `"v35 Virtual"`; the `type`
-    field in `monitoring-points list` shows it — see
+    (such as `"c50 Container"`, `"Google CE"`, or
+    `"v35-VMware virtualAppliance"`; the `type` field in
+    `monitoring-points list` shows it — see
     [Monitoring Point Types](https://techdocs.broadcom.com/us/en/ca-enterprise-software/it-operations-management/appneta-for-google-cloud-network-insights/GA/api/api-v4.html#title-appneta-api_monitoring-point-types)).
 -   `monitoringPointRules`: A `type` filter applies the policy to every
     Monitoring Point of that type in the organization. To scope the policy to
@@ -325,18 +334,18 @@ api() {  # api [CURL_OPTIONS...] URL: prints the response body; fails on HTTP er
 }
 
 # This project's organization; the token can see one organization per project.
-ORG_ID=$(api "$API/organization" \
+ORG_ID=$(api "$API/organization?limit=1000" \
   | jq -e --arg p "$PROJECT_ID" 'first(.[] | select(.name == $p) | .id)') \
   || { echo "Could not find the AppNeta organization for $PROJECT_ID." >&2; exit 1; }
 echo "AppNeta organization for $PROJECT_ID: $ORG_ID"
 
 list_policies() {  # list_policies: this organization's policies (id, name, target)
-  api "$API/monitoringPolicy" \
+  api "$API/monitoringPolicy?orgId=$ORG_ID&limit=1000" \
     | jq -c --argjson org "$ORG_ID" '.[] | select(.orgId == $org) | {id, name, target}'
 }
 
 policy_ids() {  # policy_ids NAME: IDs of the policies with that name in this organization
-  api "$API/monitoringPolicy" \
+  api "$API/monitoringPolicy?orgId=$ORG_ID&limit=1000" \
     | jq -r --argjson org "$ORG_ID" --arg n "$1" \
         '.[] | select(.orgId == $org and .name == $n) | .id'
 }
