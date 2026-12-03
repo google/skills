@@ -1,13 +1,13 @@
-# ComputeClass: Prioritization, Logic & Fallbacks
+# ComputeClass: Prioritization, logic & fallbacks
 
-## Traversal & Tie-Breaking
+## Traversal & tie-breaking
 
 -   **Sequential:** Evaluated top-to-bottom. Unobtainable shapes enter a **5-minute cooldown**. Keep priority lists compact (aim for ≤6–8 rungs).
 -   **Tie-break (No Score):** Top entry wins. If multiple shapes match one rule, lowest unit cost wins.
 -   **Tie-break (`priorityScore`):** Int 1–1000 (Higher = Preferred). If one
     rule has a score, **all** must. Max **3 rules per score**. Tied rules are
-    evaluated together by the autoscaler expander (lowest cost wins, with
-    random tie-breaking when costs are equal — no round-robin guarantee). (GKE
+    evaluated together by the autoscaler expander (lowest cost wins, with random
+    tie-breaking when costs are equal — no round-robin guarantee). (GKE
     1.35.2-gke.1842000+).
 -   **Equal-Score Zonal Rules**: Since GKE reservations are zonal, you can
     define separate priority rules for each zone (e.g., `us-central1-a`, `b`,
@@ -15,13 +15,17 @@
     these tied rules together via the autoscaler expander (lowest cost, random
     tie-break on equal cost); this is not round-robin and does not guarantee an
     even zonal distribution. `locationPolicy: BALANCED` does not guarantee it
-    either: it balances zones within one multi-zone node pool, and with node
-    pool auto-creation each single-zone `reservations.specific[]` entry gets
-    its own node pool. For an even spread across per-zone reservations, add pod
-    `topologySpreadConstraints` on the workload (see "Balanced HA Scale-Up
-    Across Zones" in `compute-class-cost-optimization.md`).
+    across separate single-zone pools either: it balances zones within **one
+    multi-zone node pool** (achievable with `AnyThenFail` + `location.zones`, or
+    with **same-named** specific reservations across all zones in a single
+    `reservations.specific[]` entry), whereas with node pool auto-creation each
+    separate single-zone `reservations.specific[]` entry gets its own node pool.
+    For an even spread across differently named per-zone reservations (and for
+    even pod spread in all cases), add pod `topologySpreadConstraints` on the
+    workload (see "Balanced HA scale-up across zones" in
+    `compute-class-cost-optimization.md`).
 
-## Cooldown & Fallback Mechanics in Practice
+## Cooldown & fallback mechanics in practice
 
 -   **5-Minute Fixed Cooldown**: When a scale-up fails due to stockout (`scale.up.error.out.of.resources` / `ZONE_RESOURCE_POOL_EXHAUSTED`), Cluster Autoscaler applies a 5-minute cooldown to that priority rule. Unlike standard node pool MIG backoffs, this cooldown is fixed (not exponential).
 -   **Cooldown Prolongation Across Rungs**: When sequential stockouts occur down the priority ladder, each failure resets the 5-minute cooldown timer for all previously failing rungs in that ComputeClass. This pushes Cluster Autoscaler forward toward the first obtainable priority rather than immediately restarting from the top after individual MIG backoffs expire.
@@ -55,7 +59,7 @@
     -   The `gcloud beta compute advice capacity` CLI returns discrete Spot/Flex probability buckets (`0.1`, `0.5`, `0.9`). Google does not expose public real-time on-demand obtainability APIs.
     -   Declare preferred ordering in ComputeClasses; Cluster Autoscaler arbitrates obtainability at runtime.
 
-## Fallback Patterns
+## Fallback patterns
 
 Pattern        | Priority Order           | Rationale                                                                                   | Asset
 -------------- | ------------------------ | ------------------------------------------------------------------------------------------- | -----
@@ -64,11 +68,21 @@ Prod Training  | Res -> DWS -> OD -> Spot | DWS wait acceptable. Spot preemption
 Dev Training   | Spot -> OD               | Spot for cost; OD floor unblocks dev.                                                       |
 Cost Batch     | Spot -> OD               | Use `priorityScore` to pick cheapest Spot family.                                           | `spot-cost-tiebreak-compute-class.yaml`
 Latency Hybrid | Manual -> Auto-creation  | Skip auto-creation delay by hitting warm pools (limit manual pools to ≤6–8).                | `manual-pool-tiebreak-compute-class.yaml`
+Agent Sandbox  | OD (Compact Hybrid)      | Interactive agent sessions require On-Demand stability. Avoid Spot preemption drops. Pair with warm pool claiming. | `agent-sandbox-gvisor.yaml`
+MicroVM Substrate | OD (Nested Virt Hybrid) | Hardware-isolated microVM execution requiring enableNestedVirtualization: true on modern x86. | `agent-substrate-microvm.yaml`
 
-## Key Rules
+## Key rules
 
 -   **No repetition:** Doesn't improve obtainability.
 -   **Vary dimensions:** Zone, Family, Capacity (Spot/OD), **machine size (cores)**.
+-   **Agent sandbox compact hybrid ladders:** Interactive agent sessions require
+    On-Demand stability—Spot preemption mid-turn causes session disconnects and
+    unrecoverable sandbox state. Build compact On-Demand ladders mixing explicit
+    high-obtainability `standard-8` and `standard-16` machine types across 4–5
+    families (`c4`, `n4`, `c3`, `n4d`, `n2`) with a single bounded `n2` family
+    catch-all floor (`minCores: 8`, `minMemoryGb: 32`). Explicit `machineType`
+    rungs keep candidate shape expansion compact across zones, while the bounded
+    `machineFamily` floor prunes undersized and `highcpu` variants.
 -   **Size obtainability (large shapes are scarce):** Shapes **>32 vCPU** draw from thinner capacity pools and hit `out.of.resources` stockouts far more than ≤32-core shapes. A ComputeClass pinned to large machines **only** has no escape hatch → `Pending`. Add **smaller-core fallback priorities** *if the workload allows it*. **Gate on Pod requests:** node auto-creation sizes nodes to Pod *requests*, so a single pod requesting >32 vCPU **cannot** land on a smaller node — only horizontally-scalable workloads (many small pods that bin-pack) benefit. For a genuinely large single pod, vary **zone/family** instead, not cores.
 -   **Always include a floor:** End with high-availability OD (e.g., N4/E2) to prevent `Pending`.
 -   **Stateful Gen Isolation:** For PV workloads, do NOT mix hardware generations (e.g., all Gen 4 OR all Gen 2) in `priorities[]`. Mixing causes Hyperdisk vs PD attachment failures. **Exception (GKE 1.35.3-gke.1290000+):** with the built-in `dynamic-rwo` StorageClass (`type: dynamic` + `use-allowed-disk-topology: "true"`) the autoscaler scales up only disk-compatible nodes, so it skips the incompatible-generation priority instead of attach-failing — mixing generations is then safe.

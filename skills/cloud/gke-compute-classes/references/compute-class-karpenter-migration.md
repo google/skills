@@ -1,6 +1,6 @@
 # ComputeClass: Migrating from Karpenter
 
-## Concept Mapping
+## Concept mapping
 
 | Karpenter             | GKE ComputeClass            | Note                   |
 | --------------------- | --------------------------- | ---------------------- |
@@ -9,9 +9,9 @@
 :                       :                             : `priorities[]`.        :
 | `spec.weight`         | **Order in `priorities[]`** | Top wins. Strictly     |
 :                       :                             : ordered traversal.     :
-| `instance-family In   | `machineFamily: n4`         | GCP equivalents: `m6i` |
-: [m6i]`                :                             : -> `n4`, `c6i` ->      :
-:                       :                             : `c4`.                  :
+| `instance-family In   | `machineFamily: n4`         | Google Cloud           |
+: [m6i]`                :                             : equivalents: `m6i` ->  :
+:                       :                             : `n4`, `c6i` -> `c4`.   :
 | `capacity-type: spot` | `spot: true`                | Declare per priority.  |
 | `consolidateAfter:    | `consolidationDelayMinutes: | Floor is 1 minute.     |
 : 30s`                  : 1`                          :                        :
@@ -21,7 +21,7 @@
 | `disruption.budgets`  | **PodDisruptionBudget       | Standard K8s resource. |
 :                       : (PDB)**                     :                        :
 
-## Family Translation (AWS -> GCP)
+## Family translation (AWS -> Google Cloud)
 
 -   **General Purpose:** `m5/m6i` -> `n2 / n4`.
 -   **Compute Optimized:** `c5/c6i` -> `c2 / c4`.
@@ -29,7 +29,7 @@
 -   **ARM:** `c7g/m7g` -> `c4a / n4a`.
 -   **Memory Optimized:** `r5/r6i` -> `n2-highmem / n4-highmem`.
 
-## Key Behavioral Differences
+## Key behavioral differences
 
 -   **Fast-fail Traversal:** ComputeClass falls through to next priority
     immediately on failure. No probabilistic selection.
@@ -38,14 +38,14 @@
 -   **Drift Throttling:** GKE does not have a global drift delay (like
     'consolidateAfter'). You must use PDBs on your deployments to throttle
     activeMigration (drift) rates.
--   **Spot vs OD:** On GCP, Spot/OD often share capacity for CPU. Always include
-    an OD floor.
+-   **Spot vs OD:** On Google Cloud, Spot/OD often share capacity for CPU.
+    Always include an OD floor.
 -   **No Topology in ComputeClass:** Set `topologySpreadConstraints` on the Pod,
     not the ComputeClass.
 -   **`whenUnsatisfiable`:** Karpenter's "any VM" doesn't match GKE's
     `ScaleUpAnyway` (which picks E2). Use `DoNotScaleUp` and accept `Pending`.
 
-## Sharp Edge: translate Pod selectors to GKE-native labels
+## Sharp edge: Translate pod selectors to GKE-native labels
 
 The #1 post-migration trap. Karpenter/EKS Pod `nodeSelector`/affinity uses
 AWS-style or generic keys that GKE's autoscaler does **not** recognize — the Pod

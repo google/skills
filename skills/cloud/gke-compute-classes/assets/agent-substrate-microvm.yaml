@@ -1,0 +1,107 @@
+# EXAMPLE TEMPLATE - DO NOT DEPLOY
+#
+# ComputeClass and Agent Substrate manifests for hardware-isolated microVM
+# execution on GKE Standard (1.37+).
+#
+# IMPORTANT: Do NOT set nodePoolConfig.sandbox.type: microvm on an Agent
+# Substrate ComputeClass. That setting enables GKE MicroVM Sandbox (Kata
+# runtimeClassName: microvm) and applies a sandbox.gke.io/runtime=microvm:
+# NoSchedule taint that prevents atelet from scheduling and advertising
+# ate.dev/kvm: 1. Agent Substrate manages its own Cloud Hypervisor microVMs on
+# standard cos_containerd nodes with nested virtualization enabled (or x86
+# bare-metal instances, which run KVM natively without enableNestedVirtualization).
+#
+# Scale-from-zero note: MicroVM Workers request the ate.dev/kvm: 1 extended
+# resource, advertised by atelet only after a node boots. Include
+# minimumCapacity (explicit machineType priorities), a CapacityBuffer, or
+# pre-created 0-node pools with the clusterautoscaler-nodetemplate-resources
+# label so Workers can scale up from zero.
+apiVersion: cloud.google.com/v1
+kind: ComputeClass
+metadata:
+  name: agent-substrate-microvm
+spec:
+  nodePoolConfig:
+    imageType: cos_containerd
+    nodeLabels:
+      ate.dev/sandbox-runtime: microvm
+  priorityDefaults:
+    enableNestedVirtualization: true
+    nodeSystemConfig:
+      linuxNodeConfig:
+        sysctls:
+          fs.inotify.max_user_instances: 65536
+          fs.inotify.max_user_watches: 1048576
+          net.ipv4.neigh.default.gc_thresh1: 4096
+          net.ipv4.neigh.default.gc_thresh2: 16384
+          net.ipv4.neigh.default.gc_thresh3: 32768
+  # IMPORTANT: Align machineType / machineFamily with your existing CUDs/Reservations
+  priorities:
+  # Tier 1: 8-core nested-virt compatible x86 shapes (explicit machineType for minimumCapacity)
+  - machineType: n4-standard-8
+  - machineType: c4-standard-8
+  - machineType: c3-standard-8
+  - machineType: n4d-standard-8
+  - machineType: n2-standard-8
+  # Tier 2: 16-core shapes for dense microVM consolidation
+  - machineType: n4-standard-16
+  - machineType: c4-standard-16
+  - machineType: c3-standard-16
+  - machineType: n2-standard-16
+  minimumCapacity:
+    targetNodeCount: 1
+  activeMigration:
+    optimizeRulePriority: true
+  nodePoolAutoCreation:
+    enabled: true
+  whenUnsatisfiable: DoNotScaleUp
+---
+# Agent Substrate: Namespace and WorkerPool (Kubernetes CRD: ate.dev/v1).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ate-system
+---
+apiVersion: ate.dev/v1
+kind: WorkerPool
+metadata:
+  name: agent-substrate-microvm-pool
+  namespace: ate-system
+spec:
+  replicas: 2
+  sandboxClasses:
+  - name: microvm
+  workerImage: <REGION>-docker.pkg.dev/<PROJECT_ID>/<REPO>/ateworker-microvm:<TAG>
+  template:
+    nodeSelector:
+      cloud.google.com/compute-class: agent-substrate-microvm
+    resources:
+      requests:
+        cpu: 500m
+        memory: 1Gi
+      limits:
+        cpu: "2"
+        memory: 4Gi
+# ------------------------------------------------------------------------------
+# ActorTemplate (Agent Substrate control-plane API — NOT a Kubernetes CRD).
+# Save the snippet below to actor-template.yaml and apply via:
+#   kubectl ate create atespace ate-demo
+#   kubectl ate create actor-template -f actor-template.yaml
+#
+# metadata:
+#   atespace: ate-demo
+#   name: code-interpreter-actor
+# workerSelector:
+#   matchLabels:
+#     ate.dev/worker-pool: agent-substrate-microvm-pool
+# containers:
+# - name: interpreter
+#   image: us-docker.pkg.dev/google-samples/containers/gke/hello-app:1.0
+# resources:
+#   limits:
+#     cpuMillicores: 500
+#     memoryBytes: 1073741824
+# snapshotConfig:
+#   preferredFidelity: SNAPSHOT_FIDELITY_MEMORY
+#   storageLocation: gs://<YOUR-SNAPSHOT-BUCKET>/ate-demo/
+# ------------------------------------------------------------------------------
