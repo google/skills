@@ -1,4 +1,10 @@
-# Restricting ComputeClass Access (Governance)
+# Restricting ComputeClass access (governance)
+
+## Table of contents
+
+- [1. CRUD safeguard: RBAC](#1-crud-safeguard-rbac): Lines 28-40
+- [2. Consumption safeguard: ValidatingAdmissionPolicy (VAP)](#2-consumption-safeguard-validatingadmissionpolicy-vap): Lines 41-74
+- [3. Scale-up safeguard: CapacityQuota (GKE 1.36.2+)](#3-scale-up-safeguard-capacityquota-gke-1362): Lines 75-106
 
 Three **independent** layers — each protects something the other can't. Use all
 three for full governance.
@@ -19,7 +25,7 @@ has **no** `namespacePolicy`/`allowedNamespaces`/`allowedNamespacesPolicy` field
 (or any field) that restricts which namespaces may *consume* the class.
 Consumption control is **admission-only** (the VAP below).
 
-## 1. CRUD safeguard — RBAC
+## 1. CRUD safeguard: RBAC
 
 -   ComputeClass is a **cluster-scoped CRD** → use `ClusterRole` +
     `ClusterRoleBinding`, **not** a namespaced `Role`.
@@ -32,7 +38,7 @@ Consumption control is **admission-only** (the VAP below).
 -   Verify: `kubectl auth can-i create computeclasses.cloud.google.com
     --as=<USER>` (run for a member and a non-member).
 
-## 2. Consumption safeguard — ValidatingAdmissionPolicy (VAP)
+## 2. Consumption safeguard: ValidatingAdmissionPolicy (VAP)
 
 Native K8s admission (in-process CEL, **no webhook**). Policy = the CEL rules;
 Binding = scope + actions.
@@ -66,7 +72,7 @@ leaving `statefulsets`/`daemonsets`/`replicasets` (apps), `jobs`/`cronjobs`
 Denial surfaces as: `admission webhook ... denied the request: This namespace
 cannot request ComputeClass <NAME> ...`.
 
-## 3. Scale-up Safeguard — CapacityQuota (GKE 1.36.2+)
+## 3. Scale-up safeguard: CapacityQuota (GKE 1.36.2+)
 
 A **CapacityQuota** (`autoscaling.x-k8s.io/v1beta1`) restricts the physical
 infrastructure footprint (CPU, memory, GPUs, node count) that workloads consuming
