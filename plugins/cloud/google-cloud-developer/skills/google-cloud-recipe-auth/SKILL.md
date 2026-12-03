@@ -1,7 +1,8 @@
 ---
 name: google-cloud-recipe-auth
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
+  publisher: google
   category: GettingStarted
 description: Provides expert guidance on Identity and Access Management (IAM) and authenticating and authorizing to Google Cloud services and APIs, covering human users, service identities, Application Default Credentials (ADC), and best practices for secure access.
 ---

@@ -1,7 +1,8 @@
 ---
 name: gemini-agents-api
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: AiAndMachineLearning
 description: Manages custom Agent resources on Gemini Enterprise Agent Platform. Use when the user wants to programmatically create, configure, list, update, or delete stateful, server-managed Agent resources (including mounting files, skills, and tools) before executing conversations.
 ---

@@ -13,7 +13,8 @@ description: >-
   (use gke-ai-troubleshooting-tpu-performance-degradation) or pod
   preemption/eviction restarts (use gke-ai-troubleshooting-jobset-interruption).
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: Containers
 ---
 

@@ -1,7 +1,8 @@
 ---
 name: cloud-operator
 metadata:
-  version: "1.7.0"
+  version: "1.7.1"
+  publisher: google
   category: CloudInfrastructureAndServices
 description: >-
   Google Cloud (GCP) assistant and operator via the `google-cloud-operator` MCP

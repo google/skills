@@ -11,7 +11,8 @@ description: >-
   general pod scheduling without a TPU reservation or workload-level container
   crashes.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: Containers
 ---
 

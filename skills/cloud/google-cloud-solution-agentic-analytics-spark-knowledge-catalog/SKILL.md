@@ -1,7 +1,8 @@
 ---
 name: google-cloud-solution-agentic-analytics-spark-knowledge-catalog
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: MultiProductSolutions
 description: >-
   Discovers requirements and designs an end-to-end governed agentic analytics

@@ -14,7 +14,8 @@ description: >-
   Engine code (use agent-platform-deploy), or runtime trace debugging (use
   agent-platform-troubleshooting).
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
+  publisher: google
   category: AiAndMachineLearning
 ---
 

@@ -1,7 +1,8 @@
 ---
 name: agent-platform-autorater-customization
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: AiAndMachineLearning
 description: >-
   Customizes an autorater (evaluation metric) for an AI agent so its grades

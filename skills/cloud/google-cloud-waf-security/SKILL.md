@@ -1,7 +1,8 @@
 ---
 name: google-cloud-waf-security
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: WellArchitectedFramework
 description: >-
   Evaluates Google Cloud workloads and provides actionable recommendations for

@@ -1,7 +1,8 @@
 ---
 name: google-cloud-recipe-onboarding
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: GettingStarted
 description: >-
   Guides a developer's first steps on Google Cloud, covering account creation,

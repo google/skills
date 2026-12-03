@@ -1,7 +1,8 @@
 ---
 name: cloud-run-basics
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: Serverless
 description: >-
   Manages Cloud Run services, jobs, and worker pools. Use when you need to deploy applications

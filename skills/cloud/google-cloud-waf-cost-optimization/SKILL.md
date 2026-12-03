@@ -1,7 +1,8 @@
 ---
 name: google-cloud-waf-cost-optimization
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: WellArchitectedFramework
 description: Evaluates Google Cloud workloads for cost efficiency and FinOps alignment using the Google Cloud Well-Architected Framework Cost Optimization pillar. Use when the user asks to analyze Google Cloud spend, reduce cloud bills, rightsize resources (for example, Compute, GKE, Storage, Databases), evaluate discount options (for example, CUDs, SUDs, Spot VMs), or eliminate idle capacity. Do not use for standalone product pricing lookups or non-cost architecture design.
 ---

@@ -1,7 +1,8 @@
 ---
 name: api-gateway-mcp-server
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
+  publisher: google
   category: AiAndMachineLearning
 description: >-
   Configures Google Cloud API Gateway to act as a remote Model Context Protocol

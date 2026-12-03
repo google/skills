@@ -1,7 +1,8 @@
 ---
 name: bigquery-basics
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: BigDataAndAnalytics
 description: >-
   Manages datasets, tables, and jobs in BigQuery. Use when you need to interact

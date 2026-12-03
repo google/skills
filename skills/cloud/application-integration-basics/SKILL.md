@@ -1,7 +1,8 @@
 ---
 name: application-integration-basics
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: ApplicationDevelopment
 description: >-
   Explains Google Cloud Application Integration concepts, region provisioning, IAM roles,

@@ -17,7 +17,8 @@ description: >-
   node (gke-workload-troubleshooting, gke-storage-troubleshooting), or
   non-GKE clusters.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: Containers
 ---
 

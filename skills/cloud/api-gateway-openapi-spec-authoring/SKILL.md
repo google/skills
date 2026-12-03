@@ -1,7 +1,8 @@
 ---
 name: api-gateway-openapi-spec-authoring
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
+  publisher: google
   category: ApplicationDevelopment
 description: >-
   Writes, migrates, and fixes OpenAPI specs for Google Cloud API Gateway. Use

@@ -1,7 +1,8 @@
 ---
 name: google-cloud-solution-multi-agent-security
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: MultiProductSolutions
 description: >-
   Designs, deploys, and secures Google Cloud Agent Gateway solutions.

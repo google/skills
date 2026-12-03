@@ -1,7 +1,8 @@
 ---
 name: compute-on-demand-reservations
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: Compute
 description: >-
   Inspects, verifies, and manages Google Compute Engine (GCE) On-Demand reservations

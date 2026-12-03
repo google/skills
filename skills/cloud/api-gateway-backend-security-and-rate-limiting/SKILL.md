@@ -1,7 +1,8 @@
 ---
 name: api-gateway-backend-security-and-rate-limiting
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
+  publisher: google
   category: Security
 description: >-
   Secures and rate limits backend services behind Google Cloud API Gateway

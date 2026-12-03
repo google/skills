@@ -1,7 +1,8 @@
 ---
 name: gcloud
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
+  publisher: google
   category: CloudInfrastructureAndServices
 description: >-
   Provides safety-critical validation, guardrails, and data reduction for gcloud

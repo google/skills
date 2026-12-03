@@ -3,7 +3,8 @@ name: secops-investigate
 metadata:
   category: Security
   author: Google LLC
-  version: "1.1.3"
+  version: "1.1.4"
+  publisher: google
   status: published
 description: >-
   Expert guidance for deep security incident and entity investigations in Google

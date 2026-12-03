@@ -1,7 +1,8 @@
 ---
 name: cloud-operator-setup
 metadata:
-  version: "1.7.0"
+  version: "1.7.1"
+  publisher: google
   category: CloudInfrastructureAndServices
 description: >-
   Sets up the user's personal operator agent in a Google Cloud organization via

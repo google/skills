@@ -1,7 +1,8 @@
 ---
 name: spanner-graph-query-tuning
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
+  publisher: google
   category: Databases
 description: >-
   Tunes and troubleshoots Spanner Graph on Google Cloud ISO GQL queries and

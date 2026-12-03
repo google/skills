@@ -9,7 +9,8 @@ description: >-
   health. Don't use for troubleshooting individual DAG or task run failures,
   authoring DAGs, or migrating DAGs to newer Airflow versions.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: BigDataAndAnalytics
 ---
 

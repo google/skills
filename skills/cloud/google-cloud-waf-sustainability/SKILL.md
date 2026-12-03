@@ -1,7 +1,8 @@
 ---
 name: google-cloud-waf-sustainability
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: WellArchitectedFramework
 description: >-
   Provides recommendations for environmental sustainability, carbon footprint

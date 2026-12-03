@@ -10,7 +10,8 @@ description: >-
   or custom frameworks (use assuredworkloads-environment-assessor or
   assuredworkloads-frameworks-*), or non-compliant folders.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: Security
 ---
 

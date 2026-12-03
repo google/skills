@@ -1,7 +1,8 @@
 ---
 name: cloud-build-basics
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
+  publisher: google
   category: DevOps
 description: >-
   Teaches the fundamentals of Cloud Build on Google Cloud. Covers core concepts,

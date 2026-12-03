@@ -8,7 +8,8 @@ description: >-
   Terminating. Don't use for healthy nodes, pod-only application crashes, or
   routine GKE upgrades.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: Containers
 ---
 

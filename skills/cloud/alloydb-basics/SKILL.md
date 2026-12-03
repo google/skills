@@ -1,7 +1,8 @@
 ---
 name: alloydb-basics
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: Databases
 description: >-
   Manages clusters, instances, and backups for AlloyDB for PostgreSQL, and

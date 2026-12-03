@@ -1,7 +1,8 @@
 ---
 name: gke-workload-scaling-troubleshooting
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: Containers
 description: >-
   Diagnoses GKE HorizontalPodAutoscaler (HPA) failures — metrics showing as

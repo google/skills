@@ -1,7 +1,8 @@
 ---
 name: google-cloud-waf-operational-excellence
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
+  publisher: google
   category: WellArchitectedFramework
 description: >-
   Generates operational guidance for CI/CD deployment pipelines, observability,

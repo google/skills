@@ -1,7 +1,8 @@
 ---
 name: gke-custom-golden-image-discovery
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: Containers
 description: >-
   Discovers golden base images for creating GKE custom node images based on

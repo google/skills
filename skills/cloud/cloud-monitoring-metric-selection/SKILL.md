@@ -1,7 +1,8 @@
 ---
 name: cloud-monitoring-metric-selection
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: CloudObservabilityAndMonitoring
 description: >-
   Retrieve, query, and identify relevant Cloud Monitoring metric descriptors on

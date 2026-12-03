@@ -8,7 +8,8 @@ description: >-
   - Troubleshooting cross-project routing.
   Don't use for single-project basic configurations.
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: CloudObservabilityAndMonitoring
 ---
 

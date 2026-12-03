@@ -2,7 +2,8 @@
 name: cloud-network-insights
 metadata:
   category: Networking
-  version: "2.0.1"
+  version: "2.0.2"
+  publisher: google
 description: >-
   Guides and automates setup, onboarding, synthetic monitoring operations, and
   cleanup for Cloud Network Insights in Google Cloud and Broadcom AppNeta. Use

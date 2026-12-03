@@ -1,7 +1,8 @@
 ---
 name: gke-unprotected-statefulset
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
+  publisher: google
   category: Containers
 description: >-
   Audits, detects, and proposes fixes for GKE StatefulSets that lack a matching

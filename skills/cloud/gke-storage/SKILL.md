@@ -8,7 +8,8 @@ description: >-
   gke-storage-troubleshooting. Don't use for database
   administration or replication strategies outside volume provisioning context.
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
+  publisher: google
   category: Storage
 ---
 

@@ -1,7 +1,8 @@
 ---
 name: apigee-agent-gateway-governance
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
+  publisher: google
   category: AiAndMachineLearning
 description: >-
   Stands up an Apigee API proxy that a Google Cloud Agent Gateway calls as an

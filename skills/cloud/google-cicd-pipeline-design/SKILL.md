@@ -1,7 +1,8 @@
 ---
 name: google-cicd-pipeline-design
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: DevOps
 description: >-
   Use this skill to design and implement a Google Cloud based CI/CD pipeline. This skill encodes best practices for pipeline design, ensuring proper pattern selection and implementation. You MUST activate this skill when tasked with building a pipeline, designing architecture on GCP, or migrating pipelines.

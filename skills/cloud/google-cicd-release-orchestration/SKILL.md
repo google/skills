@@ -1,7 +1,8 @@
 ---
 name: google-cicd-release-orchestration
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: DevOps
 description: >-
   Use this skill when you need to design Cloud Deploy delivery pipelines or manage releases for applications deploying to Cloud Run or Google Kubernetes Engine (GKE). This skill encodes best practices for multi-environment deployment, deployment strategies (like canary), and release management (including rollbacks and automations). Always activate this skill for these tasks to ensure robust and consistent configuration.

@@ -2,7 +2,8 @@
 name: assuredworkloads-frameworks-author
 metadata:
   category: SecurityAndCompliance
-  version: "1.2.4"
+  version: "1.2.5"
+  publisher: google
 description: >-
   Authors custom cloud controls and customized frameworks for Assured Workloads when built-in resources cannot satisfy core requirements.
   Use when creating or synthesizing custom data boundary resources.

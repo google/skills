@@ -1,7 +1,8 @@
 ---
 name: dpop-adoption
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: Identity
 description: >-
   Implement and debug OAuth 2.0 DPoP (RFC 9449) refresh token sender-constraining

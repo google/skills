@@ -12,7 +12,8 @@ description: >-
   permission errors. Don't use to configure local application logging frameworks
   or external APMs outside GKE.
 metadata:
-  version: "1.2.1"
+  version: "1.2.2"
+  publisher: google
   category: CloudObservabilityAndMonitoring
 ---
 

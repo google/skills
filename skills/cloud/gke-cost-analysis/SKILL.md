@@ -1,7 +1,8 @@
 ---
 name: gke-cost-analysis
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: CloudObservabilityAndMonitoring
 description: >-
   Answer natural language questions and perform analysis on GKE cluster and

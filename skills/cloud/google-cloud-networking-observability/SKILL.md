@@ -1,7 +1,8 @@
 ---
 name: google-cloud-networking-observability
 metadata:
-  version: "1.0.11"
+  version: "1.0.12"
+  publisher: google
   category: Compute
 description: >-
   Investigates Google Cloud networking issues by analyzing Google Cloud logs,

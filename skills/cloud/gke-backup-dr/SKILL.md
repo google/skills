@@ -6,7 +6,8 @@ description: >-
   for backup policies, disaster recovery, or GKE cluster restores. Don't use
   for database backups.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
+  publisher: google
   category: Storage
 ---
 

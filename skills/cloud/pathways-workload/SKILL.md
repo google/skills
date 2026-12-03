@@ -13,7 +13,8 @@ description: >-
   use for GKE workloads that don't use Pathways, or for creating clusters or
   deploying new Pathways workloads.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
+  publisher: google
   category: AiAndMachineLearning
 ---
 

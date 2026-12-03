@@ -1,7 +1,8 @@
 ---
 name: iap-agent-platform-troubleshooting
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
+  publisher: google
   category: Security
 description: >-
   Diagnoses Identity-Aware Proxy (IAP) denials of outbound requests

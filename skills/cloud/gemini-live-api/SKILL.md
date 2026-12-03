@@ -1,7 +1,8 @@
 ---
 name: gemini-live-api
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
+  publisher: google
   category: AiAndMachineLearning
 description: >-
   Builds, integrates, and troubleshoots Gemini Enterprise Agent Platform Live

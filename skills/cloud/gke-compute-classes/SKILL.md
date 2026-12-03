@@ -3,7 +3,8 @@ name: gke-compute-classes
 description: >-
   Configures, optimizes, and troubleshoots GKE ComputeClasses. Use when configuring Spot VMs with on-demand fallback, targeting specific accelerators (GPUs/TPUs) or machine families, configuring sandboxed AI agents (gVisor, microVMs, nested virtualization), restricting ComputeClass access, or debugging pending pods related to node pool auto-creation. Do not use for cluster-level Node Auto Provisioning configuration or general GKE cluster creation.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
+  publisher: google
   category: Containers
 ---
 
