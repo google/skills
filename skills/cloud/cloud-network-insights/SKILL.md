@@ -2,7 +2,7 @@
 name: cloud-network-insights
 metadata:
   category: Networking
-  version: "2.0.0"
+  version: "2.0.1"
 description: >-
   Guides and automates setup, onboarding, synthetic monitoring operations, and
   cleanup for Cloud Network Insights in Google Cloud and Broadcom AppNeta. Use
@@ -479,3 +479,6 @@ alert policy file, path scoping, log queries, and metric queries. Always:
 
 -   [Google Cloud Network Insights Documentation](https://docs.cloud.google.com/network-intelligence-center/docs/cloud-network-insights/overview.md.txt)
 -   [Broadcom AppNeta for Cloud Network Insights Documentation](https://techdocs.broadcom.com/us/en/ca-enterprise-software/it-operations-management/appneta-for-google-cloud-network-insights/GA.html)
+-   [AppNeta API v4 Endpoints and Schemas](https://techdocs.broadcom.com/us/en/ca-enterprise-software/it-operations-management/appneta-for-google-cloud-network-insights/GA/api/api-v4.html#appneta-api-v4-endpoints-and-schemas):
+    for calls this skill doesn't show. Before any of them that changes or
+    deletes data, get the user's explicit yes (Rule 4).
