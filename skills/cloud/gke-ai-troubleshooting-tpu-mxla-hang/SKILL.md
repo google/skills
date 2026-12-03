@@ -13,8 +13,8 @@ description: >-
   (use gke-ai-troubleshooting-tpu-performance-degradation) or pod
   preemption/eviction restarts (use gke-ai-troubleshooting-jobset-interruption).
 metadata:
-  version: "1.0.1"
-  category: AiAndMachineLearning
+  version: "1.0.2"
+  category: Containers
 ---
 
 # Troubleshoot GKE TPU multi-slice hangs with the MXLA Hang Analyzer
