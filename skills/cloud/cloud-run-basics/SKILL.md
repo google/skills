@@ -1,7 +1,7 @@
 ---
 name: cloud-run-basics
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
   category: Serverless
 description: >-
@@ -94,274 +94,207 @@ Run instance is started.
 
 ### Supported container images
 
-You can directly use container images stored in the [Artifact
-Registry](https://docs.cloud.google.com/artifact-registry/docs/overview.md.txt), or
-[Docker Hub](https://hub.docker.com/). Google recommends the use of Artifact
-Registry since Docker Hub images are
+You can directly use container images stored in
+[Artifact Registry](https://docs.cloud.google.com/artifact-registry/docs/overview.md.txt),
+[Docker Hub](https://hub.docker.com/), or public
+[GitHub Container Registry (`ghcr.io`)](https://ghcr.io/) repositories. Google
+recommends Artifact Registry because Docker Hub and public `ghcr.io` images are
 [cached](https://docs.cloud.google.com/artifact-registry/docs/pull-cached-dockerhub-images.md.txt)
 for up to one hour.
 
-You can use container images from other public or private registries (like JFrog
-Artifactory, Nexus, or GitHub Container Registry), by setting up an [Artifact
-Registry remote
-repository](https://docs.cloud.google.com/artifact-registry/docs/repositories/remote-repo.md.txt).
+For private `ghcr.io` repositories or other registries (such as JFrog
+Artifactory or Nexus), set up an
+[Artifact Registry remote repository](https://docs.cloud.google.com/artifact-registry/docs/repositories/remote-repo.md.txt).
 
-You should only consider [Docker Hub](https://hub.docker.com/) for deploying
-popular container images such as [Docker Official
-Images](https://docs.docker.com/docker-hub/official_images/) or [Docker
-Sponsored OSS images](https://docs.docker.com/docker-hub/dsos-program/). For
-higher availability, Google recommends deploying these Docker Hub images using
-an [Artifact Registry remote
-repository](https://docs.cloud.google.com/artifact-registry/docs/repositories/remote-repo.md.txt).
+Only consider Docker Hub for popular container images such as
+[Docker Official Images](https://docs.docker.com/docker-hub/official_images/)
+or [Docker Sponsored OSS images](https://docs.docker.com/docker-hub/dsos-program/).
+For higher availability, deploy Docker Hub images through an Artifact Registry
+remote repository.
 
-To deploy a container image, run the following command:
+To deploy a container image, run:
 
 ```bash
-    gcloud run deploy SERVICE_NAME \
-        --image IMAGE_URL \
-        --region us-central1 \
-        --allow-unauthenticated \
-        --quiet
+gcloud run deploy SERVICE_NAME \
+    --image IMAGE_URL \
+    --region europe-west1 \
+    --no-invoker-iam-check \
+    --quiet
 ```
 
 Replace the following:
 
-*   SERVICE_NAME: the name of the service you want to deploy to. Service names
-    must be 49 characters or less and must be unique per region and project. If
-    the service does not exist yet, this command creates the service during the
-    deployment. You can omit this parameter entirely, but you will be prompted
-    for the service name if you omit it.
-*   IMAGE_URL: a reference to the container image, for example,
-    `us-docker.pkg.dev/cloudrun/container/hello:latest`. If you use Artifact
-    Registry, the repository REPO_NAME must already be created. The URL follows
-    the format of `LOCATION-docker.pkg.dev/PROJECT_ID/REPO_NAME/PATH:TAG`. Note
-    that if you don't supply the `--image` flag, the deploy command will attempt
-    to deploy from source code.
+*   `SERVICE_NAME`: Name of the service (49 characters or less, unique per
+    region and project). Created automatically if it does not exist. Always
+    supply `SERVICE_NAME` and `--region` (or set `gcloud config set run/region`)
+    when using `--quiet`.
+*   `IMAGE_URL`: Reference to the container image, for example,
+    `us-docker.pkg.dev/cloudrun/container/hello:latest`. For Artifact Registry,
+    the repository `REPO_NAME` must already exist
+    (`LOCATION-docker.pkg.dev/PROJECT_ID/REPO_NAME/PATH:TAG`). If you omit
+    `--image`, `gcloud run deploy` deploys from source code.
 
 ### Deploy from source code
 
-There are two different ways to deploy your service from source:
+There are two ways to deploy your service from source:
 
-*   Deploy from source with build (default): This option uses Google Cloud's
-    buildpacks and Cloud Build to automatically build container images from your
-    source code without having to install Docker on your machine or set up
-    buildpacks or Cloud Build. By default, Cloud Run uses the default machine
-    type provided by Cloud Build.
+*   **Deploy from source with build (default):** Uses Google Cloud buildpacks
+    and Cloud Build to build container images from source without requiring
+    Docker locally.
 
-    *   To deploy from source with automatic base image updates enabled, run the
-        following command:
+    *   With automatic base image updates enabled (requires
+        [Google Cloud buildpacks base images](https://docs.cloud.google.com/docs/buildpacks/base-images.md.txt)):
 
-         ```bash
-         gcloud run deploy SERVICE_NAME --source . \
-         --base-image BASE_IMAGE \
-         --automatic-updates \
-         --quiet
-         ```
+        ```bash
+        gcloud run deploy SERVICE_NAME \
+            --source . \
+            --base-image BASE_IMAGE \
+            --automatic-updates \
+            --region europe-west1 \
+            --quiet
+        ```
 
-        Cloud Run only supports automatic base images that use [Google Cloud's
-        buildpacks base
-        images](https://docs.cloud.google.com/docs/buildpacks/base-images.md.txt).
+    *   Using a `Dockerfile` (Cloud Build builds the `Dockerfile` in the cloud
+        and deploys the resulting image):
 
-        *   To deploy from source using a Dockerfile, run the following command:
+        ```bash
+        gcloud run deploy SERVICE_NAME \
+            --source . \
+            --region europe-west1 \
+            --quiet
+        ```
 
-         ```bash
-          gcloud run deploy SERVICE_NAME --source . --quiet
-         ```
-            When you provide a Dockerfile, Cloud Build runs it in the cloud, and
-            deploys the service.
-
-*   Deploy from source without build (Preview): This option deploys artifacts
-    directly to Cloud Run, bypassing the Cloud Build step. This allows for rapid
-    deployment times. To deploy from source without build, run the following
-    command:
+*   **Deploy from source without build (Preview):** Deploys artifacts directly
+    to Cloud Run, bypassing Cloud Build for faster iteration:
 
     ```bash
     gcloud beta run deploy SERVICE_NAME \
-     --source APPLICATION_PATH \
-     --no-build \
-     --base-image=BASE_IMAGE \
-     --command=COMMAND \
-     --args=ARG \
-     --quiet
+        --source APPLICATION_PATH \
+        --no-build \
+        --base-image=BASE_IMAGE \
+        --command=COMMAND \
+        --args=ARG1,ARG2 \
+        --region europe-west1 \
+        --quiet
     ```
 
     Replace the following:
 
-    *   SERVICE_NAME: the name of your Cloud Run service.
-    *   APPLICATION_PATH: the location of your application on the local file
-        system.
-    *   BASE_IMAGE: the [runtime base image](https://docs.cloud.google.com/run/docs/configuring/services/runtime-base-images.md.txt)
-    you want to use for your application. For example,
-        `us-central1-docker.pkg.dev/serverless-runtimes/google-24-full/runtimes/nodejs24`.
-        You can also deploy a pre-compiled binary without configuring additional
-        language-specific runtime components using the OS only base image, such
-    as `osonly24`.
-    *   COMMAND: the command that the container starts up with.
-    *   ARG: an argument you send to the container command. If you use multiple
-    arguments, specify each on its own line.
+    *   `SERVICE_NAME`: Name of your Cloud Run service.
+    *   `APPLICATION_PATH`: Path to your application on the local filesystem.
+    *   `BASE_IMAGE`: The [runtime base image](https://docs.cloud.google.com/run/docs/configuring/services/runtime-base-images.md.txt)
+        shorthand (for example, `nodejs24`, or `osonly24` for a pre-compiled
+        binary).
+    *   `COMMAND`: Entrypoint command the container starts with.
+    *   `ARG1,ARG2`: Comma-separated arguments passed to `COMMAND`.
 
-    For examples on deploying from source without build, see [Examples of
-        deploying from source without
-        build](https://docs.cloud.google.com/run/docs/deploying-source-code.md.txt).
+    For examples, see
+    [Deploying from source code](https://docs.cloud.google.com/run/docs/deploying-source-code.md.txt).
+
+    > **Warning:** `--no-build` ignores `.gitignore` (files excluded by
+    > `.gitignore` are still uploaded), but it **does** honor `.gcloudignore`.
+    > Use `.gcloudignore` to exclude local files, secrets, or unwanted
+    > artifacts.
 
 ## Create and execute a Cloud Run job
 
-To create a new job, run the following command:
+To create a new job, run:
 
 ```bash
-gcloud run jobs create JOB_NAME --image IMAGE_URL OPTIONS --quiet
+gcloud run jobs create JOB_NAME \
+    --image IMAGE_URL \
+    --region europe-west1 \
+    --quiet
 ```
 
-Alternatively, use the deploy command:
+Alternatively, use `gcloud run jobs deploy` to create or update a job:
 
 ```bash
-gcloud run jobs deploy JOB_NAME --image IMAGE_URL OPTIONS --quiet
+gcloud run jobs deploy JOB_NAME \
+    --image IMAGE_URL \
+    --region europe-west1 \
+    --quiet
 ```
 
 Replace the following:
 
-*   JOB_NAME: the name of the job you want to create. If you omit this
-    parameter, you will be prompted for the job name when you run the command.
-*   IMAGE_URL: a reference to the container image—for example,
+*   `JOB_NAME`: Name of the job to create (required with `--quiet`).
+*   `IMAGE_URL`: Reference to the container image, for example,
     `us-docker.pkg.dev/cloudrun/container/job:latest`.
 
-*   Optionally, replace OPTIONS with any of the following flags:
+Common optional flags:
 
-    *   `--tasks`: Accepts integers greater or equal to 1. Defaults to 1;
-        maximum is 10,000. Each task is provided the environment variables
-        `CLOUD_RUN_TASK_INDEX` with a value between 0 and the number of tasks
-        minus 1, along with `CLOUD_RUN_TASK_COUNT`, which is the number of
-        tasks.
-    *   `--max-retries`: The number of times a failed task is retried. Once any
-        task fails beyond this limit, the entire job is marked as failed. For
-        example, if set to 1, a failed task will be retried once, for a total of
-        two attempts. The default is 3. Accepts integers from 0 to 10.
-    *   `--task-timeout`: Accepts a duration like "2s". Defaults to 10 minutes;
-        maximum is 168 hours (7 days). For tasks using GPUs, the maximum
-        available timeout is 1 hour.
-    *   `--parallelism`: The maximum number of tasks that can execute in
-        parallel. By default, tasks will be started as quickly as possible in
-        parallel.
-    *   --execute-now: If set, immediately after the job is created, a job
-        execution is started. Equivalent to calling `gcloud run jobs create`
-        followed by `gcloud run jobs execute`.
+*   `--tasks`: Integer >= 1 (default `1`, max `10,000`). Injects
+    `CLOUD_RUN_TASK_INDEX` (`0..N-1`) and `CLOUD_RUN_TASK_COUNT` into each task.
+*   `--max-retries`: Retries per failed task (default `3`, range `0..10`).
+*   `--task-timeout`: Duration such as `10m` or `2h` (default `10m`, max
+    `168h` / 7 days). For GPU jobs, the maximum timeout is **12 hours
+    (Preview)**; GPU tasks are not live-migrated on maintenance events (~10s
+    `SIGTERM`), so implement periodic checkpointing.
+*   `--gpu` / `--gpu-type` / `--no-gpu-zonal-redundancy`: GPU jobs **require**
+    `--no-gpu-zonal-redundancy` and minimum CPU/RAM per GPU (NVIDIA L4
+    `nvidia-l4`: 4 vCPU / 16 GiB; NVIDIA RTX PRO 6000 `nvidia-rtx-pro-6000`:
+    20 vCPU / 80 GiB for a full GPU `--gpu=1`, or 10–16 vCPU / >= 40 GiB for a
+    fractional `--gpu=0.5`).
+*   `--parallelism`: Maximum tasks executing concurrently.
+*   `--execute-now`: Starts a job execution immediately after creation.
 
-    In addition to these preceding options, you also specify more configuration
-    such as environment variables or memory limits.
+For all flags, see the
+[`gcloud run jobs create`](https://docs.cloud.google.com/sdk/gcloud/reference/run/jobs/create)
+reference.
 
-For a full list of available options when creating a job, refer to the [`gcloud
-run jobs
-create`](https://docs.cloud.google.com/sdk/gcloud/reference/run/jobs/create)
-command line documentation.
-
-Wait for the job creation to finish. You'll see a success message upon a
-successful completion.
-
-To execute an existing job, run the following command:
+To execute an existing job (and optionally wait for completion):
 
 ```bash
-gcloud run jobs execute JOB_NAME --quiet
+gcloud run jobs execute JOB_NAME --region europe-west1 --wait --quiet
 ```
-
-If you want the command to wait until the execution completes, run the following
-command:
-
-```bash
-gcloud run jobs execute JOB_NAME --wait --region=REGION --quiet
-```
-
-Replace the following:
-
-*   JOB_NAME: the name of the job.
-*   REGION: the region in which the resource can be found. For example,
-    `europe-west1`. Alternatively, set the `run/region` property.
 
 ## Deploy a worker pool
 
-You can deploy a Cloud Run worker pool using container images or deploy directly
-from the source.
+You can deploy a Cloud Run worker pool from a container image (see
+[Supported container images](#supported-container-images)) or directly from
+source code.
 
 ### Deploy a container image
 
-You can specify a container image with a tag (for example,
-`us-docker.pkg.dev/my-project/container/my-image:latest`) or with an exact
-digest (for example,
-`us-docker.pkg.dev/my-project/container/my-image@sha256:41f34ab970ee...`).
-
-### Supported container images
-
-You can directly use container images stored in the [Artifact
-Registry](https://docs.cloud.google.com/artifact-registry/docs/overview.md.txt), or
-[Docker Hub](https://hub.docker.com/). Google recommends the use of Artifact
-Registry since Docker Hub images are
-[cached](https://docs.cloud.google.com/artifact-registry/docs/pull-cached-dockerhub-images.md.txt)
-for up to one hour.
-
-You can use container images from other public or private registries (like JFrog
-Artifactory, Nexus, or GitHub Container Registry), by setting up an [Artifact
-Registry remote
-repository](https://docs.cloud.google.com/artifact-registry/docs/repositories/remote-repo.md.txt).
-
-You should only consider [Docker Hub](https://hub.docker.com/) for deploying
-popular container images such as [Docker Official
-Images](https://docs.docker.com/docker-hub/official_images/) or [Docker
-Sponsored OSS images](https://docs.docker.com/docker-hub/dsos-program/). For
-higher availability, Google recommends deploying these Docker Hub images using
-an [Artifact Registry remote
-repository](https://docs.cloud.google.com/artifact-registry/docs/repositories/remote-repo.md.txt).
-
-To deploy a container image, run the following command:
+Specify a container image by tag (for example,
+`us-docker.pkg.dev/my-project/container/my-image:latest`) or digest
+(`us-docker.pkg.dev/my-project/container/my-image@sha256:41f34ab970ee...`):
 
 ```bash
-gcloud run worker-pools deploy WORKER_POOL_NAME --image IMAGE_URL --quiet
+gcloud run worker-pools deploy WORKER_POOL_NAME \
+    --image IMAGE_URL \
+    --region europe-west1 \
+    --quiet
 ```
 
-Replace the following:
-
-*   WORKER_POOL_NAME: the name of the worker pool you want to deploy to. If the
-  worker pool does not exist yet, this command creates the worker pool during
-    the deployment. You can omit this parameter entirely, but you will be
-    prompted for the worker pool name if you omit it.
-
-*   IMAGE_URL: a reference to the container image that contains the worker pool,
-    such as `us-docker.pkg.dev/cloudrun/container/worker-pool:latest`. Note that
-    if you don't supply the `--image` flag, the deploy command attempts to
-    deploy from source code.
-
-Wait for the deployment to finish. Upon successful completion, Cloud Run
-displays a success message along with the revision information about the
-deployed worker pool.
+Replace `WORKER_POOL_NAME` with the worker pool name and `IMAGE_URL` with the
+image reference (for example,
+`us-docker.pkg.dev/cloudrun/container/worker-pool:latest`).
 
 ### Deploy a worker pool from source
 
-You can deploy a new worker pool or worker pool revision to Cloud Run directly
-from source code using a single gcloud CLI command, `gcloud run worker-pools`
-deploy with the `--source` flag.
-
-The deploy command defaults to source deployment if you don't supply the
-`--image` or `--source` flags.
-
-Behind the scenes, this command uses [Google Cloud's
-buildpacks](https://docs.cloud.google.com/docs/buildpacks/overview.md.txt) and Cloud
-Build to automatically build container images from your source code without
-having to install Docker on your machine or set up buildpacks or Cloud Build. By
-default, Cloud Run uses the default machine type provided by Cloud Build.
-
-To deploy a worker pool from source, run the following command:
+Deploy a worker pool directly from source code using
+[Google Cloud buildpacks](https://docs.cloud.google.com/docs/buildpacks/overview.md.txt)
+and Cloud Build:
 
 ```bash
-gcloud run worker-pools deploy WORKER_POOL_NAME --source . --quiet
+gcloud run worker-pools deploy WORKER_POOL_NAME \
+    --source . \
+    --region europe-west1 \
+    --quiet
 ```
 
-Replace `WORKER_POOL_NAME` with the name you want for your worker pool.
-
-### What to do if a deployment fails:
+## Troubleshooting
 
 1.  **IAM/Permission Error:** Read
     [iam-security.md](references/iam-security.md).
-2.  **Crash on Boot / Healthcheck failed:** Fetch the logs immediately using
+2.  **Crash on Boot / Healthcheck failed:** Fetch logs using
     `gcloud logging read "resource.labels.service_name=SERVICE_NAME" --limit=20`
-    to find the exact runtime error.
+    for services, `resource.labels.job_name=JOB_NAME` for jobs, or
+    `resource.labels.worker_pool_name=WORKER_POOL_NAME` for worker pools to
+    find the exact runtime error (note that Cloud Logging may take a few
+    seconds to ingest recent logs; retry if empty).
 3.  **Native Dependency Error (Node/Python):** If using `--no-build`, switch to
     `--source .` (Buildpacks) to compile native extensions properly for Linux.
 
