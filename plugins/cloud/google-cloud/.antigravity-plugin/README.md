@@ -41,8 +41,11 @@ skill walks you through it.
     checks the connection with one call. To create the agent yourself, open
     `https://console.cloud.google.com/autocloud/agent/create?organizationId=<YOUR_ORGANIZATION_ID>`,
     signed in with the same account, and click **Get started**, then **Create
-    agent**. If the servers don't appear, turn the plugin on in `/plugin` (a
-    new install can start disabled).
+    agent**. The agent keeps things between sessions only while its memory is
+    on, and a new agent can start with it off: to turn it on, open **Gemini** >
+    **Customize** in the Google Cloud console, tick **Turn on memory** and
+    click **Save**. If the servers don't appear, turn the plugin on in
+    `/plugin` (a new install can start disabled).
 
 If `gcloud auth application-default login` says "This app is blocked", your
 organization blocks Application Default Credentials and the servers can't sign
@@ -62,6 +65,11 @@ in; ask your admin.
     times, about 30 seconds apart. If all 3 fail, Google Cloud operator isn't on
     for your organization yet; your agent notes that in its local memory and
     stops calling it there until you ask it to try again.
+-   **Your operator agent answers "Memory is turned off":** it keeps nothing
+    you ask it to remember or share with it. Open **Gemini** > **Customize** in
+    the Google Cloud console, tick **Turn on memory**, click **Save**, then ask
+    again. If that page has no **Memory** section, your organization most
+    likely doesn't allow agent memory: ask an administrator.
 -   **Other errors:** Antigravity explains them and the fix when a call fails.
 
 ## What's Included
@@ -96,7 +104,10 @@ in; ask your admin.
 -   **[cloud-operator-share-context](./skills/cloud-operator-share-context)**:
     Finds Google Cloud operating context you already have (environments,
     product preferences, runbooks) in instruction files, memory and docs, and
-    copies what you approve into the operator agent's memory.
+    copies what you approve into the operator agent's memory. It needs memory
+    turned on for your agent (see setup above). It then asks before adding one
+    line to your personal instruction file (`~/.gemini/GEMINI.md`), so that
+    the offer isn't repeated.
 
 ### MCP Servers
 

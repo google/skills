@@ -176,6 +176,13 @@ project with you.
     click **Get started** and **Create agent**:
     `https://console.cloud.google.com/autocloud/agent/create?organizationId=<YOUR_ORGANIZATION_ID>`
 
+    Your agent keeps things between sessions only while its memory is on, and
+    a new agent can start with it off. To turn it on, open **Gemini** >
+    **Customize** in the Google Cloud console, tick **Turn on memory** and
+    click **Save**:
+    `https://console.cloud.google.com/autocloud/agent/edit?organizationId=<YOUR_ORGANIZATION_ID>`
+    Sharing your Google Cloud context with the agent needs it.
+
 1.  Ask as you normally would. For example:
 
     -   "Which Compute Engine VMs are running in project <YOUR_PROJECT_ID>?"
@@ -231,7 +238,10 @@ Say you're new to Google Cloud and ask your agent:
     console.
 -   **[cloud-operator-share-context](./skills/cloud-operator-share-context)**:
     copies Google Cloud context you already have (environments, preferences,
-    runbooks) into your operator agent's memory, with your approval.
+    runbooks) into your operator agent's memory, with your approval. It needs
+    memory turned on for your agent ([Setup](#setup), step 3). In a client
+    without built-in memory, it asks before adding one line to your personal
+    instruction file, so that the offer isn't repeated.
 
 ### MCP Servers
 
@@ -468,6 +478,11 @@ else, your agent explains the error and the fix.
     other time:** your agent tries 3 times, about 30 seconds apart. If all
     fail, Google Cloud operator isn't on for your organization yet; your agent
     stops calling it there until you ask it to try again.
+-   **Your operator agent answers "Memory is turned off":** it keeps nothing
+    you ask it to remember or share with it. Turn its memory on
+    ([Setup](#setup), step 3), then ask again. If the **Customize** page has no
+    **Memory** section, your organization most likely doesn't allow agent
+    memory: ask an administrator.
 -   **"Google Cloud operator is disabled for organization ..."
     (`ORG_DISABLED`), or "The caller does not have permission":** an
     administrator of your organization controls access to Google Cloud operator.

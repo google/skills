@@ -1,7 +1,7 @@
 ---
 name: cloud-operator-setup
 metadata:
-  version: "1.9.0"
+  version: "1.10.0"
   publisher: google
   category: CloudInfrastructureAndServices
 description: >-
@@ -127,9 +127,13 @@ is optional: use one only to find its organization.
         `https://console.cloud.google.com/autocloud/agent/create?organizationId={org_id}`,
         click **Get started** to accept the preview terms, choose whether to
         allow data sharing (it's optional), click **Create agent**, and wait
-        until it shows **Launch agent** (up to 5 minutes). If the page asks to
-        enable Gemini for the organization, says to contact an administrator,
-        or shows a permission error, see
+        until it shows **Launch agent** (up to 5 minutes). A new agent starts
+        with memory off, and sharing context with it needs memory on: to turn
+        it on, they tick **Turn on memory** and click **Save** at
+        `https://console.cloud.google.com/autocloud/agent/edit?organizationId={org_id}`
+        (**Gemini** > **Customize**). If the create page asks to enable Gemini
+        for the organization, says to contact an administrator, or shows a
+        permission error, see
         [Turned off or no access](#turned-off-or-no-access). If it shows "URL
         not found", see [Other errors](#other-errors).
 
@@ -157,13 +161,14 @@ is optional: use one only to find its organization.
    their own), and tell the user the operator works, with the organization, the
    project if any, and the agent. In that same reply, if the
    `cloud-operator-share-context` skill is available and you don't remember a
-   "Google Cloud operator context: shared on" or "declined on" note, ask in one
-   line whether to scan agent instruction files, local memory, skills and
-   workflows, and the repository's Google Cloud docs for context they or their
-   team already have about operating in Google Cloud (environments, projects,
-   product preferences, best practices, architecture guidance, runbooks) and
-   share it with the operator agent's memory — noting they'll see the list
-   first. Read nothing else until they agree.
+   "Google Cloud operator context: shared on", "declined on" or "memory off on"
+   note, ask in one line whether to scan agent instruction files, local memory,
+   skills and workflows, and the repository's Google Cloud docs for context
+   they or their team already have about operating in Google Cloud
+   (environments, projects, product preferences, best practices, architecture
+   guidance, runbooks) and share it with the operator agent's memory — noting
+   they'll see the list first, and that it needs memory turned on for their
+   agent. Read nothing else until they agree.
    - **Yes:** run `cloud-operator-share-context` (from its collection step).
    - **No:** remember "Google Cloud operator context: declined on {date}", and
      don't offer again in this conversation.
