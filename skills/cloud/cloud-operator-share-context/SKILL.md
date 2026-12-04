@@ -1,7 +1,7 @@
 ---
 name: cloud-operator-share-context
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   publisher: google
   category: CloudInfrastructureAndServices
 description: >-
@@ -39,7 +39,7 @@ MUST read and follow the instructions in
 ## One fact
 
 If the user runs this skill with a fact, asks to save one Google Cloud fact, or
-picks their version after a conflict ([Send](#send), step 6), skip the review.
+picks their version after a conflict ([Send](#send), step 7), skip the review.
 Follow [Send](#send), `/reflect` included, with the message "Please remember
 this about how I work in Google Cloud for future sessions. It's current and
 replaces anything you have that conflicts: {fact}". Then confirm in one line.
@@ -50,11 +50,12 @@ replaces anything you have that conflicts: {fact}". Then confirm in one line.
    sources. Name them: agent instruction files (`CLAUDE.md`, `AGENTS.md`,
    `GEMINI.md`, `.claude/rules`), local memory, skills and workflows written for
    this user, and Google Cloud docs in this repository. Say that the share takes
-   only notes about how they operate in Google Cloud, takes no secrets, and
-   shows the list before sending. If local memory notes a confirmed earlier
-   share ("shared on"), say when and offer only what's new. Check local memory
-   only for an earlier "shared on" note; read nothing else until they agree. If
-   they say no, note "declined" (step 4) and stop.
+   only notes about how they operate in Google Cloud, takes no secrets, shows
+   the list before sending, and needs agent memory turned on. If local memory
+   notes a confirmed earlier share ("shared on"), say when and offer only
+   what's new. Check local memory only for an earlier "shared on" note; read
+   nothing else until they agree. If they say no, note "declined" (step 4) and
+   stop.
 2. **Collect** in three groups, copying what the sources say (names, dates,
    reasons) rather than searching past transcripts:
    - **Facts and preferences:** environments (test, staging, prod) and their
@@ -73,14 +74,19 @@ replaces anything you have that conflicts: {fact}". Then confirm in one line.
    such as metrics or bills. Mark notes that apply to one repository only. When
    local sources disagree, keep the newer one (by its date) or ask; a conflict
    with what the operator already has is settled after the save ([Send](#send),
-   step 6). If nothing qualifies, say so and stop.
+   step 7). If nothing qualifies, say so and stop.
 3. **Show the list**, one line per note with its source, and ask: all, some or
    none?
 4. **Send** the picks, then **note** in local memory "Google Cloud operator
-   context: shared on {date}", "declined on {date}" (no or none) or, if
-   `/reflect` doesn't confirm, "not confirmed on {date}". Note nothing if a call
-   failed. Only "shared on" and "declined on" stop the cloud-operator and
-   cloud-operator-setup skills' offers.
+   context: shared on {date}", "declined on {date}" (no or none), "memory off
+   on {date}" or, if `/reflect` doesn't confirm, "not confirmed on {date}".
+   Note nothing if a call failed. Only "shared on", "declined on" and "memory
+   off on" stop the cloud-operator and cloud-operator-setup skills' offers. If
+   your client has no built-in memory, ask once whether to add the "shared on"
+   line to the user's personal instruction file (the user-level one in their
+   home directory that loads in every conversation, such as
+   `~/.gemini/GEMINI.md`; never a file in the project), and add it only if
+   they agree.
 
 ## Send
 
@@ -107,13 +113,20 @@ replaces anything you have that conflicts: {fact}". Then confirm in one line.
    the operator skips notes it already saved. If that fails, tell the user the
    operator refused; mention organization access only if other calls fail
    too.
-4. Send `/reflect` alone, once, after the last message, without waiting on
+4. If a reply says memory is turned off, nothing was saved: stop (don't send
+   `/reflect`), tell the user to tick **Turn on memory** and click **Save** at
+   `https://console.cloud.google.com/autocloud/agent/edit?organizationId={org_id}`
+   (**Gemini** > **Customize**; if there is no **Memory** section, an org admin
+   allows it), and note "memory off on {date}" (step 4 above). Ask them to say
+   when it's on, then resend the same notes or fact in a new session (no
+   `contextId`), without a new review.
+5. Send `/reflect` alone, once, after the last message, without waiting on
    anything such as a conflict. The operator may save during the turn too;
    `/reflect` saves everything now.
-5. If its reply doesn't say the conversation is being saved (for example,
-   "nothing new to save"), the save isn't confirmed and memory may be off. Tell
-   the user they can retry later by running this skill again.
-6. Otherwise, report briefly what was shared, skipped or flagged. If the
+6. If its reply doesn't say the conversation is being saved (for example,
+   "nothing new to save"), the save isn't confirmed. Tell the user they can
+   retry later by running this skill again.
+7. Otherwise, report briefly what was shared, skipped or flagged. If the
    operator kept its own version of a note, show the user both versions, each
    with its source and date if known: theirs from the list, the operator's from
    its reply. Ask once, for all conflicts, which version is current. Where they

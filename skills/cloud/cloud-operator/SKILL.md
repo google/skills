@@ -1,7 +1,7 @@
 ---
 name: cloud-operator
 metadata:
-  version: "1.9.0"
+  version: "1.10.0"
   publisher: google
   category: CloudInfrastructureAndServices
 description: >-
@@ -146,16 +146,17 @@ search for the answer meanwhile):
    works in: find its organization as above.
 5. **Once, after answering that first request:** if the
    `cloud-operator-share-context` skill is available, you don't remember a
-   "Google Cloud operator context: shared on" or "declined on" note, and
-   `cloud-operator-setup` hasn't already offered in this conversation, offer to
-   scan local memory, agent instruction files, skills and workflows, and the
-   repository's Google Cloud docs for context the user or their team already
-   have about operating in Google Cloud — environments, projects, product
-   preferences, best practices, architecture guidance, runbooks — and share it
-   with the operator's memory. Say that they can also ask for it later. If they
-   agree, use the `cloud-operator-share-context` skill. If they decline,
-   remember "Google Cloud operator context: declined on {date}". If they don't
-   answer, remember nothing, so that you offer again in a later conversation.
+   "Google Cloud operator context: shared on", "declined on" or "memory off on"
+   note, and `cloud-operator-setup` hasn't already offered in this
+   conversation, offer to scan local memory, agent instruction files, skills
+   and workflows, and the repository's Google Cloud docs for context the user
+   or their team already have about operating in Google Cloud — environments,
+   projects, product preferences, best practices, architecture guidance,
+   runbooks — and share it with the operator's memory (noting it needs agent
+   memory turned on, and that they can also ask later). If they agree, use the
+   `cloud-operator-share-context` skill. If they decline, remember "Google
+   Cloud operator context: declined on {date}". If they don't answer, remember
+   nothing, so that you offer again in a later conversation.
 
 A user can use only agents they own; there are no shared or team agents. If
 they name another agent they own, take `locations/{location}/agents/{agent_id}`
@@ -354,7 +355,13 @@ Make one call per logical request. If a call fails, see
   us-east1"), tell the operator via `ask_cloud_operator` right away ("Remember
   this preference for future sessions: …") so its memory has it, and relay its
   confirmation in one line. The operator keeps it for that agent, in that
-  organization. Don't resend preferences otherwise.
+  organization. Don't resend preferences otherwise. If it replies that its
+  memory is turned off, it kept nothing: remember "Google Cloud operator
+  context: memory off on {date}", tell the user to tick **Turn on memory** and
+  click **Save** at
+  `https://console.cloud.google.com/autocloud/agent/edit?organizationId={org_id}`
+  (**Gemini** > **Customize**), and send the preference again in a new session
+  (no `contextId`) once they say it's on.
 
 ## Troubleshooting
 
