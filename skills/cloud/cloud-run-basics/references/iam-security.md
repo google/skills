@@ -1,130 +1,224 @@
-# Cloud Run IAM & security
+# Cloud Run IAM & Security
 
 Cloud Run uses Identity and Access Management (IAM) to secure your resources
 and control who can deploy or invoke them.
+
+## Table of Contents
+
+-   [Predefined IAM Roles](#predefined-iam-roles) (L16)
+-   [Service Identities and Best Practices](#service-identities-and-best-practices) (L34)
+-   [Authenticated (OIDC) Invocation](#authenticated-oidc-invocation) (L70)
+-   [Public Access](#public-access) (L110)
+-   [Direct Identity-Aware Proxy (IAP)](#direct-identity-aware-proxy-iap) (L133)
+-   [Security Controls](#security-controls) (L196)
+-   [Container Security Best Practices](#container-security-best-practices) (L209)
 
 ## Predefined IAM Roles
 
 | Predefined Role | Usage |
 | :--- | :--- |
-| `roles/run.admin` | Full control over all Cloud Run resources. |
-| `roles/run.invoker` | Invoke Cloud Run services and execute jobs. |
-| `roles/run.developer` | Read and write access; can't set IAM policies. |
-| `roles/run.viewer` | Read-only access to Cloud Run resources. |
+| `roles/run.admin` | Full control over all Cloud Run resources, including setting IAM policies (required to set or change `--[no-]invoker-iam-check`, `invoker_iam_disabled`, or `--iap`). |
+| `roles/run.developer` | Read and write access to Cloud Run resources; cannot set IAM policies (cannot set or change `--[no-]invoker-iam-check`, `invoker_iam_disabled`, or `--iap`). |
+| `roles/run.viewer` | Read-only access to Cloud Run resources, including IAM policies. |
+| `roles/run.invoker` | Invoke Cloud Run services and instances, and execute Cloud Run jobs. |
+| `roles/run.sourceDeveloper` | Deploy and manage Cloud Run resources from source code (`--source`). |
+| `roles/run.builder` | Build Cloud Run functions and source-deployed services (granted to the Cloud Build service account). |
+| `roles/run.jobsExecutor` | Execute and cancel Cloud Run jobs. |
+| `roles/run.jobsExecutorWithOverrides` | Execute and cancel Cloud Run jobs with runtime overrides. |
+| `roles/run.serviceAgent` | Grants the Cloud Run service agent access to managed resources. |
+| `roles/iam.serviceAccountUser` | Required (`iam.serviceAccounts.actAs`) on the runtime service identity for every deployment, including the default Compute Engine service account. |
+| `roles/serviceusage.serviceUsageConsumer` | Inspect service states/operations and consume quota/billing on the project. |
+| `roles/artifactregistry.reader` | Pull container images from Artifact Registry. |
+| `roles/iap.httpsResourceAccessor` | Access HTTPS Cloud Run services protected by Identity-Aware Proxy (IAP). |
 
-## Types of service accounts for service identity
+## Service Identities and Best Practices
 
-Cloud Run resources run as a specific service account (the service
-identity).
+Cloud Run resources run as a specific service account (the **service
+identity**). For **every** deployment—whether using a custom user-managed
+service account or the default Compute Engine service account—Cloud Run checks
+`iam.serviceAccounts.actAs`, so the deploying principal must have
+`roles/iam.serviceAccountUser` on the runtime service identity.
 
-- **User-managed service account (recommended)**: You manually create this
-  service account and determine the most minimal set of permissions that
-  the service account needs to access specific Google Cloud resources. The
-  user-managed service account follows the format of:
-  `SERVICE_ACCOUNT_NAME@PROJECT_ID.iam.gserviceaccount.com`.
+-   **User-managed service account (recommended):** Create a dedicated service
+    account per workload with only the minimal IAM roles it needs
+    (`SERVICE_ACCOUNT_NAME@PROJECT_ID.iam.gserviceaccount.com`).
+-   **Compute Engine default service account:** Used automatically if you do
+    not specify `--service-account`
+    (`PROJECT_NUMBER-compute@developer.gserviceaccount.com`).
 
-- **Compute Engine default service account:** Cloud Run automatically
-  provides the Compute Engine default service account as the default
-  service identity. The Compute Engine default service account
-  follows the format of:
-  `PROJECT_NUMBER-compute@developer.gserviceaccount.com`.
+### Best Practices
 
-## Best practices
+-   Enforce the `iam.automaticIamGrantsForDefaultServiceAccounts` organization
+    policy constraint so the default service account is not automatically
+    granted `roles/editor` (enforced by default for organizations created after
+    May 3, 2024).
+-   Grant the service identity only the roles it needs on target Google Cloud
+    resources (for example, `roles/cloudsql.client` or
+    `roles/secretmanager.secretAccessor`).
+-   **Never use `GOOGLE_APPLICATION_CREDENTIALS` or JSON service account keys
+    on Cloud Run:** If your Cloud Run service, job, or worker pool uses service
+    identity to authenticate to Google Cloud APIs, never set
+    `GOOGLE_APPLICATION_CREDENTIALS` as an environment variable or mount a JSON
+    key file. Configure a user-managed service account instead—Google Cloud
+    client libraries use Application Default Credentials (ADC) automatically via
+    the instance metadata server
+    (`http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token`
+    for OAuth 2.0 tokens and `.../identity?audience=AUDIENCE` for OIDC ID
+    tokens, with header `Metadata-Flavor: Google`). See
+    [Service identity](https://docs.cloud.google.com/run/docs/securing/service-identity.md.txt).
 
-By default, the Compute Engine default service account is automatically
-created. If you don't specify a service account when the Cloud Run resource is created, Cloud Run uses this service account.
+## Authenticated (OIDC) Invocation
 
-Depending on your organization policy configuration, the default service
-account might automatically be granted the Editor role on your project.
-We strongly recommend that you disable the automatic role grant by enforcing
-the `iam.automaticIamGrantsForDefaultServiceAccounts` organization policy
-constraint. If you created your organization after May 3, 2024, this
-constraint is enforced by default.
+By default, Cloud Run enforces the Invoker IAM check (`--invoker-iam-check`)
+and rejects unauthenticated requests with `HTTP 403`.
 
-Create a user-managed service account with minimal permissions for each Cloud
-Run resource.
+1.  Deploy a private service (or explicitly enforce the check):
 
-To allow a service to access another GCP resource (e.g., Cloud SQL), grant the
-service's identity the appropriate IAM role on that resource.
+    ```bash
+    gcloud run deploy my-private-service \
+        --image us-docker.pkg.dev/cloudrun/container/hello:latest \
+        --region europe-west1 \
+        --invoker-iam-check \
+        --quiet
+    ```
 
-## Security controls
+2.  Grant `roles/run.invoker` to calling users or service accounts, then invoke
+    using an OIDC identity token:
 
-- **Ingress Settings:** Control whether your service is reachable from the
-  internet (`all`), only from within the VPC (`internal`), or via a load
-  balancer (`internal-and-cloud-load-balancing`).
+    ```bash
+    SERVICE_URL=$(gcloud run services describe my-private-service \
+        --region europe-west1 --format="value(status.url)" --quiet)
+    curl -H "Authorization: Bearer $(gcloud auth print-identity-token)" "$SERVICE_URL"
+    ```
 
-- **VPC Egress:** Use a VPC connector or Direct VPC egress to allow Cloud Run
-  to access resources in your VPC.
+    For service-to-service calls from another Cloud Run service, fetch an OIDC
+    token from the metadata server (`.../identity?audience=TARGET_SERVICE_URL`).
 
-- **Binary Authorization:** Ensure only trusted container images are deployed.
+> **Locking down a legacy `allUsers` service:** Redeploying an existing service
+> with `--invoker-iam-check` alone leaves any existing `allUsers` IAM policy
+> binding intact (keeping it publicly accessible). Remove the legacy binding
+> explicitly (or pass `--no-allow-unauthenticated`):
+>
+> ```bash
+> gcloud run services remove-iam-policy-binding SERVICE_NAME \
+>     --member=allUsers \
+>     --role=roles/run.invoker \
+>     --region=europe-west1 \
+>     --quiet
+> ```
 
-- **Secrets Management:** Use Secret Manager to securely pass sensitive
-  information (e.g., API keys, database passwords) to your containers as
-  environment variables or volumes.
+## Public Access
 
-## Container security best practices
+To make a Cloud Run service publicly accessible, **disable the Cloud Run
+Invoker IAM check (recommended)**:
 
-When packaging and deploying containerized applications to Cloud Run, follow
-these security best practices:
+-   **CLI:**
 
--   **Build minimal container images:** Build minimal container images by working
-    from lean images, such as
-    Alpine or scratch, and utilize multi-stage builds to
-    to keep your container light at run time.
--   **Run as a non-root user:** Avoid running your container as the root user.
-    Configure your Dockerfile to run the container using a non-root user to
-    limit privilege escalation and file access should the container be
-    compromised.
--   **Keep base images updated:** Use actively maintained and secure base
-    images such as Google base images or Docker Hub's official images.
--   **Enable vulnerability scanning:** Turn on automated vulnerability scanning
-    in Artifact Registry to continuously scan your container images/packages
-    for known CVEs. Apply
-    the latest security updates by regularly rebuilding container images and
-    redeploying your services.
--   **Implement deterministic builds:** Pin specific versions, tags, or digests
-    for base images and package dependencies to ensure predictable and secure
-    build outcomes. This also prevents unverified code from being included in
-    your container.
--   **Control Preview features:** Prevent the use of Preview features by using
-    custom organization policies.
+    ```bash
+    gcloud run deploy my-public-service \
+        --image us-docker.pkg.dev/cloudrun/container/hello:latest \
+        --region europe-west1 \
+        --no-invoker-iam-check \
+        --quiet
+    ```
 
-## Public access
+-   **Terraform:** Set `invoker_iam_disabled = true` on
+    `google_cloud_run_v2_service` (see [IaC Usage](iac-usage.md)).
 
-There are two ways to create a public Cloud Run service, you can either:
+Disabling the Invoker IAM check avoids Domain Restricted Sharing organization
+policy conflicts with `allUsers` IAM bindings. Alternatively, you can bind
+`roles/run.invoker` to `allUsers` (legacy IAM-binding approach). See
+[Managing access](https://docs.cloud.google.com/run/docs/securing/managing-access.md.txt).
 
-* Disable the Cloud Run Invoker IAM check (recommended).
-* Assign the Cloud Run Invoker IAM role to the `allUsers` member type.
+## Direct Identity-Aware Proxy (IAP)
 
-For more information, see:
-[Cloud Run security overview](https://docs.cloud.google.com/run/docs/securing/managing-access.md.txt).
+Enabling IAP directly on Cloud Run secures all ingress paths—including the
+default `.run.app` URL and load balancers—with identity-aware access control
+(inside-org, outside-org, or no-org projects).
 
-## Configure IAP to secure access
+1.  Enable the IAP and Cloud Resource Manager APIs (both are required for
+    `gcloud iap web` policy commands):
 
-By enabling IAP on Cloud Run directly, you can secure traffic with a single
-click from all ingress paths, including default `run.app` URLs and load
-balancers.
+    ```bash
+    gcloud services enable iap.googleapis.com cloudresourcemanager.googleapis.com --quiet
+    ```
 
-When you integrate IAP with Cloud Run, you can manage user or group access in
-the following ways:
+2.  Deploy the service with `--invoker-iam-check` and `--iap`:
 
-* Inside the organization - configure access to users who are within the same
-  organization as your Cloud Run service
+    ```bash
+    gcloud run deploy SERVICE_NAME \
+        --region europe-west1 \
+        --image IMAGE_URL \
+        --invoker-iam-check \
+        --iap \
+        --quiet
+    ```
 
-* Outside the organization - configure access to users who are from
-  organizations different than your Cloud Run service
+    Modern `gcloud` automatically grants `roles/run.invoker` to the IAP service
+    agent (`service-PROJECT_NUMBER@gcp-sa-iap.iam.gserviceaccount.com`). For
+    older SDKs or Terraform, bind it explicitly:
 
-* No organization - configure access in projects that are not part of any
-  Google organization
+    ```bash
+    gcloud run services add-iam-policy-binding SERVICE_NAME \
+        --region europe-west1 \
+        --member=serviceAccount:service-PROJECT_NUMBER@gcp-sa-iap.iam.gserviceaccount.com \
+        --role=roles/run.invoker \
+        --quiet
+    ```
 
-Enabling IAP on a Cloud Run service can be as easy as deploying a new service
-with the following flags:
+3.  Grant authorized users or groups `roles/iap.httpsResourceAccessor`
+    (requires `roles/iap.admin`):
 
-```bash
-gcloud run deploy SERVICE_NAME \
-  --region=REGION \
-  --image=IMAGE_URL \
-  --no-allow-unauthenticated \
-  --iap \
-  --quiet
-```
+    ```bash
+    gcloud iap web add-iam-policy-binding \
+        --member=user:user@example.com \
+        --role=roles/iap.httpsResourceAccessor \
+        --region=europe-west1 \
+        --resource-type=cloud-run \
+        --service=SERVICE_NAME \
+        --quiet
+    ```
+
+### Important Direct IAP Caveats
+
+-   **Projects outside an organization:** OAuth clients cannot be created
+    programmatically in no-org projects; enable IAP the first time in the Cloud
+    Console (or configure a custom OAuth client via `gcloud iap settings set`),
+    then manage access via CLI/Terraform.
+-   **Load balancer + IAP:** Do not enable IAP on both a Cloud Load Balancer
+    and the Cloud Run service simultaneously.
+-   **Pub/Sub and IAM-authenticated callers:** Cloud Run evaluates IAP before
+    IAM checks on the IAP service account and replaces the caller identity, so
+    callers like Pub/Sub push subscriptions that rely on their own IAM
+    authentication might fail. See
+    [Configure IAP for Cloud Run](https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run.md.txt).
+
+## Security Controls
+
+-   **Ingress Settings:** Control whether your service is reachable from the
+    internet (`all`), only from within the VPC (`internal`), or via a load
+    balancer (`internal-and-cloud-load-balancing`).
+-   **VPC Egress:** Use Direct VPC egress (recommended) or a Serverless VPC
+    Access connector to reach private VPC resources.
+-   **Binary Authorization:** Enforce that only trusted, attested container
+    images can be deployed.
+-   **Secrets Management:** Use Secret Manager (`--set-secrets`) to pass
+    sensitive values as environment variables or mounted files rather than
+    hardcoding them.
+
+## Container Security Best Practices
+
+-   **Build minimal container images:** Start from lean base images (such as
+    distroless, Alpine, or scratch) and use multi-stage builds to keep runtime
+    containers minimal.
+-   **Run as a non-root user:** Configure your `Dockerfile` to run as a
+    non-root user to limit privilege escalation if the container is compromised.
+-   **Keep base images updated:** Use actively maintained base images (Google
+    base images or Docker Official Images) and rebuild/redeploy regularly—or
+    enable `--automatic-updates` for buildpack base images.
+-   **Enable vulnerability scanning:** Turn on Artifact Registry vulnerability
+    scanning to continuously detect CVEs in container images.
+-   **Implement deterministic builds:** Pin base image digests and dependency
+    versions for reproducible builds.
+-   **Control Preview features:** Restrict Preview feature usage with custom
+    organization policies if required by compliance.

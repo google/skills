@@ -11,23 +11,17 @@ The Google Cloud Terraform provider supports Cloud Run services, jobs, and worke
 
 ```terraform
 resource "google_cloud_run_v2_service" "default" {
-  name     = "cloudrun-service"
-  location = "europe-west1"
-  deletion_protection = false
-  ingress  = "INGRESS_TRAFFIC_ALL"
+  name                 = "cloudrun-service"
+  location             = "europe-west1"
+  deletion_protection  = false  # Set to true in production to prevent accidental deletion
+  ingress              = "INGRESS_TRAFFIC_ALL"
+  invoker_iam_disabled = true   # Recommended for public services (avoids allUsers IAM bindings)
 
   template {
     containers {
       image = "us-docker.pkg.dev/cloudrun/container/hello"
     }
   }
-}
-
-resource "google_cloud_run_v2_service_iam_member" "noauth" {
-  location = google_cloud_run_v2_service.default.location
-  name     = google_cloud_run_v2_service.default.name
-  role     = "roles/run.invoker"
-  member   = "allUsers"
 }
 ```
 
