@@ -62,3 +62,7 @@
 	path = plugins/cloud/data-cloud/cloud-bigtable-ecosystem
 	url = https://github.com/GoogleCloudPlatform/cloud-bigtable-ecosystem.git
 	branch = v0.4.0
+[submodule "sre"]
+	path = plugins/cloud/sre
+	url = https://github.com/GoogleCloudPlatform/sre-plugin.git
+	branch = 0.1.25
