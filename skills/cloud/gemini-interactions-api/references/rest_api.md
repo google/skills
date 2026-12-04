@@ -1,155 +1,97 @@
 # Accessing the Interactions API via REST
 
-For shell-based scripts, debugging, or non-Python/JS environments, you can communicate with the stateful Interactions API directly using raw HTTP/REST requests via `curl`.
+Use raw HTTP/REST (`curl`) for shell scripts, debugging, or non-Python/JS
+environments. For full REST request/response schemas, see the
+[Interactions Developer Guide](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions/developer-guide.md.txt)
+and
+[Interactions API Reference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/interactions-api.md.txt).
 
 ## Table of Contents
 
-- [1. REST Endpoint](#1-rest-endpoint): Lines 14-25
-- [2. Set up Variables & Authentication Header](#2-set-up-variables--authentication-header): Lines 26-36
-- [3. Single-Turn Interaction Payload](#3-single-turn-interaction-payload): Lines 37-86
-- [4. Multi-Turn Stateful Interaction Payload](#4-multi-turn-stateful-interaction-payload): Lines 88-108
-- [5. Streaming Output Payload](#5-streaming-output-payload): Lines 110-135
-- [6. Managed Agent Background Payload](#6-managed-agent-background-payload): Lines 136-156
+- [1. Endpoint, Auth, and Payload Gotchas](#1-endpoint-auth-and-payload-gotchas) (L15-L42)
+- [2. Streaming Output with curl (SSE)](#2-streaming-output-with-curl-sse) (L44-L74)
+- [3. Managed Agent Background Payload](#3-managed-agent-background-payload) (L76-L98)
 
-## 1. REST Endpoint
-
-The REST API endpoint for interactions is:
+## 1. Endpoint, Auth, and Payload Gotchas
 
 ```http
 POST https://aiplatform.googleapis.com/v1beta1/projects/{PROJECT_ID}/locations/{LOCATION}/interactions
 ```
 
-*   **LOCATION**: Use `global` (or custom region if required).
-*   **PROJECT_ID**: Your Google Cloud Project ID.
-*   **Express Mode (API Key)**: Use `POST https://aiplatform.googleapis.com/v1beta1/locations/global/interactions` with `-H "x-goog-api-key: YOUR_API_KEY"`.
-
-## 2. Set up Variables & Authentication Header
-
-Set your Google Cloud project ID, target model ID (e.g., `gemini-3.8-flash`) or managed/custom agent ID (e.g., `deep-research-preview-04-2026`), and access token generated from Application Default Credentials:
+*   **Endpoints and Data Residency**: Use `locations/global`
+    (`aiplatform.googleapis.com`), or multi-region `locations/us`
+    (`aiplatform.us.rep.googleapis.com`) and `locations/eu`
+    (`aiplatform.eu.rep.googleapis.com`) for data residency and
+    Customer-managed encryption keys (CMEK). Single-region endpoints (such as
+    `us-central1` or `europe-west1`) are **not supported** (`HTTP 400`).
+*   **Auth**: Use `Authorization: Bearer $(gcloud auth print-access-token)`
+    with Application Default Credentials (ADC), or for API Key Auth send `POST`
+    to `https://aiplatform.googleapis.com/v1beta1/locations/global/interactions`
+    with `-H "x-goog-api-key: YOUR_API_KEY"`.
+*   **Step Shape and Turn-Scoped Fields**: Send `"input"` items with
+    `"type": "user_input"` (never `"role": "user"`); responses return
+    `"type": "model_output"` steps. Pass lowercase `"thinking_level"` inside
+    `"generation_config"` (`"low"`, `"medium"`, `"high"`, or `"xhigh"` on
+    Neon/Hydrogen). For multi-turn state, pass `"store": true` and
+    `"previous_interaction_id"`, and resend turn-scoped `"system_instruction"`
+    and `"tools"` on every request.
 
 ```bash
 PROJECT_ID="your-project-id"  # Or: PROJECT_ID=$(gcloud config get-value project)
-MODEL_ID="gemini-3.8-flash"
-AGENT_ID="deep-research-preview-04-2026"
 ACCESS_TOKEN=$(gcloud auth print-access-token)
 ```
 
-## 3. Single-Turn Interaction Payload
+## 2. Streaming Output with curl (SSE)
 
-Send a request to start an interaction:
-
-```bash
-curl -X POST "https://aiplatform.googleapis.com/v1beta1/projects/${PROJECT_ID}/locations/global/interactions" \
-  -H "Authorization: Bearer ${ACCESS_TOKEN}" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "'"${MODEL_ID}"'",
-    "input": [{
-      "type": "user_input",
-      "content": [{
-        "type": "text",
-        "text": "Explain serverless computing in one sentence."
-      }]
-    }]
-  }'
-```
-
-### Response Example
-
-A synchronous POST request returns a JSON object containing the conversation step details and unique identifiers:
-
-```json
-{
-  "id": "your-interaction-id",
-  "status": "completed",
-  "steps": [
-    {
-      "type": "model_output",
-      "content": [
-        {
-          "type": "text",
-          "text": "Serverless computing is a cloud execution model where the cloud provider dynamically manages the allocation and provisioning of servers, charging customers based on actual usage rather than pre-purchased capacity."
-        }
-      ]
-    }
-  ],
-  "usage": {
-    "total_tokens": 24751,
-    "total_input_tokens": 23894,
-    "total_output_tokens": 857
-  },
-  "created": "2026-05-08T10:44:43Z",
-  "updated": "2026-05-08T10:44:43Z",
-  "environment_id": "your-environment-id",
-  "object": "interaction"
-}
-```
-
-## 4. Multi-Turn Stateful Interaction Payload
-
-To continue an existing conversation statefully, specify the `previous_interaction_id` in the JSON payload:
+Pass `"stream": true` with either `"model"` (e.g., `"gemini-4-hydrogen"`) or
+`"agent"` (e.g., `"my-support-agent"`):
 
 ```bash
 curl -X POST "https://aiplatform.googleapis.com/v1beta1/projects/${PROJECT_ID}/locations/global/interactions" \
   -H "Authorization: Bearer ${ACCESS_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "'"${MODEL_ID}"'",
-    "store": true,
-    "previous_interaction_id": "YOUR_PREVIOUS_INTERACTION_ID",
-    "input": [{
-      "type": "user_input",
-      "content": [{
-        "type": "text",
-        "text": "Can you elaborate on that?"
-      }]
-    }]
-  }'
-```
-
-## 5. Streaming Output Payload
-
-To stream updates in real time (Server-Sent Events format), pass `"stream": true` in the payload (using `"model"` or `"agent"`):
-
-```bash
-curl -X POST "https://aiplatform.googleapis.com/v1beta1/projects/${PROJECT_ID}/locations/global/interactions" \
-  -H "Authorization: Bearer ${ACCESS_TOKEN}" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "'"${MODEL_ID}"'",
+    "agent": "my-support-agent",
     "stream": true,
     "input": [{
       "type": "user_input",
       "content": [{
         "type": "text",
-        "text": "Write a long story about space travel."
+        "text": "Summarize the latest system status."
       }]
     }]
   }'
 ```
 
-The endpoint will return a chunked stream where each event begins with `data: ` containing JSON updates with the `event_type` and step contents.
+Each event begins with `data: ` containing JSON with `event_type` and step
+deltas.
 
 > **How `curl` handles streaming:**
-> By default, when `"stream": true` is passed, the server responds with `Transfer-Encoding: chunked` and `Content-Type: text/event-stream` (Server-Sent Events). `curl` will automatically keep the connection open and print the incoming data chunks to `stdout` in real time as they are pushed by the server. The user does not need to poll or pull further; the complete sequence of events streams continuously until completion.
+> When `"stream": true` is passed, the server responds with
+> `Transfer-Encoding: chunked` and `Content-Type: text/event-stream`
+> (Server-Sent Events). `curl` keeps the connection open and prints incoming
+> data chunks to `stdout` continuously in real time without polling until the
+> interaction completes.
 
-## 6. Managed Agent Background Payload
+## 3. Managed Agent Background Payload
 
-For long-running tasks, target a managed agent asynchronously by setting `"background": true` and `"environment": "remote"`:
+For asynchronous Deep Research jobs, set `"background": true` (omit
+`"environment"` for `deep-research-preview-04-2026`; add
+`"environment": "remote"` when targeting `antigravity-preview-09-2026` or
+custom managed agents):
 
 ```bash
 curl -X POST "https://aiplatform.googleapis.com/v1beta1/projects/${PROJECT_ID}/locations/global/interactions" \
   -H "Authorization: Bearer ${ACCESS_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
-    "agent": "'"${AGENT_ID}"'",
-    "environment": "remote",
+    "agent": "deep-research-preview-04-2026",
     "background": true,
     "input": [{
       "type": "user_input",
       "content": [{
         "type": "text",
-        "text": "Analyze competitive positioning for commercial solar energy providers."
+        "text": "Analyze competitive positioning for solar energy providers."
       }]
     }]
   }'
