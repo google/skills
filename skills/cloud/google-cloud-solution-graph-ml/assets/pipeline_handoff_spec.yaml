@@ -1,0 +1,104 @@
+# Pipeline Handoff Specification
+# Schema Version 1.0 contract connecting upstream discovery to DGF synthesis.
+schema_version: "1.0"
+
+domain_context:
+  business_objective: "Coordinated fraud and multi-accounting detection across payment networks"
+  primary_kpi: "PR-AUC"
+  secondary_kpis:
+    - "Recall@Top-100"
+    - "F1-Macro"
+
+gcp_data_source:
+  backend_type: "BIGQUERY" # Supported: BIGQUERY, SPANNER, GCS_PARQUET
+  project_id: "{project_id}"
+  dataset_id: "{dataset_id}"
+  property_graph_name: "{graph_name}"
+  staging_bucket: "gs://{bucket_name}/staging"
+
+ontology:
+  target_nodeset: "Transaction"
+  nodesets:
+    - name: "Account"
+      primary_key: "account_id"
+      source_table: "{project_id}.{dataset_id}.accounts"
+    - name: "Transaction"
+      primary_key: "transaction_id"
+      source_table: "{project_id}.{dataset_id}.transactions"
+    - name: "Device"
+      primary_key: "device_id"
+      source_table: "{project_id}.{dataset_id}.devices"
+  edgesets:
+    - name: "initiated_by"
+      source_nodeset: "Transaction"
+      target_nodeset: "Account"
+      foreign_key: "account_id"
+    - name: "used_device"
+      source_nodeset: "Transaction"
+      target_nodeset: "Device"
+      foreign_key: "device_id"
+
+readiness_artifacts:
+  audit_sql_path: "scripts/bigquery_graph_readiness_audit.sql"
+  audit_status: "PASSED"
+  measured_edge_count: 3200000
+  measured_node_count: 850000
+  max_observed_degree: 340 # Sentinel super-hubs filtered
+  orphan_node_ratio: 0.12 # 12% orphan rate
+
+task_and_labels:
+  task_type: "NODE_CLASSIFICATION" # Options: NODE_CLASSIFICATION, NODE_REGRESSION, LINK_PREDICTION
+  target_column: "is_fraud"
+  positive_class_ratio: 0.0085 # 0.85% fraud rate
+  label_maturity_buffer_days: 60
+  split_strategy: "TEMPORAL"
+  timestamp_column: "event_timestamp"
+
+architecture_and_scale:
+  scale_tier: "TIER_1" # TIER_1 (in-memory dgf.learning), TIER_2 (Dataflow dgf.beam), TIER_3 (Custom JAX)
+  routing_mode: "AUTO" # Options: "AUTO" (capacity heuristics) or "USER_OVERRIDE" (explicit tier / VM profile)
+  # Hardware-aware compute profile:
+  # Default settings assume standard 16-32 GB runtimes (<10M edges, <4 GB features).
+  # High-memory VMs (e.g., m3-ultramem-64 with 1,952 GB (~1.95 TB) RAM, m3-ultramem-128 with 3,904 GB RAM, n2-highmem-128 with 864 GB RAM)
+  # support loading 1B+ edges in memory under TIER_1 without Dataflow.
+  # Example override for 1B+ edges:
+  #   scale_tier: "TIER_1"
+  #   routing_mode: "USER_OVERRIDE"
+  #   compute_thresholds:
+  #     machine_type: "m3-ultramem-64"
+  #     target_vm_ram_gb: 1952
+  #     max_in_memory_edges: 1500000000
+  #     max_in_memory_features_gb: 120.0
+  compute_thresholds:
+    machine_type: "e2-standard-8"
+    target_vm_ram_gb: 32
+    max_in_memory_edges: 10000000
+    max_in_memory_features_gb: 4.0
+  # Supported backbones: "heterogeneous_message_passing", "mtalbis", "heterogeneous_graph_attention_network"
+  backbone_architecture: "heterogeneous_message_passing"
+  # Note: SimpleSamplingConfig defaults to reverse=True (bidirectional sampling),
+  # avoiding redundant reversed edge SQL tables. Edge attributes must be projected onto node tables.
+  run_1_defaults:
+    num_layers: 2
+    num_sampling_hops: 2
+    sampling_width: 15
+    node_embedding_dim: 64
+    learning_rate: 0.001
+    batch_size: 32
+    message_aggregation: "sum" # "sum" or "mean" ("symmetric" requires Tier 3 HeterogeneousGraphConvolutionConfig with message_consumes_target=False)
+
+hpt_search_space:
+  learning_rate:
+    min: 0.0001
+    max: 0.005
+    scale: "LOG"
+  node_embedding_dim: [32, 64, 128]
+  sampling_width: [10, 15, 25]
+  num_layers: [1, 2, 3]
+  message_aggregation: ["sum", "mean"] # Limit high-level train_node_model HPT to "sum" and "mean"
+
+hosting_target:
+  target_environment: "COLAB_ENTERPRISE"
+  gcs_notebook_uri: "gs://{bucket_name}/notebooks/pipeline.ipynb"
+  # Open vertex_ai_console_url and import gcs_notebook_uri via Import > Cloud Storage
+  vertex_ai_console_url: "https://console.cloud.google.com/vertex-ai/colab/notebooks?project={project_id}"
