@@ -1,0 +1,122 @@
+extensions:
+  health_check:
+    endpoint: "127.0.0.1:13133"
+  pprof:
+    endpoint: "127.0.0.1:1777"
+  zpages:
+    endpoint: "127.0.0.1:55679"
+  file_storage/spool:
+    directory: "/var/lib/bindplane/storage"
+    timeout: 10s
+
+receivers:
+  windowseventlog/wec:
+    channel: ForwardedEvents
+    poll_interval: 1s
+    raw: true
+
+  syslog/tls:
+    protocol: rfc5424
+    tcp:
+      listen_address: "0.0.0.0:6514"
+      tls:
+        cert_file: "/etc/otel/certs/collector.crt"
+        key_file: "/etc/otel/certs/collector.key"
+        client_ca_file: "/etc/otel/certs/root_ca.crt"
+        min_version: "1.3"
+
+  otlp:
+    protocols:
+      grpc:
+        endpoint: "127.0.0.1:4317"
+      http:
+        endpoint: "127.0.0.1:4318"
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 75
+    spike_limit_percentage: 20
+
+  filter/noise:
+    error_mode: ignore
+    logs:
+      log_record:
+        - 'attributes["chronicle_log_type"] == "PFSENSE" and IsMatch(body, ".*,UDP,.*,(53|123),.*")'
+        - 'attributes["chronicle_log_type"] == "WINEVTLOG" and IsMatch(body, "<EventID>(5156|5158)</EventID>")'
+
+  resourcedetection/gcp:
+    detectors: [gcp, system]
+    system:
+      hostname_sources: [os]
+    override: false
+
+  transform/secops_standardization:
+    error_mode: ignore
+    log_statements:
+      - context: log
+        statements:
+          - set(attributes["chronicle_namespace"], "<ENCLAVE_NAMESPACE>") where attributes["chronicle_namespace"] == nil
+          - set(attributes["bp_env_id"], "prod") where IsMatch(resource.attributes["cloud.account.id"], "^prod-")
+          - set(attributes["bp_env_id"], "preprod") where IsMatch(resource.attributes["cloud.account.id"], "^preprod-")
+          - set(attributes["bp_env_id"], "test") where IsMatch(resource.attributes["cloud.account.id"], "^test-")
+          - delete_key(attributes, "http.request.header.authorization")
+
+  batch/primary:
+    send_batch_size: 1000
+    send_batch_max_size: 2000
+    timeout: 2s
+
+  batch/archive:
+    send_batch_size: 10000
+    send_batch_max_size: 10000
+    timeout: 30s
+
+exporters:
+  chronicle/primary:
+    protocol: https
+    location: "us"
+    project: "<GCP_PROJECT_NUMBER>"
+    customer_id: "00000000-0000-4000-8000-000000000001"
+    creds_file_path: "${env:SECOPS_SA_CREDS_PATH}"
+    compression: gzip
+    raw_log_field: body
+    log_type: "${attributes.chronicle_log_type}"
+    namespace: "${attributes.chronicle_namespace}"
+    batch_request_size_limit: 4000000
+    retry_on_failure:
+      enabled: true
+      max_elapsed_time: 300s
+    sending_queue:
+      enabled: true
+      storage: file_storage/spool
+      queue_size: 5000
+
+  googlecloud/cloud_logging:
+    log:
+      default_log_name: "opentelemetry.io/collector-exported-log"
+    metric:
+      service_resource_labels: false
+
+  googlecloudstorage/archive:
+    bucket: "<ARCHIVE_BUCKET_NAME>"
+    region: "<REGION>"
+    prefix: "telemetry-archive/year=%Y/month=%m/day=%d/"
+    compression: gzip
+    format: raw
+
+service:
+  extensions: [health_check, pprof, zpages, file_storage/spool]
+  telemetry:
+    metrics:
+      address: "127.0.0.1:8888"
+  pipelines:
+    logs/archive:
+      receivers: [windowseventlog/wec, syslog/tls, otlp]
+      processors: [memory_limiter, resourcedetection/gcp, transform/secops_standardization, batch/archive]
+      exporters: [googlecloudstorage/archive]
+
+    logs/primary:
+      receivers: [windowseventlog/wec, syslog/tls, otlp]
+      processors: [memory_limiter, filter/noise, resourcedetection/gcp, transform/secops_standardization, batch/primary]
+      exporters: [chronicle/primary]

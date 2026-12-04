@@ -231,6 +231,7 @@ This command gives you an option to also remove obsolete skills.
   - [**Google SecOps Incident & Entity Investigation Skill**](./skills/cloud/secops-investigate)
   - [**Google SecOps Logging Best Practices**](./skills/cloud/secops-logging-best-practices)
   - [**Google SecOps Security Alert Triage Specialist**](./skills/cloud/secops-triage)
+  - [**Google SecOps SIEM Data Architecture**](./skills/cloud/secops-siem-data-architecture)
   - [**Google SecOps Threat Hunting Skill**](./skills/cloud/secops-hunt)
   - [**IAM Access Troubleshooter & Remediation Orchestrator on Google Cloud**](./skills/cloud/iam-helper-for-troubleshooting)
   - [**IAM Helper for Policy Management**](./skills/cloud/iam-helper-for-policy-management)
