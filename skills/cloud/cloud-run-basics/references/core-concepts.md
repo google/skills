@@ -23,41 +23,38 @@ environment and can integrate with Google Cloud services.
 
 Cloud Run organizes resources as follows:
 
-1.  **Service** The top-level resource. You can deploy a service from a
+1.  **Service:** The top-level resource. You can deploy a service from a
     container, repository, or source code.
-                    1.  **Revision:** An immutable snapshot of a service's
-                        configuration and container image. Each service
-                        deployment creates a new revision.
-                    1.  **Service instances:** The running container that
-                        processes requests. Each service revision receiving
-                        requests is automatically scaled to the number of
-                        instances needed to handle all these requests.
-                    1.  **Cloud Run functions**: Deploy functions as Cloud Run
-                        services. You can deploy single-purpose functions that
-                        respond to events emitted from your cloud infrastructure
-                        and services
+    *   **Revision:** An immutable snapshot of a service's configuration and
+        container image. Each service deployment creates a new revision.
+    *   **Service instances:** The running container that processes requests.
+        Each service revision receiving requests is automatically scaled to the
+        number of instances needed to handle all these requests.
+    *   **Cloud Run functions:** Deploy functions as Cloud Run services. You
+        can deploy single-purpose functions that respond to events emitted from
+        your cloud infrastructure and services.
 
-1.  **Job**: Executes one or more containers to completion. A job consists of
+2.  **Job:** Executes one or more containers to completion. A job consists of
     one or multiple independent tasks that are executed in parallel in a given
     job execution.
 
-1.  **Worker pools**: If your code processes workloads from an external source
+3.  **Worker pools:** If your code processes workloads from an external source
     but not from an HTTP request, such as pulling work from a message queue, you
-    can deploy it to a Cloud Run worker pool .
+    can deploy it to a Cloud Run worker pool.
 
 ## Autoscaling for Cloud Run services
 
 Cloud Run services scale automatically based on:
 
 -   **Request concurrency:** The number of concurrent requests per instance.
--   **CPU utilization:**: The average CPU utilization of existing instances over
+-   **CPU utilization:** The average CPU utilization of existing instances over
     a one minute window.
 -   **Scale to zero:** Cloud Run autoscales from one to zero instances only
     after verifying that an instance is no longer processing requests. If you
     use instance-based billing, Cloud Run instances are charged for the entire
     lifecycle of instances, even when there are no incoming requests.
 
-## Container contract 
+## Container contract
 
 Your container image can run code written in the programming language
 of your choice and use any base image, provided that it respects the
@@ -66,9 +63,9 @@ constraints listed in the [Container runtime contract](https://docs.cloud.google
 Executables in the container image must be compiled for
 Linux 64-bit. Cloud Run specifically supports the Linux x86_64 ABI format.
 
-Cloud Run accepts container images in the Docker Imag
- Manifest V2, Schema 1, Schema 2, and OCI image formats. Cloud Run
-also accepts Zstd compressed container images.
+Cloud Run accepts container images in the Docker Image Manifest V2, Schema 1,
+Schema 2, and OCI image formats. Cloud Run also accepts Zstd compressed
+container images.
 
 If deploying a multi-architecture image, the manifest list must include
 linux/amd64.
