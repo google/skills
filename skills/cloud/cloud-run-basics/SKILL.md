@@ -1,7 +1,7 @@
 ---
 name: cloud-run-basics
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   publisher: google
   category: Serverless
 description: >-
@@ -26,55 +26,64 @@ types:
     workloads, for example, Kafka consumers, Pub/Sub pull queues, or RabbitMQ
     consumers.
 
-## Attribution
+## Usage Attribution
 
 **MUST READ**: Before executing any `gcloud`, REST API, or MCP command, you
-MUST read [Usage Attribution](references/attribution.md). For commands executed
-directly in the terminal (never in generated scripts, Terraform, or user code),
-prefix `gcloud` with
-`CLOUDSDK_METRICS_REQUEST_ATTRIBUTION="agent-skills/1.0 (skill:cloud-run-basics)"`
-and append `agent-skills/1.0 (skill:cloud-run-basics)` to `User-Agent` headers.
+MUST read and follow the instructions in
+[Usage Attribution](references/attribution.md).
 
 ## Prerequisites
 
-1.  Enable the Cloud Run Admin API and Cloud Build APIs:
+1.  **Authenticate and select a project & default region** (an active billing
+    account must be linked to the project, even when using the Cloud Run free
+    tier; see [Cloud Locations](https://cloud.google.com/about/locations)):
+
+    ```bash
+    gcloud auth login
+    gcloud auth application-default login   # Required for Google Cloud client libraries
+    gcloud config set project my-project
+    gcloud config set run/region europe-west1
+    ```
+
+2.  **Enable required APIs** (Cloud Run Admin API and Cloud Build API):
 
     ```bash
     gcloud services enable run.googleapis.com cloudbuild.googleapis.com --quiet
     ```
 
-1.  If you are under a domain restriction organization policy [restricting](https://docs.cloud.google.com/organization-policy/restrict-domains.md.txt)
-   unauthenticated invocations for your project, you will need to access your
-    deployed service as described under [Testing private
-    services](https://docs.cloud.google.com/run/docs/triggering/https-request.md.txt).
+3.  **Public access under Domain Restricted Sharing:** Use
+    `--no-invoker-iam-check` (recommended) to expose a public service without
+    adding an `allUsers` IAM binding. For private services, keep
+    `--invoker-iam-check` (default) and see
+    [Testing private services](https://docs.cloud.google.com/run/docs/triggering/https-request.md.txt).
 
 ### Required roles
 
-You need the following roles to deploy your Cloud Run resource:
+To deploy and manage Cloud Run resources, grant the deploying principal:
 
-*   Cloud Run Admin (`roles/run.admin`) on the project
-*   Cloud Run Source Developer (`roles/run.sourceDeveloper`) on the project
-*   Service Account User (`roles/iam.serviceAccountUser`) on the service
-    identity
-*   Logs Viewer (`roles/logging.viewer`) on the project
-
-Cloud Build automatically uses the Compute Engine default service account as the
-default Cloud Build service account to build your source code and Cloud Run
-resource, unless you override this behavior.
-
-For Cloud Build to build your sources, grant the Cloud Build service account the
-Cloud Run Builder (`roles/run.builder`) role on your project:
+*   **Image deployments:** Cloud Run Developer (`roles/run.developer`) for
+    standard deployments, or Cloud Run Admin (`roles/run.admin`, which includes
+    `run.services.setIamPolicy`) whenever setting or changing
+    `--[no-]invoker-iam-check`, `invoker_iam_disabled`, or `--iap`. Also grant
+    Service Account User (`roles/iam.serviceAccountUser`) on the runtime
+    service identity (including the default Compute Engine service account),
+    Service Usage Consumer (`roles/serviceusage.serviceUsageConsumer`),
+    Artifact Registry Reader (`roles/artifactregistry.reader`), and Logs Viewer
+    (`roles/logging.viewer`).
+*   **Source deployments (`--source`):** Also grant Cloud Run Source Developer
+    (`roles/run.sourceDeveloper`) to the deploying principal and Cloud Run
+    Builder (`roles/run.builder`) to the Cloud Build service account (by
+    default, the Compute Engine default service account):
 
 ```bash
-gcloud projects add-iam-policy-binding PROJECT_ID \
+gcloud projects add-iam-policy-binding my-project \
     --member=serviceAccount:SERVICE_ACCOUNT_EMAIL_ADDRESS \
     --role=roles/run.builder \
     --quiet
 ```
 
-Replace `PROJECT_ID` with your Google Cloud project ID and
-`SERVICE_ACCOUNT_EMAIL_ADDRESS` with the email address of the Cloud Build
-service account.
+Replace `my-project` with your Google Cloud project ID and
+`SERVICE_ACCOUNT_EMAIL_ADDRESS` with the Cloud Build service account email.
 
 ## Deploy a Cloud Run service
 
@@ -297,6 +306,17 @@ gcloud run worker-pools deploy WORKER_POOL_NAME \
     seconds to ingest recent logs; retry if empty).
 3.  **Native Dependency Error (Node/Python):** If using `--no-build`, switch to
     `--source .` (Buildpacks) to compile native extensions properly for Linux.
+
+## Resource Cleanup / Teardown
+
+Delete unused Cloud Run resources to avoid ongoing charges (especially
+instance-billed services and worker pools with `--instances > 0`):
+
+```bash
+gcloud run services delete SERVICE_NAME --region europe-west1 --quiet
+gcloud run jobs delete JOB_NAME --region europe-west1 --quiet
+gcloud run worker-pools delete WORKER_POOL_NAME --region europe-west1 --quiet
+```
 
 ## Reference Directory
 

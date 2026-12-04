@@ -129,7 +129,18 @@ gcloud run [GROUP] [COMMAND] [FLAGS]
 
 ## Common Flags
 
--   `--region`: The region where the service or job is located.
--   `--allow-unauthenticated`: Makes the service publicly accessible.
+-   `--region`: The region where the service, job, or worker pool is located
+    (e.g., `europe-west1`).
+-   `--no-invoker-iam-check`: Disables the Cloud Run Invoker IAM check to make
+    a service publicly accessible (recommended over `--allow-unauthenticated`).
+-   `--invoker-iam-check`: Enforces the Cloud Run Invoker IAM check (default)
+    so only authenticated principals with `roles/run.invoker` can invoke the
+    service. When locking down an existing service that previously had a legacy
+    `allUsers` IAM binding, also remove that binding (or pass
+    `--no-allow-unauthenticated`), because `--invoker-iam-check` alone leaves
+    existing `allUsers` bindings intact:
 
--   `--no-allow-unauthenticated`: Restricts access to authenticated users only.
+    ```bash
+    gcloud run services remove-iam-policy-binding SERVICE_NAME \
+        --member=allUsers --role=roles/run.invoker --region=europe-west1
+    ```
