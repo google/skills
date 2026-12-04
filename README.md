@@ -48,6 +48,7 @@ This command gives you an option to also remove obsolete skills.
   - [**Migrate AI Workloads to GKE Inference**](./skills/cloud/google-cloud-solution-guided-gke-ai-migration)
   - [**RAG for enterprise search using GKE and AlloyDB**](./skills/cloud/google-cloud-solution-rag-enterprise-search-gke-sqldb)
   - [**Secure n-tier serverless web application with strict private application tiers**](./skills/cloud/google-cloud-solution-n-tier-serverless-web-app)
+  - [**Telco Network Digital Twin Data Readiness**](./skills/cloud/google-cloud-solution-telco-dtwin-readiness)
 - **AI/ML**
   - [**Agent Access Audit**](./skills/cloud/agent-platform-access-audit)
   - [**Agent Platform Alert Configuration**](./skills/cloud/agent-platform-alert-configuration)
