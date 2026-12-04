@@ -456,13 +456,18 @@ else, your agent explains the error and the fix.
 -   **"personal operator agent ... has not been initialized yet":** you don't
     have an operator agent in that organization yet. Ask your agent to **set
     up Google Cloud operator**; it helps you create one.
--   **"agent ... is not ready to serve yet":** the agent was just created. Wait
-    about a minute and ask again.
--   **"This method is not available in this project." (`RUN_NOT_ALLOWED`):**
-    this can fail for a while after you create the agent, so your agent tries
-    3 times, about 30 seconds apart. If all fail, Google Cloud operator isn't on
-    for your organization yet; your agent stops calling it there until you ask
-    it to try again.
+-   **"agent ... is not ready to serve yet", "... is still being
+    provisioned", or, just after you create your agent, a permission error or
+    "This method is not available in this project." (`RUN_NOT_ALLOWED`):**
+    the agent isn't ready yet. This usually takes a few minutes, and up to
+    about 15 minutes for the first agent in an organization. Your agent keeps
+    retrying, and you can tell it to check again at any time. In a new
+    conversation, tell it that you just created your operator agent, so that
+    it keeps retrying.
+-   **"This method is not available in this project." (`RUN_NOT_ALLOWED`) at any
+    other time:** your agent tries 3 times, about 30 seconds apart. If all
+    fail, Google Cloud operator isn't on for your organization yet; your agent
+    stops calling it there until you ask it to try again.
 -   **"Google Cloud operator is disabled for organization ..."
     (`ORG_DISABLED`), or "The caller does not have permission":** an
     administrator of your organization controls access to Google Cloud operator.
