@@ -44,6 +44,7 @@ This command gives you an option to also remove obsolete skills.
   - [**Dynamic Hybrid Search using AlloyDB**](./skills/cloud/google-cloud-solution-hybrid-search-alloydb)
   - [**Event-driven decoupling with Pub/Sub**](./skills/cloud/google-cloud-solution-event-driven-decoupling)
   - [**Google Skill Finder**](./skills/developers/finding-google-skills)
+  - [**Graph machine learning (GNN) on Google Cloud**](./skills/cloud/google-cloud-solution-graph-ml)
   - [**Live bidirectional multimodal streaming agentic AI solution**](./skills/cloud/google-cloud-solution-agentic-ai-bidirectional-streaming)
   - [**Migrate AI Workloads to GKE Inference**](./skills/cloud/google-cloud-solution-guided-gke-ai-migration)
   - [**RAG for enterprise search using GKE and AlloyDB**](./skills/cloud/google-cloud-solution-rag-enterprise-search-gke-sqldb)
