@@ -4,27 +4,27 @@
 - [AI Hypercomputer](#ai-hypercomputer) (Lines 33-36)
 - [AlloyDB](#alloydb) (Lines 37-44)
 - [Backup and Disaster Recovery (DR) Service](#backup-and-disaster-recovery-dr-service) (Lines 45-51)
-- [BigQuery](#bigquery) (Lines 52-67)
-- [Cloud Armor](#cloud-armor) (Lines 68-71)
-- [Cloud Load Balancing](#cloud-load-balancing) (Lines 72-75)
-- [Cloud Run](#cloud-run) (Lines 76-90)
-- [Cloud Service Mesh](#cloud-service-mesh) (Lines 91-101)
-- [Cloud SQL](#cloud-sql) (Lines 102-115)
-- [Cloud Storage](#cloud-storage) (Lines 116-122)
-- [Compute Engine](#compute-engine) (Lines 123-144)
-- [Gemini Enterprise Agent Platform](#gemini-enterprise-agent-platform) (Lines 145-156)
-- [Google Kubernetes Engine (GKE)](#google-kubernetes-engine-gke) (Lines 157-185)
-- [Identity and Access Management (IAM)](#identity-and-access-management-iam) (Lines 186-198)
-- [Managed Service for Apache Spark](#managed-service-for-apache-spark) (Lines 199-204)
-- [Memorystore](#memorystore) (Lines 205-211)
-- [Migration](#migration) (Lines 212-216)
-- [Network Connectivity](#network-connectivity) (Lines 217-223)
-- [Observability in Google Cloud](#observability-in-google-cloud) (Lines 224-232)
-- [Pub/Sub](#pub-sub) (Lines 233-238)
-- [Security Command Center](#security-command-center) (Lines 239-243)
-- [Security](#security) (Lines 244-262)
-- [Spanner](#spanner) (Lines 263-281)
-- [VPC Service Controls](#vpc-service-controls) (Lines 282-285)
+- [BigQuery](#bigquery) (Lines 52-66)
+- [Cloud Armor](#cloud-armor) (Lines 67-70)
+- [Cloud Load Balancing](#cloud-load-balancing) (Lines 71-74)
+- [Cloud Run](#cloud-run) (Lines 75-89)
+- [Cloud Service Mesh](#cloud-service-mesh) (Lines 90-100)
+- [Cloud SQL](#cloud-sql) (Lines 101-118)
+- [Cloud Storage](#cloud-storage) (Lines 119-125)
+- [Compute Engine](#compute-engine) (Lines 126-148)
+- [Gemini Enterprise Agent Platform](#gemini-enterprise-agent-platform) (Lines 149-160)
+- [Google Kubernetes Engine (GKE)](#google-kubernetes-engine-gke) (Lines 161-189)
+- [Identity and Access Management (IAM)](#identity-and-access-management-iam) (Lines 190-201)
+- [Managed Service for Apache Spark](#managed-service-for-apache-spark) (Lines 202-207)
+- [Memorystore](#memorystore) (Lines 208-214)
+- [Migration](#migration) (Lines 215-219)
+- [Network Connectivity](#network-connectivity) (Lines 220-226)
+- [Observability in Google Cloud](#observability-in-google-cloud) (Lines 227-235)
+- [Pub/Sub](#pub-sub) (Lines 236-241)
+- [Security Command Center](#security-command-center) (Lines 242-246)
+- [Security](#security) (Lines 247-265)
+- [Spanner](#spanner) (Lines 266-284)
+- [VPC Service Controls](#vpc-service-controls) (Lines 285-288)
 
 ## <a id="best-practices-covering-multiple-products"></a>Best practices covering multiple products
 
@@ -61,7 +61,6 @@
 - https://docs.cloud.google.com/bigquery/docs/best-practices-row-level-security.md.txt
 - https://docs.cloud.google.com/bigquery/docs/best-practices-spatial-analysis.md.txt
 - https://docs.cloud.google.com/bigquery/docs/best-practices-storage.md.txt
-- https://docs.cloud.google.com/bigquery/docs/graph-query-best-practices.md.txt
 - https://docs.cloud.google.com/bigquery/docs/querying-partitioned-tables.md.txt
 - https://docs.cloud.google.com/bigquery/docs/write-api-best-practices.md.txt
 
@@ -105,13 +104,17 @@
 - https://docs.cloud.google.com/sql/docs/mysql/best-practices.md.txt
 - https://docs.cloud.google.com/sql/docs/mysql/import-export.md.txt
 - https://docs.cloud.google.com/sql/docs/mysql/secure-agent-interactions-mcp.md.txt
+- https://docs.cloud.google.com/sql/docs/mysql/security-best-practices.md.txt
 - https://docs.cloud.google.com/sql/docs/postgres/best-practices.md.txt
 - https://docs.cloud.google.com/sql/docs/postgres/import-export.md.txt
 - https://docs.cloud.google.com/sql/docs/postgres/manage-memory-usage-best-practices.md.txt
 - https://docs.cloud.google.com/sql/docs/postgres/secure-agent-interactions-mcp.md.txt
+- https://docs.cloud.google.com/sql/docs/postgres/security-best-practices.md.txt
+- https://docs.cloud.google.com/sql/docs/security-best-practices.md.txt
 - https://docs.cloud.google.com/sql/docs/sqlserver/best-practices.md.txt
 - https://docs.cloud.google.com/sql/docs/sqlserver/import-export.md.txt
 - https://docs.cloud.google.com/sql/docs/sqlserver/secure-agent-interactions-mcp.md.txt
+- https://docs.cloud.google.com/sql/docs/sqlserver/security-best-practices.md.txt
 
 ## <a id="cloud-storage"></a>Cloud Storage
 
@@ -140,6 +143,7 @@
 - https://docs.cloud.google.com/compute/docs/instances/windows/ms-licensing.md.txt
 - https://docs.cloud.google.com/compute/docs/instances/windows/windows-best-practices.md.txt
 - https://docs.cloud.google.com/compute/docs/nodes/sole-tenant-best-practices.md.txt
+- https://docs.cloud.google.com/compute/docs/regions-zones/best-practices-compute-region-selection.md.txt
 - https://docs.cloud.google.com/compute/docs/tutorials/robustsystems.md.txt
 
 ## <a id="gemini-enterprise-agent-platform"></a>Gemini Enterprise Agent Platform
@@ -193,7 +197,6 @@
 - https://docs.cloud.google.com/iam/docs/groups-best-practices.md.txt
 - https://docs.cloud.google.com/iam/docs/pam-best-practices.md.txt
 - https://docs.cloud.google.com/iam/docs/retry-strategy.md.txt
-- https://docs.cloud.google.com/iam/docs/use-workload-identity-federation-to-let-customers-access-their-cloud-resources.md.txt
 - https://docs.cloud.google.com/iam/docs/using-iam-securely.md.txt
 
 ## <a id="managed-service-for-apache-spark"></a>Managed Service for Apache Spark
