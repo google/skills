@@ -1,7 +1,7 @@
 ---
 name: google-cloud-solution-architecture
 metadata:
-  version: "1.0.8"
+  version: "1.0.9"
   publisher: google
   category: MultiProductSolutions
 description: >-
