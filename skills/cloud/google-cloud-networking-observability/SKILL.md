@@ -1,18 +1,19 @@
 ---
 name: google-cloud-networking-observability
 metadata:
-  version: "1.0.13"
+  version: "1.0.14"
   publisher: google
   category: Compute
 description: >-
   Investigates Google Cloud networking issues by analyzing Google Cloud logs,
   metrics, and control-plane diagnostics. Use when troubleshooting Cloud Load
   Balancing, VPC Flow Logs (traffic analysis, packet drops, Private Service
-  Connect, serverless egress, or cost estimation), Cloud NAT, Firewall Rules
-  Logging, Cloud IDS and Firewall Threat Logs, Cloud VPN tunnels and metrics,
-  Cloud Router BGP sessions and route policies, network latency/RTT, or Network
-  Management Connectivity Tests. Don't use for generic VM administration or
-  non-networking tasks.
+  Connect, serverless egress, or cost estimation), Cloud NAT, Network
+  Connectivity Center (NCC) hubs and spokes, Firewall Rules Logging, Cloud IDS
+  and Firewall Threat Logs, Cloud VPN tunnels and metrics, Cloud Router BGP
+  sessions and route policies, network latency/RTT, or Network Management
+  Connectivity Tests. Don't use for generic VM administration or non-networking
+  tasks.
 ---
 
 # Google Cloud Networking Observability Expert
@@ -61,13 +62,16 @@ MUST read and follow the instructions in
   tools without explicit user approval), enabled APIs (`compute.googleapis.com`,
   `logging.googleapis.com`, `monitoring.googleapis.com`,
   `bigquery.googleapis.com`, `networkmanagement.googleapis.com`, plus optional
-  `networkconnectivity.googleapis.com`), and read roles
+  `networkconnectivity.googleapis.com` for Network Connectivity Center and
+  Policy-Based Route checks), and read roles
   (`roles/compute.networkViewer`, `roles/logging.viewer`,
   `roles/monitoring.viewer`, `roles/bigquery.jobUser`,
-  `roles/bigquery.dataViewer`, plus optional `roles/run.viewer` for Cloud Run
-  backends, `roles/networkmanagement.admin` for Connectivity Tests, and
-  `roles/compute.osLogin` / `roles/compute.instanceAdmin.v1` with
-  `roles/iap.tunnelResourceAccessor` for VM SSH inspection).
+  `roles/bigquery.dataViewer`, plus optional
+  `roles/networkconnectivity.hubViewer` for Network Connectivity Center,
+  `roles/run.viewer` for Cloud Run backends, `roles/networkmanagement.admin` for
+  Connectivity Tests, and `roles/compute.osLogin` /
+  `roles/compute.instanceAdmin.v1` with `roles/iap.tunnelResourceAccessor` for
+  VM SSH inspection).
 - **BigQuery First for Volume and Top-N**: Always prefer BigQuery linked
   datasets (`_AllLogs`) over Cloud Logging for volume trends, top talkers, or
   aggregations. Never manually aggregate time-series points via the Monitoring
@@ -89,9 +93,10 @@ MUST read and follow the instructions in
   templates in [references/metrics-analysis.md](references/metrics-analysis.md)
   or [references/vpn-and-router-analysis.md](references/vpn-and-router-analysis.md).
 - **Non-Interactive Safety**: Pass `--quiet` on read/list `gcloud` commands when
-  querying optional APIs (such as `networkconnectivity.googleapis.com`) so a
-  disabled API fails fast instead of waiting on an enablement prompt; report
-  the disabled API and ask the user before running `gcloud services enable`.
+  querying optional APIs (such as `networkconnectivity.googleapis.com`, which is
+  disabled by default and indicates the project owns no hubs or spokes) so a
+  disabled API fails fast instead of waiting on an enablement prompt; report the
+  disabled API and ask the user before running `gcloud services enable`.
 
 ### 2. Analysis Guides (Read Only the Single Matching Guide)
 
@@ -102,6 +107,7 @@ MUST read and follow the instructions in
 | **VPC Flow Logs Cost Estimation** | [references/vpc-flow-logs-cost-estimation.md](references/vpc-flow-logs-cost-estimation.md) |
 | **Firewall Rules and Logs**: DENY/ALLOW hits, attributing firewall deny drops to specific rules, blocked IPs, rule shadowing | [references/firewall-analysis.md](references/firewall-analysis.md) |
 | **Cloud NAT**: Public and Private NAT discovery, runtime pool/rule IP deficits, per-VM port mappings, DPA/manual port exhaustion, `ENDPOINT_INDEPENDENCE_CONFLICT`, secondary ranges, TCP idle resets | [references/cloud-nat-analysis.md](references/cloud-nat-analysis.md) |
+| **Network Connectivity Center (NCC)**: mesh/star hubs, VPC and hybrid spokes, `includeExportRanges`/`excludeExportRanges`, `siteToSiteDataTransfer`, regional routing-VPC limits, cross-project spoke proposals, Policy-Based Route (`policy-based-routes`) shadowing and non-transitive VPC Network Peering on spokes, `exportPsc`, and NCC hub/route-table quota and hybrid data-transfer metrics (`interconnect_attachment`, `router_appliance/gateway`, `local_resource_type`) | [references/ncc-analysis.md](references/ncc-analysis.md) |
 | **Threat Logs**: Cloud IDS / Firewall Plus high-severity alerts and top attackers | [references/threat-analysis.md](references/threat-analysis.md) |
 | **Cloud VPN and Cloud Router**: HA/Classic VPN gateways and tunnels, IKE/IPsec negotiation, Cloud Router BGP sessions, route advertisements, BGP route policies, VPN metrics (`vpn_gateway` health, traffic, drops), and tunnel data-plane/MTU issues | [references/vpn-and-router-analysis.md](references/vpn-and-router-analysis.md) |
 | **Metrics**: internal/external VM RTT, VM throughput, and active probing SLO | [references/metrics-analysis.md](references/metrics-analysis.md) |
