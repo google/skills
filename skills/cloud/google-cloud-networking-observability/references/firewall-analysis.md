@@ -11,11 +11,11 @@ substituting placeholders into shell commands or Logging filters.
 ## Contents
 
 - [1. Control-Plane Rule Evaluation Order (Step 1)](#1-control-plane-rule-evaluation-order-step-1) (lines 22-113)
-- [2. Aggregate Rule Activity and Denied Traffic in BigQuery (Step 2)](#2-aggregate-rule-activity-and-denied-traffic-in-bigquery-step-2) (lines 117-175)
-- [3. Exploratory Log Lookup in Cloud Logging (Step 3)](#3-exploratory-log-lookup-in-cloud-logging-step-3) (lines 179-205)
-- [4. Instance Firewall Drop Metric (Cloud Monitoring REST)](#4-instance-firewall-drop-metric-cloud-monitoring-rest) (lines 209-260)
-- [5. Common Root Causes and Remediations](#5-common-root-causes-and-remediations) (lines 264-273)
-- [Reference Documentation](#reference-documentation) (lines 277-284)
+- [2. Aggregate Rule Activity and Denied Traffic in BigQuery (Step 2)](#2-aggregate-rule-activity-and-denied-traffic-in-bigquery-step-2) (lines 117-180)
+- [3. Exploratory Log Lookup in Cloud Logging (Step 3)](#3-exploratory-log-lookup-in-cloud-logging-step-3) (lines 184-212)
+- [4. Instance Firewall Drop Metric (Cloud Monitoring REST)](#4-instance-firewall-drop-metric-cloud-monitoring-rest) (lines 216-267)
+- [5. Common Root Causes and Remediations](#5-common-root-causes-and-remediations) (lines 271-280)
+- [Reference Documentation](#reference-documentation) (lines 284-293)
 
 ---
 
@@ -118,24 +118,30 @@ gcloud compute instances network-interfaces get-effective-firewalls {vm_name} \
 
 ### Key Payload Fields (`compute.googleapis.com/firewall`)
 
-- **Monitored Resource**: `resource.type="gce_subnetwork"` (used for both VPC
-  firewall rules and network/hierarchical firewall policy logs).
+- **Monitored Resource**: `resource.type="gce_subnetwork"` (used for classic VPC
+  firewall rules, global and regional network firewall policies, and
+  hierarchical organization/folder firewall policies).
 - **JSON Payload Fields** (`jsonPayload` in Cloud Logging / `json_payload` in
   BigQuery `_AllLogs`):
-  - `disposition`: `"ALLOWED"` or `"DENIED"`; firewall policy rules can also log
-    `"INTERCEPTED"`.
-  - `rule_details.reference`: Rule identifier:
-    `network:{vpc_name}/firewall:{rule_name}` for VPC firewall rules, or
-    `network:{vpc_name}/firewallPolicy:{policy_id}`,
-    `network:{vpc_name}/region:{region}/firewallPolicy:{policy_id}`, or
-    `{folder_tier_index}/firewallPolicy:{policy_id}` for global, regional, or
-    hierarchical firewall policy rules.
-  - `rule_details.action`: `"ALLOW"` or `"DENY"`; firewall policy rules can also
-    log `"APPLY_SECURITY_PROFILE_GROUP"`.
-  - `rule_details.direction`: `"INGRESS"` or `"EGRESS"`.
-  - `rule_details.priority`: Rule priority integer.
-  - `connection`: `src_ip`, `src_port`, `dest_ip`, `dest_port`, `protocol`.
-  - `instance`: `vm_name`, `project_id`, `region`, `zone`.
+  - `disposition`: `"ALLOWED"`, `"DENIED"`, or `"INTERCEPTED"` (base field;
+    always populated even when classic `EXCLUDE_ALL_METADATA` is enabled).
+  - `rule_details.reference`: Rule identifier (base field):
+    `network:{vpc_name}/firewall:{rule_name}` for classic VPC rules,
+    `network:{vpc_name}/firewallPolicy:{policy_name}` for global network
+    firewall policies,
+    `network:{vpc_name}/region:{region}/firewallPolicy:{policy_name}` for
+    regional network firewall policies, or
+    `{folder_tier_index}/firewallPolicy:{numeric_id}` for hierarchical policies.
+  - `rule_details.action`: `"ALLOW"`, `"DENY"`, or
+    `"APPLY_SECURITY_PROFILE_GROUP"` (omitted under classic
+    `EXCLUDE_ALL_METADATA`).
+  - `rule_details.direction`: `"INGRESS"` or `"EGRESS"` (omitted under classic
+    `EXCLUDE_ALL_METADATA`).
+  - `rule_details.priority`: Rule priority integer (omitted under classic
+    `EXCLUDE_ALL_METADATA`).
+  - `connection`: `src_ip`, `src_port`, `dest_ip`, `dest_port`, `protocol` (base
+    field).
+  - `instance`: `vm_name`, `project_id`, `region`, `zone` (optional metadata).
 
 Prefer BigQuery (`execute_sql_readonly` or `bq query`) for hit counts, top
 active rules, and firewall deny attribution:
@@ -144,18 +150,17 @@ active rules, and firewall deny attribution:
 bq query --use_legacy_sql=false --format=json --project_id={project_id} '
 SELECT
   JSON_VALUE(json_payload.rule_details.reference) AS rule_reference,
+  JSON_VALUE(json_payload.disposition) AS disposition,
   JSON_VALUE(json_payload.rule_details.direction) AS direction,
   JSON_VALUE(json_payload.rule_details.action) AS action,
   JSON_VALUE(json_payload.rule_details.priority) AS priority,
   COUNT(*) AS hit_count,
   COUNTIF(
-    JSON_VALUE(json_payload.rule_details.action) = "DENY"
-    OR JSON_VALUE(json_payload.disposition) = "DENIED"
+    JSON_VALUE(json_payload.disposition) = "DENIED"
   ) AS deny_count,
   ARRAY_AGG(
     DISTINCT IF(
-      JSON_VALUE(json_payload.rule_details.action) = "DENY"
-      OR JSON_VALUE(json_payload.disposition) = "DENIED",
+      JSON_VALUE(json_payload.disposition) = "DENIED",
       JSON_VALUE(json_payload.connection.src_ip),
       NULL
     ) IGNORE NULLS LIMIT 10
@@ -164,15 +169,15 @@ FROM `{project_id}.{dataset_id}._AllLogs`
 WHERE
   log_name LIKE "%/logs/compute.googleapis.com%2Ffirewall"
   AND timestamp >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 HOUR)
-GROUP BY 1, 2, 3, 4
+GROUP BY 1, 2, 3, 4, 5
 ORDER BY hit_count DESC
 LIMIT 20
 '
 ```
 
-*(Add `AND (JSON_VALUE(json_payload.rule_details.action) = "DENY" OR
-JSON_VALUE(json_payload.disposition) = "DENIED")` to `WHERE` when querying
-exclusively for blocking rules.)*
+*(Add `AND JSON_VALUE(json_payload.disposition) = "DENIED"` to `WHERE` when
+querying exclusively for blocking rules, so rules with `EXCLUDE_ALL_METADATA`
+are still matched.)*
 
 ---
 
@@ -180,12 +185,14 @@ exclusively for blocking rules.)*
 
 Use Cloud Logging for recent connection samples or when BigQuery log sinks are
 not linked. Query `DENIED`, `ALLOWED`, and (when policies apply) `INTERCEPTED`
-dispositions on the target IP and port. Each record covers **one rule direction
-on the VM that reported it** (`jsonPayload.instance.vm_name`): **only an
-`ALLOWED` record with `rule_details.direction="INGRESS"` reported by the
-destination VM** proves the VPC firewall permitted destination ingress and
-hands off investigation to the **VPC Routing, VPC Network Peering, Shared VPC,
-and Guest OS** row in `SKILL.md` Section 2. An `ALLOWED` record with
+dispositions on the target IP and port; filter on
+`jsonPayload.disposition="DENIED"` so rules with `EXCLUDE_ALL_METADATA` (which
+strip `rule_details.action`) are still matched. Each record covers **one rule
+direction on the VM that reported it** (`jsonPayload.instance.vm_name`): **only
+an `ALLOWED` record with `rule_details.direction="INGRESS"` reported by the
+destination VM** proves the VPC firewall permitted destination ingress and hands
+off investigation to the **VPC Routing, VPC Network Peering, Shared VPC, and
+Guest OS** row in `SKILL.md` Section 2. An `ALLOWED` record with
 `direction="EGRESS"` reported by the client VM proves only client egress;
 destination ingress can still be dropped by a deny rule or by the unlogged
 implied ingress deny:
@@ -281,4 +288,6 @@ paginate with `pageToken` if `nextPageToken` is returned.)*
 - [Add network tags](https://docs.cloud.google.com/vpc/docs/add-remove-network-tags.md.txt)
 - [Secure tags for firewalls (comparison with network tags)](https://docs.cloud.google.com/firewall/docs/tags-firewalls-overview.md.txt)
 - [VPC Firewall Rules Logging overview](https://docs.cloud.google.com/firewall/docs/vpc-firewall-rules-logging-overview.md.txt)
+- [VPC Firewall Rules Logging format](https://docs.cloud.google.com/firewall/docs/vpc-log-format.md.txt)
+- [Firewall policy rules logging format](https://docs.cloud.google.com/firewall/docs/firewall-policy-log-format.md.txt)
 - [Use VPC Firewall Rules Logging](https://docs.cloud.google.com/firewall/docs/manage-vpc-firewall-rules-logging.md.txt)
