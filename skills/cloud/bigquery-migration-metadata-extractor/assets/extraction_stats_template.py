@@ -6,8 +6,8 @@ produced by `gcloud alpha bq migration {metadata,query-logs} extract` (such as
 `dwh-migration-snowflake-metadata.zip` and `dwh-migration-snowflake-logs.zip`),
 whether it ran locally or in the cloud, from either a local path or a Google
 Cloud Storage (`gs://`) URI. It validates that the archive is not an incomplete
-22-byte GCS NIO ZipFS placeholder, parses the extracted catalog files and
-extractor telemetry across Snowflake, Redshift, Teradata, ANSI SQL, and
+22-byte Cloud Storage NIO ZipFS placeholder, parses the extracted catalog files
+and extractor telemetry across Snowflake, Redshift, Teradata, ANSI SQL, and
 BigQuery dumps, and prints a structured summary of what was extracted.
 
 Usage Pattern:
@@ -29,7 +29,7 @@ Usage Examples:
     # Copy the template from this skill's directory to your working directory:
     cp <SKILL_DIR>/assets/extraction_stats_template.py ./extraction_stats.py
 
-    # 1. Inspect a GCS extraction output directory or ZIP URI directly:
+    # 1. Inspect a Cloud Storage extraction output directory or ZIP URI directly:
     python3 ./extraction_stats.py \
         --input gs://my-bucket/snowflake_metadata/
 
@@ -69,6 +69,10 @@ _EXCLUDED_SYSTEM_SCHEMAS: set[str] = {
     "INFORMATION_SCHEMA",
     "PG_CATALOG",
     "PG_INTERNAL",
+    "PG_AUTO_COPY",
+    "PG_AUTOMV",
+    "PG_TOAST",
+    "CATALOG_HISTORY",
     "DBC",
     "SYSLIB",
     "SYSUDTLIB",
@@ -115,6 +119,12 @@ def _classify_special_data_types(
       "SUPER",
       "GEOGRAPHY",
       "GEOMETRY",
+      "VARBYTE",
+      "BINARY VARYING",
+      "TIMETZ",
+      "TIME WITH TIME ZONE",
+      "HLLSKETCH",
+      "INTERVAL",
       "NUMBER",
       "DECIMAL",
       "NUMERIC",
@@ -134,7 +144,8 @@ _MIN_VALID_ZIP_BYTES = 22
 # ==============================================================================
 # 2. Storage & Archive Discovery Helpers (DEFAULT SCAFFOLDING)
 # ==============================================================================
-# DEFAULT SCAFFOLDING: Local and GCS ZIP discovery and reading utilities.
+# DEFAULT SCAFFOLDING: Local and Cloud Storage ZIP discovery and reading
+# utilities.
 
 
 def format_bytes(num_bytes: int) -> str:
@@ -149,9 +160,9 @@ def format_bytes(num_bytes: int) -> str:
 
 
 def discover_zip_sources(input_path_or_uri: str) -> list[str]:
-  """Resolves a local path or GCS URI into one or more ZIP archive paths/URIs.
+  """Resolves a local path or Cloud Storage URI into ZIP archive paths/URIs.
 
-  Ignores temporary GCS NIO ZipFS staging files (`zipfstmp*.tmp`).
+  Ignores temporary Cloud Storage NIO ZipFS staging files (`zipfstmp*.tmp`).
 
   Args:
     input_path_or_uri: Local file/directory path or `gs://` file/prefix URI.
@@ -170,8 +181,8 @@ def discover_zip_sources(input_path_or_uri: str) -> list[str]:
     res = subprocess.run(cmd, capture_output=True, text=True, check=False)
     if res.returncode != 0:
       raise FileNotFoundError(
-          f"No .zip archives found under GCS URI '{input_path_or_uri}': "
-          f"{res.stderr.strip()}"
+          "No .zip archives found under Cloud Storage URI "
+          f"'{input_path_or_uri}': {res.stderr.strip()}"
       )
     uris = [
         line.strip()
@@ -203,13 +214,15 @@ def discover_zip_sources(input_path_or_uri: str) -> list[str]:
 
 
 def read_zip_bytes(path_or_uri: str) -> bytes:
-  """Reads raw bytes of a ZIP archive from a local path or GCS URI."""
+  """Reads raw bytes of a ZIP archive from a local path or Cloud Storage URI."""
   if path_or_uri.startswith("gs://"):
     cmd = ["gcloud", "storage", "cat", path_or_uri]
     res = subprocess.run(cmd, capture_output=True, check=False)
     if res.returncode != 0:
       err = res.stderr.decode("utf-8", errors="replace").strip()
-      raise RuntimeError(f"Failed to read GCS archive '{path_or_uri}': {err}")
+      raise RuntimeError(
+          f"Failed to read Cloud Storage archive '{path_or_uri}': {err}"
+      )
     return res.stdout
 
   with open(path_or_uri, "rb") as f:
@@ -608,7 +621,7 @@ def analyze_zip_archive(path_or_uri: str, zip_bytes: bytes) -> dict[str, Any]:
   as well as query history log archives.
 
   Args:
-    path_or_uri: Source path or GCS URI of the archive.
+    path_or_uri: Source path or Cloud Storage URI of the archive.
     zip_bytes: Raw bytes of the `.zip` file.
 
   Returns:
@@ -662,8 +675,9 @@ def analyze_zip_archive(path_or_uri: str, zip_bytes: bytes) -> dict[str, Any]:
   if is_zipfs_placeholder:
     stats["validation_message"] = (
         f"INCOMPLETE ARCHIVE ({size_bytes} bytes <= {_MIN_VALID_ZIP_BYTES} B): "
-        "Detected GCS NIO ZipFS empty placeholder header. The GCE extraction "
-        "VM may still be running or terminated before flushing ZIP chunks."
+        "Detected Cloud Storage NIO ZipFS empty placeholder header. The "
+        "Compute Engine extraction VM may still be running or terminated "
+        "before flushing ZIP chunks."
     )
     return stats
 
@@ -757,6 +771,18 @@ def analyze_zip_archive(path_or_uri: str, zip_bytes: bytes) -> dict[str, Any]:
         col_rows = bq_col_rows
         ext_rows = ext_rows + bq_ext_rows
     has_volume_stats = not bq_found
+
+    # Redshift archives store view DDL in pg_views_private.csv rather than
+    # views.csv / views-au.csv. Gate solely on Redshift layout files so
+    # unsupported PostgreSQL archives (which also have pg_views_private.csv and
+    # may carry stale Redshift runs in dumper-telemetry.jsonl) keep reporting
+    # zero object counts consistently.
+    is_redshift_archive = bool(
+        rs_table_info_rows
+        or _find_zip_entry(zf, ["svv_tables.csv", "redshift-environment.yaml"])
+    )
+    if not view_rows and is_redshift_archive:
+      view_rows = _read_csv_from_zip(zf, ["pg_views_private.csv"])
 
     # Build lookup maps for Redshift svv_table_info and Teradata dbc.TableSizeV
     rs_info_map: dict[tuple[str, str, str], dict[str, Any]] = {}
@@ -1029,17 +1055,36 @@ def analyze_zip_archive(path_or_uri: str, zip_bytes: bytes) -> dict[str, Any]:
         s_entry["rows"] += row_cnt
         s_entry["bytes"] += byte_cnt
 
-    # Views from views-au.csv merged with VIEW rows from tables CSV
+    # Views from views-au.csv / pg_views_private.csv merged with VIEW rows from
+    # tables CSV. When a view CSV omits catalog (e.g. Redshift
+    # pg_views_private.csv), inherit the catalog from tables CSV if unique.
+    table_view_catalogs: dict[tuple[str, str], set[str]] = (
+        collections.defaultdict(set)
+    )
+    for (cat_u, sch_u, name_u), v_entry in views_from_tables_csv.items():
+      if cat_u:
+        table_view_catalogs[(sch_u, name_u)].add(v_entry["catalog"])
+
     views_list: list[dict[str, Any]] = []
     seen_views: set[tuple[str, str, str]] = set()
     seen_views_no_cat: set[tuple[str, str]] = set()
     for v in view_rows:
       v_cat = _get_field(v, "TableCatalog", "table_catalog")
-      v_schema = _get_field(v, "TableSchema", "table_schema")
-      v_name = _get_field(v, "TableName", "table_name")
-      v_ddl = _get_field(v, "ViewDefinition", "view_definition")
+      v_schema = _get_field(
+          v, "TableSchema", "table_schema", "schemaname", "SchemaName"
+      )
+      v_name = _get_field(v, "TableName", "table_name", "viewname", "ViewName")
+      v_ddl = _get_field(
+          v, "ViewDefinition", "view_definition", "definition", "Definition"
+      )
       if not v_name or not v_schema or not _should_include_schema(v_schema):
         continue
+      if not v_cat:
+        matching_cats = table_view_catalogs.get(
+            (v_schema.upper(), v_name.upper())
+        )
+        if matching_cats and len(matching_cats) == 1:
+          v_cat = next(iter(matching_cats))
       key3 = (v_cat.upper(), v_schema.upper(), v_name.upper())
       if key3 in seen_views:
         continue
@@ -1252,7 +1297,7 @@ def format_stats_report(
     lines.append(f"| **Base Tables** | {cnt['base_tables']} | {base_detail} |")
     lines.append(
         f"| **Views (with DDL)** | {views_val} | "
-        "Ready for BQMS SQL translation |"
+        "Ready for BigQuery Migration Service SQL translation |"
     )
     lines.append(f"| **Total Columns** | {cnt['columns']:,} | {col_detail} |")
     lines.append(
@@ -1347,7 +1392,8 @@ def main(argv: list[str] | None = None) -> int:
       required=True,
       help=(
           "Path to a local .zip archive, local directory containing .zip "
-          "archives, or a GCS URI (e.g. gs://bucket/snowflake_metadata/)."
+          "archives, or a Cloud Storage URI "
+          "(e.g. gs://bucket/snowflake_metadata/)."
       ),
   )
   parser.add_argument(

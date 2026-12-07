@@ -1,7 +1,7 @@
 ---
 name: bigquery-migration-metadata-extractor
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   category: BigDataAndAnalytics
   publisher: google
 description: >-
@@ -179,11 +179,8 @@ Pick **local** when any of these is true:
 
 Pick **cloud** when the database is reachable from Google Cloud (Snowflake,
 Redshift, BigQuery, cloud-hosted PostgreSQL/Greenplum, Hive metastore) and the
-user wants nothing installed locally.
-
-Tell the user which run mode you chose and why, for example that cloud mode
-cannot load vendor JDBC drivers or reach a database that only the user's network
-can reach.
+user wants nothing installed locally. Always tell the user which run mode you
+chose and why (for example, vendor JDBC driver or network reachability limits).
 
 ## 2. Connectors and Commands
 
@@ -233,21 +230,19 @@ Flag                                                       | Meaning
 :--------------------------------------------------------- | :------
 `--host`, `--port`, `--url`                                | Server address, or a full JDBC URL that overrides host and port.
 `--user`, `@FILE`                                          | User, and a response file holding the password (Section 4).
-`--database`, `--schema`                                   | Comma-separated lists to limit what is extracted. `postgresql` extracts only the first `--database` and ignores `--schema`; run it once per database, each with its own `--output`.
+`--database`, `--schema`                                   | Comma-separated lists to limit what is extracted. `postgresql` and `redshift` extract only a single `--database` and ignore `--schema`; run once per database, each with its own `--output`.
 `--warehouse`, `--role`                                    | Snowflake session settings (set per session; never change user defaults).
-`--assessment`                                             | Extra data for BigQuery Migration Assessment (omit `--database` and `--schema` when passing `--assessment` to `snowflake`, which rejects combining them). Only changes the output of `teradata`, `teradata-logs`, `redshift`, `redshift-raw-logs`, `snowflake`, `snowflake-logs`, `hiveql`, and `greenplum-logs`; other connectors ignore it.
+`--assessment`                                             | Extra data for BigQuery Migration Assessment (omit `--database` and `--schema` with `snowflake`). On Amazon Redshift Serverless, omit `--assessment` for catalog-only extraction or run locally because provisioned-only `stv_*` views fail with permission denied (see [cloud](references/cloud_extraction.md) and [local](references/local_extraction.md) guides). Only affects `teradata`, `teradata-logs`, `redshift`, `redshift-raw-logs`, `snowflake`, `snowflake-logs`, `hiveql`, and `greenplum-logs`.
 `--query-log-start`, `--query-log-end`, `--query-log-days` | Query log window for `*-logs` connectors.
 `--driver`                                                 | Vendor JDBC driver JAR(s) (required for `teradata*`, `vertica*`, and `netezza`; optional override when the local `bqms` launcher downloads the driver). Local mode only.
 
 ## 4. Credentials
 
-Never type a literal password on the command line, and never ask the user to
-paste it into the chat. Ask the user to run the password-file command below in
-their own terminal, with `DB_PASSWORD` set there (for example with
-`read -rs DB_PASSWORD && export DB_PASSWORD` in `bash` or `zsh`), or to create
-the file another way, and to give you only its path. The commands stop with an
-error instead of writing an empty password when `DB_PASSWORD` is unset. Which
-mechanism to use depends on the run mode.
+Never type a literal password on the command line or ask the user to paste it
+into chat. Ask the user to run the command below in their own terminal with
+`DB_PASSWORD` set (for example, `read -rs DB_PASSWORD && export DB_PASSWORD`),
+or create the file another way, and share only its path. Both commands error if
+`DB_PASSWORD` is unset.
 
 **Local mode: `@FILE` response file.** The local extractor reads `@FILE`
 arguments as YAML response files and turns each key into a flag, so a file with
@@ -381,18 +376,16 @@ order, with their commands:
         the run's secret (Section 5).
 
     For a local partial ZIP, read the `N TASKS SUCCEEDED / N TASKS FAILED`
-    summary and the exception entries (`unzip -l {archive}.zip
-    '*.exception.txt'` lists the failed tasks; each file is long, so read just
-    the error with `unzip -p {archive}.zip '{task}.exception.txt' | grep -m 3 -E
-    '^\s*message:'`). A failure is harmless when a version-specific fallback of
-    the same task succeeded; the fallback has a version suffix, for example
-    `functions.csv.exception.txt` next to a populated `functions-11.csv` on
-    PostgreSQL 11 and later.
+    summary and failed entries (`unzip -l {archive}.zip '*.exception.txt'`, then
+    `unzip -p {archive}.zip '{task}.exception.txt' | grep -m 3 -E
+    '^\s*message:'`). A failure is harmless when a version-specific fallback
+    succeeded (for example, `functions.csv.exception.txt` next to
+    `functions-11.csv` on PostgreSQL 11+).
 2.  **Archive integrity and statistics.** Copy the
     [extraction statistics template][extraction_stats_template]
     (`<SKILL_DIR>/assets/extraction_stats_template.py`, where `<SKILL_DIR>` is
-    the directory that contains this `SKILL.md`) into the working directory and
-    run it on the ZIP, its folder, or the GCS prefix:
+    this skill's directory) into the working directory and run it on the ZIP,
+    its folder, or the Cloud Storage prefix:
 
     ```bash
     cp <SKILL_DIR>/assets/extraction_stats_template.py ./extraction_stats.py
@@ -412,18 +405,14 @@ order, with their commands:
     drop a `STAGING_TMP` schema).
 
 > [!NOTE]
-> The script computes object, row, and byte counts from the Snowflake, Redshift
-> (`svv_*`), and Teradata (`dbc.*V`) catalog layouts, and table, view, and
-> top-level column counts from the BigQuery `tables.jsonl` (rows and sizes show
-> as `N/A` there because that connector does not record them). It reads the run
-> status from `dumper-telemetry.jsonl` when the archive has one. For other
-> layouts (for example PostgreSQL, Oracle, or the Hive `tables.jsonl`) it still
-> validates the archive and reports the connector and host, but object counts
-> are zero and the run status can show `UNKNOWN`. On PostgreSQL 11 and later it
-> shows `FAILURE` because of the harmless `functions.csv` and `aggregates.csv`
-> fallbacks (Section 6, step 1). Then use the task summary printed by the
-> extract command for the run status, and count objects from the connector's
-> own files (Section 7).
+> The script computes object, row, and byte counts from Snowflake, Redshift
+> (`svv_*`), and Teradata (`dbc.*V`) layouts, and table/view/top-level column
+> counts from BigQuery `tables.jsonl` (rows and sizes show `N/A`). It reads run
+> status from `dumper-telemetry.jsonl` when present. For other layouts
+> (PostgreSQL, Oracle, Hive `tables.jsonl`), it still validates the archive and
+> reports connector/host, while object counts stay zero and status can show
+> `UNKNOWN` (or `FAILURE` on PostgreSQL 11+ due to harmless `functions.csv` /
+> `aggregates.csv` fallbacks); use the extract task summary and Section 7 files.
 
 ## 7. Output Archives
 
@@ -440,72 +429,55 @@ version and arguments) plus connector-specific CSVs:
 
 ```text
 dwh-migration-snowflake-metadata.zip
-├── databases-au.csv            # Databases and owners
-├── schemata-au.csv             # Schemas
-├── tables-au.csv               # Tables, row counts, byte sizes
-├── columns-au.csv              # Columns, ordinal positions, types, nullability
-├── views-au.csv                # View DDL
-├── functions-au.csv            # User-defined and external functions
-├── external_tables.csv         # External stage tables
-├── snowflake.yaml              # Assessment flag and warehouse count
-├── compilerworks-metadata.yaml # Extractor version and flags
-└── dumper-telemetry.jsonl      # Task timings
+├── databases-au.csv, schemata-au.csv, tables-au.csv, columns-au.csv
+├── views-au.csv, functions-au.csv, external_tables.csv
+├── snowflake.yaml, compilerworks-metadata.yaml, dumper-telemetry.jsonl
 
 dwh-migration-snowflake-logs.zip
 ├── query_history_2026-08-05T000000Z.csv   # One file per rotation window
-├── ...
 └── compilerworks-metadata.yaml
 
 dwh-migration-postgresql-metadata.zip
-├── database.csv                # Databases on the server
-├── is_columns_private.csv      # Columns of user tables and views
-├── pg_views_private.csv        # User view DDL
-├── functions-11.csv            # Functions on search_path (11+; drop pg_catalog)
-├── aggregates-11.csv, types.csv, casts.csv
-├── is_columns_generic.csv, pg_views_generic.csv   # System catalog objects
-├── pg_user.csv                 # Roles and privileges (passwords masked)
-├── *.csv.exception.txt         # One per failed task
+├── database.csv, is_columns_private.csv, pg_views_private.csv
+├── functions-11.csv, aggregates-11.csv, types.csv, casts.csv
+├── is_columns_generic.csv, pg_views_generic.csv, pg_user.csv
+├── *.csv.exception.txt
 └── compilerworks-{metadata.yaml,arguments.txt,version.txt,format.txt}
 ```
 
-In PostgreSQL archives the `*_private.csv` files hold user objects and the
-`*_generic.csv` files hold system objects. `is_columns_private.csv` includes
-view columns; subtract the views in `pg_views_private.csv` to count base tables.
-`functions-11.csv`, `aggregates-11.csv`, and `types.csv` list only objects
-visible on the session `search_path` (`"$user", public` by default), so other
-schemas' functions and types are missing. To include them, replace `--host`,
-`--port`, and `--database` with
+In PostgreSQL archives, `*_private.csv` holds user objects
+(`is_columns_private.csv` includes view columns; subtract `pg_views_private.csv`
+to count base tables) and `*_generic.csv` holds system objects.
+`functions-11.csv`, `aggregates-11.csv`, and `types.csv` only list objects on
+`search_path` (`"$user", public`); to include other schemas, replace
+`--host`/`--port`/`--database` with
 `--url="jdbc:postgresql://{host}:{port}/{db_name}?currentSchema={schema1},{schema2},public"`.
 
-Archives never contain the database password: to confirm, check that
-`compilerworks-arguments.txt` and `compilerworks-metadata.yaml` have no
-`password` entry (scanning for the password value is unreliable when it is a
-common word), but they do contain object DDL and role lists, and
-`dumper-telemetry.jsonl` is copied from
-`~/.cache/DWH-Dumper/all-dumper-telemetry.jsonl`, so it can hold connectors,
-hosts, and errors from earlier extractor runs on the same machine. Treat them
-as sensitive and keep them in a private bucket.
+Archives never store the database password (verify `compilerworks-arguments.txt`
+and `compilerworks-metadata.yaml` have no `password` entry), but they contain
+DDL, role lists, and `dumper-telemetry.jsonl` (copied from
+`~/.cache/DWH-Dumper/all-dumper-telemetry.jsonl`, which can include earlier runs
+on the same machine). Keep archives in a private bucket.
 
 ## 8. Downstream BigQuery Workflows
 
-Each cloud run writes to its own `--output` prefix (Section 5). To hand the
-archives over together, copy the finished ZIPs into one shared prefix, for
-example `gcloud storage cp "gs://{bucket}/{run_prefix}/*.zip"
-"gs://{bucket}/assessment/"`, and never use that shared prefix as a cloud
-`--output`. Then:
+Each cloud run writes to its own `--output` prefix (Section 5). To combine
+finished ZIPs into a shared prefix, copy them with `gcloud storage cp
+"gs://{bucket}/{run_prefix}/*.zip" "gs://{bucket}/assessment/"` (never use a
+shared prefix as a cloud `--output`). Then:
 
 1.  **BigQuery Migration Assessment**: direct the user to **BigQuery >
-    Migration > Assessment** in the Google Cloud Console and give it the GCS
-    prefix that holds the metadata (extracted with `--assessment`) and logs.
+    Migration > Assessment** in the Google Cloud console with the Cloud Storage
+    prefix holding metadata (`--assessment`) and logs.
 2.  **Batch SQL translation**: attach the metadata ZIP as schema context in
-    **BigQuery > Migration > SQL translation**, or through the BigQuery
-    Migration API / BQMS MCP tools (see `bigquery-migration-sql-translator`).
+    **BigQuery > Migration > SQL translation**, or via the BigQuery Migration
+    API / BigQuery Migration Service MCP tools (see
+    `bigquery-migration-sql-translator`).
 3.  **Table data transfer (out of scope)**: this skill extracts catalog metadata
-    and query logs only. If the user asks to export or load table rows (such as
-    Snowflake `COPY INTO` unloads), ask whether they want to use the
-    [BigQuery Data Transfer Service][bq_dts] (including the
-    [Snowflake transfer connector][snowflake_dts]) or export to Parquet/CSV in
-    Cloud Storage and load with `bq load`.
+    and query logs only. For table rows (such as Snowflake `COPY INTO` unloads),
+    ask whether they want the [BigQuery Data Transfer Service][bq_dts]
+    (including the [Snowflake transfer connector][snowflake_dts]) or exporting
+    to Parquet/CSV in Cloud Storage and loading with `bq load`.
 
 [bq_dts]: https://docs.cloud.google.com/bigquery/docs/dts-introduction.md.txt
 [cloud_locations]: https://cloud.google.com/about/locations

@@ -9,13 +9,13 @@ metrics to the user.
 
 -   [1. Prerequisites and dependencies][s1]: Lines 15-29
 -   [2. Agent workflow and extension points][s2]: Lines 30-73
--   [3. Crucial Extracted Data to Present to the User][s3]: Lines 74-127
--   [4. Example Extraction Report][s4]: Lines 128-183
+-   [3. Crucial Extracted Data to Present to the User][s3]: Lines 74-128
+-   [4. Example Extraction Report][s4]: Lines 129-190
 
 ## 1. Prerequisites and dependencies
 
 The script uses only the Python 3.9+ standard library (no third-party `pip`
-packages required) and requires the Google Cloud SDK when reading archives
+packages required) and requires the Google Cloud CLI when reading archives
 directly from `gs://` URIs:
 
 ```bash
@@ -60,7 +60,7 @@ gcloud auth login && gcloud auth application-default login
 3.  **Execute the Script After Extraction**:
 
     ```bash
-    # 1. Inspect a GCS extraction output directory or ZIP URI directly:
+    # 1. Inspect a Cloud Storage extraction output directory or ZIP URI directly:
     python3 ./extraction_stats.py \
         --input "gs://{bucket}/snowflake_metadata/"
 
@@ -77,7 +77,7 @@ After running `./extraction_stats.py`, present the following extraction metrics:
 
 1.  **Archive Health & Run Telemetry**:
     *   Archive name, byte size (confirming `> 22` bytes so it is not an
-        incomplete GCS NIO ZipFS placeholder), and file count.
+        incomplete Cloud Storage NIO ZipFS placeholder), and file count.
     *   Extractor `overallStatus` (`SUCCESS`), task execution counts
         (`SUCCEEDED` / `SKIPPED` / `FAILED`), source `connector`, `host`, and
         compute `warehouse` from the run that wrote the archive. The
@@ -91,7 +91,8 @@ After running `./extraction_stats.py`, present the following extraction metrics:
         objects (e.g., `RAW_POS`, `RAW_CUSTOMER`, `HARMONIZED`, `ANALYTICS`).
     *   **Base Tables**: Count of physical tables (`TableType = BASE TABLE`).
     *   **Views (with DDL)**: Count of extracted view definitions from
-        `views-au.csv` ready for BQMS SQL translation.
+        `views-au.csv`, `views.csv`, or Redshift `pg_views_private.csv` ready
+        for BigQuery Migration Service SQL translation.
     *   **Columns, Functions & External Tables**: Total columns across all
         relations broken down into base-table columns (`base_table_columns`) and
         view columns (`view_columns`), plus counts of UDFs/stored procedures
@@ -147,7 +148,7 @@ After running `./extraction_stats.py`, present the following extraction metrics:
 | **Databases** | 1 | `SALES_DB` |
 | **Schemas** | 5 (4 with objects) | `ANALYTICS`, `HARMONIZED`, `PUBLIC`, `RAW_CUSTOMER`, `RAW_POS` |
 | **Base Tables** | 8 | Total Rows: **3,600** (227,840 B (222.50 KB)) |
-| **Views (with DDL)** | 7 | Ready for BQMS SQL translation |
+| **Views (with DDL)** | 7 | Ready for BigQuery Migration Service SQL translation |
 | **Total Columns** | 214 | 86 in base tables, 128 in views; 8 distinct data types |
 | **Functions / Procedures** | 0 | UDFs and stored procedures |
 | **External Tables** | 0 | External stage tables |
