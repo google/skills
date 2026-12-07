@@ -1,18 +1,18 @@
 ---
 name: bigquery-migration-data-exporter
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   category: BigDataAndAnalytics
   publisher: google
 description: >-
   Generates type-safe, schema-aligned database data export SQL files (.sql) for
-  Snowflake, Databricks, Teradata, Oracle, and PostgreSQL directly from
-  BigQuery Migration Service (BQMS) translation_output/metadata
-  configs, exporting into target file formats (such as Parquet). Use when
-  generating source database export SQL scripts for BigQuery ingestion without
-  connecting to the source database. Don't use for executing SQL against source
-  databases or streaming/staging exported files, extracting source database
-  catalog metadata, translating SQL queries or DDL schemas (use
+  Snowflake, Databricks, Teradata, Oracle, PostgreSQL, and Amazon Redshift
+  directly from BigQuery Migration Service translation_output/metadata configs,
+  exporting into target file formats (such as Parquet). Use when generating
+  source database export SQL scripts for BigQuery ingestion without connecting
+  to the source database. Don't use for executing SQL against source databases
+  or streaming/staging exported files, extracting source database catalog
+  metadata, translating SQL queries or DDL schemas (use
   bigquery-migration-sql-translator), loading staged Parquet files into
   BigQuery, or running post-migration data validation.
 ---
@@ -21,9 +21,9 @@ description: >-
 
 This skill coordinates the generation of type-aware data export SQL scripts
 (`.sql` files) for source data warehouses (such as Snowflake, Databricks,
-Teradata, Oracle, and PostgreSQL) into target file formats (such as
-**BigQuery-aligned Parquet files**), guided by dialect and format specifications
-in the **`references/`** directory.
+Teradata, Oracle, PostgreSQL, and Amazon Redshift) into target file formats
+(such as **BigQuery-aligned Parquet files**), guided by dialect and format
+specifications in the **`references/`** directory.
 
 All templates in this skill are **pure SQL generators with zero JDBC or database
 connector dependencies**.
@@ -146,7 +146,8 @@ references listed after them hold the full per-dialect type matrices:
     ALTER SESSION SET TIMESTAMP_TZ_OUTPUT_FORMAT = 'YYYY-MM-DD HH24:MI:SS.FF6 TZHTZM';
     ```
 2.  **Semi-Structured / JSON (`VARIANT`, `OBJECT`, `STRUCT`, `MAP`, `ARRAY`,
-    `JSON`, `JSONB`, `XMLTYPE`, `XML`, `UUID`, `INET`)**:
+    `JSON`, `JSONB`, `SUPER`, `XMLTYPE`, `XML`, `UUID`, `INET`, `GEOMETRY`,
+    `GEOGRAPHY`)**:
 
     *   Snowflake: `TO_VARCHAR(col) AS col`.
     *   Databricks / Spark SQL: `TO_JSON(col) AS col` for `MAP` (and for
@@ -158,18 +159,26 @@ references listed after them hold the full per-dialect type matrices:
         `JSON`, and `XMLSERIALIZE(CONTENT col AS CLOB) AS col` for `XMLTYPE`.
     *   PostgreSQL: `CAST(col AS TEXT) AS col` for `JSON`, `JSONB`, `XML`,
         `UUID`, `INET`, `CIDR`, `MACADDR`, `INTERVAL`, `BIT`, and `ARRAY`.
+    *   Amazon Redshift: `CASE WHEN col IS NULL THEN NULL ELSE
+        JSON_SERIALIZE(col) END AS col` for `SUPER` (avoiding bare
+        `JSON_SERIALIZE(NULL)` returning `'null'`), `ST_AsText(col) AS col` for
+        `GEOMETRY` and `GEOGRAPHY`, `CAST(col AS VARCHAR(64)) AS col` for
+        `INTERVALY2M` and `INTERVALD2S`, and uncast `col AS col` for `VARBYTE`
+        (`BINARY VARYING`, decoded from `OID 6551` hex strings to binary during
+        Parquet streaming) and `HLLSKETCH`.
 3.  **Decimals, Numbers, Integers & Floats**:
 
     *   `NUMBER(p, s)` / `DECIMAL(p, s)` / `NUMERIC(p, s)` with `s > 0` →
         `CAST(col AS DECIMAL(p, s)) AS col` (or `CAST(col AS NUMBER(p, s)) AS
         col` in Oracle, or `CAST(col AS NUMERIC(p, s)) AS col` in PostgreSQL).
     *   Unbounded or unconstrained `NUMBER` / `NUMBER(*)` / `NUMERIC` /
-        `DECIMAL` → `CAST(col AS DECIMAL(38, 9)) AS col` in Snowflake and
-        Teradata, `CAST(col AS NUMBER(38, 9)) AS col` in Oracle, or `CAST(col AS
-        NUMERIC(38, 9)) AS col` in PostgreSQL (supports `<= 29` integer digits
-        and `9` fractional digits by default; override scale in Teradata,
-        Oracle, and PostgreSQL by using `--unbounded-number-scale`); PostgreSQL
-        `MONEY` → `CAST(col AS NUMERIC(38, 2)) AS col`.
+        `DECIMAL` → `CAST(col AS DECIMAL(38, 9)) AS col` in Snowflake, Teradata,
+        and Amazon Redshift, `CAST(col AS NUMBER(38, 9)) AS col` in Oracle, or
+        `CAST(col AS NUMERIC(38, 9)) AS col` in PostgreSQL (supports `<= 29`
+        integer digits and `9` fractional digits by default; override scale in
+        Teradata, Oracle, PostgreSQL, and Amazon Redshift by using
+        `--unbounded-number-scale`); PostgreSQL `MONEY` → `CAST(col AS
+        NUMERIC(38, 2)) AS col`.
     *   `TINYINT` / `BYTEINT` / `SMALLINT` / `INT` / `INTEGER` / `BIGINT` /
         `SERIAL` → `CAST(col AS BIGINT) AS col`. In Oracle, `SMALLINT` →
         `CAST(col AS NUMBER(19, 0)) AS col` and the ANSI `NUMBER(38)` aliases
@@ -178,10 +187,10 @@ references listed after them hold the full per-dialect type matrices:
         the mapping references list which `NUMBER(p, 0)` / `DECIMAL(p, 0)`
         precisions become 64-bit integers by default.
     *   Databricks / Snowflake `FLOAT` / `REAL` → `CAST(col AS DOUBLE) AS col`;
-        PostgreSQL `REAL` / `DOUBLE PRECISION` → `CAST(col AS DOUBLE PRECISION)
-        AS col`; Oracle `BINARY_FLOAT` / `BINARY_DOUBLE` / `FLOAT(p)` →
-        `CAST(col AS BINARY_DOUBLE) AS col` (widens to 64-bit IEEE-754
-        `FLOAT64`).
+        PostgreSQL and Amazon Redshift `REAL` / `DOUBLE PRECISION` →
+        `CAST(col AS DOUBLE PRECISION) AS col`; Oracle `BINARY_FLOAT` /
+        `BINARY_DOUBLE` / `FLOAT(p)` → `CAST(col AS BINARY_DOUBLE) AS col`
+        (widens to 64-bit IEEE-754 `FLOAT64`).
 4.  **Temporal (`DATE`, `TIME`, `TIMESTAMP`, `TIMESTAMP_NTZ`, `TIMESTAMP WITH
     TIME ZONE`)**:
 
@@ -205,9 +214,15 @@ references listed after them hold the full per-dialect type matrices:
         `CAST(col AS TIMESTAMP(6) WITHOUT TIME ZONE) AS col` for `TIMESTAMP
         [WITHOUT TIME ZONE]`, and `CAST(col AS TIMESTAMP(6) WITH TIME ZONE) AS
         col` for `TIMESTAMPTZ` / `TIMESTAMP WITH TIME ZONE`.
+    *   Amazon Redshift: `CAST(col AS TIME) AS col` for `TIME` and `TIMETZ`
+        (Redshift stores `TIMETZ` in UTC and rejects `AT TIME ZONE` on `TIMETZ`
+        columns), `CAST(col AS TIMESTAMP) AS col` for `TIMESTAMP [WITHOUT TIME
+        ZONE]`, and `CAST(col AS TIMESTAMPTZ) AS col` for `TIMESTAMPTZ` /
+        `TIMESTAMP WITH TIME ZONE`.
 5.  **Fixed-Width Character Padding (`CHAR(n)` / `NCHAR(n)` / `BPCHAR` /
-    `GRAPHIC(n)`)**: `TRIM(TRAILING FROM col) AS col` (Teradata) or `RTRIM(col)
-    AS col` (Oracle and PostgreSQL) to strip fixed-width trailing pad spaces.
+    `GRAPHIC(n)`)**: `TRIM(TRAILING FROM col) AS col` (Teradata) or
+    `RTRIM(col) AS col` (Oracle, PostgreSQL, and Amazon Redshift) to strip
+    fixed-width trailing pad spaces.
 6.  **Explicit Target Types**: A BigQuery `TargetType` from the BQMS config
     (for example a schema override to `INT64`, `NUMERIC`, `DATE`, or
     `TIMESTAMP`) wins over the source-type defaults above so the Parquet
@@ -216,18 +231,20 @@ references listed after them hold the full per-dialect type matrices:
     `BYTES` in Oracle and Teradata (text columns stay text, binary columns
     stay bytes, and numeric or datetime columns keep their type); `BOOL` in
     Teradata and Oracle; `TIME` in Oracle and Databricks; `DATE` on Oracle
-    columns other than `DATE` / `TIMESTAMP`; and targets other than numeric
-    or `STRING` on Databricks `DECIMAL` columns. If `bq load` reports a type
-    mismatch, edit the template's `# CUSTOMIZE: Custom Type Projections`
-    hook.
+    columns other than `DATE` / `TIMESTAMP`; `ERROR_TYPE` placeholders and
+    `STRING` targets on Redshift `VARBYTE` (`BINARY VARYING`) columns; and
+    targets other than numeric or `STRING` on Databricks `DECIMAL` columns. If
+    `bq load` reports a type mismatch, edit the template's `# CUSTOMIZE: Custom
+    Type Projections` hook.
 
 > [!IMPORTANT]
 > Always consult the **`references/`** directory
 > (**[Snowflake Parquet mapping reference][snowflake_map]**,
 > **[Databricks and Spark SQL Parquet mapping reference][databricks_map]**,
 > **[Teradata Parquet mapping reference][teradata_map]**,
-> **[Oracle Parquet mapping reference][oracle_map]**, and
-> **[PostgreSQL Parquet mapping reference][postgres_map]**) to
+> **[Oracle Parquet mapping reference][oracle_map]**,
+> **[PostgreSQL Parquet mapping reference][postgres_map]**, and
+> **[Amazon Redshift Parquet mapping reference][redshift_map]**) to
 > verify type conversions, formatting options, and dialect-specific export
 > syntax.
 
@@ -248,6 +265,8 @@ no JDBC or warehouse driver dependencies):
     (`assets/export_oracle_tables_template.py`)
 *   [PostgreSQL export SQL generator template][postgres_exporter_template]
     (`assets/export_postgres_tables_template.py`)
+*   [Amazon Redshift export SQL generator template][redshift_exporter_template]
+    (`assets/export_redshift_tables_template.py`)
 
 ### Agent Workflow: Copy, Conditionally Customize, and Generate SQL
 
@@ -271,6 +290,9 @@ no JDBC or warehouse driver dependencies):
 
     # For PostgreSQL:
     cp <SKILL_DIR>/assets/export_postgres_tables_template.py ./export_postgres_tables.py
+
+    # For Amazon Redshift:
+    cp <SKILL_DIR>/assets/export_redshift_tables_template.py ./export_redshift_tables.py
     ```
 
 2.  **Conditionally Customize Extension Points**: Run the copy as-is. Modify it
@@ -281,9 +303,9 @@ no JDBC or warehouse driver dependencies):
     *   **Custom Type Projections (`# CUSTOMIZE: Custom Type Projections`)**:
         Adjust `format_column_cast()` in `export_snowflake_tables.py`,
         `export_databricks_tables.py`, `export_teradata_tables.py`,
-        `export_oracle_tables.py`, or `export_postgres_tables.py` for
-        non-standard data types, custom precision bounds, or special
-        JSON/geography serialization formats.
+        `export_oracle_tables.py`, `export_postgres_tables.py`, or
+        `export_redshift_tables.py` for non-standard data types, custom
+        precision bounds, or special JSON/geography serialization formats.
     *   **Stage & Storage Configuration (`# CUSTOMIZE: Stage & Storage
         Configuration`)**: Customize `COPY INTO` file format options
         (`MAX_FILE_SIZE`, compression codecs, or encryption flags) in
@@ -301,7 +323,8 @@ no JDBC or warehouse driver dependencies):
     (`python3 ./export_snowflake_tables.py`,
     `python3 ./export_databricks_tables.py`,
     `python3 ./export_teradata_tables.py`, `python3 ./export_oracle_tables.py`,
-    or `python3 ./export_postgres_tables.py`) to output a unified `.sql` script
+    `python3 ./export_postgres_tables.py`, or
+    `python3 ./export_redshift_tables.py`) to output a unified `.sql` script
     (`--output-sql`) and/or per-table `*_export.sql` scripts (`--output-dir`).
 
 4.  **Check the Output**: Confirm the script exited with status `0`, report
@@ -465,6 +488,38 @@ python3 ./export_postgres_tables.py \
     --output-dir ./export_sql
 ```
 
+### F. Amazon Redshift Export SQL Generator (`./export_redshift_tables.py`)
+
+Generates explicit-cast Amazon Redshift `SELECT` scripts (`.sql`) with `--
+Unload Table: <SCHEMA>.<TABLE> -> Parquet` and `-- Required Columns:` markers
+consumed by downstream Python Parquet streaming scripts (for example, by using
+`psycopg2` and `pyarrow`). Pass `--metadata-zip` alongside
+`--translation-metadata-dir` to restore exact `DECIMAL(p, s)` precision/scale
+and `NOT NULL` details omitted from BigQuery Migration Service Redshift YAML
+configs (see Section 4 of the
+[Amazon Redshift Parquet mapping reference][redshift_map] for all CLI flags such
+as `--schema`, `--database`, `--unbounded-number-scale`, and
+`--keep-char-padding`). Generate per-table export SQL from BigQuery Migration
+Service translation output enriched with `metadata.zip`:
+
+```bash
+python3 ./export_redshift_tables.py \
+    --translation-metadata-dir ./translated_output/metadata \
+    --metadata-zip gs://my-bucket/redshift_metadata/dwh-migration-redshift-metadata.zip \
+    --schema public \
+    --output-dir ./export_sql
+```
+
+Or generate a unified export SQL script directly from a Redshift extractor
+`metadata.zip`:
+
+```bash
+python3 ./export_redshift_tables.py \
+    --metadata-zip gs://my-bucket/redshift_metadata/dwh-migration-redshift-metadata.zip \
+    --schema public \
+    --output-sql redshift_export.sql
+```
+
 --------------------------------------------------------------------------------
 
 ## 4. Generated SQL Pattern
@@ -494,23 +549,26 @@ OVERWRITE = TRUE
 MAX_FILE_SIZE = 104857600;
 ```
 
-### Databricks, Teradata, Oracle, and PostgreSQL Patterns
+### Databricks, Teradata, Oracle, PostgreSQL, and Amazon Redshift Patterns
 
-Section 4 of the [Databricks][databricks_map], [Teradata][teradata_map],
-[Oracle][oracle_map], and [PostgreSQL][postgres_map] mapping references shows
-the complete generated script: Spark SQL `INSERT OVERWRITE DIRECTORY ... USING
-PARQUET SELECT ...` for Databricks, and explicit-cast `SELECT ...` statements
-(`LOCKING ROW FOR ACCESS SELECT ...` in Teradata) with `-- Unload Table:` and
-`-- Required Columns:` markers for the others.
+Section 4 (Section 5 for Amazon Redshift) of the [Databricks][databricks_map],
+[Teradata][teradata_map], [Oracle][oracle_map], [PostgreSQL][postgres_map], and
+[Amazon Redshift][redshift_map] mapping references shows the complete generated
+script: Spark SQL `INSERT OVERWRITE DIRECTORY ... USING PARQUET SELECT ...` for
+Databricks, and explicit-cast `SELECT ...` statements (`LOCKING ROW FOR ACCESS
+SELECT ...` in Teradata) with `-- Unload Table:` and `-- Required Columns:`
+markers for the others.
 
 [snowflake_exporter_template]: assets/export_snowflake_tables_template.py
 [databricks_exporter_template]: assets/export_databricks_tables_template.py
 [teradata_exporter_template]: assets/export_teradata_tables_template.py
 [oracle_exporter_template]: assets/export_oracle_tables_template.py
 [postgres_exporter_template]: assets/export_postgres_tables_template.py
+[redshift_exporter_template]: assets/export_redshift_tables_template.py
 [snowflake_map]: references/snowflake_parquet_mapping.md
 [databricks_map]: references/databricks_parquet_mapping.md
 [teradata_map]: references/teradata_parquet_mapping.md
 [oracle_map]: references/oracle_parquet_mapping.md
 [postgres_map]: references/postgres_parquet_mapping.md
+[redshift_map]: references/redshift_parquet_mapping.md
 [snowflake_gcs_integration]: https://docs.snowflake.com/en/user-guide/data-load-gcs-config
