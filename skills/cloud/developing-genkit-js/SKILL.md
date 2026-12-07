@@ -7,7 +7,8 @@ description: >-
   issues, type errors, or API problems. Don't use for Genkit in Python, Go, or
   Dart.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
+  publisher: google
   category: AiAndMachineLearning
 ---
 
