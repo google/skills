@@ -11,10 +11,10 @@ Manager secret.
 -   [Prerequisites](#prerequisites): Lines 65-155
 -   [Cloud Flags](#cloud-flags): Lines 156-173
 -   [Credentials](#credentials): Lines 174-191
--   [Recipes](#recipes): Lines 192-296
--   [Monitoring](#monitoring): Lines 297-329
--   [Cleanup](#cleanup): Lines 330-386
--   [Troubleshooting](#troubleshooting): Lines 387-401
+-   [Recipes](#recipes): Lines 192-300
+-   [Monitoring](#monitoring): Lines 301-333
+-   [Cleanup](#cleanup): Lines 334-390
+-   [Troubleshooting](#troubleshooting): Lines 391-405
 
 ## How It Works
 
@@ -25,16 +25,16 @@ sequenceDiagram
     participant SM as Secret Manager
     participant VM as Cloud Extractor VM
     participant DB as Source database
-    participant GCS as Cloud Storage bucket
+    participant Bucket as Cloud Storage bucket
 
-    CLI->>GCS: Verify the --output bucket (owner, not public)
+    CLI->>Bucket: Verify the --output bucket (owner, not public)
     CLI->>SM: Add the extractor arguments, as given, as a version of the secret
     CLI->>VM: Create VM (service account, connector, secret, output in metadata)
     VM->>SM: Read the extractor arguments with its service account
     VM->>DB: Run dwh-migration-dumper --connector ... (ZIP on the VM's disk)
-    VM->>GCS: Only if the extractor exits 0, copy the ZIP to --output
+    VM->>Bucket: Only if the extractor exits 0, copy the ZIP to --output
     VM->>VM: Delete itself, whether or not the extractor succeeded
-    CLI->>GCS: Poll until a non-empty ZIP appears or the VM is gone
+    CLI->>Bucket: Poll until a non-empty ZIP appears or the VM is gone
 ```
 
 The command waits (typically 10 to 20 minutes) and prints `Artifact Path:
@@ -265,9 +265,13 @@ gcloud alpha bq migration metadata extract \
     --password="$(cat ./db_password)"
 ```
 
-Then check the result and delete the secret, which still holds the password:
-`gcloud secrets delete bqms-extractor-creds-{run_label} --project={project_id}
---quiet`.
+The `redshift` connector extracts all schemas in `--database` (it ignores
+`--schema`). On Amazon Redshift Serverless, do not pass `--assessment` in cloud
+mode: its provisioned-only `stv_*` tasks fail with `permission denied`, causing
+the VM to upload no archive (omit `--assessment` for catalog extraction, or run
+in local mode to keep the partial ZIP). Then check the result and delete the
+secret, which still holds the password: `gcloud secrets delete
+bqms-extractor-creds-{run_label} --project={project_id} --quiet`.
 
 ### Database reachable only through an existing VPC
 
@@ -296,7 +300,7 @@ Then check the result and delete the secret, which still holds the password:
 
 ## Monitoring
 
-The command prints an `Instance Link:` to the VM in the Google Cloud Console and
+The command prints an `Instance Link:` to the VM in the Google Cloud console and
 polls until the ZIP appears or the VM is gone. Pass `--quiet` to read-only
 `gcloud` commands so a disabled API fails fast instead of prompting to enable
 it. To watch the extractor while it runs:

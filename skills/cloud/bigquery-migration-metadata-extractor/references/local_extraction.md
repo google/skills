@@ -9,8 +9,8 @@ vendor-licensed JDBC drivers.
 ## Contents
 
 -   [Prerequisites](#prerequisites): Lines 15-54
--   [Recipes](#recipes): Lines 55-180
--   [Troubleshooting](#troubleshooting): Lines 181-193
+-   [Recipes](#recipes): Lines 55-189
+-   [Troubleshooting](#troubleshooting): Lines 190-202
 
 ## Prerequisites
 
@@ -147,8 +147,17 @@ gcloud alpha bq migration metadata extract \
     @./extractor-secret.yaml
 ```
 
-For query logs use `query-logs extract` with `--connector=redshift-raw-logs` and
-a query log window.
+For SQL query logs on provisioned Redshift clusters, use `query-logs extract`
+with `--connector=redshift-raw-logs` and a query log window. On Amazon Redshift
+Serverless, `--connector=redshift-serverless-logs` extracts
+`sys_serverless_usage` RPU usage metrics for Migration Assessment (7-day
+retention; it ignores `--query-log-*` window flags). The `redshift` connector
+extracts all schemas in `--database` (it ignores `--schema`). On Redshift
+Serverless, omit `--assessment` unless you specifically want assessment tables:
+`--assessment` queries provisioned-only `stv_*` views
+(`stv_wlm_service_class_config`, `stv_wlm_service_class_state`, `stv_mv_info`)
+that fail with `permission denied` (local mode still writes a usable partial ZIP
+containing all catalog CSVs).
 
 ### PostgreSQL metadata
 
