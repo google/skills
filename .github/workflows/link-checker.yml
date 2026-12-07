@@ -164,6 +164,21 @@ jobs:
                                   "Non-DevSite Redirect Target",
                                   f"Update to `{effective}` (HTTP 200, no `.md.txt` endpoint)",
                               ))
+                      elif bare_code == "200":
+                          target = bare_url.rstrip("/")
+                          candidate_md = f"{target}.md.txt"
+                          if candidate_md != url and has_md_endpoint(candidate_md):
+                              rows.append((
+                                  f"`{url}`",
+                                  "`.md.txt` Trailing Slash 404",
+                                  f"Update to `{candidate_md}` (HTTP 200)",
+                              ))
+                          else:
+                              rows.append((
+                                  f"`{url}`",
+                                  "`.md.txt` Not Available (HTML 200)",
+                                  f"Update to `{target}` (HTTP 200, no `.md.txt` endpoint)",
+                              ))
                       else:
                           resolved_html = resolve_devsite_html_404(bare_url)
                           if resolved_html:
