@@ -243,6 +243,20 @@
         "authentication": "ON_INSTALL"
       },
       "category": "Databases"
+    },
+    {
+      "name": "sre",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/GoogleCloudPlatform/sre-plugin.git",
+        "ref": "0.1.25"
+      },
+      "description": "Site Reliability Engineering (SRE) skills for Google Cloud incident investigations, SLO management, Cloud Monitoring graphs, log auditing, and postmortems.",
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Monitoring & Observability"
     }
   ]
 }

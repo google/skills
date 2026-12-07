@@ -162,6 +162,15 @@
         "ref": "0.3.6"
       },
       "description": "Connect and interact with Spanner data using natural language."
+    },
+    {
+      "name": "sre",
+      "source": {
+        "source": "github",
+        "repo": "GoogleCloudPlatform/sre-plugin",
+        "ref": "0.1.25"
+      },
+      "description": "Site Reliability Engineering (SRE) skills for Google Cloud incident investigations, SLO management, Cloud Monitoring graphs, log auditing, and postmortems."
     }
   ]
 }
