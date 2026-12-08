@@ -1,11 +1,19 @@
 ---
 name: bigtable-basics
 metadata:
-  version: "1.0.2"
+  version: "1.1.0"
   publisher: google
   category: Databases
 description: >-
-  Assists in provisioning instances/tables, designing performant schemas, and querying data in Bigtable. Use when designing Bigtable row keys, configuring column families, writing SQL queries or client library code (Java, Go, Python) for Bigtable, or diagnosing performance/hotspotting issues. Also use when provisioning Bigtable clusters using gcloud or cbt CLIs. Don't use for generic Cloud SQL administration.
+  Assists in provisioning instances/tables, designing performant schemas,
+  querying data, and analyzing workload access patterns in Bigtable. Use when
+  designing Bigtable row keys, configuring column families, writing SQL queries
+  or client library code (Java, Go, Python) for Bigtable, diagnosing
+  performance, latency, or hotspotting issues, analyzing Data API access
+  patterns (`query_type` metrics, sparse reads, reverse scans, read efficiency),
+  or qualifying workloads for the in-memory tier or Data Boost. Also use when
+  provisioning Bigtable clusters using gcloud or cbt CLIs. Don't use for generic
+  Cloud SQL administration.
 ---
 
 # Bigtable Basics
@@ -35,12 +43,22 @@ and append `agent-skills/1.0 (skill:bigtable-basics)` to `User-Agent` headers.
 -   **Client Selection:** For production use cases, prefer **Java** or **Go**
     for their superior performance and feature coverage compared to other
     languages.
--   **Observability:** When diagnosing performance or hotspotting, **always**
-    mention **Key Visualizer** (via Cloud Console) as the primary diagnostic
-    tool because it provides the most granular view of access patterns across
-    row keys. This should be followed by the hot-tablets tool and table stats
-    in gcloud CLI and `include-stats=full` option under `cbt read` to diagnose
-    slow queries.
+-   **Observability:** Choose diagnostic tools by failure mode because each
+    surfaces a distinct layer of workload behavior:
+    -   **Hotspotting:** **Always** mention **Key Visualizer** (via the Google
+        Cloud console) as the primary diagnostic tool for hotspotting because it
+        provides the most granular view of access patterns across row keys.
+        Follow with the `hot-tablets` tool and table stats in `gcloud` CLI and
+        `include-stats=full` under `cbt read` to diagnose slow queries.
+    -   **Workload & Latency Triage (Access Patterns):** Use **Bigtable Access
+        Patterns** (**Observability > Access patterns** in the Google Cloud
+        console and `bigtable.googleapis.com/query_type/*` in Cloud Monitoring)
+        to classify Data API traffic into 10 query types by cluster, table, or
+        app profile, correlate P50/P95/P99 latency spikes to specific query
+        shapes (such as `QUERY_TYPE_SPARSE_READ` or `QUERY_TYPE_REVERSE_SCAN`),
+        measure read efficiency (`sent_cells_count / cells_seen_count`), and
+        qualify workloads for the **in-memory tier** or **Data Boost**. See
+        [access_patterns.md](references/access_patterns.md).
 
 > [!IMPORTANT] **Safety Rule:** You MUST obtain explicit user confirmation before
 > making non-emulator database changes. You MUST mention this safety requirement
@@ -91,6 +109,11 @@ defined as SQL queries but they must be created using gcloud CLI.
         keys and performance with tables and continuous materialized views.
     -   [dataplex.md](references/dataplex.md): Data catalog search for Bigtable
         assets.
+-   **Observability & Troubleshooting**:
+    -   [access_patterns.md](references/access_patterns.md): Analyzing Data API
+        traffic by `query_type`, Cloud Monitoring metrics and PromQL queries,
+        read efficiency triage, and qualifying workloads for the in-memory tier
+        or Data Boost.
 -   **Querying & Code**:
     -   [sql_guide.md](references/sql_guide.md): Querying structured row keys
         via SQL and CLI.
@@ -120,9 +143,29 @@ defined as SQL queries but they must be created using gcloud CLI.
     [infrastructure_management.md](references/infrastructure_management.md) for
     full syntax.
 
+### Workload & Latency Triage (Access Patterns)
+
+1.  Inspect **Observability > Access patterns** in the Google Cloud console (or
+    query `bigtable.googleapis.com/query_type/*` in Cloud Monitoring) grouped by
+    `app_profile` and `table` to isolate whether tail-latency spikes affect core
+    `QUERY_TYPE_POINT_READ` serving traffic or stem from
+    `QUERY_TYPE_SPARSE_READ`, `QUERY_TYPE_REVERSE_SCAN`, `QUERY_TYPE_BULK_READ`,
+    or `QUERY_TYPE_OTHER_READ`.
+2.  Compute read efficiency (`sent_cells_count / cells_seen_count`) and compare
+    `scanned_rows_count` against `returned_rows_count` to detect filter overhead
+    or uncollected garbage collection versions.
+3.  Map the offending `app_profile` and `table` to targeted fixes (adding
+    `cells_per_column_limit_filter`, tightening garbage collection policies,
+    inverting row-key timestamps for forward scans, routing batch scans to Data
+    Boost, or qualifying point-read workloads for a cluster's Enterprise Plus
+    in-memory tier routed via a dedicated single-cluster routing app profile).
+4.  Reference [access_patterns.md](references/access_patterns.md) for query-type
+    decision heuristics, PromQL queries, and the optimization playbook.
+
 ## External Resources
 
 *   [Cloud Bigtable Documentation](https://cloud.google.com/bigtable/docs)
+*   [Analyze Access Patterns](https://docs.cloud.google.com/bigtable/docs/access-patterns.md.txt)
 *   [Bigtable SQL Reference](https://cloud.google.com/bigtable/docs/googlesql-overview)
 *   [cbt CLI Reference](https://cloud.google.com/bigtable/docs/cbt-reference)
 *   [gcloud bigtable Reference](https://cloud.google.com/sdk/gcloud/reference/bigtable)
