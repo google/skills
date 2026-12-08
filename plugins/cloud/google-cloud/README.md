@@ -162,8 +162,9 @@ project with you.
 
     -   `gcloud auth login`: for the `gcloud` commands the skills run.
     -   `gcloud auth application-default login`: for the two MCP servers.
-    -   The last two: Developer Knowledge bills its calls to that project. You
-        need `serviceusage.services.use` there (Owners and Editors have it).
+    -   The last two: Developer Knowledge uses that project for API quota
+        attribution (the API is free to use). You need
+        `serviceusage.services.use` there (Owners and Editors have it).
     -   Google Cloud operator needs neither. You get a personal operator agent
         in each organization you work in, if its admins turned Google Cloud
         operator on.

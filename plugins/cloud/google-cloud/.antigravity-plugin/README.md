@@ -27,8 +27,9 @@ skill walks you through it.
     gcloud services enable developerknowledge.googleapis.com --project=<YOUR_PROJECT_ID>
     ```
 
-    Developer Knowledge bills its calls to that project, and your account needs
-    `serviceusage.services.use` there (Owners and Editors have it). Google Cloud
+    Developer Knowledge uses that project for API quota attribution (the API is
+    free to use), and your account needs `serviceusage.services.use` there
+    (Owners and Editors have it). Google Cloud
     operator needs neither a quota project nor an API turned on; it gives you a
     personal operator agent in each Google Cloud organization you work in, for
     projects in that organization. You don't need a role to create or use your
@@ -137,24 +138,26 @@ and `mcp_config.json`.
 
 ## Plugin in Action
 
-To see how this plugin works, consider a situation where you're bootstrapping a
-new project as part of working on a script. With the `google-cloud`
-plugin installed, you can prompt your agent:
+To see how this plugin works, consider a situation where you have a local app
+and want to deploy it to Google Cloud for the first time. With the
+`google-cloud` plugin installed, you can prompt your agent:
 
-> *I'm brand new to this platform, and I need to get an account and a first
-> project with billing set up. Then, I need my local machine authenticated so a
-> script that I'm writing can call the APIs as a service identity instead of as
-> me.*
+> *I built a Node.js API locally and want to deploy it to Google Cloud with a
+> database and a public HTTPS URL. I'm not sure which services to pick or how to
+> wire up auth safely. Can you recommend the simplest setup and walk me through
+> getting it live?*
 
-1.  **Environment awareness**: The agent silently runs background checks against
-    your live environment for prerequisites like CLI availability and potential
-    existing projects or organizations.
+1.  The agent asks you which project or organization to target, then inspects
+    your existing resources and organization policies through Google Cloud
+    operator so its recommendation fits your live environment.
 
-2.  **Review**: The agent considers IAM best practices to avoid risks that might
-    be assumed as part of the prompt, like accidental key leaks or git commits.
+2.  The agent grounds its recommendation in official Google Cloud documentation
+    and applies IAM best practices like attaching a service account instead of
+    creating static JSON key files.
 
-3.  **Interaction with guardrails**: The agent outlines a workflow roadmap and
-    offers to act on those steps before modifying any resources.
+3.  Before making any changes, the agent outlines the deployment steps, verifies
+    exact `gcloud` syntax with `gcloud help`, previews changes with `--dry-run`
+    when supported, and asks for your confirmation before modifying resources.
 
 --------------------------------------------------------------------------------
 
