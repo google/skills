@@ -380,8 +380,18 @@ else, your agent explains the error and the fix.
 ### Signing in
 
 -   **`gcloud auth application-default login` says "This app is blocked":**
-    your organization blocks Application Default Credentials, so the servers
-    can't sign in. Ask your admin.
+    your Google Workspace organization restricts which apps can access Google
+    Cloud, so the servers can't sign in. Ask your Workspace admin to trust the
+    Google Auth Library client that Application Default Credentials use, for
+    your organization or for the organizational units that need it:
+    1.  In the Admin console, go to **Security** -> **Access and data
+        control** -> **API controls** -> **Manage App Access**.
+    2.  Click **Configure new app**, search for
+        `764086051850-6qr4p6gpi6hn506pt8ejuq83di341hur.apps.googleusercontent.com`,
+        and set it to **Trusted**.
+
+    Then run `gcloud auth application-default login` again. See
+    [Control which apps access Google Workspace data](https://support.google.com/a/answer/7281227).
 -   **Your sign-in expired: the servers don't connect, or Claude Code shows
     "Incompatible auth server: does not support dynamic client registration":**
     This happens only when your Google sign-in itself expires (how often
@@ -450,6 +460,14 @@ else, your agent explains the error and the fix.
 
 ### Developer Knowledge
 
+-   **You use `DEVELOPERKNOWLEDGE_API_KEY` instead of Google credentials:**
+    the plugin's servers sign in only with Application Default Credentials,
+    so without them the `developer-knowledge` server can't sign in. The
+    `retrieving-developer-knowledge` skill then looks up documentation through
+    the Developer Knowledge REST API with your key. Google Cloud operator and
+    commands in your project need `gcloud`, so to use the whole plugin and get
+    the Developer Knowledge tools back, complete [Setup](#setup), then restart
+    your agent.
 -   **"... requires a quota project, which is not set by default":** run
     `gcloud auth application-default set-quota-project <YOUR_PROJECT_ID>`, then
     restart your agent.
