@@ -1,490 +1,481 @@
 ---
 name: google-ads-api-mcp-setup
-description: Guides developers through downloading, configuring, and installing the official open-source Google Ads MCP Server. Use this skill when a user wants to connect their AI assistant (such as Gemini, Claude Code, or Cursor) to their Google Ads account to query campaigns or retrieve reporting metrics using natural language.
+description: >-
+  Guides developers through installing and configuring the official open-source
+  Google Ads MCP Server (local stdio or Cloud Run HTTP). Use when a user wants
+  to connect an AI assistant (such as Antigravity, Gemini CLI, Claude, or
+  Cursor) to Google Ads for reporting, metadata discovery, and guarded asset,
+  video upload, and label mutations. Don't use for writing Google Ads API
+  client-library or raw REST code (use google-ads-api-quickstart instead) or
+  for diagnosing account performance issues once MCP is configured (use
+  google-ads-api-account-diagnostics instead).
 compatibility: Python 3.10+, pipx
 metadata:
   author: google-ads-api-team
-  version: "1.1.2"
+  version: "1.2.0"
   publisher: google
   category: GoogleAds
 ---
 # Google Ads API MCP Server Installation
 
-This skill provides a structured setup guide to install, configure, and integrate the official open-source **[Google Ads Model Context Protocol (MCP) Server](https://github.com/googleads/google-ads-mcp)**.
+This skill guides developers through installing, authenticating, and
+integrating the official open-source **[Google Ads Model Context Protocol (MCP)
+Server](https://github.com/googleads/google-ads-mcp)** (`google-ads-mcp`)
+locally over `stdio` or remotely on Cloud Run over `streamable-http`.
 
----
-
-## System Requirements & Compatibility (Agent Action: State Required Prerequisites)
+## System Requirements & Compatibility (Agent Action: State Prerequisites)
 
 When answering questions about installing or setting up the MCP server, you
-**MUST** explicitly state to the user that both **Python 3.10+** and **`pipx`**
-are strictly required prerequisites for the installation.
+**MUST** explicitly state that **Python 3.10+** and **`pipx`** are required
+prerequisites (plus the [Google Cloud CLI (`gcloud`
+CLI)](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt) to generate
+user Application Default Credentials for local `stdio` mode, and outbound HTTPS
+access to `googleads.googleapis.com` and PyPI).
+
+## Prerequisites: Google Cloud Project & Authentication Mode
+
+> [!WARNING]
+> **Google Cloud Project Access Level:** The server requires a Google Cloud
+> project with the Google Ads API enabled. Enabling the API grants **Test
+> access** (test accounts only). To access production accounts, the project
+> owning your OAuth client or service account must hold **Explorer**,
+> **Basic**, or **Standard** access on the [Google Ads API Overview
+> page](https://console.cloud.google.com/google/ads-apis/overview); otherwise
+> production calls fail with
+> `AuthorizationError.CLOUD_PROJECT_NOT_APPROVED_FOR_PRODUCTION`. Developer
+> tokens (`GOOGLE_ADS_DEVELOPER_TOKEN`) were sunset on September 9, 2026 and
+> are not used.
+>
+> If the user does not yet have an API-enabled Google Cloud project or an
+> OAuth 2.0 client JSON file, transition to the **`google-ads-api-quickstart`**
+> skill first to create them, then return here.
+
+Choose the authentication model that matches the deployment mode:
+
+*   **Local `stdio` mode (recommended for single-user desktop/IDE setups):**
+    Uses **Application Default Credentials (ADC)** via `google.auth.default()`
+    with the `https://www.googleapis.com/auth/adwords` scope (user OAuth ADC
+    from `gcloud auth application-default login` or a service account), plus
+    `GOOGLE_CLOUD_PROJECT` and optional `GOOGLE_ADS_LOGIN_CUSTOMER_ID`.
+*   **Remote `streamable-http` mode (Cloud Run / shared service):** Uses
+    FastMCP's OAuth 2.0 proxy with a **Web application** OAuth client
+    (`GOOGLE_ADS_MCP_OAUTH_CLIENT_ID` and
+    `GOOGLE_ADS_MCP_OAUTH_CLIENT_SECRET`).
 
 > [!IMPORTANT]
-> **Pre-Flight Environment Check:**
-> *   **Python Runtime:** Version **`3.10+`** is required.
-> *   **Package Manager:** **`pipx`** must be installed and globally accessible in
->     the system path.
-> *   **Network Connectivity:** Outbound HTTPS access is required to connect to the
->     Google Ads API endpoints (`googleads.googleapis.com`) and PyPI.
----
-## ⚠️ Prerequisites: Credentials Required
-> [!WARNING]
-> **Dependency Check:** The MCP server **requires** a Google Cloud project with
-> Google Ads API access and the same OAuth credentials as a standard
-> integration. Developer tokens were sunset on September 9, 2026 and are not
-> used.
->
-> If you **do not** have your Google Cloud project ID, Client ID, Client
-> Secret, Refresh Token, and Customer IDs yet:
-> 1. **STOP** executing this skill.
-> 2. **Transition to** the **`google-ads-api-quickstart`** skill first to generate them, then return here.
+> **Do NOT use legacy client-library env vars:** `google-ads-mcp` ignores
+> `GOOGLE_ADS_CLIENT_ID`, `GOOGLE_ADS_CLIENT_SECRET`,
+> `GOOGLE_ADS_REFRESH_TOKEN`, and `GOOGLE_PROJECT_ID`.
+> `GOOGLE_ADS_DEVELOPER_TOKEN` was sunset on September 9, 2026 and is not used
+> by the API—do not set any of them. Local `stdio` authentication reads ADC
+> (`GOOGLE_APPLICATION_CREDENTIALS` or default `gcloud` CLI ADC) and
+> `GOOGLE_CLOUD_PROJECT`.
 
----
+## Step 1: Prepare Credentials (Local `stdio` Mode)
 
-## Step 1: Validate Your Google Ads API Credentials
+1.  **Generate User ADC with the Google Ads Scope:** Run the `gcloud` CLI with
+    an OAuth 2.0 **Desktop app** (`"installed"`) client secret JSON file from
+    the API-enabled Google Cloud project (Web application JSON files are
+    rejected):
 
-The Google Ads MCP Server requires the same parameters as the standard client
-libraries. Before proceeding to installation, verify that you have these values
-secured and formatted correctly:
+    ```bash
+    gcloud auth application-default login \
+      --scopes=https://www.googleapis.com/auth/adwords,https://www.googleapis.com/auth/cloud-platform \
+      --client-id-file=PATH_TO_CLIENT_SECRET_JSON
+    ```
 
-1.  **Google Cloud Project ID:** The project in which the Google Ads API is enabled and that owns your OAuth client. Its access level (Test, Explorer, Basic, or Standard) decides which accounts the server can query; check it on the [Google Ads API Overview page](https://console.cloud.google.com/google/ads-apis/overview).
-2.  **OAuth2 Client ID & Client Secret:** Desktop Application credentials from the Google Cloud Console.
-3.  **OAuth2 Refresh Token:** The long-lived token generated via the OAuth consent flow.
-4.  **Client Customer ID:** The 10-digit target Google Ads account ID.
-    *   > [!IMPORTANT]
-    *   > **Format:** Must contain **digits only, no hyphens** (e.g., `1234567890`, NOT `123-456-7890`).
-5.  **Login Customer ID (Required for MCC Hierarchies):** The 10-digit Manager Account (MCC) ID.
-    *   **Format:** **Digits only, no hyphens** (e.g., `9876543210`).
-    *   **Note:** Essential if your OAuth credentials belong to a Manager Account administrator rather than directly to the client account.
+    Copy the saved file path printed as `Credentials saved to file:
+    [PATH_TO_CREDENTIALS_JSON]` (typically
+    `~/.config/gcloud/application_default_credentials.json` on Linux/macOS; see
+    the [Application Default Credentials
+    guide](https://docs.cloud.google.com/docs/authentication/application-default-credentials.md.txt)).
+    Run `gcloud auth application-default set-quota-project PROJECT_ID` (or set
+    `GOOGLE_CLOUD_QUOTA_PROJECT`) if `quota_project_id` is missing or wrong.
 
----
+    *Service account alternative:* Add the service account email as a user in
+    Google Ads (**Admin > Access and security > Users**) to avoid
+    `USER_PERMISSION_DENIED`, then point `GOOGLE_APPLICATION_CREDENTIALS` to a
+    service account key JSON file or run `gcloud auth application-default login
+    --impersonate-service-account=SERVICE_ACCOUNT_EMAIL` (omit
+    `--client-id-file`).
 
-*Once you have verified that all parameters are present and formatted
-correctly, proceed to Step 2.*
+2.  **Verify Account IDs:**
+    *   **Client Customer ID:** 10 digits, **no hyphens** (e.g., `1234567890`,
+        not `123-456-7890`).
+    *   **Login Customer ID (Optional; required for Manager Account / MCC
+        hierarchies):** 10-digit Manager Account ID, **no hyphens**
+        (`GOOGLE_ADS_LOGIN_CUSTOMER_ID`).
 
-## Step 2: Install Prerequisites (Python & pipx)
+## Step 2: Install Prerequisites (Python 3.10+ & `pipx`)
 
-You **MUST** verify if the prerequisites are already installed before proposing any installation commands.
+Verify prerequisites before proposing installation commands:
 
-### 1. Verification Phase (Agent Action)
-You **MUST** run the following commands to check the environment:
+1.  Check Python version: `python3 --version` (must be `3.10+`).
+2.  Check `pipx`: `pipx --version`.
 
-1.  Check Python version: `python3 --version` (Verify it is `3.10+`).
-2.  Check if pipx is installed: `pipx --version`.
+If `pipx` is missing, propose the OS-appropriate install command:
 
-*   **If both are present:** Skip the installation phase and proceed directly to **Step 3**.
-*   **If Python is missing/outdated:** Stop and ask the user to upgrade Python
-    to `3.10+` on their host machine.
-*   **If pipx is missing:** Proceed to the installation phase below.
+*   **macOS:** `brew install pipx && pipx ensurepath` (or `pip install pipx &&
+    pipx ensurepath`)
+*   **Windows (PowerShell):** `scoop install pipx` (or `pip install pipx &&
+    pipx ensurepath`)
+*   **Linux (Ubuntu/Debian):** `sudo apt install pipx && pipx ensurepath`
 
----
+After running `pipx ensurepath`, instruct the user to restart their terminal or
+reload their shell profile before proceeding to Step 3.
 
-### 2. Installation Phase (OS-Specific)
-Detect the operating system and propose the appropriate command to install `pipx` using your terminal tools:
+## Step 3: Install and Verify the Google Ads MCP Server
 
-#### macOS
-If the environment is macOS, propose:
-
-```bash
-brew install pipx && pipx ensurepath
-# Or alternatively (if Homebrew is not installed):
-pip install pipx && pipx ensurepath
-```
-
-#### Windows (PowerShell)
-If the environment is Windows, propose:
-
-```powershell
-scoop install pipx
-# Or alternatively:
-pip install pipx && pipx ensurepath
-```
-
-#### Linux (Ubuntu/Debian)
-If the environment is Linux, propose:
+By default, install the stable release from PyPI. Only install from GitHub if
+the user explicitly requests the development version:
 
 ```bash
-sudo apt install pipx && pipx ensurepath
-```
-
-> [!WARNING]
-> **Shell Restart Required:** If you installed `pipx` and ran `pipx ensurepath`, the updated `PATH` will not be available in the current terminal session.
-> 1. **DO NOT** immediately attempt to run `pipx` commands in the same session.
-> 2. **Instruct the user** to restart their terminal or reload their shell configuration before proceeding to **Step 3**.
-
----
-
-## Step 3: Install the Google Ads MCP Server
-
-You must install the server package. By default, you **MUST** install the stable release from PyPI. Only install the GitHub development version if the user explicitly requests it.
-
-### 1. Installation Command
-Propose and execute the installation command:
-
-```bash
-# Install stable release from PyPI (Using required package manager pipx)
+# Stable release from PyPI (default)
 pipx install google-ads-mcp
-```
 
-If the user explicitly requests the latest development version from GitHub, propose:
-
-```bash
-# Install development version from GitHub (Only if explicitly requested)
+# Development version from GitHub (only if explicitly requested)
 pipx install git+https://github.com/googleads/google-ads-mcp.git
 ```
 
-### 2. Verification Phase
+### Verification Phase (Do NOT Run `--help`)
 
-To verify the installation, execute:
+> [!CAUTION]
+> **Never run `google-ads-mcp --help` to verify installation.** The server
+> entrypoint parses no CLI flags; invoking `google-ads-mcp --help` immediately
+> starts the `stdio` MCP server and blocks indefinitely waiting on `stdin`.
+
+Verify installation non-blockingly instead:
 
 ```bash
-google-ads-mcp --help
+# macOS / Linux
+pipx list
+which google-ads-mcp
 ```
 
-### Troubleshooting PATH Issues (Agent Action)
-`pipx` installs binaries into a specific local directory (typically `~/.local/bin`). If the user's shell configuration (e.g., `.bashrc` or `.zshrc`) hasn't been reloaded, `google-ads-mcp` might not be found in the current `PATH`.
+```powershell
+# Windows (PowerShell)
+pipx list
+Get-Command google-ads-mcp
+```
 
-If `google-ads-mcp --help` fails with a "command not found" error:
+Confirm `google-ads-mcp` appears in `pipx list`. If `which google-ads-mcp` (or
+`Get-Command google-ads-mcp` on Windows) returns nothing, check
+`~/.local/bin/google-ads-mcp` on macOS/Linux (`ls
+~/.local/bin/google-ads-mcp`) and reload your shell configuration (`source
+~/.bashrc` or `source ~/.zshrc`), or restart your terminal/PowerShell session so
+the `pipx` bin directory is on `PATH`.
 
-1. **DO NOT** assume the installation failed or get stuck in an installation loop.
-2. Verify the installation using the absolute path to the `pipx` binary directory:
-
-   ```bash
-   ~/.local/bin/google-ads-mcp --help
-   ```
-3. If the absolute path verification succeeds, explain the situation to the user: inform them that the installation was successful but their `PATH` environment variable needs to be updated by reloading their shell configuration (e.g., running `source ~/.bashrc` or `source ~/.zshrc`, or restarting their terminal).
-
-### 3. Communication Protocol: Stdio Transport
+### Communication Protocol: Stdio Transport
 
 > [!IMPORTANT]
 > **Mandatory Agent Directive (Installation & Protocol Checklist):**
-> When a user asks how to install, download, or set up the official Google Ads MCP server, your response **MUST** systematically include all of the following:
-> 1. [ ] **State Prerequisites:** Explicitly state that Python 3.10+ and `pipx`
-> are required prerequisites.
-> 2. [ ] **Provide Official Install Command:** Direct the developer to install the official `google-ads-mcp` package using `pipx install google-ads-mcp`. Do not suggest third-party unvetted servers.
-> 3. [ ] **Explain Stdio Transport:** You **MUST** explicitly explain the communication architecture using the exact terminology: state that the MCP server communicates via the **Model Context Protocol (MCP)** using **standard input/output (`stdio`) transport**. Do not omit the words "standard input/output" or "transport".
-
-#### Key points to explain to the user regarding Stdio Transport:
-
-*   **Subprocess Execution:** The host client (e.g., Cursor, Claude Desktop) launches the MCP server as a background subprocess.
-*   **Command-Line Launch:** The host client must be configured with the exact command to run the server (`google-ads-mcp`) and the environment variables containing your Google Ads credentials.
-*   **No Network Ports:** Because it uses `stdio`, the server does not listen on a network port (like HTTP or WebSockets). Communication is handled entirely via stdin/stdout piping.
-
-> [!NOTE]
-> **Output Restriction:** Because `stdio` is reserved for MCP protocol messages, the server **MUST NOT** print standard log messages or debug info to `stdout`. All logging and debugging are routed to `stderr`.
-
----
+> When a user asks how to install, download, or set up the official Google Ads
+> MCP server, your response **MUST** systematically include all of the
+> following:
+> 1. [ ] **State Prerequisites:** Explicitly state that **Python 3.10+** and
+>    **`pipx`** are required prerequisites.
+> 2. [ ] **Provide Official Install Command:** Direct the developer to install
+>    the official `google-ads-mcp` package using `pipx install google-ads-mcp`.
+>    Do not suggest third-party unvetted servers.
+> 3. [ ] **Explain Stdio Transport:** Explicitly state that the MCP server
+>    communicates via the **Model Context Protocol (MCP)** using **standard
+>    input/output (`stdio`) transport** (the host client launches it as a
+>    subprocess using stdin/stdout piping with no network ports; all logs go to
+>    `stderr`, never `stdout`).
+> 4. [ ] **Safe Verification:** Use `pipx list` / `which google-ads-mcp` (never
+>    `google-ads-mcp --help`).
 
 ## Step 4: Configure Environment Variables
 
-The Google Ads MCP Server reads your credentials via system environment variables. You can configure these in two ways:
+Configure environment variables in one of two ways (and **never** recommend
+hardcoding credentials inside the MCP server's Python source scripts):
 
-*   **Method A (Recommended):** Pass them directly in the MCP client's JSON configuration file (e.g., Cursor or Claude Desktop settings). This isolates the credentials to the specific tool.
-*   **Method B (Alternative):** Set them globally in your shell profile (e.g., `~/.bashrc`, `~/.zshrc`, or Windows Environment Variables).
+*   **Method A (Recommended):** Pass variables in the MCP client's JSON
+    configuration `env` object so isolated IDEs inherit them reliably.
+*   **Method B (Alternative):** Export variables in your shell profile
+    (`~/.bashrc`, `~/.zshrc`, or Windows Environment Variables).
 
-### Required Environment Variables
+### Local `stdio` Environment Variables
 
-| Environment Variable | Description | Format |
+| Variable | Description | Requirement / Format |
 |---|---|---|
-| `GOOGLE_PROJECT_ID` | Google Cloud Project ID that holds your Google Ads API access level (required). | Alphanumeric |
-| `GOOGLE_ADS_CLIENT_ID` | Your Google Cloud OAuth Client ID. | `*.apps.googleusercontent.com` |
-| `GOOGLE_ADS_CLIENT_SECRET` | Your Google Cloud OAuth Client Secret. | Alphanumeric |
-| `GOOGLE_ADS_REFRESH_TOKEN` | The generated OAuth Refresh Token. | Alphanumeric |
-| `GOOGLE_ADS_LOGIN_CUSTOMER_ID` | Manager Account ID (MCC). Required if using a manager hierarchy. | 10 digits, no hyphens |
-| `GOOGLE_ADS_MCP_OAUTH_CLIENT_ID` | Cloud Run specific OAuth Client ID overriding default. | `*.apps.googleusercontent.com` |
-| `GOOGLE_ADS_MCP_OAUTH_CLIENT_SECRET` | Cloud Run specific OAuth Client Secret overriding default. | Alphanumeric |
-| `GOOGLE_ADS_MCP_BASE_URL` | Cloud Run Base URL automatically assigned or manually configured. | URL |
-| `FASTMCP_HOST` | Host binding for FastMCP server (e.g., `0.0.0.0` for Cloud Run). | IP Address |
+| `GOOGLE_CLOUD_PROJECT` | Default Google Cloud project context in `google-auth` (ADC quota billing `x-goog-user-project` uses `quota_project_id` in the ADC JSON or `GOOGLE_CLOUD_QUOTA_PROJECT`). | Recommended / Alphanumeric project ID |
+| `GOOGLE_APPLICATION_CREDENTIALS` | Path to ADC JSON from `gcloud auth application-default login` (optional if using default `~/.config/gcloud/application_default_credentials.json`) or a service account key JSON. | Required unless default ADC exists / File path |
+| `GOOGLE_ADS_LOGIN_CUSTOMER_ID` | Manager Account (MCC) ID when accessing client accounts via a manager hierarchy. | Optional (required for MCC) / 10 digits, no hyphens |
+| `GOOGLE_ADS_MCP_TOOLS_CONFIG` | Path to a custom `tools_config.yaml` (e.g., to enforce read-only mode or customize namespace prefixes). | Optional / File path |
 
-### Method B: Shell Profile Configuration (Global)
+### Remote `streamable-http` (Cloud Run) Environment Variables
 
-If choosing Method B, append the following to your shell profile (`~/.bashrc`, `~/.zshrc`, etc.):
+For the full remote variable reference, see the [Google Ads MCP Server
+guide](https://developers.google.com/google-ads/api/docs/developer-toolkit/mcp-server.md.txt).
+Key settings and gotchas:
+
+*   **Required:** `GOOGLE_ADS_MCP_OAUTH_CLIENT_ID`,
+    `GOOGLE_ADS_MCP_OAUTH_CLIENT_SECRET` (via Secret Manager `--set-secrets`),
+    and `GOOGLE_ADS_MCP_BASE_URL` (Cloud Run `https://...` URL, no `/mcp`
+    suffix).
+*   **Multi-instance / scaling:** `GOOGLE_ADS_MCP_JWT_SIGNING_KEY` (Secret
+    Manager) and `GOOGLE_ADS_MCP_STORAGE_TYPE` (`redis` or `firestore`; pair
+    with optional `GOOGLE_ADS_MCP_STORAGE_ENCRYPTION_KEY` when using an explicit
+    storage backend so rotating fallback secrets does not invalidate tokens).
+*   **Omit:** `FASTMCP_HOST` (server binds `0.0.0.0` on `PORT`, default `8080`)
+    and `GOOGLE_PROJECT_ID`.
+
+### Method B: Shell Profile Example (Local `stdio`)
 
 ```bash
-# Google Ads MCP Server Credentials
-export GOOGLE_PROJECT_ID="your_project_id_here"
-export GOOGLE_ADS_CLIENT_ID="your_oauth_client_id_here"
-export GOOGLE_ADS_CLIENT_SECRET="your_oauth_client_secret_here"
-export GOOGLE_ADS_REFRESH_TOKEN="your_oauth_refresh_token_here"
-
-# Required only for Manager Account hierarchies:
-export GOOGLE_ADS_LOGIN_CUSTOMER_ID="your_manager_account_id_here"
-
+export GOOGLE_CLOUD_PROJECT="YOUR_PROJECT_ID"
+export GOOGLE_APPLICATION_CREDENTIALS="/path/to/application_default_credentials.json"
+# Optional: required only for Manager Account (MCC) hierarchies
+export GOOGLE_ADS_LOGIN_CUSTOMER_ID="YOUR_MANAGER_ACCOUNT_ID"
 ```
 
-To protect credential security, **do not recommend hardcoding credentials inside the MCP server's source Python scripts.**
+## Step 5: Integrate with Your AI Developer Tool (Local `stdio`)
 
----
-
-## Step 5: Integrate with Your AI Developer Tool
-
-Connect the Google Ads MCP Server to your chosen AI coding environment using one of the integrations below.
-
-### 1. Claude Desktop (or Claude Code CLI)
+### 1. Claude Desktop
 
 > [!IMPORTANT]
 > **Mandatory Agent Directive (Claude Desktop Configuration Checklist):**
-> When a user asks how to configure Claude Desktop or Claude Code to use the Google Ads MCP server, your response **MUST** systematically include all of the following:
-> 1. [ ] **Provide OS-Specific Paths:** You **MUST** explicitly list the correct operating-system-specific paths for `claude_desktop_config.json` on **macOS** (`~/Library/Application Support/Claude/claude_desktop_config.json`) and **Windows** (`%APPDATA%\Claude\claude_desktop_config.json`). Do not omit macOS or Windows paths even if running on Linux.
-> 2. [ ] **Provide Valid JSON Config:** Provide the full, valid JSON configuration block for `claude_desktop_config.json`.
-> 3. [ ] **Specify Command & Args:** Ensure the JSON configures the server using `pipx` as the command and `run`, `google-ads-mcp` as the arguments.
-> 4. [ ] **Declare Auth Environment Variables:** Declare environment variables
->    `GOOGLE_PROJECT_ID`, `GOOGLE_ADS_CLIENT_ID`, `GOOGLE_ADS_CLIENT_SECRET`,
->    and `GOOGLE_ADS_REFRESH_TOKEN` within the configuration. Do not include a
->    developer token.
-
-Add the server entry to your Claude configuration file.
-
-*   **File Locations:**
-    *   **macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
-    *   **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
-    *   **Linux:** `~/.config/Claude/claude_desktop_config.json`
-
-*   **Configuration JSON:**
-
-    ```json
-    {
-      "mcpServers": {
-        "google-ads": {
-          "command": "pipx",
-          "args": [
-            "run",
-            "google-ads-mcp"
-          ],
-          "env": {
-            "GOOGLE_PROJECT_ID": "YOUR_PROJECT_ID",
-            "GOOGLE_ADS_CLIENT_ID": "YOUR_OAUTH_CLIENT_ID",
-            "GOOGLE_ADS_CLIENT_SECRET": "YOUR_OAUTH_CLIENT_SECRET",
-            "GOOGLE_ADS_REFRESH_TOKEN": "YOUR_OAUTH_REFRESH_TOKEN",
-            "GOOGLE_ADS_LOGIN_CUSTOMER_ID": "YOUR_MANAGER_ACCOUNT_ID_IF_APPLICABLE"
-          }
-        }
-      }
-    }
-    ```
-    *(Note: Using `pipx run` is recommended as it automatically manages the
-    execution path. If you are using the GitHub development version, pass
-    `--spec` with `git+https://github.com/googleads/google-ads-mcp.git` between
-    `run` and `google-ads-mcp` in `args`. If you prefer Application Default
-    Credentials to an OAuth client ID and refresh token, replace the
-    `GOOGLE_ADS_CLIENT_ID`, `GOOGLE_ADS_CLIENT_SECRET`, and
-    `GOOGLE_ADS_REFRESH_TOKEN` variables with
-    `GOOGLE_APPLICATION_CREDENTIALS` pointing to your ADC JSON file.)*
-
----
-
-### 2. Cursor AI Editor
-
-1.  Open Cursor and navigate to: **Settings 🡒 Features 🡒 MCP**.
-2.  Click **+ New MCP Server**.
-3.  Configure the following fields:
-    *   **Name:** `google-ads`
-    *   **Type:** `stdio`
-    *   **Command:** `pipx run google-ads-mcp`
-4.  Under **Environment Variables**, add the required keys and values:
-    *   `GOOGLE_PROJECT_ID`
-    *   `GOOGLE_ADS_CLIENT_ID`
-    *   `GOOGLE_ADS_CLIENT_SECRET`
-    *   `GOOGLE_ADS_REFRESH_TOKEN`
-    *   `GOOGLE_ADS_LOGIN_CUSTOMER_ID` *(if applicable)*
-5.  Click **Save**.
-
----
-
-### 3. Antigravity IDE & CLI Integration
-
-When answering questions about connecting the Google Ads MCP server to Antigravity (IDE or CLI), you **MUST** explicitly explain the following architectural and configuration details:
-
-*   **Mandatory Environment Setup**: Instruct the user to configure and export
-    standard environment variables (such as `GOOGLE_PROJECT_ID`,
-    `GOOGLE_ADS_CLIENT_ID`, `GOOGLE_ADS_CLIENT_SECRET`,
-    `GOOGLE_ADS_REFRESH_TOKEN`) in their terminal session or IDE environment.
-*   **Server Registration**: Guide the user to register the server inside Antigravity's settings or by using the standard `stdio` integration (e.g., configuring the command `pipx run google-ads-mcp`).
-*   **Automatic Tool Discovery (Core Architecture)**: Explicitly explain that Antigravity utilizes the **Model Context Protocol (MCP)** to discover the server's tools automatically once the server is connected.
-*   **No Custom Compilation**: Explicitly clarify that because Antigravity natively supports MCP, it **does not** require a separate custom plugin compilation or custom extension loading to use the MCP server.
-
-#### Verifying Activation in Antigravity CLI
-
-1.  **Configure Environment**: Export all required environment variables for the Google Ads API in your current shell session.
-2.  **Start Antigravity CLI**: Launch the CLI:
-
-    ```bash
-    agy
-    ```
-3.  **Verify MCP Status**: Inside the Antigravity CLI prompt, run the `/mcp` command to list active tools and servers:
-
-    ```text
-    /mcp
-    ```
-4.  **Confirm Activation**: Verify that `google-ads-mcp` is listed in the active tools response.
-
-> [!IMPORTANT]
-> If `google-ads-mcp` is missing from the active tools list, exit the CLI, verify your environment variables are correctly set and exported, and restart `agy`.
-
----
-
-## Step 5.5: Deployment on Google Cloud (Cloud Run)
-
-Instead of hosting this MCP server locally, you can host it on Google Cloud Run or on any other cloud-based infrastructure. This is useful if you want to share the server across different agents or run it as a web service.
-
-### 1. Prerequisites
-
-1. A Google Cloud project.
-2. The [`gcloud` command-line tool](https://cloud.google.com/cli) installed, authenticated, and with an active project configured:
-
-   ```bash
-   gcloud config set project YOUR_PROJECT_ID
-   ```
-
-### 2. Build and Push a Docker Image
-You can use Cloud Build to build and push the image to the Artifact Registry without needing Docker installed locally:
-
-1. Create a repository in Artifact Registry:
-
-   ```bash
-   gcloud artifacts repositories create mcp-servers --repository-format=docker --location=us-central1
-   ```
-2. Build and submit the image:
-
-   ```bash
-   gcloud builds submit --tag us-central1-docker.pkg.dev/YOUR_PROJECT_ID/mcp-servers/google-ads-mcp:latest .
-   ```
-   *(Note: This step must be performed whenever you want to update the deployed server to the latest version).*
-
-### 3. Deploy to Google Cloud Run
-Deploy the container, ensuring you set `FASTMCP_HOST=0.0.0.0` and all required environment variables:
-
-```bash
-gcloud run deploy google-ads-mcp \
-  --image us-central1-docker.pkg.dev/YOUR_PROJECT_ID/mcp-servers/google-ads-mcp:latest \
-  --platform managed \
-  --region us-central1 \
-  --allow-unauthenticated \
-  --set-env-vars="GOOGLE_PROJECT_ID=YOUR_PROJECT_ID,GOOGLE_ADS_MCP_OAUTH_CLIENT_ID=YOUR_CLIENT_ID,GOOGLE_ADS_MCP_OAUTH_CLIENT_SECRET=YOUR_CLIENT_SECRET,GOOGLE_ADS_MCP_BASE_URL=YOUR_BASE_URL,FASTMCP_HOST=0.0.0.0"
-```
-
-### 4. Configure the MCP Client
-After deployment, update your MCP client configuration (for example, `~/.gemini/settings.json` or Claude/Cursor config) to use the Cloud Run URL:
+> When a user asks how to configure Claude Desktop for the Google Ads MCP
+> server, your response **MUST** include:
+> 1. [ ] **OS-Specific Paths:** Explicitly list **macOS**
+>    (`~/Library/Application Support/Claude/claude_desktop_config.json`) and
+>    **Windows** (`%APPDATA%\Claude\claude_desktop_config.json`), plus Linux
+>    (`~/.config/Claude/claude_desktop_config.json`).
+> 2. [ ] **Valid JSON Config:** Provide the full JSON block using `"command":
+>    "pipx"` and `"args": ["run", "google-ads-mcp"]`.
+> 3. [ ] **ADC Auth Env Vars:** Configure `GOOGLE_CLOUD_PROJECT` and
+>    `GOOGLE_APPLICATION_CREDENTIALS` (from `gcloud auth application-default
+>    login` with the `adwords` scope) plus optional
+>    `GOOGLE_ADS_LOGIN_CUSTOMER_ID`. Do **not** include
+>    `GOOGLE_ADS_DEVELOPER_TOKEN`, `GOOGLE_PROJECT_ID`, `GOOGLE_ADS_CLIENT_ID`,
+>    `GOOGLE_ADS_CLIENT_SECRET`, or `GOOGLE_ADS_REFRESH_TOKEN`.
 
 ```json
 {
   "mcpServers": {
-    "google-ads-mcp": {
-      "httpUrl": "https://your-cloud-run-url.a.run.app/mcp"
+    "google-ads": {
+      "command": "pipx",
+      "args": [
+        "run",
+        "google-ads-mcp"
+      ],
+      "env": {
+        "GOOGLE_CLOUD_PROJECT": "YOUR_PROJECT_ID",
+        "GOOGLE_APPLICATION_CREDENTIALS": "PATH_TO_CREDENTIALS_JSON",
+        "GOOGLE_ADS_LOGIN_CUSTOMER_ID": "YOUR_MANAGER_ACCOUNT_ID_IF_APPLICABLE"
+      }
     }
   }
 }
 ```
 
----
+*(Note: Omit `GOOGLE_ADS_LOGIN_CUSTOMER_ID` if you are not using a manager
+account. You can omit `GOOGLE_APPLICATION_CREDENTIALS` if you use the default
+`gcloud` CLI ADC location, though setting it explicitly avoids isolated-app
+environment issues. For faster startup, install once with `pipx install
+google-ads-mcp` and use `"command": "google-ads-mcp"` with `"args": []`. For
+**Claude Code CLI**, do not use `claude_desktop_config.json`; configure
+`~/.claude.json` or project `.mcp.json`, or register the server with `claude mcp
+add`.)*
 
-## Step 6: Verify the Integration (Testing)
+### 2. Cursor AI Editor
 
-When answering questions about how to verify or test the MCP server integration in
-any AI client (such as Cursor, Claude Desktop, or VS Code), you **MUST** recommend
-performing a baseline verification using the Antigravity CLI first, followed by a
-natural language test query in the client.
+1.  Open Cursor and navigate to **Settings > Features > MCP**.
+2.  Click **+ New MCP Server** (or edit `.cursor/mcp.json`).
+3.  Configure:
+    *   **Name:** `google-ads`
+    *   **Type:** `stdio`
+    *   **Command:** `pipx run google-ads-mcp`
+4.  Add environment variables (after running `gcloud auth application-default
+    login` with the `adwords` scope):
+    *   `GOOGLE_CLOUD_PROJECT`
+    *   `GOOGLE_APPLICATION_CREDENTIALS` *(path to your ADC or service account
+        JSON file)*
+    *   `GOOGLE_ADS_LOGIN_CUSTOMER_ID` *(optional; required for manager
+        hierarchies)*
+5.  Click **Save** and restart Cursor.
 
-### 1. Baseline Verification via Antigravity CLI (Mandatory Agent Action)
+### 3. Google Antigravity IDE & CLI
 
-Regardless of which AI client the user is configuring, always instruct the user to
-verify that `google-ads-mcp` is active and healthy using the `/mcp` command inside
-the Antigravity CLI prompt:
+When answering questions about connecting the Google Ads MCP server to Google
+Antigravity, explicitly cover all four points:
 
-```bash
-agy
-```
+*   **ADC Environment Setup:** Configure `GOOGLE_CLOUD_PROJECT`,
+    `GOOGLE_APPLICATION_CREDENTIALS` (from `gcloud auth application-default
+    login` with the `adwords` scope), and optional
+    `GOOGLE_ADS_LOGIN_CUSTOMER_ID` in `~/.gemini/config/mcp_config.json` (or
+    your shell environment). Do **not** use `GOOGLE_PROJECT_ID` or
+    `GOOGLE_ADS_CLIENT_ID`.
+*   **Server Registration:** Register the server in
+    `~/.gemini/config/mcp_config.json` using standard `stdio` integration
+    (`"command": "pipx"`, `"args": ["run", "google-ads-mcp"]`).
+*   **Automatic Tool Discovery:** Antigravity uses the **Model Context Protocol
+    (MCP)** to discover the server's tools automatically once connected.
+*   **No Custom Compilation:** Because Antigravity natively supports MCP, it
+    does **not** require compiling a custom plugin or extension to use the MCP
+    server.
 
-```text
-/mcp
-```
+To verify activation in the Antigravity CLI, run `agy` and then enter `/mcp` to
+confirm `google-ads-mcp` appears in the active server list.
 
-*   **Explain the Why:** Inform the user that verifying via the Antigravity CLI
-    first is the fastest way to isolate core credential, network, or server-start
-    issues. Once `google-ads-mcp` is confirmed active in the CLI, any remaining
-    issues in Cursor/Claude can be isolated strictly to IDE-specific configuration
-    bugs.
+## Step 5.5: Deployment on Cloud Run (Remote `streamable-http`)
 
-### 2. Run a Test Query in Your AI Assistant
-In your AI assistant's chat interface, run one of the following queries. *Be sure
-to replace `1234567890` with your actual Google Ads Customer ID (without hyphens):*
+Host the server on Cloud Run to share it across users or connect web-based AI
+clients over `streamable-http`. Follow the [Google Ads MCP Server Cloud Run
+guide](https://developers.google.com/google-ads/api/docs/developer-toolkit/mcp-server.md.txt)
+for the standard Artifact Registry, Cloud Build, and `gcloud run deploy` steps
+(with the [`gcloud`
+CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt) and [Cloud Run
+Secret Manager
+integration](https://docs.cloud.google.com/run/docs/configuring/services/secrets.md.txt)).
 
-*   *“Retrieve all campaigns from my Google Ads account `1234567890`.”*
-*   *“What is the status of the campaigns in Google Ads account `1234567890`?”*
+### 1. Critical Cloud Run & OAuth Gotchas
 
-### 3. Expected Behavior (Success Criteria)
-A successful integration will trigger the following flow:
+Apply these safeguards and OAuth proxy requirements when configuring Cloud Run:
 
-1.  **Tool Discovery**: The AI assistant automatically detects the `google-ads-mcp`
-    server tools.
-2.  **Execution**: The assistant formulates the parameters, calls the server via
-    `stdio` transport, and executes the query.
-3.  **Response**: The assistant renders the retrieved campaign data in a clean,
-    readable Markdown table (typically displaying Campaign Name, ID, Status, and
-    Budget).
+*   **OAuth 2.0 Web Client & Callback URI:** Create an OAuth 2.0 **Web
+    application** client in your API-enabled project with the
+    `https://www.googleapis.com/auth/adwords` scope (and Test users if the
+    consent screen status is **Testing**). After Cloud Run assigns a service
+    URL, set `GOOGLE_ADS_MCP_BASE_URL=https://CLOUD_RUN_SERVICE_URL` (no `/mcp`
+    suffix) and register `https://CLOUD_RUN_SERVICE_URL/auth/callback` under
+    **Authorized redirect URIs** (`CLOUD_RUN_SERVICE_URL` here and below is the
+    hostname only, e.g., `google-ads-mcp-xyz-uc.a.run.app`, without `https://`).
+    FastMCP's `GoogleProvider` is an OAuth proxy (`/auth/callback`) that handles
+    client callbacks via Dynamic Client Registration or CIMD; omitting
+    `/auth/callback` causes `redirect_uri_mismatch`.
+*   **Secrets via Secret Manager Only:** Store
+    `GOOGLE_ADS_MCP_OAUTH_CLIENT_SECRET` and `GOOGLE_ADS_MCP_JWT_SIGNING_KEY` in
+    Secret Manager, grant `roles/secretmanager.secretAccessor` to the Cloud Run
+    service account, and pass them via `--set-secrets` (never plaintext
+    `--set-env-vars`; missing secrets or Identity and Access Management (IAM)
+    grants fail deployment). Pass `GOOGLE_ADS_MCP_OAUTH_CLIENT_ID` via
+    `--set-env-vars`.
+*   **Storage & Instance Scaling:** Pass `--max-instances=1` for single-instance
+    testing with FastMCP's default container-local (or `memory`) storage. For
+    multi-instance production, configure `GOOGLE_ADS_MCP_STORAGE_TYPE` as
+    `redis` (`GOOGLE_ADS_MCP_STORAGE_REDIS_URL`, with `py-key-value-aio[redis]`
+    in a custom `Dockerfile`) or `firestore` (`.[firestore]` installed, a
+    pre-created Firestore database—not provisioned automatically—and
+    `roles/datastore.user` on the Cloud Run service account; plan periodic
+    cleanup or use Redis because `py-key-value-aio` does not delete expired
+    Firestore documents).
+*   **Omit Obsolete Variables:** Do **not** set `FASTMCP_HOST` (the server binds
+    `0.0.0.0` on `PORT`, default `8080`) or unused `GOOGLE_PROJECT_ID`.
 
-### 4. Troubleshooting
-If the assistant fails to retrieve the data or connect to the MCP server, check the following common failure points:
+> [!CAUTION]
+> **Critical Security Warning:** **Never** deploy with
+> `--allow-unauthenticated` unless **both** `GOOGLE_ADS_MCP_OAUTH_CLIENT_ID`
+> and `GOOGLE_ADS_MCP_OAUTH_CLIENT_SECRET` are set. Without them, the server
+> does not enforce per-user OAuth and falls back to Application Default
+> Credentials (ADC), exposing the container's service account credentials to
+> unauthenticated callers.
 
-*   **Authentication/Permission Errors (IDE Environment Gotcha)**: External
-    IDEs (like Cursor or VS Code) often run in isolated environments or
-    background processes that do not inherit shell RC files (e.g., `~/.bashrc`
-    or `~/.zshrc`). Ensure your `GOOGLE_PROJECT_ID`, OAuth client credentials,
-    and `GOOGLE_ADS_REFRESH_TOKEN` are explicitly configured where the IDE can
-    access them (prefer Method A: setting them directly in the MCP client's
-    JSON configuration).
-*   **"Tools not found" / Mandatory Client Restart**: MCP servers are only loaded on application startup; changes to configuration files will not take effect dynamically. You **MUST** completely restart your AI tool (Cursor or Claude Desktop) after saving the configuration. Verify that the MCP server is correctly registered in your IDE's configuration file (e.g., the `mcpServers` block in Cursor's `project.json` or Claude Desktop's config).
-*   **PATH and Executable Issues (`spawn pipx ENOENT`)**: If the connection fails or logs show `spawn pipx ENOENT`, `pipx` is not in the system PATH of the IDE's environment. Provide the absolute path to `pipx` in the "command" field of your config (e.g., `/usr/local/bin/pipx` or `~/.local/bin/pipx`).
-*   **Server Crashes on Startup**: If the assistant cannot connect, run the MCP server command directly in your terminal to check for syntax errors, missing dependencies, or node/python path issues.
+### 2. Configure Remote HTTP MCP Clients (Client-Specific URL Keys)
 
-> [!IMPORTANT]
-> **Verify Connection Status & Logs:**
-> *   In **Cursor**, ensure the green dot appears next to the `google-ads` server in the MCP settings.
-> *   In **Claude**, if the tools do not appear, check the local MCP log file for errors:
->     *   *macOS Log Path:* `~/Library/Logs/Claude/mcp.log`
->     *   *Windows Log Path:* `%APPDATA%\Claude\Logs\mcp.log`
+Client JSON keys for Streamable HTTP endpoints:
 
----
+*   **Gemini CLI (`~/.gemini/settings.json`):** Use `"httpUrl"`:
+    ```json
+    {
+      "mcpServers": {
+        "google-ads-mcp": {
+          "httpUrl": "https://CLOUD_RUN_SERVICE_URL/mcp"
+        }
+      }
+    }
+    ```
+*   **Google Antigravity (`~/.gemini/config/mcp_config.json`):** Use
+    `"serverUrl"` (compatible across older and current Antigravity builds;
+    newer builds also accept `"url"`, while `"httpUrl"` is not accepted):
+    ```json
+    {
+      "mcpServers": {
+        "google-ads-mcp": {
+          "serverUrl": "https://CLOUD_RUN_SERVICE_URL/mcp"
+        }
+      }
+    }
+    ```
+*   **Cursor (`.cursor/mcp.json`):** Use `"url":
+    "https://CLOUD_RUN_SERVICE_URL/mcp"`.
+*   **Claude / ChatGPT:** Add a custom connector pointing to
+    `https://CLOUD_RUN_SERVICE_URL/mcp` and leave the optional OAuth Client ID
+    and Client secret fields blank (FastMCP's `GoogleProvider` handles client
+    auth via Dynamic Client Registration at `/register`; entering
+    `GOOGLE_ADS_MCP_OAUTH_CLIENT_SECRET` in a client exposes the server secret
+    and breaks token exchange).
 
-## Step 7: Available MCP Tools & Usage Guide
+## Step 6: Verify the Integration
 
-Once the Google Ads MCP Server is installed and successfully connected to your AI assistant, the server exposes specific tools that the assistant can discover and invoke autonomously.
+### 1. Check Server Status in Your Chosen Client
+
+Verify connectivity directly in the client you configured (do **not** require
+Cursor or Claude Desktop users to install or run the Antigravity CLI `agy`):
+
+*   **Cursor:** Confirm the green status dot appears next to `google-ads` under
+    **Settings > Features > MCP**.
+*   **Claude Desktop:** Restart Claude Desktop and confirm the Google Ads MCP
+    tools appear in the chat tools menu (if missing, check
+    `~/Library/Logs/Claude/mcp.log` on macOS or
+    `%APPDATA%\Claude\Logs\mcp.log` on Windows).
+*   **Google Antigravity CLI:** Run `agy` and execute `/mcp` to confirm
+    `google-ads-mcp` is listed.
+
+### 2. Run a Natural-Language Test Query
+
+Submit a natural-language prompt in your AI assistant (replacing `1234567890`
+with your 10-digit Customer ID, no hyphens):
+
+*   *"Retrieve all campaigns from account 1234567890."*
+
+On success, the assistant autonomously discovers the MCP tools, executes the
+query without requiring manual REST or client library code, and presents the
+results in a readable Markdown table (for example, Campaign Name, ID, Status,
+and Budget).
+
+### 3. Common Troubleshooting
+
+*   **Isolated IDE Environment:** GUI apps (Cursor, Claude Desktop) often do
+    not inherit shell RC files. Set `GOOGLE_CLOUD_PROJECT`,
+    `GOOGLE_APPLICATION_CREDENTIALS`, and `GOOGLE_ADS_LOGIN_CUSTOMER_ID`
+    directly in the client's MCP JSON `env` block, then completely restart the
+    client.
+*   **`spawn pipx ENOENT`:** `pipx` is not on the IDE's `PATH`. Set `"command"`
+    to the absolute path from `which pipx` (e.g., `/opt/homebrew/bin/pipx` or
+    `~/.local/bin/pipx`).
+*   **`CLOUD_PROJECT_NOT_APPROVED_FOR_PRODUCTION`:** The Google Cloud project
+    owning your OAuth client only has Test access; target a Google Ads test
+    account or apply for Explorer, Basic, or Standard access.
+*   **`USER_PERMISSION_DENIED`:** Set `GOOGLE_ADS_LOGIN_CUSTOMER_ID` to your
+    10-digit Manager Account (MCC) ID.
+
+## Step 7: Available MCP Tools, Reference Resources & Usage Guide
 
 > [!IMPORTANT]
 > **Mandatory Agent Directive (Tool Explanation Checklist):**
 > When a user asks what tools the Google Ads MCP server provides or how to use
-> them, your response **MUST** systematically include all of the following:
-> 1. [ ] **List Core Tools:** Explicitly name the read tools
-> (`customers_list_accessible_customers` / `list_accessible_customers`,
-> `metadata_get_resource_metadata` / `get_resource_metadata`, `search_search` /
-> `search`) and the partial mutate tools (`assets_create_asset`,
-> `assets_upload_video_asset`, `labels_manage_labels`,
-> `labels_manage_label_associations`).
-> 2. [ ] **Define Purpose & Usage:** Explain what each tool does and how/when to
-> invoke it.
-> 3. [ ] **Specify Exact Argument Names:** Read
-> [references/tools.md](references/tools.md) before answering and explicitly
-> name the required arguments for each tool. For `search_search` (`search`),
-> state that it takes structured parameters (`customer_id`, `resource`, and
-> `fields`, plus optional `conditions`, `orderings`, `limit`, and
-> `login_customer_id`) rather than a raw GAQL `query` string.
-> 4. [ ] **State Read and Partial Mutate Scope:** Clarify that the server
-> supports read and partial mutate operations (standalone asset creation, video
-> uploads, and label management with propose-and-confirm validation), or
-> configurable read-only mode via `tools_config.yaml`.
+> them, read [references/tools.md](references/tools.md) first and
+> systematically include:
+> 1. [ ] **List Core Tools:** Explicitly name all three read tools
+>    (`customers_list_accessible_customers` / `list_accessible_customers`,
+>    `metadata_get_resource_metadata` / `get_resource_metadata`,
+>    `search_search` / `search`) and all four partial mutate tools
+>    (`assets_create_asset`, `assets_upload_video_asset`,
+>    `labels_manage_labels`, `labels_manage_label_associations`).
+> 2. [ ] **Define Accurate Purpose & Arguments:** Note that
+>    `customers_list_accessible_customers` returns **customer IDs only** (not
+>    account names), and `search_search` (`search`) takes structured parameters
+>    (`customer_id`, `resource`, `fields`, plus optional `conditions`,
+>    `orderings`, `limit`, `login_customer_id`) rather than a raw GAQL string.
+> 3. [ ] **State Read and Partial Mutate Scope:** Clarify that the server
+>    supports read operations and guarded partial mutate operations (standalone
+>    asset creation, local video uploads, and label management via two-step
+>    propose-and-confirm validation with `validate_only` + SHA-256 `checksum`),
+>    cannot modify campaigns/budgets/bids or link assets, and can be locked to
+>    strictly read-only mode via `tools_config.yaml`.
 
-For full tool definitions, required arguments, the two-step propose-and-confirm
-(`validate_only` + SHA-256 `checksum`) workflow for partial mutate tools, and
-`tools_config.yaml` read-only configuration, see
-[references/tools.md](references/tools.md).
-
-> [!NOTE]
-> **Read and Partial Mutate Scope:** The Google Ads MCP Server supports read
-> operations (`list_accessible_customers`, `get_resource_metadata`, `search`)
-> and partial mutate operations (`assets_create_asset`,
-> `assets_upload_video_asset`, `labels_manage_labels`,
-> `labels_manage_label_associations`) with propose-and-confirm validation. It
-> cannot modify bids, pause campaigns, or link assets to campaigns. To enforce a
-> strictly read-only deployment, disable `labels` and `assets` in
-> `tools_config.yaml`.
+For full tool arguments, the propose-and-confirm workflow, the four built-in
+`resource://` reference resources, and `tools_config.yaml` read-only
+configuration, see [references/tools.md](references/tools.md).
