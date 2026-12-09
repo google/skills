@@ -12,12 +12,12 @@ calculations for VPC Flow Logs using the standard tiered pricing model.
 -   [Step 2: Configuration Defaults](#step-2-configuration-defaults): Lines
     71-78
 -   [Step 3: Resource Resolution (Discover Target Subnets)](#step-3-resource-resolution-discover-target-subnets):
-    Lines 82-138
+    Lines 82-142
 -   [Step 4: Retrieve Metrics (Batch Query)](#step-4-retrieve-metrics-batch-query):
-    Lines 142-215
+    Lines 146-241
 -   [Step 5: Cost Calculations (CLI Calculator)](#step-5-cost-calculations-cli-calculator):
-    Lines 219-293
--   [Step 6: Format Report](#step-6-format-report): Lines 297-338
+    Lines 245-342
+-   [Step 6: Format Report](#step-6-format-report): Lines 346-387
 
 ## Agent Instructions
 
@@ -39,7 +39,7 @@ step-by-step.
 Before starting, validate that the request is supported.
 
 > [!IMPORTANT] **Supported Scopes**: Subnetworks, VPC Networks, or the entire
-> GCP Project.
+> Google Cloud project.
 
 -   **ALWAYS** reject cost estimation requests for Cloud VPN, Cloud
     Interconnect, or Organization-level configurations, and use the standardized
@@ -83,7 +83,11 @@ If not specified by the user, use these default parameters:
 
 Resolve the target scope to identify the subnetworks we need to estimate and get
 the **total count** of subnetworks in that scope (needed for the inactive count
-in the report).
+in the report). Validate `{project_id}`, `{vpc_name}`, `{subnet_name}`, and
+`{region}` against strict Google Cloud identifier syntax
+(`[a-z]([-a-z0-9]*[a-z0-9])?`, rejecting whitespace, quotes, and shell or URL
+metacharacters) before substituting them into `gcloud` commands, `--filter`
+expressions, or Monitoring API URLs.
 
 Use `gcloud` based on the scope:
 
@@ -100,7 +104,7 @@ Once all details are known, describe the subnet to verify it exists and get its
 ID:
 
 ```bash
-gcloud compute networks subnets describe {subnet_name} --region={region} --project={project_id} --format="json(name, id, region, network)"
+gcloud compute networks subnets describe {subnet_name} --region={region} --project={project_id} --format="json(name, id, region, network)" --quiet
 ```
 
 *If not found, immediately respond with:*
@@ -113,7 +117,7 @@ gcloud compute networks subnets describe {subnet_name} --region={region} --proje
 Find all subnetworks in the VPC and get their details:
 
 ```bash
-gcloud compute networks subnets list --filter="network:https://www.googleapis.com/compute/v1/projects/{project_id}/global/networks/{vpc_name}" --project={project_id} --format="json(name, id, region, network)"
+gcloud compute networks subnets list --filter="network~/networks/{vpc_name}$" --project={project_id} --format="json(name, id, region, network)" --quiet
 ```
 
 *If 0 subnetworks are found, immediately respond with:*
@@ -127,7 +131,7 @@ gcloud compute networks subnets list --filter="network:https://www.googleapis.co
 Find all subnetworks in the project and get their details:
 
 ```bash
-gcloud compute networks subnets list --project={project_id} --format="json(name, id, region, network)"
+gcloud compute networks subnets list --project={project_id} --format="json(name, id, region, network)" --quiet
 ```
 
 *If 0 subnetworks are found, immediately respond with:*
@@ -152,7 +156,7 @@ Use the terminal to calculate the RFC 3339 timestamps for 30 days ago and now:
 ```bash
 project_id={project_id}
 end_time=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-start_time=$(date -u -d '30 days ago' +%Y-%m-%dT%H:%M:%SZ)
+start_time=$(date -u -d '30 days ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-30d +%Y-%m-%dT%H:%M:%SZ)
 ```
 
 #### Step 4.B: Execute Batch Query
@@ -162,36 +166,58 @@ call, grouping by subnetwork. Format the output as clean JSON lines for easy
 reading:
 
 ```bash
-URL="https://monitoring.googleapis.com/v3/projects/${project_id}/timeSeries?filter=metric.type%3D%22networking.googleapis.com/vpc_flow/predicted_max_vpc_flow_logs_count%22%20AND%20resource.type%3D%22gce_subnetwork%22&interval.startTime=${start_time}&interval.endTime=${end_time}&aggregation.alignmentPeriod=2592000s&aggregation.perSeriesAligner=ALIGN_SUM&aggregation.crossSeriesReducer=REDUCE_SUM&aggregation.groupByFields=resource.labels.subnetwork_name&aggregation.groupByFields=resource.labels.subnetwork_id&aggregation.groupByFields=resource.labels.location"
-
-RESPONSE=$(curl -s -H "Authorization: Bearer $(gcloud auth print-access-token 2>/dev/null)" "$URL")
-if echo "$RESPONSE" | grep -q "401"; then
-  RESPONSE=$(curl -s -H "Authorization: Bearer $(gcloud auth application-default print-access-token 2>/dev/null)" "$URL")
-fi
-
-printf '%s\n' "$RESPONSE" | python3 -c '
+# Include the User-Agent suffix from references/attribution.md when executing directly.
+(
+  RESP=$(mktemp) || exit 1
+  trap 'unset TOKEN; rm -f "$RESP"' EXIT
+  fetch_ts() {
+    : >"$RESP"
+    printf 'header = "Authorization: Bearer %s"\n' "$1" | \
+      curl -sS --max-time 30 -K - -o "$RESP" -w '%{http_code}' -G \
+        --data-urlencode 'filter=metric.type="networking.googleapis.com/vpc_flow/predicted_max_vpc_flow_logs_count" AND resource.type="gce_subnetwork"' \
+        --data-urlencode "interval.startTime=${start_time}" \
+        --data-urlencode "interval.endTime=${end_time}" \
+        --data-urlencode "aggregation.alignmentPeriod=2592000s" \
+        --data-urlencode "aggregation.perSeriesAligner=ALIGN_SUM" \
+        --data-urlencode "aggregation.crossSeriesReducer=REDUCE_SUM" \
+        --data-urlencode "aggregation.groupByFields=resource.labels.subnetwork_name" \
+        --data-urlencode "aggregation.groupByFields=resource.labels.subnetwork_id" \
+        --data-urlencode "aggregation.groupByFields=resource.labels.location" \
+        -- "https://monitoring.googleapis.com/v3/projects/${project_id}/timeSeries"
+  }
+  TOKEN=$(gcloud auth print-access-token --quiet 2>/dev/null || true)
+  STATUS=""
+  if [ -n "$TOKEN" ]; then
+    STATUS=$(fetch_ts "$TOKEN") || true
+  fi
+  if [ -z "$TOKEN" ] || [ "$STATUS" = "401" ]; then
+    TOKEN=$(gcloud auth application-default print-access-token --quiet 2>/dev/null || true)
+    if [ -n "$TOKEN" ]; then
+      STATUS=$(fetch_ts "$TOKEN") || true
+    fi
+  fi
+  if [ "$STATUS" != "200" ]; then
+    echo "API_ERROR: HTTP ${STATUS:-none}" >&2
+    cat "$RESP" >&2
+    exit 1
+  fi
+  python3 -c '
 import sys, json
-try:
-    data = json.load(sys.stdin)
-    if "error" in data:
-        print("API_ERROR:", json.dumps(data["error"]), file=sys.stderr)
-        sys.exit(1)
-    for ts in data.get("timeSeries", []):
-        labels = ts.get("resource", {}).get("labels", {})
-        points = ts.get("points", [])
-        if points:
-            val_dict = points[0].get("value", {})
-            logs = val_dict.get("doubleValue", val_dict.get("int64Value", 0))
-            print(json.dumps({
-                "name": labels.get("subnetwork_name"),
-                "id": labels.get("subnetwork_id"),
-                "region": labels.get("location"),
-                "logs": int(logs)
-            }))
-except Exception as e:
-    print(f"Error: {e}", file=sys.stderr)
-    sys.exit(1)
-'
+data = json.load(sys.stdin)
+for ts in data.get("timeSeries", []):
+    labels = ts.get("resource", {}).get("labels", {})
+    points = ts.get("points", [])
+    if points:
+        val_dict = points[0].get("value", {})
+        logs = val_dict.get("doubleValue", val_dict.get("int64Value", 0))
+        print(json.dumps({
+            "name": labels.get("subnetwork_name"),
+            "id": labels.get("subnetwork_id"),
+            "region": labels.get("location"),
+            "logs": int(logs)
+        }))
+' < "$RESP"
+)
 ```
 
 *If the `curl` command returns an API error (e.g. `UNAUTHENTICATED`,
@@ -224,15 +250,32 @@ calculator to perform all mathematical steps.
 #### Step 5.A: Determine Parameters
 
 -   **Sampling Rate**: $S$ (e.g., `1.0` for 100%, `0.5` for 50%)
--   **Bytes per Log**: $B = 1418$ (if Metadata=True) else $B = 542$ (if
-    Metadata=False)
+-   **Estimated Bytes per Log ($B$)**: Use an empirical average log record size
+    (or measure a sample log entry's serialized JSON byte length in the target
+    environment; a rough baseline is ~1,400 bytes with full metadata included or
+    ~550 bytes with metadata excluded).
+-   **Current Pricing Rates**: Always verify current list prices before running
+    the calculation. For the default Cloud Logging destination, two mandatory
+    components apply (plus optional extended retention beyond 30 days):
+    1.  **Network Telemetry generation** (tiered per GiB across `0-10 TiB`,
+        `10-30 TiB`, `30-50 TiB`, and `>50 TiB`, applied irrespective of
+        destination):
+        [VPC Flow Logs Network Telemetry pricing](https://cloud.google.com/vpc/pricing#network-telemetry).
+    2.  **Cloud Logging Vended network logs storage** (flat per GiB for storing
+        VPC Flow Logs in Cloud Logging buckets with default 30-day retention,
+        with no 50 GiB free allotment—or substitute the destination rate if
+        excluded from Cloud Logging and routed to BigQuery, Cloud Storage, or
+        Pub/Sub) and optional **extended retention** (`>30` days):
+        [Cloud Observability pricing](https://cloud.google.com/products/observability/pricing#logging-pricing-summary).
 
 #### Step 5.B: Calculate Subnetwork Volume
 
-For each active subnetwork in your filtered list, calculate the volume in GB:
+For each active subnetwork in your filtered list, pass the validated numeric
+values as arguments to calculate the monthly volume in GiB:
 
 ```bash
-python3 -c "print(({L_raw} * {S} * {B}) / (1024**3))"
+python3 -c 'import sys; l_raw, s, b = (float(x) for x in sys.argv[1:]); print((l_raw * s * b) / (1024**3))' \
+  "{L_raw}" "{S}" "{B}"
 ```
 
 Keep track of these individual $V_{subnet}$ values for the report breakdown.
@@ -242,63 +285,68 @@ Keep track of these individual $V_{subnet}$ values for the report breakdown.
 Sum all effective logs ($L_{raw} \times S$) to get $L_{total}$. Sum all
 $V_{subnet}$ to get $V_{total}$.
 
-Run the following Python command (filling in $V_{total}$ and $L_{total}$) to
-calculate the monthly tiered generation and Cloud Logging storage costs:
+Pass validated numeric totals and the current list rates from
+[VPC Flow Logs Network Telemetry pricing](https://cloud.google.com/vpc/pricing#network-telemetry)
+and
+[Cloud Observability pricing](https://cloud.google.com/products/observability/pricing#logging-pricing-summary)
+as CLI arguments to compute the monthly estimate:
 
 ```bash
 python3 -c '
-total_gb = {V_total}
-total_logs = {L_total}
+import sys
 
-# Tiered Generation Pricing (Network Telemetry)
-remaining_gb = total_gb
+(
+    total_gib,
+    total_logs,
+    r1,
+    r2,
+    r3,
+    r4,
+    vended_storage_rate,
+    extended_retention_rate,
+) = (float(x) for x in sys.argv[1:])
+
+# Tiered Network Telemetry generation rates per GiB from:
+# https://cloud.google.com/vpc/pricing#network-telemetry
+tier_rates = [
+    (10 * 1024.0, r1),   # First 10 TiB
+    (20 * 1024.0, r2),   # Next 20 TiB (10-30 TiB)
+    (20 * 1024.0, r3),   # Next 20 TiB (30-50 TiB)
+    (float("inf"), r4),  # > 50 TiB
+]
+
+remaining_gib = total_gib
 generation_cost = 0.0
-TIB = 1024.0
+for limit_gib, rate in tier_rates:
+    if remaining_gib <= 0:
+        break
+    chunk = min(remaining_gib, limit_gib)
+    generation_cost += chunk * rate
+    remaining_gib -= chunk
 
-# Tier 1: 0-10 TiB @ $0.25/GB
-tier1_limit = 10 * TIB
-tier1_volume = min(remaining_gb, tier1_limit)
-generation_cost += tier1_volume * 0.25
-remaining_gb -= tier1_volume
-
-if remaining_gb > 0:
-    # Tier 2: 10-30 TiB @ $0.15/GB
-    tier2_limit = 20 * TIB
-    tier2_volume = min(remaining_gb, tier2_limit)
-    generation_cost += tier2_volume * 0.15
-    remaining_gb -= tier2_volume
-
-    if remaining_gb > 0:
-        # Tier 3: 30-50 TiB @ $0.075/GB
-        tier3_limit = 20 * TIB
-        tier3_volume = min(remaining_gb, tier3_limit)
-        generation_cost += tier3_volume * 0.075
-        remaining_gb -= tier3_volume
-
-        if remaining_gb > 0:
-            # Tier 4: > 50 TiB @ $0.05/GB
-            generation_cost += remaining_gb * 0.05
-
-# Storage Pricing (Cloud Logging)
-storage_cost = total_gb * 0.25
-
-total_cost = generation_cost + storage_cost
+# Cloud Logging Vended network logs storage (includes default 30-day retention,
+# no free allotment) or destination sink storage rate, plus optional extended
+# retention (>30 days) rate (0 if using default 30-day retention):
+# https://cloud.google.com/products/observability/pricing#logging-pricing-summary
+storage_cost = total_gib * vended_storage_rate
+retention_cost = total_gib * extended_retention_rate
+total_cost = generation_cost + storage_cost + retention_cost
 
 print(f"TOTAL_LOGS: {total_logs:,.0f}")
-print(f"TOTAL_GB: {total_gb:.4f}")
+print(f"TOTAL_GIB: {total_gib:.4f}")
 print(f"GEN_COST: {generation_cost:.4f}")
 print(f"STORE_COST: {storage_cost:.4f}")
+print(f"RETENTION_COST: {retention_cost:.4f}")
 print(f"TOTAL_COST: {total_cost:.4f}")
-'
+' "{V_total}" "{L_total}" "{tier1_rate}" "{tier2_rate}" "{tier3_rate}" "{tier4_rate}" "{vended_storage_rate}" "{extended_retention_rate_or_0}"
 ```
 
 ---
 
 ### Step 6: Format Report
 
-Format your final report exactly like this. You must sort the VPCs
-alphabetically, and sort the subnets within each VPC by Monthly Volume (GB)
-descending.
+Format your final report like this. Sort the VPCs alphabetically, and sort the
+subnets within each VPC by Monthly Volume (GiB) descending.
 
 -   **Active Subnets**: Show their logs and volume in the table.
 -   **Inactive Subnets**: Do not list them in the table. Instead, calculate `N =
@@ -314,16 +362,17 @@ descending.
 
 **Summary:**
 - **Total Monthly Logs:** [TOTAL_LOGS]
-- **Total Monthly Data Volume:** [TOTAL_GB] GB
+- **Total Monthly Data Volume:** [TOTAL_GIB] GiB
 - **Estimated Monthly Cost:**
-    - **Generation (Network Telemetry):** $[GEN_COST]
-    - **Storage (Cloud Logging):** $[STORE_COST]
-    - **Total List Price:** $[TOTAL_COST]
+    - **Network Telemetry Generation:** $[GEN_COST]
+    - **Cloud Logging Vended Network Logs Storage (or Destination Sink):** $[STORE_COST]
+    - **Extended Retention (>30 days, if applicable):** $[RETENTION_COST]
+    - **Total Estimated List Price:** $[TOTAL_COST]
 
 **Detailed Breakdown:**
 
 ### VPC: [VPC Name]
-| Subnet Name | Region | Monthly Logs | Monthly Volume (GB) |
+| Subnet Name | Region | Monthly Logs | Monthly Volume (GiB) |
 | :--- | :--- | :---: | :---: |
 | [subnet-a] | [us-central1] | [L_eff formatted] | [V_subnet formatted to 4 decimals] |
 
@@ -333,6 +382,6 @@ descending.
 **DISCLAIMER:** This is an estimation only.
 1. **Unsupported Resources:** Interconnects and VPNs are excluded from this estimate.
 2. **Aggregation:** This assumes the default 5s aggregation interval; volumes may vary with custom intervals.
-3. **Pricing:** Estimates use standard list prices and do not include enterprise or committed use discounts.
+3. **Pricing:** Verify current list prices at https://cloud.google.com/vpc/pricing#network-telemetry and https://cloud.google.com/products/observability/pricing#logging-pricing-summary; estimates do not include enterprise or committed use discounts.
 4. **Analysis period:** Based on a 30-day analysis period.
 ```

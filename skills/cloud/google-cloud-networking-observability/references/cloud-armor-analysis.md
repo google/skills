@@ -10,14 +10,14 @@ Logging.
 -   [1. Scope Discovery and Full Backend Topology](#1-scope-discovery-and-full-backend-topology):
     Lines 22-49
 -   [2. Load Balancer and Cloud Armor Decision Logs](#2-load-balancer-and-cloud-armor-decision-logs):
-    Lines 51-89
+    Lines 51-85
 -   [3. Cloud Armor Root-Cause Patterns and Fixes](#3-cloud-armor-root-cause-patterns-and-fixes):
-    Lines 91-285
+    Lines 87-275
 -   [4. Verified Remediation gcloud Syntax](#4-verified-remediation-gcloud-syntax):
-    Lines 287-324
+    Lines 277-314
 -   [5. Read-Only Boundaries and IAM Requirements](#5-read-only-boundaries-and-iam-requirements):
-    Lines 326-349
--   [6. Official Documentation](#6-official-documentation): Lines 351-361
+    Lines 316-339
+-   [6. Official Documentation](#6-official-documentation): Lines 341-351
 
 ## 1. Scope Discovery and Full Backend Topology
 
@@ -76,17 +76,13 @@ If `gcloud logging read` returns entries with a blank `enforcedSecurityPolicy`
 object, check `enforcedEdgeSecurityPolicy` (for Cloud CDN edge policies) and
 confirm whether a backend policy is attached to that specific backend service or
 whether Cloud CDN served the response from cache (`httpRequest.cacheHit=true`).
-If a backend policy **is** attached and `cacheHit` is false yet
-`enforcedSecurityPolicy` is still absent, suspect **Cloud Armor fail-open**
-(rule evaluation timeout from expensive regex expressions or backend policy
-engine timeout). Conversely, `403` denials with no matching customer rule can
-reflect default sanctioned/embargo country blocks enforced at the edge. To
-pinpoint an individual blocked request in high-traffic logs, correlate via a
-custom response header using the `{cloud_trace_id}` variable (for example,
-`X-Cloud-Trace-Id:{cloud_trace_id}`) and filter on
-`trace="projects/{project_id}/traces/{trace_id}"`. If a verbose field path
-looks unfamiliar, inspect `--limit=1 --format=json` first before refining
-filters.
+If `gcloud logging read` returns no entries at all, verify that backend request
+logging is enabled (`logConfig.enable=true`). To pinpoint an individual blocked
+request in high-traffic logs, correlate via a custom response header using the
+`{cloud_trace_id}` variable (for example, `X-Cloud-Trace-Id:{cloud_trace_id}`)
+and filter on `trace="projects/{project_id}/traces/{trace_id}"`. If a verbose
+field path looks unfamiliar, inspect `--limit=1 --format=json` first before
+refining filters.
 
 ## 3. Cloud Armor Root-Cause Patterns and Fixes
 
@@ -94,9 +90,8 @@ Evaluate the control-plane config and log fields against these high-frequency
 mechanisms:
 
 1.  **Preconfigured WAF (OWASP) False Positives and Field Exclusions**:
-    -   Logs show `outcome=DENY`, `preconfiguredExprIds` (for example, CRS rules
-        such as `owasp-crs-v030301-id942180-sqli` or
-        `owasp-crs-v030301-id913101-scannerdetection`), and—when
+    -   Logs show `outcome=DENY`, `preconfiguredExprIds` (the firing OWASP CRS
+        rule IDs identifying which signature to exclude or opt out), and—when
         `advancedOptionsConfig.logLevel=VERBOSE` is enabled—`matchedFieldType`
         (`ARG_VALUES`, `ARG_NAMES`, `USER_AGENT`, `COOKIE_VALUES`,
         `COOKIE_NAMES`) and `matchedFieldName`. (`NORMAL` log level omits
@@ -107,8 +102,7 @@ mechanisms:
     -   **Legacy expression check**: Verify whether the rule still uses
         deprecated `evaluatePreconfiguredExpr(...)` instead of
         `evaluatePreconfiguredWaf(...)`; the legacy function cannot use field
-        exclusions or sensitivity tuning and has known cookie-parser false
-        positives—migrate to `evaluatePreconfiguredWaf`.
+        exclusions or sensitivity tuning—migrate to `evaluatePreconfiguredWaf`.
     -   **Field exclusion mismatch**: Compare `matchedFieldName` in logs against
         `preconfiguredWafConfig.exclusions` on the rule — a typo, operator
         mismatch, or wrong parameter/header/cookie name leaves the real field
@@ -151,7 +145,7 @@ mechanisms:
         `!has(request.headers['content-length'])`, since unguarded map lookups
         fail open when the header is absent) alongside application-layer
         validation.
-4.  **Rule Priority Ordering, Hierarchical `GOTO_NEXT`, and Rate-Limit
+4.  **Rule Priority Ordering, Hierarchical `goto_next`, and Rate-Limit
     Short-Circuiting**:
     -   Cloud Armor evaluates rules strictly in **ascending numerical priority**
         (`0` highest, `2147483647` default) and stops at the first matching
@@ -164,11 +158,10 @@ mechanisms:
         exception rules at a lower priority number (higher precedence) than
         broad `throttle` rules.
     -   **Hierarchical security policies**: Organization and folder Cloud Armor
-        policies evaluate before backend service policies. Inspect
-        `jsonPayload.evaluatedSecurityPolicies` for non-terminal `GOTO_NEXT` and
-        preview matches across the hierarchy; a final `GOTO_NEXT` with no
-        attached backend policy logs `configuredAction="GOTO_NEXT"` and
-        `outcome="ACCEPT"`.
+        policies evaluate before backend service policies; `goto_next` delegates
+        evaluation to the next lower policy tier. Inspect
+        `jsonPayload.evaluatedSecurityPolicies` for non-terminal matching rules
+        and preview matches across the hierarchy.
 5.  **Preview Mode (`preview=true`)**:
     -   When a rule runs in preview mode, traffic passes under the enforced
         policy (`enforcedSecurityPolicy`) while `previewSecurityPolicy` logs
@@ -211,10 +204,9 @@ mechanisms:
     -   In Cloud Armor CEL, indexing an absent map entry (for example,
         `request.headers['x-header'] != 'expected'`) fails evaluation (does not
         match), letting requests without that header fall through to default
-        rules. Guard map lookups with `has()`
-        (`!has(request.headers['x-header']) || ...`; Cloud Armor CEL does not
-        support the `in` operator on maps) or use an allowlist with a default
-        `deny(403)`.
+        rules. Guard map lookups with `has()` (for example,
+        `!has(request.headers['x-header']) || ...`) or use an allowlist with a
+        default `deny(403)`.
 9.  **Source IP, Upstream Proxy Headers, GeoIP, Threat Intelligence, and Address
     Groups**:
     -   Check `securityPolicyRequestData.remoteIpInfo.regionCode` and
@@ -249,9 +241,7 @@ mechanisms:
         (`rateLimitAction.outcome=RATE_LIMIT_THRESHOLD_EXCEED` for `throttle`
         or `BAN_THRESHOLD_EXCEED` for `rate-based-ban`, `outcome=DENY`, `429`;
         note `rateLimitAction.outcome` can also pair with `outcome=EXEMPT` for
-        reCAPTCHA-exempted clients or `REDIRECT`). On Cloud CDN backends,
-        cache-fill requests also count toward Cloud Armor rate limits without
-        appearing in standard load balancer request logs. Scope to
+        reCAPTCHA-exempted clients or `REDIRECT`). Scope to
         `--enforce-on-key=ip`, `xff-ip`, `http-header`, or `http-cookie`
         (passing `--enforce-on-key-name={name}` whenever using `http-header` or
         `http-cookie`).

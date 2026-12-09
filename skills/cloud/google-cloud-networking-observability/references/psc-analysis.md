@@ -7,13 +7,13 @@ Service Attachments, PSC NEG backends, and PSC interfaces.
 
 ## Table of Contents
 
-- [1. Scoped Control-Plane Snapshot and Triage Order](#1-scoped-control-plane-snapshot-and-triage-order): Lines 18-91
-- [2. Layer 1: Connection State (`pscConnectionStatus`) and NAT Capacity](#2-layer-1-connection-state-pscconnectionstatus-and-nat-capacity): Lines 93-148
-- [3. Layer 2: Reachability, Global Access, Transitivity, Hybrid, and DNS](#3-layer-2-reachability-global-access-transitivity-hybrid-and-dns): Lines 150-234
-- [4. Layer 3: Producer Subnets, Firewalls, Health, and Proxy Protocol](#4-layer-3-producer-subnets-firewalls-health-and-proxy-protocol): Lines 236-333
-- [5. Layer 4: PSC Metrics, Flow Logs, and Bounded Data-Plane Checks](#5-layer-4-psc-metrics-flow-logs-and-bounded-data-plane-checks): Lines 335-464
-- [6. Remediation and Resource Mutability](#6-remediation-and-resource-mutability): Lines 466-485
-- [7. Reference Documentation](#7-reference-documentation): Lines 487-501
+- [1. Scoped Control-Plane Snapshot and Triage Order](#1-scoped-control-plane-snapshot-and-triage-order): Lines 18-93
+- [2. Layer 1: Connection State (`pscConnectionStatus`) and NAT Capacity](#2-layer-1-connection-state-pscconnectionstatus-and-nat-capacity): Lines 95-150
+- [3. Layer 2: Reachability, Global Access, Transitivity, Hybrid, and DNS](#3-layer-2-reachability-global-access-transitivity-hybrid-and-dns): Lines 152-236
+- [4. Layer 3: Producer Subnets, Firewalls, Health, and Proxy Protocol](#4-layer-3-producer-subnets-firewalls-health-and-proxy-protocol): Lines 238-335
+- [5. Layer 4: PSC Metrics, Flow Logs, and Bounded Data-Plane Checks](#5-layer-4-psc-metrics-flow-logs-and-bounded-data-plane-checks): Lines 337-465
+- [6. Remediation and Resource Mutability](#6-remediation-and-resource-mutability): Lines 467-486
+- [7. Reference Documentation](#7-reference-documentation): Lines 488-502
 
 ## 1. Scoped Control-Plane Snapshot and Triage Order
 
@@ -74,12 +74,14 @@ Work strictly bottom-up through the four layers:
 4. **Metrics, Flow Logs, and Data Plane (Layer 4)**: Enter Layer 4 only when
    Layers 1–3 leave the drop unexplained or quantitative telemetry is requested.
 
-**Stop-When-Proven Rule**: As soon as a Layer 1, 2, or 3 control-plane mismatch
-(plus one targeted log, backend-health, or single HTTP probe check when needed)
-proves the root cause, conclude immediately with the verified evidence and exact
-remediation from [Section 6](#6-remediation-and-resource-mutability). Skip
-unrelated checks such as VM SSH packet captures or extra metric queries once a
-control-plane cause is confirmed.
+**Stage-Ordered Triage**: Follow Layers 1 through 4 in order. When an earlier
+layer reveals a clear blocking fault (such as a `PENDING` or `REJECTED`
+connection state or missing firewall rule), report the verified evidence and
+exact remediation from [Section 6](#6-remediation-and-resource-mutability), note
+any additional downstream issues already visible in the collected config, and
+state clearly which downstream layers (such as backend health or live
+data-plane probes) could not yet be exercised until the blocking layer is
+resolved.
 
 **API Visibility Boundary**: When a consumer forwarding rule's `target` URI
 points to a Service Attachment in an inaccessible third-party or managed
@@ -316,15 +318,15 @@ backend health, and protocol configuration:
    `enableProxyProtocol: true` on a Service Attachment, PSC prepends a binary
    PROXY protocol v2 header after the TCP 3-way handshake on every PSC consumer
    connection, while direct ILB TCP health checks connect without a PROXY
-   header. A plain HTTP/TLS backend listener (`nginx`, Envoy, HAProxy, or app
-   server) without PROXY protocol v2 configured passes ILB health checks
-   (`HEALTHY`) and responds `200 OK` internally, but returns **`HTTP 400 Bad
-   Request`** (or resets/fails TLS) to PSC callers. Check
-   `enableProxyProtocol` on `service-attachments describe`; if `true` and
-   consumer HTTP calls receive `400 Bad Request` (or protocol parse errors),
-   verify the backend listener configuration or recommend disabling PROXY
-   protocol (or moving health checks to a separate non-PROXY port if enabling
-   PROXY protocol on the backend).
+   header. A backend listener (HTTP/HTTPS, TLS, gRPC, database, or custom TCP
+   service) without PROXY protocol v2 configured passes ILB health checks
+   (`HEALTHY`) and responds normally to direct internal callers, but fails PSC
+   callers with TLS handshake errors, TCP resets/protocol parse failures, or
+   `HTTP 400 Bad Request` on HTTP listeners. Check `enableProxyProtocol` on
+   `service-attachments describe`; if `true` and consumer calls fail at the
+   protocol layer despite healthy backends, verify the backend listener
+   configuration or recommend disabling PROXY protocol (or moving health checks
+   to a separate non-PROXY port if enabling PROXY protocol on the backend).
 4. **PSC NEGs (`PRIVATE_SERVICE_CONNECT`) and PSC Interfaces**: For internal or
    external Application Load Balancers routing through a PSC NEG, verify backend
    service protocol (`HTTP` / `HTTPS`) and timeout match the producer target.
@@ -448,9 +450,8 @@ status codes or listener headers, follow these steps in order:
 3. **Validate all placeholders and pass the URL via stdin**: Confirm
    `{client_vm}`, `{zone}`, and `{project_id}` are plain Google Cloud resource
    identifiers and `{endpoint_ip}`, `{port}`, and `{path}` satisfy Step 1's
-   validation, pass the validated URL via `printf` stdin, and conclude
-   immediately once confirmed (omit `--tunnel-through-iap` if direct external
-   SSH is available):
+   validation, and pass the validated URL via `printf` stdin (omit
+   `--tunnel-through-iap` if direct external SSH is available):
    ```bash
    (
      KEY_DIR=$(mktemp -d) || exit 1

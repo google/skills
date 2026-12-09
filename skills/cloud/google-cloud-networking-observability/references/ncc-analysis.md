@@ -21,11 +21,11 @@ into shell commands or filters.
 
 - [1. Hub, Group, and Spoke Discovery (Step 1)](#1-hub-group-and-spoke-discovery-step-1) (lines 32-84)
 - [2. Spoke Route Export, Import, and Topology Checks (Step 2)](#2-spoke-route-export-import-and-topology-checks-step-2) (lines 88-165)
-- [3. Hybrid Spokes, Site-to-Site Transfer, and Dynamic Routing Mode (Step 3)](#3-hybrid-spokes-site-to-site-transfer-and-dynamic-routing-mode-step-3) (lines 169-237)
-- [4. Policy-Based Routes, VPC Network Peering, and PSC Propagation (Step 4)](#4-policy-based-routes-vpc-network-peering-and-psc-propagation-step-4) (lines 241-298)
-- [5. Hub Quota and Hybrid Data-Transfer Metrics (Cloud Monitoring REST)](#5-hub-quota-and-hybrid-data-transfer-metrics-cloud-monitoring-rest) (lines 302-371)
-- [6. Common Root Causes and Remediations](#6-common-root-causes-and-remediations) (lines 375-388)
-- [Reference Documentation](#reference-documentation) (lines 392-404)
+- [3. Hybrid Spokes, Site-to-Site Transfer, and Dynamic Routing Mode (Step 3)](#3-hybrid-spokes-site-to-site-transfer-and-dynamic-routing-mode-step-3) (lines 169-238)
+- [4. Policy-Based Routes, VPC Network Peering, and PSC Propagation (Step 4)](#4-policy-based-routes-vpc-network-peering-and-psc-propagation-step-4) (lines 242-299)
+- [5. Hub Quota and Hybrid Data-Transfer Metrics (Cloud Monitoring REST)](#5-hub-quota-and-hybrid-data-transfer-metrics-cloud-monitoring-rest) (lines 303-372)
+- [6. Common Root Causes and Remediations](#6-common-root-causes-and-remediations) (lines 376-390)
+- [Reference Documentation](#reference-documentation) (lines 394-406)
 
 ---
 
@@ -52,7 +52,7 @@ gcloud network-connectivity hubs list-spokes {hub_name} \
   --format="table(name.basename(),name.segment(1):label=PROJECT,name.segment(3):label=LOCATION,spokeType,state,group.basename(),reasons[].code.list())"
 ```
 
-> **Proto3 and Detailed View Rules**:
+> **Omitted Default-False Fields and Detailed View Rules**:
 > - Boolean fields set to `false` (`exportPsc`, `siteToSiteDataTransfer`) are
 >   omitted in YAML/JSON and render blank or `False` in `table(...)` /
 >   `value(...)` output.
@@ -116,7 +116,7 @@ gcloud network-connectivity hubs route-tables routes list \
   --project={project_id} --filter="type!=DYNAMIC_ROUTE AND ipCidrRange={subnet_cidr}" --quiet \
   --format="table(ipCidrRange,type,state,location.basename(),spoke.basename(),nextHopVpcNetwork.uri.basename():label=NEXT_HOP_VPC)"
 
-# Dynamic routes programmed in a specific region (for example, us-central1 or us-east1):
+# Dynamic routes programmed in a specific region:
 gcloud network-connectivity hubs route-tables routes list \
   --hub={hub_name} --route_table={route_table_name} \
   --effective-location={region} --project={project_id} \
@@ -142,7 +142,7 @@ gcloud network-connectivity spokes describe {spoke_name} \
   `198.51.100.0/24`, `203.0.113.0/24`), RFC 7526 (`192.88.99.0/24`), RFC 2544
   (`198.18.0.0/15`), and RFC 5735/1112 (`240.0.0.0/4`). **Privately Used Public
   IPv4 (PUPI) subnets** (any other valid subnet CIDR outside those private
-  ranges, such as `45.45.0.0/16`) are **silently omitted** unless
+  ranges) are **silently omitted** unless
   `includeExportRanges` adds the specific CIDR
   (`--include-export-ranges=ALL_PRIVATE_IPV4_RANGES,{pupi_cidr}`, preferred for
   least privilege, up to 16 entries; `--include-export-ranges` replaces the
@@ -232,9 +232,10 @@ gcloud compute routers list-bgp-routes {router_name} \
   route exchange with VPC spokes, the **routing VPC's** dynamic routing mode—not
   the workload VPC spoke's mode—determines where hybrid dynamic routes are
   programmed and which spoke subnets are advertised. If the routing VPC is
-  `REGIONAL`, dynamic routes from a hybrid spoke in `us-central1` are programmed
-  only in `us-central1` (workloads in `us-east1` inside a `GLOBAL` VPC spoke get
-  no dynamic route, and `us-east1` spoke subnets are not advertised over BGP).
+  `REGIONAL`, dynamic routes from a hybrid spoke in a given region are
+  programmed only in that region (workloads in other regions inside a `GLOBAL`
+  VPC spoke get no dynamic route, and spoke subnets in other regions are not
+  advertised over BGP).
 
 ---
 
@@ -381,11 +382,12 @@ so Cloud Monitoring uses its `100,000`-point default per page (paginate with
 | `presetTopology: STAR` and both source and destination spokes are in `groups/edge` | `STAR` topology isolates `edge` spokes from each other | Recreate the shared-service spoke in `--group=center`, route via a network virtual appliance (NVA) in `center`, allow direct VPC Network Peering between the two `edge` spokes, or create a new `MESH` hub and recreate the spokes (`presetTopology` and `group` are immutable) |
 | Cross-project spoke shows `state: INACTIVE` and `reasons[].code: PENDING_REVIEW` | Hub group lacks `autoAcceptProjects` for the spoke project and `roles/networkconnectivity.hubAdmin` has not accepted | Verify the proposing project ID and spoke CIDR ranges, then run `gcloud network-connectivity hubs accept-spoke {hub_name} --spoke={spoke_uri} --project={project_id}`. Separately, only if all future spokes from `{spoke_project_id}` in `{group_name}` should bypass manual review, run `gcloud network-connectivity hubs groups update {group_name} --hub={hub_name} --add-auto-accept-projects={spoke_project_id} --project={project_id}` |
 | VPC spoke reaches both VPN / Router Appliance (RA) / Cloud Interconnect VLAN attachment (ICA) sites, but Site A cannot reach Site B; one spoke has `siteToSiteDataTransfer` false | Asymmetric `siteToSiteDataTransfer` disables cross-site BGP re-advertisement | Recreate the hybrid spoke that has `siteToSiteDataTransfer` disabled with `--site-to-site-data-transfer` (`siteToSiteDataTransfer` is immutable, and both spokes must be in supported site-to-site locations) |
-| Routing-VPC VM reaches on-premises, but VPC spoke VM times out; hybrid spoke `includeImportRanges` omits spoke CIDRs or BGP session omits subnet advertisement | Hybrid spoke does not import hub VPC spoke subnets by default (or Cloud Router custom BGP advertisement omits subnet ranges) | Run `gcloud network-connectivity spokes {spoke_subcommand} update {spoke_name} --region={region} --include-import-ranges={target_spoke_cidrs} --project={project_id}` (where `{spoke_subcommand}` is `linked-vpn-tunnels`, `linked-router-appliances`, or `linked-interconnect-attachments`; retain transit prefixes if `siteToSiteDataTransfer: true`, or pass `ALL_IPV4_RANGES`), **and** verify the Cloud Router BGP session advertises subnet ranges |
-| Same-region spoke subnet reaches hybrid prefix, cross-region subnet in `GLOBAL` spoke VPC fails; routing VPC is `REGIONAL` | Routing VPC's `REGIONAL` dynamic routing mode restricts dynamic routes to the hybrid spoke's region | List all Cloud Routers in `{routing_vpc_name}` first to assess blast radius (switching to `global` advertises and programs dynamic routes across every region and can interrupt traffic), then run `gcloud compute networks update {routing_vpc_name} --bgp-routing-mode=global --project={project_id}` |
-| Peered VPC behind a VPC spoke is unreachable from other hub spokes despite `exportCustomRoutes: True` | Standard VPC Network Peering is non-transitive with NCC VPC spokes | Attach the third VPC directly to the NCC hub as a VPC spoke (deleting its peering with the non-edge spoke first; keep peering only if both spokes are in `STAR` `groups/edge`, or use `linked-producer-vpc-network` for Private Services Access [PSA] producer networks) |
-| Traffic to a spoke subnet fails while hub route is `ACTIVE`; `policy-based-routes list` matches VM tags/scope and `destRange` | Policy-Based Route overrides NCC subnet routing and redirects to an unhealthy/non-forwarding ILB (`nextHopIlbIp`) | Repair forwarding on the next-hop ILB/NVA if inspection is intended; otherwise run `gcloud network-connectivity policy-based-routes delete {pbr_name} --project={project_id}` or create a higher-priority `--next-hop-other-routes=DEFAULT_ROUTING` skip rule |
-| Local consumer VPC reaches PSC endpoint (`ACCEPTED`), other hub spokes or on-premises hybrid peers time out | `exportPsc` false, `--allow-psc-global-access` missing cross-region, multi-routing-VPC or unattached routing VPC for hybrid access, `excludeExportRanges` / PUPI / `STAR` `edge` group blocker, or `hubs query-status` error | Check `hubs query-status {hub_name}`; enable hub propagation with `gcloud network-connectivity hubs update {hub_name} --export-psc --project={project_id}`, enable cross-region access on the consumer forwarding rule with `gcloud compute forwarding-rules update {forwarding_rule_name} --region={region} --allow-psc-global-access --project={consumer_project_id}`, ensure the endpoint IP is private and unexcluded, place shared PSC endpoints in `groups/center` on `STAR` hubs, and for hybrid spokes ensure a single routing VPC is also attached as a VPC spoke |
+| Hybrid spoke exports dynamic routes to the hub, but VPC spoke subnets are absent from Cloud Router outbound BGP advertisements (`includeImportRanges` omits spoke CIDRs or BGP session omits subnet advertisement) | Hybrid spoke does not import hub VPC spoke subnets by default (or Cloud Router custom BGP advertisement omits subnet ranges) | Run `gcloud network-connectivity spokes {spoke_subcommand} update {spoke_name} --region={region} --include-import-ranges={target_spoke_cidrs} --project={project_id}` (where `{spoke_subcommand}` is `linked-vpn-tunnels`, `linked-router-appliances`, or `linked-interconnect-attachments`; retain transit prefixes if `siteToSiteDataTransfer: true`, or pass `ALL_IPV4_RANGES`), **and** verify the Cloud Router BGP session advertises subnet ranges |
+| Hybrid dynamic routes appear only in the hybrid spoke's region (`routes list --effective-location={other_region}` omits them) while the routing VPC has `routingMode: REGIONAL` | Routing VPC's `REGIONAL` dynamic routing mode restricts dynamic routes to the hybrid spoke's region | List all Cloud Routers in `{routing_vpc_name}` first to assess blast radius (switching to `global` advertises and programs dynamic routes across every region and can interrupt traffic), then run `gcloud compute networks update {routing_vpc_name} --bgp-routing-mode=global --project={project_id}` |
+| Subnets in a third VPC peered to an NCC VPC spoke are missing from hub route tables (even with `exportCustomRoutes: true`) | Standard VPC Network Peering is non-transitive with NCC VPC spokes | Attach the third VPC directly to the NCC hub as a VPC spoke (deleting its peering with the non-edge spoke first; keep peering only if both spokes are in `STAR` `groups/edge`, or use `linked-producer-vpc-network` for Private Services Access [PSA] producer networks) |
+| Hub route is `ACTIVE`, yet `policy-based-routes list` matches the workload VM tags/scope and `destRange` | Policy-Based Route overrides NCC subnet routing (for example, redirecting traffic to an unhealthy or misconfigured next-hop ILB `nextHopIlbIp`) | Repair forwarding on the next-hop ILB/NVA if inspection is intended; otherwise run `gcloud network-connectivity policy-based-routes delete {pbr_name} --project={project_id}` or create a higher-priority `--next-hop-other-routes=DEFAULT_ROUTING` skip rule |
+| PSC endpoint is `ACCEPTED` in its consumer VPC spoke, but remote hub spokes or on-premises hybrid peers cannot reach it | `exportPsc` false, `--allow-psc-global-access` missing cross-region, multi-routing-VPC or unattached routing VPC for hybrid access, `excludeExportRanges` / PUPI / `STAR` `edge` group blocker, or `hubs query-status` error | Check `hubs query-status {hub_name}`; enable hub propagation with `gcloud network-connectivity hubs update {hub_name} --export-psc --project={project_id}`, enable cross-region access on the consumer forwarding rule with `gcloud compute forwarding-rules update {forwarding_rule_name} --region={region} --allow-psc-global-access --project={consumer_project_id}`, ensure the endpoint IP is private and unexcluded, place shared PSC endpoints in `groups/center` on `STAR` hubs, and for hybrid spokes ensure a single routing VPC is also attached as a VPC spoke |
+| Spoke attachment fails with overlapping CIDR conflict, or `dynamic_route_prefixes_per_hub_route_table_per_route_region/exceeded` is non-zero | Overlapping subnet CIDRs across hub spokes or hub route-table quota exhaustion | Exclude conflicting CIDRs via `--exclude-export-ranges` or re-address overlapping subnets; for route-table quota exhaustion, aggregate/filter hybrid BGP prefixes or scope `includeImportRanges` / `includeExportRanges` |
 
 ---
 

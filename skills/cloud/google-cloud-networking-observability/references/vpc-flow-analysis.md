@@ -123,7 +123,7 @@ destination.
 ## 6. Flow Analyzer and Reference Documentation
 
 -   **Visual Analysis**: Include
-    [Google Cloud Console Flow Analyzer](https://console.cloud.google.com/net-intelligence/flow-analyzer)
+    [Google Cloud console Flow Analyzer](https://console.cloud.google.com/net-intelligence/flow-analyzer)
     in VPC Flow Log responses for interactive flow visualization.
 -   **Record Schema Discovery**: For exact nested field paths (such as packet
     drops, PSC endpoints/interfaces, or serverless metadata), inspect a sample

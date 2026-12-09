@@ -1,7 +1,7 @@
 # MCP Server Usage Reference
 
-This document describes the Model Context Protocol (MCP) servers used for GCP
-networking observability.
+This document describes the Model Context Protocol (MCP) servers used for Google
+Cloud networking observability.
 
 ## BigQuery MCP
 

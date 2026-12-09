@@ -23,14 +23,14 @@ types—query each log source using its own schema:
 ## Table of Contents
 
 -   [1. View Threat Alerts (Cloud Logging)](#1-view-threat-alerts-cloud-logging):
-    Lines 35-81
+    Lines 35-82
 -   [2. Aggregate Threat Trends (BigQuery)](#2-aggregate-threat-trends-bigquery):
-    Lines 83-168
+    Lines 84-169
 -   [3. CLI Fallback (gcloud and bq)](#3-cli-fallback-gcloud-and-bq): Lines
-    170-187
+    171-188
 -   [4. Key Fields (Schema Comparison)](#4-key-fields-schema-comparison): Lines
-    189-204
--   [5. Official Documentation](#5-official-documentation): Lines 206-209
+    190-205
+-   [5. Official Documentation](#5-official-documentation): Lines 207-210
 
 ## 1. View Threat Alerts (Cloud Logging)
 
@@ -51,8 +51,9 @@ resource.type="networksecurity.googleapis.com/FirewallEndpoint"
 
 *(Append `jsonPayload.action="DROP"` to filter for packets blocked by a `DENY`
 security profile override—Cloud NGFW Enterprise logs `"DROP"`, not `"DENY"`.
-Other observed values include `"ALERT"`, `"ALLOW"`, `"RESET_SERVER"`,
-`"RESET_CLIENT"`, and `"RESET_BOTH"`.)*
+Other documented values include `"ALERT"`, `"ALLOW"`, and vendor signature
+default reset actions—inspect a sample log entry's `jsonPayload.action` before
+filtering on reset values.)*
 
 **Cloud IDS (`ids.googleapis.com/threat`) — high/critical:**
 
@@ -195,7 +196,7 @@ bq query --use_legacy_sql=false --format=json --project_id={project_id} '<SQL fr
 | Threat name | `threatDetails.threat` | `name` |
 | Severity | `threatDetails.severity` (`INFORMATIONAL`, `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`) | `alert_severity` (`INFORMATIONAL`, `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`) |
 | Type / category | `threatDetails.type` / `threatDetails.category` | `type` / `category` |
-| Action taken | `action` (`DROP` for `DENY` overrides, `ALERT`, `ALLOW`, `RESET_SERVER`, `RESET_CLIENT`, `RESET_BOTH`) | *(none — passive alerting only)* |
+| Action taken | `action` (`DROP` for `DENY` overrides, `ALERT`, `ALLOW`, or vendor signature default reset action) | *(none — passive alerting only)* |
 | Source IP / port | `connection.clientIp` / `connection.clientPort` | `source_ip_address` / `source_port` |
 | Destination IP / port | `connection.serverIp` / `connection.serverPort` | `destination_ip_address` / `destination_port` |
 | Protocol | `connection.protocol` | `ip_protocol` |
