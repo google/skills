@@ -10,12 +10,12 @@ control-plane inspection and Cloud Logging.
 -   [1. Inspect Enforcement Order, Policies, Classic Rules and Logs](#1-inspect-enforcement-order-policies-classic-rules-and-logs):
     Lines 20-60
 -   [2. High-Frequency Cloud NGFW Root Causes and Fixes](#2-high-frequency-cloud-ngfw-root-causes-and-fixes):
-    Lines 62-197
+    Lines 62-198
 -   [3. Verified Remediation gcloud Syntax](#3-verified-remediation-gcloud-syntax):
-    Lines 199-209
+    Lines 200-210
 -   [4. Read-Only Boundaries and IAM Requirements](#4-read-only-boundaries-and-iam-requirements):
-    Lines 211-232
--   [5. Official Documentation](#5-official-documentation): Lines 234-242
+    Lines 212-236
+-   [5. Official Documentation](#5-official-documentation): Lines 238-246
 
 ## 1. Inspect Enforcement Order, Policies, Classic Rules and Logs
 
@@ -47,9 +47,9 @@ gcloud compute firewall-rules list --project={project_id} --quiet \
   --filter="network.basename()={vpc_name}" \
   --format="table(name,direction,priority,disabled,sourceRanges.list(),targetTags.list(),allowed[].map().firewall_rule().list():label=ALLOW,denied[].map().firewall_rule().list():label=DENY)"
 
-# 4. Firewall Rules logs for the VPC (`rule_details.reference` matches classic rules under
-# `EXCLUDE_ALL_METADATA`, which strips `vpc`, `instance`, and `rule_details.{direction,priority,action}`
-# and keeps only `connection`, `disposition`, and `rule_details.reference`).
+# 4. Firewall Rules logs for the VPC (`rule_details.reference` matches classic rules even under
+# `EXCLUDE_ALL_METADATA`, which omits optional metadata fields and may omit subfields under
+# `rule_details`; rely on `connection`, `disposition`, and `rule_details.reference`).
 # Global/regional Network Firewall Policy references start with `network:{vpc_name}/firewallPolicy:` or
 # `network:{vpc_name}/region:{region}/firewallPolicy:`; hierarchical org/folder policy references use
 # `{tier_index}/firewallPolicy:{numeric_id}` (no `network:` prefix -- drop the VPC filter when checking them):
@@ -92,9 +92,9 @@ gcloud logging read \
     -   FQDN rules rely on **Cloud DNS** resolution inside the VPC. If a VPC
         routes DNS queries to an on-premises or custom external resolver,
         `destFqdns` rules cannot track IP mappings and fail to match; failed
-        DNS lookups skip the rule (logging a DNS error), DNS changes carry up to
-        a 10-minute propagation window, and short DNS TTLs on CDN endpoints can
-        cause intermittent IP-cache drops.
+        DNS lookups skip the rule (logging a DNS error), and short DNS A-record
+        TTLs (under 90 seconds, such as on CDN endpoints) can cause intermittent
+        IP-cache drops.
     -   Warning: `network-firewall-policies rules update` list flags (such as
         `--dest-fqdns`, `--src-ip-ranges`, and `--src-address-groups`)
         **overwrite** the entire list instead of appending—always pass all
@@ -105,7 +105,8 @@ gcloud logging read \
         --project={project_id} --quiet --format="value(tags.items)"`). Classic
         `sourceTags` do not work across different VPCs (including peered VPCs),
         do not match Alias IP ranges (such as GKE Pods) as sources, and newly
-        created VMs can experience up to a 10-minute tag propagation delay.
+        created VMs can experience brief tag propagation delays (~2 minutes for
+        Resource Manager Secure Tags).
     -   For Cloud NGFW Global and Regional Network Firewall Policies (which do
         not support `targetTags`), compare `targetSecureTags` / `srcSecureTags`
         against IAM-governed Resource Manager tag bindings (pass `--effective`
@@ -132,10 +133,10 @@ gcloud logging read \
     -   **Fix**: `gcloud network-security address-groups add-items {group_name}
         --location={global_or_region} --project={project_id} --items={cidr}`.
 6.  **Threat Intelligence Lists and Cloud NGFW Enterprise Layer 7 Inspection**:
-    -   `destThreatIntelligences` / `srcThreatIntelligences` (for example,
-        `iplist-public-clouds`) can block egress to legitimate external cloud
-        API ranges. Add a higher-priority allow rule for required FQDNs/CIDRs
-        or scope the deny rule.
+    -   Overly broad `destThreatIntelligences` / `srcThreatIntelligences`
+        categories (such as public cloud or shared infrastructure IP lists) can
+        block egress to legitimate external API ranges. Add a higher-priority
+        allow rule for required FQDNs/CIDRs or scope the deny rule.
     -   **Zonal Firewall Endpoint & Silent Fallback**: For Layer 7 rules with
         `action=apply_security_profile_group`, check firewall logs for
         `disposition="INTERCEPTED"` vs.
@@ -152,13 +153,13 @@ gcloud logging read \
         Detection System (Cloud IDS) packet mirroring on matched flows. For
         `firewall_threat` alerts, use the Threat Logs guide listed in `SKILL.md`
         Section 2.
-    -   **TLS Inspection Event Logs & Double Interception**: Query
-        `resource.type="networksecurity.googleapis.com/FirewallEndpoint" AND
-        logName="projects/{tls_policy_project_id}/logs/networksecurity.googleapis.com%2Ffirewall_event"`
-        for `jsonPayload.type="CERTIFICATE_FAILURE"` or `"PERMISSION_DENIED"`
-        (missing `roles/privateca.certificateManager` on the service account or
-        disabled CAs). Avoid TLS-inspecting both egress and ingress on the same
-        connection, which causes untrusted self-signed certificate rejections.
+    -   **TLS Inspection Prerequisites**: Inspect the attached TLS inspection
+        policy (`gcloud network-security tls-inspection-policies export`) and
+        verify the CA Service pool IAM policy (`gcloud privateca pools
+        get-iam-policy` — the Network Security service agent requires
+        `roles/privateca.certificateRequester` or
+        `roles/privateca.certificateManager` and active CAs), alongside
+        `firewall_url_filter` and `firewall_threat` logs.
     -   **URL Filtering Logs (`firewall_url_filter`)**: Inspect
         `resource.type="networksecurity.googleapis.com/FirewallEndpoint" AND
         logName="projects/{project_id}/logs/networksecurity.googleapis.com%2Ffirewall_url_filter"`
@@ -177,9 +178,9 @@ gcloud logging read \
             `gcloud logging sinks update _Default
             --remove-exclusions={exclusion_name}`).
         2.  **`EXCLUDE_ALL_METADATA` (classic VPC firewall rules only)**:
-            strips `vpc`, `instance`, and
-            `rule_details.{direction,priority,action}` so only `connection`,
-            `disposition`, and `rule_details.reference` remain
+            omits optional metadata fields (`vpc`, `instance`) and may omit
+            subfields under `rule_details`, so rely on `connection`,
+            `disposition`, and `rule_details.reference`
             (`NetworkFirewallPolicy` rules only have boolean `enableLogging`).
             Use `jsonPayload.rule_details.reference` or drop the VPC filter.
         3.  **Higher-priority match without logging**: traffic matched an
@@ -216,9 +217,10 @@ entire field rather than appending.
     and ready-to-run remediation commands for the user to apply.
 -   **Required APIs**: `compute.googleapis.com`, `logging.googleapis.com`,
     `networksecurity.googleapis.com` (for Address Groups, Security Profile
-    Groups, Firewall Endpoints, and TLS inspection policies), and
-    `cloudresourcemanager.googleapis.com` (for Secure Tag bindings). Check
-    enabled APIs read-only with
+    Groups, Firewall Endpoints, and TLS inspection policies),
+    `cloudresourcemanager.googleapis.com` (for Secure Tag bindings), and
+    optionally `privateca.googleapis.com` (when inspecting CA Service pools for
+    TLS inspection). Check enabled APIs read-only with
     `gcloud services list --enabled --project={project_id}`; if any are
     missing, present the `gcloud services enable ... --project={project_id}`
     command for the user to run.
@@ -229,6 +231,8 @@ entire field rather than appending.
     -   `roles/resourcemanager.tagViewer` (Resource Manager Secure Tag bindings)
     -   `roles/networksecurity.viewer` (Address Groups, Security Profile
         Groups, Firewall Endpoints, and TLS inspection policies)
+    -   `roles/privateca.auditor` (optional, for inspecting CA Service pool IAM
+        policies and CAs when troubleshooting TLS inspection)
     -   `roles/logging.viewer` (Firewall Rules logs and `_Default` sink)
 
 ## 5. Official Documentation

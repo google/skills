@@ -10,7 +10,7 @@ identify firewall or routing blocks along a network path.
     trace does not mean live traffic will succeed if a VM is `TERMINATED` or
     `STOPPED`). Also resolve the source VM's `{zone}` if not provided:
     ```bash
-    gcloud compute instances list --project={project_id} \
+    gcloud compute instances list --project={project_id} --quiet \
       --filter="name=({src_vm})" --format="table(name,zone.basename(),status,networkInterfaces[0].networkIP)"
     ```
 2.  **Mandatory Test Deletion**: When creating a temporary Connectivity Test,
@@ -30,11 +30,11 @@ gcloud network-management connectivity-tests create {test_name} \
   --destination-ip-address={dest_ip} \
   --destination-port={port} \
   --protocol=TCP \
-  --project={project_id}
+  --project={project_id} --quiet
 
 # 2. Inspect reachabilityDetails.result (REACHABLE, UNREACHABLE, AMBIGUOUS, UNDETERMINED) and trace steps
 gcloud network-management connectivity-tests describe {test_name} \
-  --project={project_id} --format=json
+  --project={project_id} --format=json --quiet
 
 # 3. Clean up the temporary test resource
 gcloud network-management connectivity-tests delete {test_name} \

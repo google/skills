@@ -1,7 +1,7 @@
 ---
 name: google-cloud-networking-observability
 metadata:
-  version: "1.0.18"
+  version: "1.0.19"
   publisher: google
   category: Compute
 description: >-

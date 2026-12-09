@@ -9,10 +9,10 @@ data-plane checks to diagnose HA VPN, Classic VPN, and Cloud Router issues.
 -   [1. Control-Plane Snapshot and Triage Order](#1-control-plane-snapshot-and-triage-order): Lines 17-98
 -   [2. Stage 1: Tunnel and IKE Negotiation (`vpn_gateway` Logs)](#2-stage-1-tunnel-and-ike-negotiation-vpn_gateway-logs): Lines 100-160
 -   [3. Stage 2: Cloud Router BGP Sessions (`gce_router` Logs)](#3-stage-2-cloud-router-bgp-sessions-gce_router-logs): Lines 162-247
--   [4. Stage 3: Route Advertisements, Policies, Quotas, and Precedence](#4-stage-3-route-advertisements-policies-quotas-and-precedence): Lines 249-365
--   [5. Stage 4: VPN and Router Metrics, Drop Reasons, and Data-Plane Checks](#5-stage-4-vpn-and-router-metrics-drop-reasons-and-data-plane-checks): Lines 367-554
--   [6. Remediation and Resource Mutability](#6-remediation-and-resource-mutability): Lines 556-577
--   [7. Reference Documentation](#7-reference-documentation): Lines 579-603
+-   [4. Stage 3: Route Advertisements, Policies, Quotas, and Precedence](#4-stage-3-route-advertisements-policies-quotas-and-precedence): Lines 249-364
+-   [5. Stage 4: VPN and Router Metrics, Drop Reasons, and Data-Plane Checks](#5-stage-4-vpn-and-router-metrics-drop-reasons-and-data-plane-checks): Lines 366-551
+-   [6. Remediation and Resource Mutability](#6-remediation-and-resource-mutability): Lines 553-574
+-   [7. Reference Documentation](#7-reference-documentation): Lines 576-600
 
 ## 1. Control-Plane Snapshot and Triage Order
 
@@ -134,20 +134,20 @@ causes):
 -   **Phase 1 (`IKE_SA`), NAT-Traversal, and Identity**: Unreachable peer
     (`peer not responding` on `UDP 500`, or missing `ESP` protocol `50` /
     `UDP 4500` rules), NAT-Traversal blocking (where `IKE_SA_INIT` succeeds on
-    `UDP 500` and logs `remote host is behind NAT`, floating `IKE_AUTH` to
-    `UDP 4500` where packets time out; Cloud VPN supports 1:1 NAT only), IKE
-    version mismatch, disjoint `cipherSuite.phase1` proposals
-    (`NO_PROPOSAL_CHOSEN`), PSK mismatch (`AUTH_FAILED`), or peer identity
-    mismatch behind NAT (PSK succeeds, then fails with
-    `constraint check failed: identity '<PUBLIC_IP>' required` → `AUTH_FAILED`).
+    `UDP 500` and floats `IKE_AUTH` to `UDP 4500`, where packets time out if
+    `UDP 4500` is blocked; Cloud VPN supports 1:1 NAT only), IKE version
+    mismatch, disjoint `cipherSuite.phase1` proposals (`NO_PROPOSAL_CHOSEN`),
+    PSK mismatch (`AUTH_FAILED`), or peer identity mismatch behind 1:1 NAT
+    (`PEER_IDENTITY_MISMATCH` / `AUTH_FAILED` when the peer's IKE identity does
+    not match its public IP).
 -   **Phase 2 (`CHILD_SA`), Rekeying, `SA_DELETE`, DPD, and Maintenance**:
     Disjoint or unsupported `cipherSuite.phase2` proposals (encryption,
     integrity, or PFS/DH group) while `IKE_SA` stays up; periodic drops during
     rekeying when PFS or lifetimes differ; `SA_DELETE` events
     (`received`/`sending DELETE for ESP CHILD_SA`—a peer delete arriving before
     a replacement Child SA establishes interrupts traffic); Dead Peer Detection
-    timeouts (5 retransmits on a previously established tunnel); and routine
-    Cloud VPN gateway maintenance (`INFO` logs).
+    timeouts (repeated DPD retries failing on a previously established tunnel);
+    and routine Cloud VPN gateway maintenance (`INFO` logs).
 -   **Classic VPN Traffic Selectors and Forwarding Rules**: Classic VPN tunnels
     report `STOPPED` when required forwarding rules (`ESP`, `UDP 500`,
     `UDP 4500`) were deleted, or `WAITING_FOR_FULL_CONFIG` when they were never
@@ -173,9 +173,9 @@ metrics if BFD is enabled on an Interconnect peer).
 Query `router_events` using the numeric router `id` and an explicit
 `--freshness` (since `gcloud logging read` defaults to `1d`), both when BGP is
 down and when triaging historical BGP flap alerts on currently `UP` sessions. A
-failing BGP peer logs a `CRITICAL` or `NOTICE` `NOTIFICATION` roughly every 10
-seconds, so `--limit=50` on a busy multi-peer router covers only a few
-minutes—narrow by `textPayload:"{peer_ip}"`, event keywords
+failing BGP peer logs repeated `CRITICAL` or `NOTICE` `NOTIFICATION` entries
+while the peer keeps retrying, so `--limit=50` on a busy multi-peer router
+covers only a few minutes—narrow by `textPayload:"{peer_ip}"`, event keywords
 (`textPayload:("went down" OR "came up" OR "NOTIFICATION")`), or explicit
 `timestamp` bounds when inspecting older flaps or another peer:
 
@@ -201,11 +201,11 @@ depending on direction:
     `IPV4_PEER_ON_IPV6_ONLY_CONNECTION` / `IPV6_PEER_ON_IPV4_ONLY_CONNECTION`
     indicate a gateway or attachment `stackType` mismatch (`IPV6_ONLY` HA VPN
     gateways silently drop IPv4 BGP even if configured).
--   **OPEN Message Rejections (`NOTIFICATION 2/x`)**:
-    -   `2/2` (`BAD_PEER_AS`): `Sent` means Cloud Router rejected the peer's ASN
+-   **OPEN Message Rejections (`NOTIFICATION 2/x`, RFC 4271)**:
+    -   `2/2` (Bad Peer AS): `Sent` means Cloud Router rejected the peer's ASN
         (check `bgpPeers[].peerAsn` against the peer router's ASN); `Received`
         means the peer rejected Cloud Router's local `bgp.asn`.
-    -   `2/6` (`UNACCEPTABLE_HOLD_TIME`): `Sent` means Cloud Router rejected the
+    -   `2/6` (Unacceptable Hold Time): `Sent` means Cloud Router rejected the
         peer's proposed hold time; `Received` means the peer rejected Cloud
         Router's proposed hold time (`3 x bgp.keepaliveInterval`)—increase
         `--keepalive-interval` (`20`–`60`s) or lower the peer's minimum
@@ -218,15 +218,15 @@ depending on direction:
         peer must be explicitly disabled and re-enabled (`--no-enabled` then
         `--enabled`). Raising the limit applies only when the remote peer sent
         `6/1`.
-    -   `6/2` (`ADMINISTRATIVE_SHUTDOWN`): The sending side administratively
+    -   `6/2` (Administrative Shutdown): The sending side administratively
         disabled or shut down the BGP neighbor (also sent by Cloud Router during
         maintenance when the peer does not support Graceful Restart).
-    -   `6/3` (`PEER_DECONFIGURED`): The sending side removed or deconfigured
-        the BGP peer—or, on Cloud Interconnect with BFD enabled, Cloud Router
+    -   `6/3` (Peer De-configured): The sending side removed or deconfigured the
+        BGP peer—or, on Cloud Interconnect with BFD enabled, Cloud Router
         temporarily shut/unshut the peer on a BFD `Down` transition (check
         `BFD Event` logs: `ControlDetectionTimeExpired` indicates incoming
         drops; `NeighborSessionDown` indicates outgoing drops).
-    -   `6/4` (`ADMINISTRATIVE_RESET`): The sending side triggered a BGP session
+    -   `6/4` (Administrative Reset): The sending side triggered a BGP session
         reset (such as `clear bgp`).
 -   **Maintenance versus Transient or Ongoing Flap**: Routine Google software
     task migrations log `Maintenance of router task`,
@@ -265,14 +265,13 @@ these four controls:
     `REGIONAL` mode, Cloud Router only advertises subnets and programs learned
     routes in its own region; cross-region subnets require `GLOBAL` mode (or a
     router in that region).
-3.  **BGP Route Policies, Named Sets, and Implicit Drops**: Route policy drops
-    are **not logged**, and both `routers get-status`
-    (`bgpPeerStatus[].advertisedRoutes`) and `Route Event: Advertising Prefix`
-    logs reflect **pre-policy** routes—a prefix can appear there even when an
-    export route policy silently drops it. Use `routers list-bgp-routes` (with
-    policy applied by default) to inspect what Cloud Router actually advertises
-    to (`OUTBOUND`) or learns from (`INBOUND`) the peer. Compare post-policy
-    versus pre-policy (`--no-policy-applied`) routes and inspect policy terms
+3.  **BGP Route Policies, Named Sets, and Implicit Drops**: Use
+    `routers list-bgp-routes` (with policy applied by default) as the
+    authoritative view of what Cloud Router actually advertises to (`OUTBOUND`)
+    or learns from (`INBOUND`) the peer, rather than relying only on
+    `routers get-status` (`bgpPeerStatus[].advertisedRoutes`) or `Route Event`
+    (`Advertising prefix`) logs. Compare post-policy versus pre-policy
+    (`--no-policy-applied`) routes and inspect policy terms
     (attached policy names live in `bgpPeers[].importPolicies` and
     `bgpPeers[].exportPolicies` from `routers describe`;
     `routers list-route-policies` and `list-named-sets` enumerate policies and
@@ -393,11 +392,9 @@ Use Cloud Monitoring (`list_timeseries` MCP or v3 REST `curl`) with
     -   `suspected_replay` or `sequence_number_lost`: Duplicate, lost, or
         reordered ESP packets along the transit path (Cloud VPN enforces a fixed
         `4096`-packet anti-replay window).
-    -   `sa_expired`: On `sent_packets_count`, indicates no usable Child SA
-        existed (the tunnel is down, renegotiating, or has no matching Child SA
-        for the destination—correlate with `tunnel_established` and
-        `ipsec_events`); on `received_packets_count`, the peer sent ESP packets
-        with an expired or unknown SPI (check Phase 2 rekey/lifetime alignment).
+    -   `sa_expired`: Packets arrived with an expired or unknown Security
+        Association / SPI (check Phase 2 rekey/lifetime alignment and correlate
+        with `tunnel_established` and `ipsec_events`).
     -   `fragment_received`, `dont_fragment_nonfirst_fragment`, `invalid`, or
         `unknown`: Peer fragmented ESP instead of pre-fragmenting before
         encapsulation (`fragment_received`), malformed packets (`invalid`), or
@@ -472,9 +469,9 @@ without gateway drop counts):
     ```
     For established TCP and UDP connections, Google Cloud VPC firewall
     connection tracking automatically allows related `ICMP Type 3 Code 4`
-    (`Fragmentation Needed`) responses to the sending VM—do not attribute
-    missing responses on tracked TCP/UDP flows to the VPC's implicit ingress
-    deny rule without firewall-log or Connectivity Test evidence. For
+    (`Fragmentation Needed`) responses to the sending VM, so confirm firewall
+    blocks via firewall logs or Connectivity Tests before attributing PMTUD
+    drops on tracked flows to VPC firewalls. For
     non-TCP/UDP traffic, unsolicited ICMP probes (`ping -M do`), dual-stack
     ICMPv6, or ICMP errors not matching a tracked TCP/UDP flow, verify that an
     ingress `ALLOW` rule for `icmp` (and IP protocol `58` for ICMPv6; VPC

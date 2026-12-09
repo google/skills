@@ -11,10 +11,10 @@ user-approved live VM probes).
 -   [1. Inspect Gateway, Policy Rules, TLS Inspection and Logs](#1-inspect-gateway-policy-rules-tls-inspection-and-logs):
     Lines 19-56
 -   [2. High-Frequency Secure Web Proxy Root Causes and Fixes](#2-high-frequency-secure-web-proxy-root-causes-and-fixes):
-    Lines 58-213
+    Lines 58-215
 -   [3. Read-Only Boundaries and IAM Requirements](#3-read-only-boundaries-and-iam-requirements):
-    Lines 215-249
--   [4. Official Documentation](#4-official-documentation): Lines 251-257
+    Lines 217-251
+-   [4. Official Documentation](#4-official-documentation): Lines 253-259
 
 ## 1. Inspect Gateway, Policy Rules, TLS Inspection and Logs
 
@@ -73,8 +73,8 @@ gcloud logging read \
         service account or Secure Tag binding propagation).
     -   `AuthzPolicy` (Service Extensions, logged under
         `jsonPayload.authzPolicyInfo.result`) cannot coexist with legacy
-        `GatewaySecurityPolicy` rules on the same gateway and requires TLS
-        inspection enabled or HTTPS requests drop silently.
+        `GatewaySecurityPolicy` rules on the same gateway and requires an
+        enabled TLS inspection policy.
 2.  **TLS Inspection Certificate Failures (`curl` exit `35` or `60` / x509
     error)**:
     -   **CA Service pool region and IAM prerequisites**: Verify the CA Service
@@ -194,9 +194,10 @@ gcloud logging read \
           --format="table(name,region.basename(),network.basename())"
         gcloud compute routers get-status {router_name} --region={region} --project={project_id} --quiet
         ```
-    -   **DNS resolution failure**: `503` gateway responses with `<30s` latency
-        and an empty `httpRequest.serverIp` indicate destination DNS resolution
-        failed rather than an unreachable origin.
+    -   **DNS resolution failure**: `503` gateway responses with an empty
+        `httpRequest.serverIp` often indicate destination DNS resolution failed
+        (once auto-generated Cloud NAT exhaustion is ruled out) rather than an
+        unreachable origin.
 6.  **Idle Stream Timeouts, Rule Concurrency, and Gateway Provisioning
     Failures**:
     -   Secure Web Proxy enforces a non-configurable 5-minute (`300s`)
@@ -204,13 +205,14 @@ gcloud logging read \
         (WebSockets, streaming, and databases require keepalives under 5
         minutes). Creating or updating multiple policy rules in parallel fails
         with `409 Conflict` — serialize rule mutations.
-    -   Opaque gateway creation errors (`code = 13`) commonly trace to: using a
-        global instead of regional Certificate Manager certificate, referencing
-        the `REGIONAL_MANAGED_PROXY` subnet in `Gateway.subnetwork`, an Org
-        Policy blocking auto-created Cloud NAT, orphaned `swg-autogen-router-*`
-        or `swg-autogen-nat` resources, hitting the Cloud Router quota (5 per
-        region), deploying more than one Next-Hop gateway per VPC/region, or
-        deploying in a Shared VPC service project instead of the host project.
+    -   Gateway creation failures (such as `INTERNAL` errors) commonly trace to:
+        using a global instead of regional Certificate Manager certificate,
+        referencing the `REGIONAL_MANAGED_PROXY` subnet in `Gateway.subnetwork`,
+        an Org Policy blocking auto-created Cloud NAT, orphaned
+        `swg-autogen-router-*` or `swg-autogen-nat` resources, hitting the Cloud
+        Router quota (5 per region), deploying more than one Next-Hop gateway
+        per VPC/region, or deploying in a Shared VPC service project instead of
+        the host project.
 
 ## 3. Read-Only Boundaries and IAM Requirements
 
