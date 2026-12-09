@@ -1485,6 +1485,35 @@ def run_colab_compile(
     shutil.rmtree(scratch, ignore_errors=True)
 
 
+def litertlm_bundle_error(path):
+  """Returns an error text if ``path`` is a LiteRT-LM (.litertlm) bundle.
+
+  Bundles start with b"LITERTLM" and hold several models; this skill's
+  inspect_litertlm.py and benchmark_litertlm.py handle them. Checked before
+  reading the file (bundles are often several GB).
+
+  Args:
+    path: The model file given on the command line.
+
+  Returns:
+    The ERROR line naming the LiteRT-LM scripts, or None if the file is not
+    a LiteRT-LM bundle (or cannot be read).
+  """
+  try:
+    with open(path, "rb") as f:
+      magic = f.read(8)
+  except OSError:
+    return None
+  if magic != b"LITERTLM":
+    return None
+  return (
+      f"ERROR: {path} is a LiteRT-LM (.litertlm) LLM bundle, not a single "
+      ".tflite model. Inspect and benchmark it with "
+      "scripts/inspect_litertlm.py and scripts/benchmark_litertlm.py "
+      "(SKILL.md, \"LiteRT-LM bundles\")."
+  )
+
+
 def main(argv=None) -> int:
   args = parse_args(argv)
   if args.print_install:
@@ -1509,6 +1538,10 @@ def main(argv=None) -> int:
   model = pathlib.Path(args.model).expanduser().resolve()
   if not model.is_file():
     print(f"ERROR: model not found: {model}", file=sys.stderr)
+    return 2
+  bundle_error = litertlm_bundle_error(model)
+  if bundle_error:
+    print(bundle_error, file=sys.stderr)
     return 2
   info = _inspect(model)
   if not info["is_tflite"]:

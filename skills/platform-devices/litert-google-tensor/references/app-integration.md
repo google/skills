@@ -15,17 +15,17 @@ published Maven and PyPI packages.
   - [Why the script calls LiteRT's exporter](#why-the-script-calls-literts-exporter): Lines 68-77
 - [Delivery modes (asked in Step 0)](#delivery-modes-asked-in-step-0): Lines 79-96
 - [Runtime facts behind the generated files](#runtime-facts-behind-the-generated-files): Lines 98-112
-- [Checking a package](#checking-a-package): Lines 114-145
-- [Quick test without bundletool (`--quick-test`)](#quick-test-without-bundletool---quick-test): Lines 147-165
-- [Updating builds an app already ships](#updating-builds-an-app-already-ships): Lines 167-224
-  - [What the script reads](#what-the-script-reads): Lines 174-186
-  - [Verdicts](#verdicts): Lines 188-213
-  - [Delivering an update](#delivering-an-update): Lines 215-224
-- [Applying the plan (SKILL.md step 6)](#applying-the-plan-skillmd-step-6): Lines 226-314
-  - [New integration (6a)](#new-integration-6a): Lines 235-301
-  - [Update (6b)](#update-6b): Lines 303-314
-- [Checking on a Pixel (SKILL.md step 7)](#checking-on-a-pixel-skillmd-step-7): Lines 316-371
-- [Public references](#public-references): Lines 373-386
+- [Checking a package](#checking-a-package): Lines 114-152
+- [Quick test without bundletool (`--quick-test`)](#quick-test-without-bundletool---quick-test): Lines 154-172
+- [Updating builds an app already ships](#updating-builds-an-app-already-ships): Lines 174-231
+  - [What the script reads](#what-the-script-reads): Lines 181-193
+  - [Verdicts](#verdicts): Lines 195-220
+  - [Delivering an update](#delivering-an-update): Lines 222-231
+- [Applying the plan (SKILL.md step 6)](#applying-the-plan-skillmd-step-6): Lines 233-321
+  - [New integration (6a)](#new-integration-6a): Lines 242-308
+  - [Update (6b)](#update-6b): Lines 310-321
+- [Checking on a Pixel (SKILL.md step 7)](#checking-on-a-pixel-skillmd-step-7): Lines 323-378
+- [Public references](#public-references): Lines 380-393
 
 ## How it fits together
 
@@ -143,6 +143,13 @@ see "Checking on a Pixel" below):
   on a packaged Pixel (and the pack split for `install-time` delivery).
 - `adb logcat -s LiteRtTensor` shows `LITERT_TENSOR_RESULT {"path":"npu", ...}`
   when the model runs on the TPU; `"path":"cpu"` comes with `npu_error`.
+
+`package_ai_pack.py` exit codes: 0 ok, 2 bad input (missing file, duplicate
+SoC, invalid name, output exists, a build that differs from its sidecar, or a
+project `--update-project` cannot update as is), 3 wrong model kind
+(uncompiled `--compiled`, compiled `--fallback`), 5 LiteRT not importable or
+its exporter API changed (the message has the fix), 7 post-export
+verification failed (nothing is left at `--output-dir`).
 
 ## Quick test without bundletool (`--quick-test`)
 

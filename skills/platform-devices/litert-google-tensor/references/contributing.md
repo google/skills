@@ -6,13 +6,14 @@ file.
 
 ## Contents
 
-- [Invariants (DO NOT BREAK)](#invariants-do-not-break): Lines 17-95
-- [`versions.json`](#versionsjson): Lines 97-130
-  - [Why two release fields](#why-two-release-fields): Lines 110-130
-- [Adopting a new LiteRT release](#adopting-a-new-litert-release): Lines 132-226
-- [Updating the benchmark output parser](#updating-the-benchmark-output-parser): Lines 228-248
-- [Editing Principles](#editing-principles): Lines 250-265
-- [Validation](#validation): Lines 267-293
+- [Invariants (DO NOT BREAK)](#invariants-do-not-break): Lines 18-102
+- [`versions.json`](#versionsjson): Lines 104-137
+  - [Why two release fields](#why-two-release-fields): Lines 117-137
+- [Adopting a new LiteRT release](#adopting-a-new-litert-release): Lines 139-233
+- [Updating the benchmark output parser](#updating-the-benchmark-output-parser): Lines 235-255
+- [Editing Principles](#editing-principles): Lines 257-272
+- [Validation](#validation): Lines 274-300
+- [LiteRT-LM flow](#litert-lm-flow): Lines 302-381
 
 ## Invariants (DO NOT BREAK)
 
@@ -22,7 +23,9 @@ file.
   report's Versions line); `package_ai_pack.py` reads `maven_release` (the
   Gradle coordinates it writes), `kotlin_min` (INTEGRATION.md) and
   `pip_release` (its install hint); `install_and_verify.py` reads
-  `bundletool_release` (its default bundletool download).
+  `bundletool_release` (its default bundletool download);
+  `benchmark_litertlm.py` reads `litert_lm_release` and `litert_lm_channel`
+  ([LiteRT-LM flow](#litert-lm-flow)).
   `SKILL.md` and `references/` never repeat a pinned value as an
   instruction; they say `<pinned>` or point to `compile_model.py
   --print-install`. A version number anywhere else labels an observation
@@ -45,7 +48,11 @@ file.
   itself: LiteRT build = `DISPATCH_OP` + `LiteRtStamp` (+ the SoC), other
   toolchain = an `edgetpu-custom-op` custom op without them, plain =
   neither. Change a marker in `check_compiled.py`, `compile_model.py`,
-  `benchmark_on_device.py` and `package_ai_pack.py` together.
+  `benchmark_on_device.py` and `package_ai_pack.py` together. A file that
+  starts with `LITERTLM` is a LiteRT-LM bundle: `check_compiled.py`,
+  `compile_model.py` and `benchmark_on_device.py` refuse it before reading it
+  (`litertlm_bundle_error`) and name `inspect_litertlm.py` and
+  `benchmark_litertlm.py`, which handle bundles.
 - **Sidecar and results keys are an interface.** `check_compiled.py` reads
   `cli_flags`, `ops_offloaded` and `ops_total` from `<model>.compile.json`,
   `benchmark_on_device.py` reads those plus `packages` (Versions line) and
@@ -291,3 +298,84 @@ or benchmark paths also need steps 3-5 of the runbook on real hardware.
 
 Links in the skill must be public: no URLs that need a company network,
 VPN or login, and no short links that only resolve inside one organization.
+
+## LiteRT-LM flow
+
+`inspect_litertlm.py` and `benchmark_litertlm.py` benchmark Tensor-compiled
+`.litertlm` bundles ([litertlm-benchmark.md](litertlm-benchmark.md)). They
+never compile or repack a bundle; a compile or pack workflow would be a new
+script with `--help` and `--dry-run`, its own reference and troubleshooting
+rows, and must keep `SKILL.md` under 500 lines.
+
+Invariants:
+
+- **`litert_lm_release` and `litert_lm_channel` in `versions.json` pin the
+  runtime.** Both runtime files come from one directory,
+  `https://storage.googleapis.com/litert/litert_lm/binaries/android_arm64/<channel>/<release>/`,
+  so the runner and the dispatch library always match (`--runner-bin` /
+  `--dispatch-lib` override each one). LiteRT-LM releases are numbered
+  separately from LiteRT's; the two pins are independent.
+- **Downloaded runtime files are verified, failing closed.**
+  `litert_lm_sha256` pins the SHA-256 of both files of the pinned release; a
+  missing or malformed pin makes `versions.json` unusable (exit 5), and a
+  download or cached copy that does not match is refused with exit 5 and not
+  kept. Other releases are checked against the bucket's `x-goog-hash` md5,
+  and refused when the server sends none. A cached copy is reused only with
+  an intact download record (same URL and size, verified when downloaded).
+- **Google Tensor builds are recognized by the stamp.** `DISPATCH_OP` and
+  `LiteRtStamp` are shared by all LiteRT NPU vendors; a part counts as a
+  Google Tensor build only when the stamp also names `Google` and a
+  `Tensor_G*` SoC (as in `check_compiled.py`).
+- **The runner is `litert_lm_advanced_main`.** `litert_lm_main` (0.21.0) does
+  not print the peak accelerator memory or peak RAM lines.
+- **One bundle reader.** `inspect_litertlm.py` holds the LiteRT-LM header
+  parser and the Tensor-build markers (the same `DISPATCH_OP` + `LiteRtStamp`
+  + SoC as `check_compiled.py`); `benchmark_litertlm.py` imports it (with
+  bytecode writing off, so nothing is written into the skill folder) instead
+  of copying it. This is the one exception to "no shared helper module".
+- **Report values come from run logs only.** The example in
+  `litertlm-metrics.md` is verbatim from one real run; replace it whole and
+  update `verified_litert_lm` in `versions.json`.
+- **The phone is left as found.** Each run uses a new
+  `/data/local/tmp/litert_lm_benchmark/run-*` folder and deletes it in a
+  `finally` (also on Ctrl-C, SIGTERM and errors), after stopping its runner
+  with `pkill -f` on its `--litert_dispatch_lib_dir=<run folder>` flag only.
+  The base folder is removed only if this run created it and it is empty
+  (`rmdir`).
+
+Adopting a new LiteRT-LM release:
+
+1. List the bucket
+   (`https://storage.googleapis.com/storage/v1/b/litert/o?prefix=litert_lm/binaries/android_arm64/stable/&fields=items(name,size,md5Hash,updated)`);
+   the new directory must contain `litert_lm_advanced_main` and
+   `libLiteRtDispatch_GoogleTensor.so`. Note both md5s.
+2. `strings` on the new runner must contain `enable_npu_debug_logging`,
+   `report_peak_memory_footprint`, `benchmark_prefill_tokens`,
+   `litert_dispatch_lib_dir`, `TransformerStackOnly`,
+   `Peak accelerator memory`, `Peak system ram`, `Time to first token`.
+3. Edit `litert_lm_release` (and `litert_lm_channel` if needed), and set
+   `litert_lm_sha256` to the `sha256sum` of both new files (check their md5s
+   against the bucket listing first).
+4. Run on hardware with `--refresh-binary`: a Tensor_G5 bundle on a Pixel 10
+   and a Tensor_G6 bundle on a Pixel 11 (USB or DDP), text plus image and
+   audio on a bundle that has them. Expect exit 0, every column filled,
+   `0 unexpected ERROR` in the log check, and a `DispatchDelegate` node in
+   every NPU run.
+5. Record the evidence in `verified_litert_lm` and, to refresh the example,
+   replace the block in `litertlm-metrics.md` with the new `report.md`. If a
+   step fails, revert `versions.json`.
+
+When a runtime prints its results differently (exit 6 "no results parsed",
+or empty columns), extend `_PATTERNS` (and the turn, mark and breakdown
+regexes) in `benchmark_litertlm.py`, keeping the old patterns working; new
+benign WARNING/ERROR lines go into `_BENIGN` with a comment saying why.
+Re-run and check every column.
+
+Validation without a phone or network (from the skill folder):
+
+```bash
+python3 -B scripts/inspect_litertlm.py --help
+python3 -B scripts/benchmark_litertlm.py --help
+python3 -B scripts/inspect_litertlm.py <any .litertlm>
+python3 -B scripts/benchmark_litertlm.py --model <a Tensor .litertlm> --serial localhost:1 --dry-run
+```

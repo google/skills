@@ -13,11 +13,12 @@ user, and how to run the scripts.
 
 ## Contents
 
-- [Requirements](#requirements): Lines 22-35
-- [Devices](#devices): Lines 37-56
-- [Workflow](#workflow): Lines 58-93
-- [Plan only or dry run](#plan-only-or-dry-run): Lines 95-99
-- [What differs from a USB phone](#what-differs-from-a-usb-phone): Lines 101-112
+- [Requirements](#requirements): Lines 23-36
+- [Devices](#devices): Lines 38-57
+- [Workflow](#workflow): Lines 59-94
+- [Plan only or dry run](#plan-only-or-dry-run): Lines 96-101
+- [What differs from a USB phone](#what-differs-from-a-usb-phone): Lines 103-115
+- [LiteRT-LM bundles](#litert-lm-bundles): Lines 117-142
 
 ## Requirements
 
@@ -40,15 +41,15 @@ Pick the device from the **model's SoC stamp** (`check_compiled.py`), then find
 its catalog ID in the live DDP catalog with `developer-device-platform-basics`
 (never from memory). The device must be physical and support Device Streaming.
 
-Model SoC   | DDP devices to use (checked 2026-11-27)
+Model SoC   | DDP devices to use (checked 2026-12-04)
 ----------- | ---------------------------------------
-`Tensor_G5` | Pixel 10 Pro, Pixel 10 Pro XL, Pixel 10 Pro Fold
-`Tensor_G6` | Pixel 11
+`Tensor_G5` | Pixel 10, Pixel 10 Pro, Pixel 10 Pro XL, Pixel 10 Pro Fold
+`Tensor_G6` | Pixel 11, Pixel 11 Pro
 
-**Pixel 10 and Pixel 10a are not available for this skill on DDP right now.**
-If the user asks for one of them, say exactly that, do not reserve it, and
-offer a Pixel 10 Pro / Pro XL / Pro Fold (same `Tensor_G5` chip), a Pixel 11
-for `Tensor_G6` builds, or a phone connected over USB.
+**Pixel 10a is not available for this on DDP** (the catalog offered it for
+automated tests only, without Device Streaming, on 2026-12-04). If the user
+asks for it, say so, do not reserve it, and offer a Pixel 10 family device
+from the table (same `Tensor_G5` chip) or a phone connected over USB.
 
 Other Pixel 11 models can also be used if the catalog offers them for Device
 Streaming; the benchmark script checks the SoC match itself. For an app that
@@ -95,18 +96,47 @@ one after the other.
 ## Plan only or dry run
 
 Never reserve a device. Show the handoff to `developer-device-platform-basics`
-as a step, use `localhost:<port>` as the serial in the commands, and include the
-billing and upload notes from workflow step 2.
+as a step, use `localhost:<port>` as the serial in the commands, include the
+billing and upload notes from workflow step 2, and end by asking the user to
+approve them before any device is reserved.
 
 ## What differs from a USB phone
 
 - **TPU energy** usually reports `unavailable` on DDP devices (the device does
   not expose its power monitor to the shell). Latency and TPU tile time are
   unaffected; say so in the report's Notes.
-- **Pixel 10 Pro family:** the log can show `Skipped applying
-  edgetpu_performance_mode ... older southbound runtime version`. The requested
-  TPU performance mode is not applied on these devices, so latency can be higher
-  than on a phone with newer system software. Mention it in the Notes when the
-  benchmark lists it under unexpected log lines.
+- **Pixel 10 family:** the log can show `Skipped applying
+  edgetpu_performance_mode ... older southbound runtime version` (seen on the
+  Pixel 10 Pro family and on a Pixel 10 with Android 16). The requested TPU
+  performance mode is not applied on these devices, so latency can be higher
+  than on a phone with newer system software. The run is still valid; mention
+  it in the Notes when the benchmark reports it.
 - If the connection drops mid-run, see the "adb and device" table in
   `troubleshooting.md`.
+
+## LiteRT-LM bundles
+
+The workflow above applies to `benchmark_litertlm.py` too
+([litertlm-benchmark.md](litertlm-benchmark.md)), with these differences:
+
+- **Device:** pick it from the bundle's SoC (`inspect_litertlm.py`) with the
+  table in [Devices](#devices).
+- **Upload notice:** the bundle (often several GB), the LiteRT-LM runtime and
+  any image/audio input are uploaded to the Google-managed phone; the script
+  deletes them afterwards.
+- **Session length:** budget the push plus, per scenario, `--runs` x (one run
+  + `--cooldown`). Observed on 2026-12-04: pushing a 2.6 GB bundle took about
+  2 minutes and a 5.5 GB bundle about 6 minutes; one run (load, prefill,
+  decode) took 30-60 s; text plus image plus audio on a 5.5 GB bundle took
+  about 13 minutes after the push. Reserve with some margin (for example
+  30-40 minutes), push once and run all scenarios in one call, and cancel as
+  soon as it finishes.
+- **Run:**
+
+  ```bash
+  python3 SKILL_DIR/scripts/benchmark_litertlm.py --model <bundle.litertlm> --serial localhost:<port> [...]
+  ```
+
+- **Build:** DDP phones can run other system builds than retail phones;
+  report the build line from the report header and do not compare numbers
+  across builds without saying so.

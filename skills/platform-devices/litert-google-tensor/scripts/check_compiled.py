@@ -109,6 +109,35 @@ def inspect_model(path: pathlib.Path) -> dict[str, Any]:
   }
 
 
+def litertlm_bundle_error(path):
+  """Returns an error text if ``path`` is a LiteRT-LM (.litertlm) bundle.
+
+  Bundles start with b"LITERTLM" and hold several models; this skill's
+  inspect_litertlm.py and benchmark_litertlm.py handle them. Checked before
+  reading the file (bundles are often several GB).
+
+  Args:
+    path: The model file given on the command line.
+
+  Returns:
+    The ERROR line naming the LiteRT-LM scripts, or None if the file is not
+    a LiteRT-LM bundle (or cannot be read).
+  """
+  try:
+    with open(path, "rb") as f:
+      magic = f.read(8)
+  except OSError:
+    return None
+  if magic != b"LITERTLM":
+    return None
+  return (
+      f"ERROR: {path} is a LiteRT-LM (.litertlm) LLM bundle, not a single "
+      ".tflite model. Inspect and benchmark it with "
+      "scripts/inspect_litertlm.py and scripts/benchmark_litertlm.py "
+      "(SKILL.md, \"LiteRT-LM bundles\")."
+  )
+
+
 def main(argv=None) -> int:
   parser = argparse.ArgumentParser(
       description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -141,6 +170,10 @@ def main(argv=None) -> int:
     print(f"ERROR: file not found: {path}", file=sys.stderr)
     return 3
 
+  bundle_error = litertlm_bundle_error(path)
+  if bundle_error:
+    print(bundle_error, file=sys.stderr)
+    return 3
   info = inspect_model(path)
   if not info["is_tflite"]:
     info["verdict"] = "not_tflite"

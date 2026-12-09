@@ -3,27 +3,27 @@ name: litert-google-tensor
 description: >-
   Compiles LiteRT (.tflite) models ahead-of-time for Google Tensor TPUs
   (Tensor G5 on Pixel 10, Tensor G6 on Pixel 11) on Linux x86_64 or Google
-  Colab (--colab on macOS, Windows, ARM), benchmarks them with LiteRT's
-  benchmark_model on a USB Pixel or a remote Pixel in Developer Device Platform
-  (DDP) (NPU latency, memory, TPU tile time and energy, optional CPU baseline),
-  and packages them for an Android Gradle app as a Google Play AI pack with the
-  Tensor NPU runtime and a Kotlin loader, applies it and verifies it on a
-  Pixel. Use when the user asks to compile, AOT-compile, or prepare a .tflite
-  model for the Pixel TPU/NPU, check whether a .tflite is Tensor-compiled,
-  measure on-device NPU performance (also without their own phone), or package
-  or deploy a compiled model into their Android app (or replace the one it
-  ships). Don't use for Qualcomm, MediaTek, or Samsung NPUs, GPU-only
-  benchmarking, LiteRT-LM or LLM (.litertlm) models, on-device JIT
-  compilation, non-Gradle builds, or publishing to Google Play.
+  Colab (--colab on macOS, Windows, ARM), benchmarks them with benchmark_model
+  on a USB Pixel or a remote Pixel in Developer Device Platform (DDP) (NPU
+  latency, memory, TPU tile time and energy, CPU baseline), benchmarks
+  Tensor-compiled LiteRT-LM (.litertlm) LLM bundles (tokens per second, time
+  to first token, memory), and packages models for an Android Gradle app as a
+  Google Play AI pack with the NPU runtime and a Kotlin loader. Use when the
+  user asks to compile a .tflite model for the Pixel TPU/NPU, check whether a
+  .tflite or .litertlm is Tensor-compiled, measure NPU performance or LLM
+  tokens per second on a phone or without one, or package or deploy a
+  compiled model into their Android app. Don't use for Qualcomm, MediaTek or
+  Samsung NPUs, GPU-only benchmarking, compiling .litertlm bundles, on-device
+  JIT compilation, non-Gradle builds, or publishing to Google Play.
 metadata:
-  version: "1.1.1"
+  version: "2.0.0"
   publisher: google
   category: AiAndMachineLearning
 ---
 
 # LiteRT on Google Tensor: compile, benchmark, package for apps
 
-Three scriptable workflows for Pixel TPUs:
+Four scriptable workflows for Pixel TPUs:
 
 1.  **Compile** a plain `.tflite` into a Google Tensor AOT-compiled `.tflite`
     with the public LiteRT Python API (`ai_edge_litert.aot`), locally on Linux
@@ -36,11 +36,13 @@ Three scriptable workflows for Pixel TPUs:
     pack with the Google Tensor NPU runtime and a Kotlin loader (or, for an app
     that already ships Google Tensor builds, only the files to replace), apply
     the plan to the project when the user agrees, and check the app on a Pixel.
+4.  **Benchmark an LLM bundle** (`.litertlm`) that is already compiled for
+    Google Tensor: tokens per second, time to first token and memory with the
+    public LiteRT-LM runtime ([LiteRT-LM bundles](#litert-lm-bundles-litertlm)).
 
-Everything runs synchronously in the user's terminal; the scripts never start
-background processes and always clean up what they pushed to the phone or
-allocated on Colab. All paths below are relative to this skill's directory
-(`SKILL_DIR`).
+Everything runs synchronously; the scripts never start background processes
+and always clean up what they pushed to the phone or allocated on Colab.
+Paths below are relative to this skill's directory (`SKILL_DIR`).
 
 Path | Purpose
 ---- | -------
@@ -50,22 +52,24 @@ Path | Purpose
 [scripts/benchmark_on_device.py](scripts/benchmark_on_device.py) | adb push -> benchmark -> parse -> cleanup
 [scripts/package_ai_pack.py](scripts/package_ai_pack.py) | Compiled builds -> AI pack + Gradle modules for an app, or an update of one
 [scripts/install_and_verify.py](scripts/install_and_verify.py) | Build the app, install it like Google Play, read the NPU/CPU result
+[scripts/inspect_litertlm.py](scripts/inspect_litertlm.py) | Which parts of a `.litertlm` are Tensor-compiled, for which SoC
+[scripts/benchmark_litertlm.py](scripts/benchmark_litertlm.py) | `.litertlm` on the NPU: push, text/image/audio runs, report, cleanup
 [assets/templates/](assets/templates/) | Gradle, Kotlin, `INTEGRATION.md` and `UPDATE.md` templates (`package_ai_pack.py`)
 [references/compile-flags.md](references/compile-flags.md) | API, compiler flags, script options, `--colab`
 [references/benchmark-flags.md](references/benchmark-flags.md) | What the benchmark runs, binaries, writing the report, example output
 [references/app-integration.md](references/app-integration.md) | Packaging for an app: contents, checks, delivery modes, applying the plan, checking on a Pixel
+[references/litertlm-benchmark.md](references/litertlm-benchmark.md) | LiteRT-LM bundles: parameters, options, exit codes, report
+[references/litertlm-metrics.md](references/litertlm-metrics.md) | What each LiteRT-LM number means, example output
 [references/troubleshooting.md](references/troubleshooting.md) | Symptom -> fix tables
 [references/remote-devices-ddp.md](references/remote-devices-ddp.md) | Steps 3 and 7 on a remote Pixel in Developer Device Platform (DDP)
 [references/contributing.md](references/contributing.md) | Maintainers: adopting a new LiteRT release
 
 Every script supports `--help` and `--dry-run` and is Python 3 standard library
-only, so it runs with any `python3`, with two exceptions that import LiteRT: a
-local compile (`compile_model.py` without `--colab`, `--dry-run` or
-`--print-install`) must use the virtualenv's interpreter
-(`<venv>/bin/python SKILL_DIR/scripts/compile_model.py ...`, or activate the
-venv first), and a real `package_ai_pack.py` run (not `--dry-run` or
-`--check-project`) needs a Python with `ai-edge-litert` (the compile venv
-works; the Beta SDK is not needed).
+only (any `python3`), except two that import LiteRT: a local compile
+(`compile_model.py` without `--colab`, `--dry-run` or `--print-install`) must
+use the venv's interpreter (`<venv>/bin/python SKILL_DIR/scripts/...`), and a
+real `package_ai_pack.py` run (not `--dry-run` or `--check-project`) needs a
+Python with `ai-edge-litert` (the compile venv works; no Beta SDK needed).
 
 ## Prerequisites (tell the user up front)
 
@@ -89,12 +93,12 @@ Ask the user only for what is missing; never invent values:
 
 Parameter                           | How to get it
 ----------------------------------- | -------------
-Model path                          | Absolute path to the `.tflite`. Confirm it exists.
+Model path                          | Absolute path to the `.tflite`. Confirm it exists. A `.litertlm` LLM bundle follows [LiteRT-LM bundles](#litert-lm-bundles-litertlm) instead.
 Goal                                | check only, compile only, benchmark only, compile + benchmark, or package for an app (step 5). Infer it from the request ("how fast is it on the TPU vs CPU" = compile if needed + benchmark with a CPU baseline; "put it in my app" / "deploy it" = package); do not add an unrequested device run.
 Target SoC                          | For a **compile**, the user's stated device wins (Pixel 10 family = `Tensor_G5`, Pixel 11 family = `Tensor_G6`), even if a different Pixel is attached. For a **benchmark**, the attached phone decides: `adb shell getprop ro.soc.model` -> `Tensor G5` => `Tensor_G5`, `Tensor G6` => `Tensor_G6` (the benchmark script reads and enforces this itself).
 Output path                         | Default `<output-dir>/<stem>_Google_<target>.tflite`. `compile_model.py` refuses to overwrite an existing file (exit 2): run `check_compiled.py` on the existing file and reuse it, or pass `--output-name`, or `--overwrite` after asking. When a second build is needed next to an existing one, name it `<stem>_Google_<target>.<YYYYMMDD-HHMM>.tflite` (e.g. `--output-name model_Google_Tensor_G5.20260107-0930.tflite`) or, for a flag variant, `<stem>_Google_<target>.<flag-summary>.tflite` (`...G5.half-maxsharding.tflite`); keep the `_Google_<target>` part so the file stays recognisable.
 Device serial                       | Only if `adb devices` lists more than one device.
-Remote device (DDP)                 | Steps 3 and 7 only, when no qualifying Pixel is connected or the user asks for DDP / Google Cloud: follow [references/remote-devices-ddp.md](references/remote-devices-ddp.md) (device choice, billing and upload consent, `--serial localhost:<port>`, cancel afterwards; for a plan only, reserve nothing). Pixel 10 and Pixel 10a are not available there right now; say so and offer the devices listed in that reference.
+Remote device (DDP)                 | Steps 3 and 7 and LiteRT-LM benchmarks only, when no qualifying Pixel is connected or the user asks for DDP / Google Cloud: follow [references/remote-devices-ddp.md](references/remote-devices-ddp.md) (device choice, billing and upload consent, `--serial localhost:<port>`, cancel afterwards; for a plan only, reserve nothing). Pixel 10a is not available there; say so and offer the devices listed in that reference.
 Dispatch library / benchmark binary | Optional. Both are downloaded automatically from the same public bucket directory and cached. Only ask if the user wants a specific build, or if the host is offline: then `--benchmark-bin <benchmark_model>` plus `--dispatch-lib <libLiteRtDispatch_GoogleTensor.so \| dir \| .zip \| .aar>` (also env `LITERT_GOOGLE_TENSOR_DISPATCH_LIB`) use local copies and no network is touched.
 CPU baseline                        | Optional; needs the path of the **original uncompiled** model (ask for it if only a compiled file was given; the benchmark script rejects a compiled file here with exit 2).
 Run counts / mode                   | Defaults 5 warmup / 50 measured, `burst` performance mode. `benchmark_model` treats counts as **minimums** and also runs at least 0.5 s warmup / 1 s measured, so fast models execute more runs than requested. If the user states exact counts, say so and ask whether to disable the floors (`--extra-arg=--min_secs=0 --extra-arg=--warmup_min_secs=0`); "steady-state" / "sustained" requests map to `--performance-mode sustained_performance`.
@@ -115,21 +119,17 @@ Run nothing - not even the read-only scripts - and give the same steps as a
 real run, in the same order, as commands the user can paste:
 
 1.  Start with `check_compiled.py` on every input model (step 1), **before**
-    any install or compile command; checking only the compiled output
-    afterwards is not enough.
+    any install or compile command, not only on the compiled output.
 2.  For installs, give `python3 SKILL_DIR/scripts/compile_model.py
-    --print-install [--colab]` as the command that produces them (step 2a),
-    then the lines it prints with the user's paths filled in (venv,
-    `export GOOGLE_TENSOR_SDK_BETA=<their tarball>` before `pip install`) and
-    each version written as `<version printed by --print-install>`. Never
-    copy a version number from `versions.json` or from memory.
-3.  Give no results, not even estimates: latency, speed-up, memory and ops
-    offloaded come only from the scripts' output. Say where they will appear
-    (for a benchmark, the table `benchmark_on_device.py` prints and saves as
-    `report.md`).
+    --print-install [--colab]` (step 2a), then the lines it prints with the
+    user's paths filled in (venv, `export GOOGLE_TENSOR_SDK_BETA=<tarball>`
+    before `pip install`) and each version as `<version printed by
+    --print-install>`; never a version from `versions.json` or memory.
+3.  Give no results, not even estimates (latency, speed-up, memory, ops
+    offloaded); say where they will appear (for a benchmark, the table the
+    script prints and saves as `report.md`).
 4.  When the plan changes the user's app project (step 6), say that nothing
-    in the project changes until they approve, and end by asking whether you
-    should apply it.
+    changes until they approve, and end by asking whether to apply it.
 
 ## Step 1 - Check whether the model is already compiled
 
@@ -140,17 +140,16 @@ python3 SKILL_DIR/scripts/check_compiled.py /abs/path/model.tflite [--expect-tar
 Run it on every model file involved (the model to compile or benchmark, the
 CPU-baseline file, and an existing output file you are about to reuse). For a
 benchmark job read the phone first (`adb shell getprop ro.soc.model` prints
-`Tensor G5` or `Tensor G6`) and pass the underscore form as `--expect-target`
-(`Tensor G5` -> `--expect-target Tensor_G5`), so one check answers both
-"compiled?" and "for this phone?" (a plain model exits 1 either way); the
-benchmark script enforces the match again anyway (exit 4).
+`Tensor G5` or `Tensor G6`) and pass `--expect-target Tensor_G5` (or `_G6`),
+so one check answers "compiled?" and "for this phone?" (a plain model exits 1
+either way); the benchmark script enforces the match again (exit 4).
 
 | Exit | Meaning | Next action |
 |---|---|---|
 | 0 | compiled for Google Tensor (SoC printed) | skip compile; report the SoC (and the `Compile info` line if a `.compile.json` sidecar exists). Continue to step 3 only if the goal includes a benchmark. No sidecar (compiled elsewhere, flags unknown): for a plain "how fast is it" job, benchmark the file as-is and say "compile flags unknown"; when the user needs to know how it was built (or wants a reproducible comparison), compile the original with the defaults under a new `--output-name` and compare SHA-256 (`sha256sum` of both files, or `output_sha256` in the new sidecar): compilation is deterministic, so an identical hash proves the existing file is a default build ([references/compile-flags.md](references/compile-flags.md)). Never `--overwrite` to find out. |
 | 1 | plain (uncompiled) model | go to step 2 if compiling; this is the correct file for `--cpu-baseline` |
 | 2 | compiled for a different SoC than `--expect-target` | compiled models are SoC-specific (a `Tensor_G5` file never runs on a `Tensor_G6` TPU, and a `Tensor_G6` file never runs on a `Tensor_G5` TPU; there is no runtime fallback, and `--allow-mismatch` only produces dispatch errors). Tell the user which SoC the phone has, then offer, in this order: an existing `*_Google_<phone target>.tflite` build of the same model in the project (verify it with this check first; do not benchmark it unless the user says so), attaching the matching phone, or recompiling the **original** uncompiled export for the phone's target. |
-| 3 | not a `.tflite` / missing | fix the path |
+| 3 | not a `.tflite` / missing, or a `.litertlm` LLM bundle | fix the path; a `.litertlm` goes to [LiteRT-LM bundles](#litert-lm-bundles-litertlm) |
 | 4 | compiled by another toolchain: an Edge TPU custom op (`edgetpu-custom-op...`) instead of LiteRT's `DISPATCH_OP` | not usable here: LiteRT cannot recompile it or run it on the Google Tensor TPU, and the CPU cannot run it (so it is no `--cpu-baseline` or `--fallback` either; the scripts refuse it). Ask for the original model it was compiled from and compile that (step 2) |
 
 The `LiteRtStamp` is authoritative (the `_Google_Tensor_G5` suffix is only a
@@ -182,14 +181,12 @@ Never ask the user to run a terminal command for OAuth: when `--colab` needs
 one-time OAuth, show its printed URL in chat, ask the user for the code, and
 re-run with `--colab-auth-code <CODE>`.
 
-*   Tell the user before installing anything. Run the printed commands with the
-    real tarball path and never type a LiteRT version yourself: the runtime and
-    SDK packages must be one version (`WARNING` when they differ; `NOTE` when
-    they match each other but not the pin). Use `-nightly` packages only when
-    the user explicitly asks for nightlies.
-*   If `--print-install` warns about the Python version, create the venv with
-    a `python3.N` in the supported range. Install errors:
-    [references/troubleshooting.md](references/troubleshooting.md#environment-and-install).
+*   Get the user's explicit OK before installing anything; run the printed
+    commands with the real tarball path, never a LiteRT version you typed (the
+    runtime and SDK packages must be one version: `WARNING` when they differ,
+    `NOTE` when they match but not the pin). `-nightly` only on request.
+*   If `--print-install` warns about the Python version, use a `python3.N` in
+    range ([install errors](references/troubleshooting.md#environment-and-install)).
 
 **If the user has no Beta access yet:** say so plainly - the compiler cannot be
 installed until Google e-mails the tarball link (sign-up form above) - and do
@@ -252,20 +249,16 @@ python3 SKILL_DIR/scripts/benchmark_on_device.py \
 The script refuses a model compiled for another SoC than the phone's (exit 4;
 `--dry-run` never contacts the phone, so it proves nothing about the match),
 fetches `benchmark_model` and `libLiteRtDispatch_GoogleTensor.so` once from the
-bucket release in `versions.json` (cached; `downloaded from <url>` means a
-first download - tell the user what was fetched), runs the strict NPU
-benchmark, a second hooked NPU pass for TPU tile time and TPU energy, and the
-optional CPU baseline on the **uncompiled** model in a fresh
-`/data/local/tmp/litert_benchmark/run-*` directory, which it deletes even on
-failure. It writes `report.md`, `results.json` and the logs to `--output-dir`
-(nothing after exit 2/3/4 or `--dry-run`). Each step and flag:
+bucket release in `versions.json` (cached; before the first download, show
+the `--dry-run` `would download` lines and get the user's OK), runs the strict
+NPU benchmark, a hooked pass for TPU tile time and energy, and the optional CPU
+baseline on the **uncompiled** model in a fresh
+`/data/local/tmp/litert_benchmark/run-*` directory, deleted even on failure.
+It writes `report.md`, `results.json` and the logs to `--output-dir` (nothing
+after exit 2/3/4 or `--dry-run`); it is NPU-only (GPU or non-Tensor runs are
+outside this skill). Each step and flag (`--num-runs`, `--performance-mode`,
+`--allow-cpu-fallback`, `--no-tile-time`, ...):
 [references/benchmark-flags.md](references/benchmark-flags.md#what-the-script-does).
-
-The script is NPU-only by design (`--extra-arg` cannot switch the accelerator,
-and an uncompiled model is rejected with exit 2); GPU or non-Tensor runs
-(`benchmark_model --use_gpu=true` etc. directly) are outside this skill. Other
-options (`--num-runs`, `--performance-mode`, `--signature`,
-`--allow-cpu-fallback`, `--no-tile-time`, `--no-power`, ...) are in `--help`.
 
 *   **Offline host:** pass both `--benchmark-bin` and `--dispatch-lib`; a
     `--dry-run` then shows `user-provided: <path>` for both binaries without
@@ -273,10 +266,8 @@ options (`--num-runs`, `--performance-mode`, `--signature`,
 *   **No phone of their own:** a remote DDP Pixel, `--serial localhost:<port>`
     ([remote-devices-ddp.md](references/remote-devices-ddp.md)).
 *   **Binary versions:** keep `benchmark_model` and the dispatch library from
-    the **same** bucket release (the default does; `--benchmark-url
-    .../binaries/<release>/android_arm64/benchmark_model` pins another one and
-    the dispatch URL follows). If a provenance md5 differs from
-    `verified.binaries` in `versions.json`, rerun with `--refresh-binary`
+    the **same** bucket release (the default does); if a provenance md5
+    differs from `verified.binaries`, rerun with `--refresh-binary`
     ([details](references/benchmark-flags.md#choosing-binary-versions)).
 
 ## Step 4 - Report
@@ -295,17 +286,11 @@ Paste that block verbatim and add only the context the script cannot know:
 ```
 
 When nothing ran (check exit 2, benchmark exit 2/3/4/5, no device), report
-the same way - from output, not from memory:
-
-```markdown
-**Not run:** <the script's ERROR line verbatim>
-
-- Device: <the "Device: ..." line printed by benchmark_on_device.py, or the `adb devices -l` line>
-- Model: <the "Status: ..." line from check_compiled.py>
-- Nothing was pushed to or removed from the phone.
-
-**Options:** <the next actions from step 1 / troubleshooting, most specific first>
-```
+from output, not memory: `**Not run:**` with the script's ERROR line
+verbatim; the `Device:` line (or the `adb devices -l` line) and the
+`Status:` line of `check_compiled.py`; "Nothing was pushed to or removed from
+the phone."; then `**Options:**`, the next actions from step 1 or
+troubleshooting, most specific first.
 
 *   NEVER type, round, or "tidy up" numbers, and NEVER reuse values from an
     earlier run or from any example in this skill - copy the script output.
@@ -362,29 +347,22 @@ how the script checks it: [references/app-integration.md](references/app-integra
     the strict benchmark with the app's own runtime library first (`UPDATE.md`
     section 4).
 4.  Paste the script's `**Packaged:** ...` or `**Update plan:** ...` block
-    verbatim, add one line (the delivery mode or the verdict in plain words,
-    and "next: `<output-dir>/INTEGRATION.md`" or `UPDATE.md`), then ask: "The
-    integration plan is ready (`INTEGRATION.md`). Do you want me to apply it
-    to your project?" (or "The update plan is ready (`UPDATE.md`). ..."). If
-    yes, go to step 6. Publishing to Google Play stays with the user.
-
-Exit codes: 0 ok, 2 bad input (missing file, duplicate SoC, invalid name,
-output exists, a build that differs from its sidecar, or a project
-`--update-project` cannot update as is), 3 wrong model kind (uncompiled
-`--compiled`, compiled `--fallback`), 5 LiteRT not importable or its exporter
-API changed (the message has the fix), 7 post-export verification failed
-(nothing is left at `--output-dir`).
+    verbatim, add one line (delivery mode or verdict in plain words, and
+    "next: `INTEGRATION.md`" or `UPDATE.md`), then ask: "The integration plan
+    is ready (`INTEGRATION.md`). Do you want me to apply it to your project?"
+    (or the same for `UPDATE.md`). If yes, go to step 6. Publishing to Google
+    Play stays with the user. Exit codes:
+    [app-integration.md](references/app-integration.md#checking-a-package).
 
 ## Step 6 - Apply the plan to the user's project (when they say yes)
 
-You apply the plan; the user approves it once. Before changing anything,
-show the **whole plan** and get **one approval**. Then ask **separately** for
-each risky item (the check marks them): upgrading the Android Gradle plugin
-or Kotlin, adding Kotlin, raising `minSdk`, limiting the app to arm64-v8a
-(devices without it can no longer install the app), changing the app's
-LiteRT version, replacing project files that differ from the package,
-removing a SoC. A declined item is skipped; say what will not work without
-it.
+Before changing anything, show the **whole plan** and get **one approval**.
+Then ask **separately** for each risky item (the check marks them): upgrading
+the Android Gradle plugin or Kotlin, adding Kotlin, raising `minSdk`,
+limiting the app to arm64-v8a (devices without it can no longer install the
+app), changing the app's LiteRT version, replacing project files that differ
+from the package, removing a SoC. A declined item is skipped; say what will
+not work without it.
 
 *   **6a - New integration:** the plan is the `fail` items of a read-only check
     (any `python3`, no LiteRT), each with its fix:
@@ -413,17 +391,40 @@ python3 SKILL_DIR/scripts/install_and_verify.py --project /abs/path/to/app-proje
   [--uninstall-first] [--dry-run]
 ```
 
-Run `--dry-run` first: it shows the phone, its device group and whether the
-NPU path is expected. Exit 7 means the app is already installed and local
-testing cannot update it: ask the user (uninstalling deletes the app's data on
-the phone), then rerun with `--uninstall-first`. The app must call
+Run `--dry-run` first (phone, device group, whether the NPU path is
+expected). Exit 7 = already installed: ask the user (uninstalling deletes the
+app's data), then rerun with `--uninstall-first`. The app must call
 `TensorModelLoader.load()`; if it loads the model on a particular screen, tell
 the user to open it while the script waits. Report the script's block
 verbatim: `"path":"npu"` is the pass; for `"path":"cpu"` on a phone the app
-has a build for, the `npu_error` says why. Requirements and exit codes:
-[references/app-integration.md](references/app-integration.md#checking-on-a-pixel-skillmd-step-7).
+has a build for, `npu_error` says why ([requirements and exit
+codes](references/app-integration.md#checking-on-a-pixel-skillmd-step-7)).
 On a remote DDP Pixel, build the app before reserving, then pass `--serial
 localhost:<port>` ([remote-devices-ddp.md](references/remote-devices-ddp.md)).
+
+## LiteRT-LM bundles (`.litertlm`)
+
+An LLM bundle (several models plus a tokenizer) is refused by the `.tflite`
+steps. Benchmark it only if it is **already compiled** for the phone's SoC;
+this skill never compiles, quantizes or repacks a bundle (say so if asked).
+Details: [references/litertlm-benchmark.md](references/litertlm-benchmark.md).
+
+```bash
+python3 SKILL_DIR/scripts/inspect_litertlm.py /abs/path/model.litertlm --expect-target Tensor_G5
+python3 SKILL_DIR/scripts/benchmark_litertlm.py --model /abs/path/model.litertlm \
+  [--serial SERIAL] [--image /abs/path/photo.jpg] [--audio /abs/path/speech.wav]
+```
+
+1.  **Inspect first** (read the phone's SoC as in step 1): exit 0 = compiled
+    for that SoC, 1 = no NPU run (`Status:` says why), 2 = another SoC or
+    mixed SoCs, 3 = not a bundle. Never use `--allow-mismatch` to make it run.
+2.  **Benchmark** on a USB Pixel or a DDP Pixel (`--serial localhost:<port>`,
+    [remote-devices-ddp.md](references/remote-devices-ddp.md#litert-lm-bundles));
+    image/audio only for a bundle with those parts and files the user names.
+3.  **Report** as in step 4: paste the script's block verbatim. E2E
+    prefill/decode includes the CPU parts, TSO only the NPU transformer stack;
+    `0.35 (+0.79s)` in the TTFT column = TTFT plus encoder time. Read
+    [litertlm-metrics.md](references/litertlm-metrics.md) before the Notes.
 
 ## Rules
 
@@ -438,20 +439,22 @@ localhost:<port>` ([remote-devices-ddp.md](references/remote-devices-ddp.md)).
 *   ALWAYS clean up the per-run device directory (automatic; after an
     interrupted run list the base first, then remove only its `run-*` entries:
     `adb shell ls -la <base>` and `adb shell rm -rf <base>/run-*`, where
-    `<base>` is `/data/local/tmp/litert_benchmark` or the `--device-dir` that
-    was used). NEVER remove the base directory itself (no `rm -rf`, no `rmdir`,
+    `<base>` is `/data/local/tmp/litert_benchmark`,
+    `/data/local/tmp/litert_lm_benchmark` or the `--device-dir` that was
+    used). NEVER remove the base directory itself (no `rm -rf`, no `rmdir`,
     even when empty) - users keep their own binaries and models there.
 *   NEVER combine `--use_cpu=true` with `--require_full_delegation=true` -
     `benchmark_model` aborts on that combination.
-*   NEVER install packages into the system interpreter or without telling the
-    user; use a virtualenv so pinned LiteRT versions do not break other work.
-*   NEVER type LiteRT version numbers into install commands or download URLs
-    yourself - take them from `compile_model.py --print-install` and the
-    scripts' default URLs, which all read `versions.json`, so every job uses the
-    pair that was verified together. Use another release only when the user
-    asks for one (`--benchmark-url`, or the pip pair at that version), and say
-    so in the report. Changing the pin is a maintainer task
-    ([references/contributing.md](references/contributing.md)).
+*   NEVER install packages, or download runtime binaries or bundletool into
+    `~/.cache/litert-google-tensor/`, without the user's explicit OK - both
+    change the user's machine (show `--dry-run` first; `--benchmark-bin`,
+    `--runner-bin`, `--dispatch-lib`, `--bundletool` take local copies). Never
+    use the system interpreter: a venv keeps the pinned LiteRT off other work.
+*   NEVER type LiteRT or LiteRT-LM version numbers into commands or URLs -
+    `--print-install` and the scripts' defaults read `versions.json`, so every
+    job uses binaries verified together. Use another release only when the
+    user asks (`--benchmark-url`, `--release`, the pip pair) and say so in the
+    report; changing a pin follows [contributing.md](references/contributing.md).
 *   NEVER treat macOS, Windows, or ARM hosts as a compile blocker or give manual
     browser Colab notebook steps - run `compile_model.py --colab` directly.
 *   NEVER leave adb, benchmark, or Colab VM sessions running in the background -
@@ -494,5 +497,4 @@ Every script error names its fix; look up the error line or exit code in
 
 ## Contributions
 
-To contribute or modify this skill or its references, follow the
-[contribution guidelines](references/contributing.md) before making changes.
+Before changing this skill, follow [contributing.md](references/contributing.md).

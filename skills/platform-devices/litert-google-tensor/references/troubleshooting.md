@@ -7,14 +7,20 @@ issues https://github.com/google-ai-edge/LiteRT/issues.
 
 ## Contents
 
-- [Environment and install](#environment-and-install): Lines 19-38
-- [Compilation](#compilation): Lines 40-54
-- [adb and device](#adb-and-device): Lines 56-69
-- [Host-side binaries (benchmark_model, dispatch library)](#host-side-binaries-benchmark_model-dispatch-library): Lines 71-80
-- [benchmark_model on the device](#benchmark_model-on-the-device): Lines 82-110
-- [Packaging for an app (`package_ai_pack.py`, the app build)](#packaging-for-an-app-package_ai_packpy-the-app-build): Lines 112-172
-  - [Updating an app (`--update-project`)](#updating-an-app---update-project): Lines 136-149
-  - [Applying the plan (`--check-project`) and checking on a Pixel (`install_and_verify.py`)](#applying-the-plan---check-project-and-checking-on-a-pixel-install_and_verifypy): Lines 151-172
+- [Environment and install](#environment-and-install): Lines 25-44
+- [Compilation](#compilation): Lines 46-61
+- [adb and device](#adb-and-device): Lines 63-76
+- [Host-side binaries (benchmark_model, dispatch library)](#host-side-binaries-benchmark_model-dispatch-library): Lines 78-87
+- [benchmark_model on the device](#benchmark_model-on-the-device): Lines 89-117
+- [Packaging for an app (`package_ai_pack.py`, the app build)](#packaging-for-an-app-package_ai_packpy-the-app-build): Lines 119-179
+  - [Updating an app (`--update-project`)](#updating-an-app---update-project): Lines 143-156
+  - [Applying the plan (`--check-project`) and checking on a Pixel (`install_and_verify.py`)](#applying-the-plan---check-project-and-checking-on-a-pixel-install_and_verifypy): Lines 158-179
+- [LiteRT-LM bundles](#litert-lm-bundles): Lines 181-245
+  - [Bundle (`inspect_litertlm.py`, benchmark exit 2)](#bundle-inspect_litertlmpy-benchmark-exit-2): Lines 187-200
+  - [adb and device (benchmark exit 3)](#adb-and-device-benchmark-exit-3): Lines 202-211
+  - [SoC check (benchmark exit 4)](#soc-check-benchmark-exit-4): Lines 213-218
+  - [Runtime (benchmark exit 5)](#runtime-benchmark-exit-5): Lines 220-231
+  - [Run on the phone (benchmark exit 6)](#run-on-the-phone-benchmark-exit-6): Lines 233-245
 
 ## Environment and install
 
@@ -41,6 +47,7 @@ pip cannot find a matching `ai-edge-litert==<pinned>` wheel                     
 
 Symptom                                                                                           | Cause                                                                                                                                   | Fix
 ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---
+`is a LiteRT-LM (.litertlm) LLM bundle, not a single .tflite model` (check exit 3, compile/benchmark exit 2) | The input is an LLM bundle (several models plus a tokenizer), not one model | Use `inspect_litertlm.py` and `benchmark_litertlm.py` (SKILL.md, "LiteRT-LM bundles"; [LiteRT-LM bundles](#litert-lm-bundles) below); do not extract and benchmark parts of it with the `.tflite` scripts, and do not compile it (this skill never compiles bundles).
 `INTERNAL error at compiler_plugin.cc` / SIGABRT during compile                                   | Memory sharding/truncation constraints (documented in the FAQ, mostly for non-G5 targets and large models)                              | Retry with `--truncation-type half --sharding-intensity maximum`.
 "The compiler does not support layers with dynamic shapes"                                        | Dynamic tensor shapes                                                                                                                   | Re-export the model with static shapes, then recompile.
 "does not support the specified device"                                                           | Wrong/unsupported target string                                                                                                         | Use exactly `Tensor_G5` or `Tensor_G6` (case-sensitive).
@@ -170,3 +177,69 @@ Interrupted run left files on the phone                                         
 | `install_and_verify.py` exit 7 `is already installed` | Local testing cannot update an installed app | Ask the user (uninstalling deletes the app's data on the phone), then rerun with `--uninstall-first`. |
 | `install_and_verify.py` exit 1 and `Dispatch library on the phone: NO` | The runtime split is missing from `Installed:`, or native libraries are not extracted | Check the device groups and `useLegacyPackaging = true`: `--check-project` reports both. |
 | `Expected path: CPU (Android API ...; the NPU needs API 36 or newer)` or `(build ... has no NPU support)` | The phone's Android build does not support the Google Tensor NPU | Not an app problem; the CPU result is correct there. Update the phone, or test on another one. |
+
+## LiteRT-LM bundles
+
+Errors of `inspect_litertlm.py` and `benchmark_litertlm.py`
+([litertlm-benchmark.md](litertlm-benchmark.md)). Each fix names the next
+step; do not work around a check (for example with `--allow-mismatch`).
+
+### Bundle (`inspect_litertlm.py`, benchmark exit 2)
+
+Symptom | Cause | Fix
+------- | ----- | ---
+`is not a LiteRT-LM bundle (the first 8 bytes are not 'LITERTLM')` (exit 3) | A `.tflite`, a zip, or a partial download | A single `.tflite` goes through `check_compiled.py` (SKILL.md step 1). Otherwise re-download the bundle and compare its size.
+`cannot parse the LiteRT-LM header` / `points outside the file` (exit 3) | Truncated file, or a header format newer than this script | Check the size against the source; if the file is complete, report it ([contributing.md](contributing.md#litert-lm-flow)).
+`built for another vendor's NPU` (inspect exit 1, benchmark exit 2) | A LiteRT NPU build for a non-Google NPU (its stamp names no Google Tensor SoC) | It runs neither on the Google Tensor NPU nor on the CPU/GPU. Use a Google Tensor build of the model.
+`header of ... bytes is far larger than any real bundle header` (exit 3) | A corrupted header length field | Re-download the bundle and compare its size with the source.
+`NOT compiled for Google Tensor` (exit 1) | A CPU/GPU bundle | The NPU cannot run it. Use a Tensor build of the model, or benchmark it on CPU/GPU with `--backend cpu` or `gpu` if the user asks (no TSO columns). This skill does not compile bundles.
+`compiled for Tensor_G5, but Tensor_G6 was expected` (or the reverse) (exit 2) | Bundle and phone SoC differ | Use the matching phone (Pixel 10 family = G5, Pixel 11 family = G6, USB or DDP) or a build for this SoC.
+`parts of this bundle are compiled for different SoCs` (exit 2) | A bundle assembled from builds for two SoCs | Rebuild it with every part compiled for one SoC; the benchmark stops before pushing anything.
+`has no prefill/decode model, so it is not an LLM bundle` (benchmark exit 2) | An embedding, speech or other non-LLM `.litertlm` | Only LLM bundles are benchmarked; use the tool that came with that model.
+`the bundle's vision encoder (or audio encoder, main model) is not compiled for Google Tensor` (exit 2) | `--vision-backend npu` (or `--audio-backend`, `--backend`) for a plain part | Use `cpu` or `gpu` for that part, or let the script choose (it picks `npu` only for Tensor-compiled parts).
+`--image given, but the bundle has no vision encoder` (benchmark exit 2) | Text-only bundle | Drop `--image`/`--audio`; the modalities line of the inspector shows what the bundle supports.
+
+### adb and device (benchmark exit 3)
+
+Symptom | Cause | Fix
+------- | ----- | ---
+`no ready adb device` | Phone not connected, unauthorized, or the DDP forwarder stopped | USB: re-plug, enable USB debugging, accept the prompt. DDP: check that the session is ACTIVE and its forwarder still runs; `adb connect localhost:<port>` again.
+`device ... is 'unauthorized'` / `'offline'` | Prompt not accepted, or a dropped connection | Accept the prompt; for DDP restart the forwarder with `developer-device-platform-basics`.
+`more than one phone connected (...)` | Several phones and none, or more than one, matches the bundle's SoC | Pass `--serial` with one from the list (with exactly one matching phone the script picks it itself).
+`not enough space in <folder>` | Bundle larger than the free space where `--device-dir` lives | Free space on the phone (never in `litert_lm_benchmark/` outside `run-*`), pass a `--device-dir` on a partition with more room, or use another phone.
+`adb command timed out` during the push | Slow link (DDP) or a stalled connection | Retry; on DDP extend the session first (with the user's OK) if it is close to expiring.
+`lost the connection to ... during a run` | The phone disconnected, slept, or the DDP session ended or its forwarder stopped | USB: check the cable, keep the screen on or the phone charging. DDP: check the session is ACTIVE and restart its forwarder; then rerun. If adb did not come back in time, list `/data/local/tmp/litert_lm_benchmark` and remove only its `run-*` entries.
+
+### SoC check (benchmark exit 4)
+
+Symptom | Cause | Fix
+------- | ----- | ---
+`the bundle's main model (or vision/audio encoder) is compiled for Tensor_G5, the phone is Tensor_G6` | Wrong phone for the build (every part that runs on the NPU is checked) | Use the matching phone, or a build for this SoC.
+`phone SoC '...' is not a Google Tensor G5 or G6` | Older Pixel or another vendor | Use a Pixel 10 or Pixel 11 family phone.
+
+### Runtime (benchmark exit 5)
+
+Symptom | Cause | Fix
+------- | ----- | ---
+`--device-dir must be an absolute folder on the phone other than '/'` (exit 2) | An empty, relative or root `--device-dir` | Pass a dedicated folder such as `/data/local/tmp/litert_lm_benchmark`; the script creates and removes `run-*` folders inside it.
+`--release must be a release folder name` (exit 2) | A path, `.`, `..` or other characters in `--release` | Pass the release folder name only, for example `litert_lm_release` in `assets/versions.json`.
+`download failed` | No internet, a proxy, or a release directory that does not exist | Check the URL in the message in a browser; download both files and pass `--runner-bin` and `--dispatch-lib`. A typo in `--release` gives a 404.
+`no release to download` | `litert_lm_release` missing or broken in `assets/versions.json` | Restore the file, or pass `--release X.Y.Z` (or local binaries).
+`could not be verified` | The downloaded runtime file differs from the SHA-256 pinned in `litert_lm_sha256` (or, for `--release`, from the bucket's md5), or the server sent no md5 for an unpinned release; for example the release was re-uploaded, or a proxy changed or stripped it | Nothing was kept or pushed. Do not bypass the check: wait for the skill to update its pin, or obtain both files from a source you trust, verify them yourself, and pass `--runner-bin` and `--dispatch-lib`.
+`'litert_lm_sha256' needs a lower-case hex SHA-256` (exit 5) | `assets/versions.json` pins a release without valid digests | Restore the file, or pass verified local copies with `--runner-bin` and `--dispatch-lib`.
+`could not write ....json` (WARNING) | The download cache folder is not writable | The run continues; the next run downloads the file again. Fix the folder's permissions or set `LITERT_GOOGLE_TENSOR_CACHE`.
+`cached ... not reused (...)` | A cached runtime file has no intact download record, came from another URL, or no longer matches its digest | Informational: the script downloads it again (with the user's OK, as for a first download).
+
+### Run on the phone (benchmark exit 6)
+
+Symptom | Cause | Fix
+------- | ----- | ---
+`run ... failed on the phone (exit code N, no results parsed)` | The runner crashed or rejected a flag | Read the last lines in the message and the run log in `--output-dir`. An unknown-flag error after `--release` or `--runner-bin`: that runtime is older than the skill expects; use the pinned release.
+`the log shows no DispatchDelegate node` | The main model ran without the Google Tensor dispatch library (wrong library, wrong SoC build) | Use the dispatch library from the same release as the runner (the default does); check the bundle with the inspector.
+`timed out after ...s` | A very long run (large `--decode-tokens`, long audio) or a run that stopped responding | Raise `--timeout`; the script already stopped its runner on the phone.
+Log check lists `unexpected ERROR line(s)` but the run passed | A log line the script does not know | Read the lines in the report; if they are benign, add them to `_BENIGN` ([contributing.md](contributing.md#litert-lm-flow)).
+TSO columns show `-` | `--no-npu-stats`, or a CPU/GPU backend | Expected: the TSO numbers come from the NPU executor's stats block only.
+Peak NPU memory shows `-` | The runtime did not report accelerator memory (CPU/GPU backend, or an older runtime) | Expected outside the NPU path; with the pinned runtime on the NPU it is reported.
+Decode E2E much lower than TSO | Time outside the transformer stack, often CPU sampling | Read the "Where the time goes" table; see [litertlm-metrics.md](litertlm-metrics.md).
+Numbers vary a lot between runs | Thermal throttling or background load | Raise `--cooldown`, check the thermal column, keep the phone idle and on power.
+Report header says `TPU performance mode: not applied` | The phone's system software is older than what the requested TPU performance mode needs (seen on a Pixel 10 with Android 16 on 2026-12-04) | Not an error: the run is valid, but latency can be higher than on a phone with newer system software. Say so in the Notes, with the Android version from the header; never guess component versions.
