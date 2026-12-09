@@ -1774,6 +1774,35 @@ def markdown_table(
   return "\n".join(lines)
 
 
+def litertlm_bundle_error(path):
+  """Returns an error text if ``path`` is a LiteRT-LM (.litertlm) bundle.
+
+  Bundles start with b"LITERTLM" and hold several models; this skill's
+  inspect_litertlm.py and benchmark_litertlm.py handle them. Checked before
+  reading the file (bundles are often several GB).
+
+  Args:
+    path: The model file given on the command line.
+
+  Returns:
+    The ERROR line naming the LiteRT-LM scripts, or None if the file is not
+    a LiteRT-LM bundle (or cannot be read).
+  """
+  try:
+    with open(path, "rb") as f:
+      magic = f.read(8)
+  except OSError:
+    return None
+  if magic != b"LITERTLM":
+    return None
+  return (
+      f"ERROR: {path} is a LiteRT-LM (.litertlm) LLM bundle, not a single "
+      ".tflite model. Inspect and benchmark it with "
+      "scripts/inspect_litertlm.py and scripts/benchmark_litertlm.py "
+      "(SKILL.md, \"LiteRT-LM bundles\")."
+  )
+
+
 def main(argv=None) -> int:
   args = parse_args(argv)
   # Agents usually capture stdout through a pipe; without this, progress lines
@@ -1785,6 +1814,10 @@ def main(argv=None) -> int:
   model = pathlib.Path(args.model).expanduser().resolve()
   if not model.is_file():
     print(f"ERROR: --model {model} not found.", file=sys.stderr)
+    return 2
+  bundle_error = litertlm_bundle_error(model)
+  if bundle_error:
+    print(bundle_error, file=sys.stderr)
     return 2
   minfo = inspect_model(model)
   if not minfo["is_tflite"]:
@@ -1807,6 +1840,10 @@ def main(argv=None) -> int:
     cpu_model = pathlib.Path(args.cpu_baseline).expanduser().resolve()
     if not cpu_model.is_file():
       print(f"ERROR: --cpu-baseline {cpu_model} not found.", file=sys.stderr)
+      return 2
+    bundle_error = litertlm_bundle_error(cpu_model)
+    if bundle_error:
+      print(bundle_error, file=sys.stderr)
       return 2
     cinfo = inspect_model(cpu_model)
     if cinfo["is_tflite"] and cinfo["legacy_ops"]:
