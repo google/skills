@@ -1,7 +1,7 @@
 ---
 name: cloud-operator
 metadata:
-  version: "1.10.0"
+  version: "1.10.1"
   publisher: google
   category: CloudInfrastructureAndServices
 description: >-
@@ -333,6 +333,12 @@ Make one call per logical request. If a call fails, see
   user until the operator finishes.
 - Relay the operator's results accurately: what was done, what was found,
   resource links. Don't claim actions it didn't report.
+- On open design or architecture requests, the operator may propose options
+  (with diagrams, trade-offs, and a recommendation) or clarifying questions
+  before generating files. Unless you already have full context from the user
+  to settle it, work through this as a multi-turn back-and-forth: surface the
+  options or questions with their supporting details, and ask the user how
+  they want to proceed before moving into implementation.
 - If the operator reports that it couldn't reach Google Cloud or its tools (for
   example "Egress request is not authorized", or a 403 from every tool), tell
   the user it couldn't read their resources this time, and answer with the
