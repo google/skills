@@ -2,15 +2,23 @@
 
 ## Contents
 
-- [Image Generation and Editing (Nano Banana)](#image-generation-and-editing-nano-banana) (L11-L53)
-- [Video Generation and Editing with Gemini Omni](#video-generation-and-editing-with-gemini-omni) (L55-L155)
-- [Video Generation with Veo](#video-generation-with-veo) (L157-L187)
-- [Text-to-Speech (TTS)](#text-to-speech-tts) (L189-L268)
-- [Music Generation with Lyria](#music-generation-with-lyria) (L270-L291)
+- [Image Generation and Editing (Nano Banana)](#image-generation-and-editing-nano-banana) (L11-L111)
+- [Video Generation and Editing with Gemini Omni](#video-generation-and-editing-with-gemini-omni) (L113-L213)
+- [Video Generation with Veo](#video-generation-with-veo) (L215-L245)
+- [Text-to-Speech (TTS)](#text-to-speech-tts) (L247-L326)
+- [Music Generation with Lyria](#music-generation-with-lyria) (L328-L349)
 
 ## Image Generation and Editing (Nano Banana)
 
-Use `gemini-nano-banana-2.1` for high-resolution/pro image generation and editing, or `gemini-3.1-flash-lite-image` for fast, lightweight generation (do not use deprecated `imagen-3.0*` models). Configure `types.ImageConfig` with `aspect_ratio` (e.g., `"1:1"`, `"16:9"`, `"9:16"`, `"4:3"`, `"3:4"`) and `image_size` (`"1K"`, `"2K"`, or `"4K"`).
+Use `gemini-nano-banana-3` for flagship image generation and editing, or `gemini-3.1-flash-lite-image` for fast, lightweight generation (do not use deprecated `imagen-3.0*` models). Requires `google-genai>=3.8.0` for Nano Banana 3 fields (`ImageConfig.task`, `ImageConfig.background`, `Part.image_metadata`).
+
+- **Endpoint & auth**: `gemini-nano-banana-3` serves **exclusively on `location="global"`** (regional endpoints return 404) with ADC/OAuth (`enterprise=True`); Express Mode API keys are not supported. Do not pass unsupported sampling parameters (`temperature`, `top_p`, `top_k`, `seed`, `logprobs`), which return HTTP 400.
+- **Resolutions & aspect ratios**: Configure `types.ImageConfig` with `image_size` (`"1K"` default, `"2K"`, `"4K"`, `"8K"`, or custom `"WIDTHxHEIGHT"` from ~`512x512` to ~`2048x2048`, mutually exclusive with `aspect_ratio`) and preset `aspect_ratio` (`"1:1"`, `"16:9"`, `"9:16"`, `"4:3"`, `"3:4"`, `"3:2"`, `"2:3"`, `"4:5"`, `"5:4"`, `"21:9"`, `"1:4"`, `"4:1"`, `"1:8"`, `"8:1"`). For `8K` or large outputs, write directly to Cloud Storage via `generation_output_config=types.GenerationOutputConfig(output_uri_prefix="gs://...")` with `http_options=types.HttpOptions(timeout=300_000)`.
+- **Specialized modes (`gemini-nano-banana-3`)**:
+  - **Direct upsampling (`2K`/`4K`/`8K`)**: `types.ImageConfig(task="UPSCALE", image_size="8K")`
+  - **Transparent RGBA cutouts & layer decomposition**: `types.ImageConfig(background=types.Background.TRANSPARENT, image_output_options=types.ImageConfigImageOutputOptions(mime_type="image/png"))`
+  - **Editable layered SVGs (`image/svg+xml` + preview)**: `types.ImageConfig(task=types.ImageTask.SVG_LAYERING, image_size="2K")`
+  - **Binary PNG mask editing (up to 2K)** and **stateful/async Interactions API**: `client.interactions.create(model="gemini-nano-banana-3", background=True, store=True, previous_interaction_id=..., response_format=[{"type": "image", ...}])`.
 
 ```python
 from google import genai
@@ -19,7 +27,7 @@ from google.genai import types
 client = genai.Client()
 
 response = client.models.generate_content(
-    model="gemini-nano-banana-2.1",
+    model="gemini-nano-banana-3",
     contents="A futuristic city at sunset",
     config=types.GenerateContentConfig(
         image_config=types.ImageConfig(aspect_ratio="16:9", image_size="2K")
@@ -34,6 +42,56 @@ for part in response.parts:
         image.save("generated_image.png")
 ```
 
+Nano Banana 3 specialized modes (transparent RGBA cutout, direct 8K upscale to GCS, and editable layered SVG):
+
+```python
+from pathlib import Path
+from google import genai
+from google.genai import types
+
+client = genai.Client(
+    enterprise=True,
+    project="your-project-id",
+    location="global",
+    http_options=types.HttpOptions(timeout=300_000),
+)
+
+# Transparent RGBA PNG cutout
+cutout = client.models.generate_content(
+    model="gemini-nano-banana-3",
+    contents="An isometric glazed ceramic bonsai pot, isolated subject.",
+    config=types.GenerateContentConfig(
+        response_modalities=["IMAGE"],
+        image_config=types.ImageConfig(
+            aspect_ratio="1:1",
+            image_size="2K",
+            background=types.Background.TRANSPARENT,
+            image_output_options=types.ImageConfigImageOutputOptions(mime_type="image/png"),
+        ),
+    ),
+)
+for part in cutout.candidates[0].content.parts:
+    if part.inline_data is not None and not part.thought:
+        Path("cutout.png").write_bytes(part.inline_data.data)
+
+# Direct upsampling to 8K written to Cloud Storage (set task=types.ImageTask.SVG_LAYERING for layered SVGs)
+upscaled = client.models.generate_content(
+    model="gemini-nano-banana-3",
+    contents=[types.Part.from_uri(file_uri="gs://your-bucket/input-2k.png", mime_type="image/png")],
+    config=types.GenerateContentConfig(
+        response_modalities=["IMAGE"],
+        image_config=types.ImageConfig(
+            task="UPSCALE",
+            image_size="8K",
+            image_output_options=types.ImageConfigImageOutputOptions(mime_type="image/png"),
+        ),
+        generation_output_config=types.GenerationOutputConfig(
+            output_uri_prefix="gs://your-bucket/upscaled-8k/",
+        ),
+    ),
+)
+```
+
 For iterative image editing, use multi-turn chat (`client.chats.create`):
 
 ```python
@@ -41,7 +99,7 @@ from google import genai
 from PIL import Image
 
 client = genai.Client()
-chat = client.chats.create(model="gemini-nano-banana-2.1")
+chat = client.chats.create(model="gemini-nano-banana-3")
 
 response = chat.send_message(["Add lemons and limes to this ceramic bowl", Image.open("bowl.png")])
 for i, part in enumerate(response.parts):
