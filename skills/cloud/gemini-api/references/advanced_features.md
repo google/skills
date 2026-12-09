@@ -81,7 +81,7 @@ Thinking is enabled by default (`MEDIUM` on `gemini-4-carbon` and `gemini-4-argo
 - **`LOW`**: Light reasoning with low latency.
 - **`MEDIUM`**: Balanced reasoning for moderate multi-step tasks.
 - **`HIGH`**: Deep reasoning for complex coding, architecture, math, and research.
-- **`XHIGH`**: Maximum reasoning depth on supported models (such as `gemini-4-hydrogen`).
+- **`XHIGH`**: Maximum reasoning depth on supported models (`gemini-4-hydrogen`, `gemini-4-neon`).
 - **`include_thoughts=True`**: Required in `ThinkingConfig` when reading `part.thought` summaries from response parts.
 
 ```python
