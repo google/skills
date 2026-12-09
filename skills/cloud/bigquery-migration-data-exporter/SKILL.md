@@ -1,7 +1,7 @@
 ---
 name: bigquery-migration-data-exporter
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   category: BigDataAndAnalytics
   publisher: google
 description: >-
@@ -42,83 +42,46 @@ MUST read and follow the instructions in
 
 ## Before you begin
 
-1.  **Google Cloud CLI & Project Setup**: When reading translation outputs or
-    metadata archives from `gs://` Cloud Storage URIs, ensure the
-    [Google Cloud CLI](https://cloud.google.com/sdk/docs/install) is
-    installed, verify that your Google Cloud project has an active Cloud Billing
-    account attached, and configure the target project:
-
-    ```bash
-    gcloud config set project {project_id}
-    ```
-
-2.  **Enable the API**: When reading metadata from Cloud Storage (`gs://`), ask
-    the user before enabling APIs, then enable the Cloud Storage API
-    (`storage.googleapis.com`):
-
-    ```bash
-    gcloud services enable storage.googleapis.com
-    ```
-
-3.  **Authentication & Required Identity and Access Management (IAM) Roles**:
-    Authenticate with `gcloud auth login` and `gcloud auth application-default
-    login` (or set `GOOGLE_APPLICATION_CREDENTIALS` for service account
-    authentication). Verify that your identity or service account has
-    `roles/storage.objectViewer` (Storage Object Viewer) on any Cloud Storage
-    bucket holding input metadata. Creating a staging bucket requires
-    `roles/storage.admin` (Storage Admin) on the Google Cloud project, and
-    deleting staged files requires `roles/storage.objectAdmin` (Storage Object
-    Admin) on the staging bucket.
-
-4.  **Python Environment**: The generator templates require Python 3.9 or
-    later. Ask the user for confirmation before installing Python packages,
-    then install PyYAML in a virtual environment (generator templates have
-    zero JDBC or database connector dependencies):
-
-    ```bash
-    pip install pyyaml==6.0.2
-    ```
-
-5.  **Region, Cost & Cleanup**: Ask the user for confirmation before creating
-    a new Cloud Storage bucket for staging exported Parquet files (`gcloud
-    storage buckets create gs://{bucket} --location={region}`), and default to
-    `us-central1` unless your target BigQuery dataset uses another region
-    (co-locate buckets with your dataset; see
-    [Google Cloud locations](https://cloud.google.com/about/locations)). Review
-    [Google Cloud Pricing](https://cloud.google.com/pricing) before staging
-    large exports. After BigQuery ingestion, temporary staged Parquet prefixes
-    can be removed with `gcloud storage rm -r gs://{bucket}/{export_prefix}`.
-    This deletion is permanent: run it only after the user explicitly confirms
-    the exact URI, and never with an empty `{export_prefix}` (which would delete
-    every object in the bucket).
-
-6.  **Snowflake Storage Integration**: To unload Snowflake tables directly to a
-    private Cloud Storage bucket (`--stage-path 'gcs://...'`), Snowflake
-    requires a [storage integration][snowflake_gcs_integration] that grants its
-    service account access to the bucket. Ask the user for the integration name
-    and pass it with the `--storage-integration` flag, which adds a
-    `STORAGE_INTEGRATION` clause to each generated `COPY INTO` statement.
-    Unloads to a Snowflake stage (for example, `@~/bqms_export/` or a named
-    external stage) don't need this flag.
-
---------------------------------------------------------------------------------
+1.  **Google Cloud CLI & Project Setup**: When reading from `gs://` Cloud
+    Storage URIs, verify the
+    [Google Cloud CLI](https://cloud.google.com/sdk/docs/install) is installed,
+    your project has active Cloud Billing, and set the project:
+    `gcloud config set project {project_id}`.
+2.  **Enable the API**: When reading from Cloud Storage (`gs://`), ask the user
+    before running `gcloud services enable storage.googleapis.com`.
+3.  **Authentication & Required IAM Roles**: Authenticate with `gcloud auth
+    login` and `gcloud auth application-default login` (or
+    `GOOGLE_APPLICATION_CREDENTIALS`). Verify `roles/storage.objectViewer` on
+    input metadata buckets (`roles/storage.admin` to create a staging bucket,
+    `roles/storage.objectAdmin` to delete staged files).
+4.  **Python Environment**: Requires Python 3.9+ with PyYAML only (zero JDBC or
+    database driver dependencies). Ask the user before installing packages, then
+    install PyYAML in a virtual environment: `pip install pyyaml==6.0.2`.
+5.  **Region, Cost & Cleanup**: Ask the user before creating a staging bucket
+    (`gcloud storage buckets create gs://{bucket} --location={region}`,
+    defaulting to `us-central1` unless your target BigQuery dataset uses another
+    region so the bucket stays co-located; see
+    [Google Cloud locations](https://cloud.google.com/about/locations) and
+    [Google Cloud Pricing](https://cloud.google.com/pricing)). After BigQuery
+    ingestion, remove temporary prefixes via
+    `gcloud storage rm -r gs://{bucket}/{export_prefix}` only after explicit
+    confirmation of the exact URI; deletion is permanent, so never run with an
+    empty `{export_prefix}`.
+6.  **Snowflake Storage Integration**: Unloading Snowflake directly to a private
+    Cloud Storage bucket (`--stage-path 'gcs://...'`) requires a
+    [storage integration][snowflake_gcs_integration]; ask the user for its name
+    and pass it via `--storage-integration` to emit `STORAGE_INTEGRATION` in
+    `COPY INTO` (Snowflake stages such as `@~/bqms_export/` don't need it).
 
 ## 1. Direct Consumption of Translation Output Metadata
 
-`bigquery-migration-data-exporter` consumes the native BigQuery Migration
-Service (BQMS) metadata translation output:
-`translation_output/metadata/config/<database>/<schema>/<table_name>.yaml`
-
-Each configuration file specifies:
-
-1.  `sourceName`: Fully qualified source table name.
-2.  `columns`: Source data types, precision, scale, and BigQuery target types.
-3.  Table versus view: A config with neither `externalTableName` nor
-    `externalTableDdlPath` describes a view, which is recreated as a SQL view
-    and isn't exported. The Databricks generator also honors an explicit
-    `TableType` field when present.
-
---------------------------------------------------------------------------------
+`bigquery-migration-data-exporter` consumes BigQuery Migration Service (BQMS)
+metadata translation output at
+`translation_output/metadata/config/<database>/<schema>/<table_name>.yaml`. Each
+file specifies `sourceName`, `columns` (source types, precision, scale, and
+BigQuery target types), and table vs. view status (configs lacking both
+`externalTableName` and `externalTableDdlPath` are views and aren't exported;
+Databricks also honors `TableType`).
 
 ## 2. Format-Guided Type-Safe Export Fundamentals
 
@@ -239,148 +202,97 @@ references listed after them hold the full per-dialect type matrices:
 
 > [!IMPORTANT]
 > Always consult the **`references/`** directory
-> (**[Snowflake Parquet mapping reference][snowflake_map]**,
-> **[Databricks and Spark SQL Parquet mapping reference][databricks_map]**,
-> **[Teradata Parquet mapping reference][teradata_map]**,
-> **[Oracle Parquet mapping reference][oracle_map]**,
-> **[PostgreSQL Parquet mapping reference][postgres_map]**, and
-> **[Amazon Redshift Parquet mapping reference][redshift_map]**) to
-> verify type conversions, formatting options, and dialect-specific export
-> syntax.
-
---------------------------------------------------------------------------------
+> (**[Snowflake][snowflake_map]**,
+> **[Databricks and Spark SQL][databricks_map]**, **[Teradata][teradata_map]**,
+> **[Oracle][oracle_map]**, **[PostgreSQL][postgres_map]**, and
+> **[Amazon Redshift][redshift_map]**) to verify type conversions, formatting
+> options, and dialect-specific syntax.
 
 ## 3. Asset Templates & Agent Workflow
 
-This skill provides pure-Python SQL generator asset templates in `assets/` (with
-no JDBC or warehouse driver dependencies):
-
-*   [Snowflake export SQL generator template][snowflake_exporter_template]
-    (`assets/export_snowflake_tables_template.py`)
-*   [Databricks export SQL generator template][databricks_exporter_template]
-    (`assets/export_databricks_tables_template.py`)
-*   [Teradata export SQL generator template][teradata_exporter_template]
-    (`assets/export_teradata_tables_template.py`)
-*   [Oracle export SQL generator template][oracle_exporter_template]
-    (`assets/export_oracle_tables_template.py`)
-*   [PostgreSQL export SQL generator template][postgres_exporter_template]
-    (`assets/export_postgres_tables_template.py`)
-*   [Amazon Redshift export SQL generator template][redshift_exporter_template]
-    (`assets/export_redshift_tables_template.py`)
+Pure-Python SQL generator templates in `assets/` (no JDBC or warehouse driver
+dependencies): [Snowflake][snowflake_exporter_template]
+(`export_snowflake_tables_template.py`),
+[Databricks][databricks_exporter_template]
+(`export_databricks_tables_template.py`),
+[Teradata][teradata_exporter_template] (`export_teradata_tables_template.py`),
+[Oracle][oracle_exporter_template] (`export_oracle_tables_template.py`),
+[PostgreSQL][postgres_exporter_template] (`export_postgres_tables_template.py`),
+and [Amazon Redshift][redshift_exporter_template]
+(`export_redshift_tables_template.py`).
 
 ### Agent Workflow: Copy, Conditionally Customize, and Generate SQL
 
 1.  **Copy the Asset Template**: Copy `assets/<template_name>_template.py` from
-    this skill's directory (`<SKILL_DIR>`) into your working directory (copy the
-    file; do not paste or re-type the template contents into the response).
-    `<SKILL_DIR>` is the directory containing this `SKILL.md`:
+    this skill's directory (`<SKILL_DIR>`, containing this `SKILL.md`) into your
+    working directory — do not paste or re-type the template contents into the
+    response:
 
     ```bash
-    # For Snowflake:
     cp <SKILL_DIR>/assets/export_snowflake_tables_template.py ./export_snowflake_tables.py
-
-    # For Databricks:
     cp <SKILL_DIR>/assets/export_databricks_tables_template.py ./export_databricks_tables.py
-
-    # For Teradata:
     cp <SKILL_DIR>/assets/export_teradata_tables_template.py ./export_teradata_tables.py
-
-    # For Oracle:
     cp <SKILL_DIR>/assets/export_oracle_tables_template.py ./export_oracle_tables.py
-
-    # For PostgreSQL:
     cp <SKILL_DIR>/assets/export_postgres_tables_template.py ./export_postgres_tables.py
-
-    # For Amazon Redshift:
     cp <SKILL_DIR>/assets/export_redshift_tables_template.py ./export_redshift_tables.py
     ```
 
-2.  **Conditionally Customize Extension Points**: Run the copy as-is. Modify it
-    only if one of the following applies (prefer editing the marked `#
-    CUSTOMIZE:` sections; `# DEFAULT SCAFFOLDING` sections can be kept unchanged
-    unless deeper orchestration adjustments are needed):
+2.  **Conditionally Customize Extension Points**: Run the copy as-is unless you
+    need to edit one of the marked `# CUSTOMIZE:` sections (`# DEFAULT
+    SCAFFOLDING` sections can stay unchanged):
 
     *   **Custom Type Projections (`# CUSTOMIZE: Custom Type Projections`)**:
-        Adjust `format_column_cast()` in `export_snowflake_tables.py`,
-        `export_databricks_tables.py`, `export_teradata_tables.py`,
-        `export_oracle_tables.py`, `export_postgres_tables.py`, or
-        `export_redshift_tables.py` for non-standard data types, custom
-        precision bounds, or special JSON/geography serialization formats.
+        Edit `format_column_cast()` for non-standard types, custom precision
+        bounds, or special JSON/geography serialization formats.
     *   **Stage & Storage Configuration (`# CUSTOMIZE: Stage & Storage
-        Configuration`)**: Customize `COPY INTO` file format options
-        (`MAX_FILE_SIZE`, compression codecs, or encryption flags) in
-        `_build_copy_into_query()` or Spark SQL `INSERT OVERWRITE DIRECTORY`
-        options in `_build_insert_overwrite_query()`. Pass Snowflake storage
-        integration names with the `--storage-integration` flag instead of
-        editing the template.
+        Configuration`)**: Customize Snowflake `COPY INTO` options
+        (`MAX_FILE_SIZE`, compression, encryption) in `_build_copy_into_query()`
+        or Spark SQL `INSERT OVERWRITE DIRECTORY` options in
+        `_build_insert_overwrite_query()`. Pass Snowflake storage integrations
+        via `--storage-integration` rather than editing the template.
     *   **Table & Row Filtering (`# CUSTOMIZE: Table & Row Filtering` / `#
-        CUSTOMIZE: Row Filters`)**: Add custom `WHERE` clauses, partition
-        predicates, or custom schema/table inclusion/exclusion filters in
-        `_filter_tables_to_export()`, `_build_select_query()`, or
-        `load_tables_from_metadata_path()`.
+        CUSTOMIZE: Row Filters`)**: Add `WHERE` clauses, partition predicates,
+        or schema/table filters in `_filter_tables_to_export()`,
+        `_build_select_query()`, or `load_tables_from_metadata_path()`.
 
-3.  **Generate the Export SQL Files**: Run the copied script with `python3`
-    (`python3 ./export_snowflake_tables.py`,
-    `python3 ./export_databricks_tables.py`,
-    `python3 ./export_teradata_tables.py`, `python3 ./export_oracle_tables.py`,
-    `python3 ./export_postgres_tables.py`, or
-    `python3 ./export_redshift_tables.py`) to output a unified `.sql` script
-    (`--output-sql`) and/or per-table `*_export.sql` scripts (`--output-dir`).
+3.  **Generate & Check the Output**: Run the copied script in your working
+    directory (`python3 ./export_<dialect>_tables.py`) with `--output-sql`
+    (unified `.sql`) and/or `--output-dir` (per-table `*_export.sql`). Confirm
+    exit status `0`, report any stderr `WARNING:` lines, and verify the `--
+    Unload Table:` count matches the expected tables.
 
-4.  **Check the Output**: Confirm the script exited with status `0`, report
-    any `WARNING:` lines from stderr (such as skipped duplicate tables), and
-    check that the number of `-- Unload Table:` markers (or `*_export.sql`
-    files) matches the tables you expect to export.
+### A. Snowflake (`./export_snowflake_tables.py`)
 
---------------------------------------------------------------------------------
-
-### A. Snowflake Export SQL Generator (`./export_snowflake_tables.py`)
-
-#### 1. Generate Unified Export SQL Script (`--output-sql`)
-
-Unloading directly to Cloud Storage (`gcs://`) requires a Snowflake storage
-integration (see [Before you begin](#before-you-begin)):
+Unloading directly to Cloud Storage (`gcs://`) requires `--storage-integration`
+(see [Before you begin](#before-you-begin)). Multi-database metadata prefixes
+subpaths, `-- Unload Table:` labels, and file names with `<DB>`.
+`--default-database` and `--default-schema` only supply fallback qualifiers when
+metadata omits them; non-uppercase identifiers are double-quoted, so pass them
+exactly as stored (usually uppercase, such as `ANALYTICS`):
 
 ```bash
+# 1. Unified export SQL script to Cloud Storage (--output-sql):
 python3 ./export_snowflake_tables.py \
     --translation-metadata-dir gs://my-bucket/translation_output/metadata/ \
     --stage-path 'gcs://my-bucket/data_unload/' \
     --storage-integration my_gcs_integration \
     --output-sql export_snowflake_to_parquet.sql
-```
 
-#### 2. Generate Per-Table Export SQL Files (`--output-dir`)
-
-```bash
+# 2. Per-table export SQL files to a Snowflake stage (--output-dir):
 python3 ./export_snowflake_tables.py \
     --translation-metadata-dir ./translated_output/metadata \
     --stage-path '@~/bqms_export/' \
     --output-dir ./export_sql
 ```
 
-When the tables span more than one Snowflake database (tables whose metadata
-omits the database count as `--default-database`), the generator
-prefixes each unload subpath, `-- Unload Table:` label, and per-table file name
-with the database (for example, `@~/bqms_export/<DB>/<SCHEMA>/<TABLE>/`) so that
-identically named `<SCHEMA>.<TABLE>` pairs don't overwrite each other.
-
-Snowflake resolves unquoted identifiers to uppercase, so names that aren't
-uppercase are double-quoted to keep their exact case. Pass `--default-database`
-and `--default-schema` exactly as the catalog stores them (usually uppercase,
-such as `ANALYTICS`).
-
-### B. Databricks Export SQL Generator (`./export_databricks_tables.py`)
+### B. Databricks (`./export_databricks_tables.py`)
 
 Generates catalog-agnostic 2-part `<schema>.<table>` Spark SQL `INSERT OVERWRITE
-DIRECTORY ... USING PARQUET` (or standalone `SELECT` by using `--export-mode
-select`) scripts (`.sql`) with explicit type-safe projections for all discovered
-Delta / Spark tables. Leave `--catalog` unset so the generated `.sql` files work
-across both Unity Catalog and `hive_metastore` (activated by using `USE CATALOG`
-on the target Spark or Databricks session at execution time), or pass `--catalog
-<CATALOG>` for explicit 3-part table qualification. `--catalog` also exports
-only the tables of that catalog when the metadata names catalogs (3-part YAML
-`sourceName` values or the extractor `metadata.zip`); the generator exits with
-an error that lists the available catalogs when it matches none of them:
+DIRECTORY ... USING PARQUET` (or standalone `SELECT` via `--export-mode select`)
+scripts. Leave `--catalog` unset for both Unity Catalog and `hive_metastore`
+(activated with `USE CATALOG` at runtime), or pass `--catalog <CATALOG>` for
+3-part qualification and catalog filtering (exits with an error listing
+available catalogs if none match):
 
 ```bash
 python3 ./export_databricks_tables.py \
@@ -390,137 +302,71 @@ python3 ./export_databricks_tables.py \
     --output-dir ./export_sql
 ```
 
-### C. Teradata Export SQL Generator (`./export_teradata_tables.py`)
+### C. Direct-SELECT Generators (Teradata, Oracle, PostgreSQL, Amazon Redshift)
 
-Generates explicit-cast Teradata `SELECT` scripts (`.sql`) with `-- Unload
-Table: <DB>.<TABLE> -> Parquet` and `-- Required Columns:` markers consumed by
-downstream Python Parquet streaming scripts (for example, by using `teradatasql`
-and `pyarrow`). Use `--default-database <DB>` as a fallback qualifier when
-metadata omits `TableSchema` (defaults to `$TERADATA_DATABASE`), `--database
-<DB>` (repeatable) as an allow-list filter to export only specific databases
-(the generator exits with an error when it leaves no tables),
-`--unbounded-number-scale <S>` to adjust the fractional scale for unbounded
-`NUMBER` / `NUMBER(*)` columns (default `9`), and `--keep-char-padding` if
-fixed-width `CHAR(n)` trailing spaces must be preserved instead of trimmed:
+These four templates emit explicit-cast `SELECT` scripts with `-- Unload Table:
+<QUALIFIER>.<TABLE> -> Parquet` and `-- Required Columns:` markers for
+downstream Python Parquet streaming (`teradatasql`, `python-oracledb`, or
+`psycopg2` + `pyarrow`). Shared options: `--translation-metadata-dir` or
+extractor `--metadata-zip` (PostgreSQL and Amazon Redshift also accept both
+together), repeatable allow-list filters (`--database` / `--schema`, erroring if
+empty), `--unbounded-number-scale <S>` (default `9`), `--keep-char-padding` to
+preserve `CHAR(n)` trailing spaces, and `--output-sql` / `--output-dir`.
+`--default-database` and `--default-schema` below only supply fallback
+qualifiers when metadata omits them.
 
-```bash
-# 1. Generate per-table Teradata export SQL files from BQMS translation output:
-python3 ./export_teradata_tables.py \
-    --translation-metadata-dir ./translated_output/metadata \
-    --default-database my_db \
-    --output-dir ./export_sql
+*   **Teradata (`./export_teradata_tables.py`)**: Uses `--default-database <DB>`
+    (fallback `$TERADATA_DATABASE`) and repeatable `--database <DB>`:
 
-# 2. Generate a unified export SQL script from a Teradata extractor metadata.zip:
-python3 ./export_teradata_tables.py \
-    --metadata-zip gs://my-bucket/teradata_metadata/dwh-migration-teradata-metadata.zip \
-    --database my_db \
-    --output-sql teradata_export.sql
-```
+    ```bash
+    python3 ./export_teradata_tables.py \
+        --translation-metadata-dir ./translated_output/metadata \
+        --default-database my_db --output-dir ./export_sql
+    python3 ./export_teradata_tables.py \
+        --metadata-zip gs://my-bucket/teradata_metadata/dwh-migration-teradata-metadata.zip \
+        --database my_db --output-sql teradata_export.sql
+    ```
 
-### D. Oracle Export SQL Generator (`./export_oracle_tables.py`)
+*   **Oracle (`./export_oracle_tables.py`)**: Uses `--default-schema <SCHEMA>`
+    (fallback `$ORACLE_SCHEMA`, pass catalog case such as `HR`; non-uppercase
+    names are double-quoted) and repeatable `--schema <SCHEMA>`:
 
-Generates explicit-cast Oracle `SELECT` scripts (`.sql`) with `-- Unload Table:
-<SCHEMA>.<TABLE> -> Parquet` and `-- Required Columns:` markers consumed by
-downstream Python Parquet streaming scripts (for example, by using
-`python-oracledb` and `pyarrow`). Use `--default-schema <SCHEMA>` as a fallback
-qualifier when metadata omits `TableSchema` (defaults to `$ORACLE_SCHEMA`),
-`--schema <SCHEMA>` (repeatable) as an allow-list filter to export only specific
-schemas, `--unbounded-number-scale <S>` to adjust the fractional scale for
-unconstrained `NUMBER` columns (default `9`), and `--keep-char-padding` if
-fixed-width `CHAR(n)` / `NCHAR(n)` trailing spaces must be preserved instead of
-trimmed. Identifiers that aren't uppercase are double-quoted to keep their exact
-case, so pass `--default-schema` exactly as the catalog stores it (usually
-uppercase, such as `HR`):
+    ```bash
+    python3 ./export_oracle_tables.py \
+        --translation-metadata-dir ./translated_output/metadata \
+        --default-schema MY_SCHEMA --output-dir ./export_sql
+    python3 ./export_oracle_tables.py \
+        --metadata-zip gs://my-bucket/oracle_metadata/dwh-migration-oracle-metadata.zip \
+        --schema MY_SCHEMA --output-sql oracle_export.sql
+    ```
 
-```bash
-# 1. Generate per-table Oracle export SQL files from BQMS translation output:
-python3 ./export_oracle_tables.py \
-    --translation-metadata-dir ./translated_output/metadata \
-    --default-schema MY_SCHEMA \
-    --output-dir ./export_sql
+*   **PostgreSQL (`./export_postgres_tables.py`)**: Uses `--default-schema`
+    (fallback `$PG_SCHEMA`, pass catalog case such as `public`; non-lowercase
+    names are double-quoted), repeatable `--schema`, and repeatable
+    `--database`. Pass `--metadata-zip` alongside `--translation-metadata-dir`
+    to restore exact `NUMERIC(p, s)` (BQMS YAML uses `NUMERIC(18, 0)`) and `NOT
+    NULL` details:
 
-# 2. Generate a unified export SQL script from an Oracle extractor metadata.zip:
-python3 ./export_oracle_tables.py \
-    --metadata-zip gs://my-bucket/oracle_metadata/dwh-migration-oracle-metadata.zip \
-    --schema MY_SCHEMA \
-    --output-sql oracle_export.sql
-```
+    ```bash
+    python3 ./export_postgres_tables.py \
+        --translation-metadata-dir ./translated_output/metadata \
+        --metadata-zip gs://my-bucket/postgres_metadata/postgresql-metadata.zip \
+        --default-schema public --output-dir ./export_sql
+    ```
 
-### E. PostgreSQL Export SQL Generator (`./export_postgres_tables.py`)
+*   **Amazon Redshift (`./export_redshift_tables.py`)**: Pass `--metadata-zip`
+    alongside `--translation-metadata-dir` to restore exact `DECIMAL(p, s)`
+    precision/scale and `NOT NULL` details omitted from BigQuery Migration
+    Service Redshift YAML configs (see Section 4 of the
+    [Amazon Redshift Parquet mapping reference][redshift_map] for all CLI
+    flags):
 
-Generates explicit-cast PostgreSQL `SELECT` scripts (`.sql`) with `-- Unload
-Table: <SCHEMA>.<TABLE> -> Parquet` and `-- Required Columns:` markers consumed
-by downstream Python Parquet streaming scripts (for example, by using `psycopg2`
-and `pyarrow`). Use `--default-schema <SCHEMA>` as a fallback qualifier when
-metadata omits `TableSchema` (defaults to `$PG_SCHEMA`), `--schema <SCHEMA>`
-(repeatable) as an allow-list filter to export only specific schemas,
-`--database <DB>` (repeatable) to keep only one database's tables when the
-metadata spans several PostgreSQL databases (the generator exits with an error
-when `--schema` / `--database` leave no tables),
-`--unbounded-number-scale <S>` to adjust the fractional scale for unconstrained
-`NUMERIC` columns (default `9`), and `--keep-char-padding` if fixed-width
-`CHAR(n)` / `BPCHAR` trailing spaces must be preserved instead of trimmed.
-Identifiers that aren't lowercase are double-quoted to keep their exact case,
-so pass `--default-schema` exactly as the catalog stores it (usually lowercase,
-such as `public`). BQMS YAML configs record PostgreSQL `NUMERIC` columns as a
-`NUMERIC(18, 0)` placeholder, so pass the extractor `--metadata-zip` together
-with `--translation-metadata-dir` (example 3) to restore exact `NUMERIC(p, s)`
-and `NOT NULL` details:
-
-```bash
-# 1. Generate per-table PostgreSQL export SQL files from BQMS translation output:
-python3 ./export_postgres_tables.py \
-    --translation-metadata-dir ./translated_output/metadata \
-    --default-schema public \
-    --output-dir ./export_sql
-
-# 2. Generate a unified export SQL script from a PostgreSQL extractor metadata.zip:
-python3 ./export_postgres_tables.py \
-    --metadata-zip gs://my-bucket/postgres_metadata/postgresql-metadata.zip \
-    --schema public \
-    --output-sql postgres_export.sql
-
-# 3. Combine BQMS translation output with the extractor metadata.zip:
-python3 ./export_postgres_tables.py \
-    --translation-metadata-dir ./translated_output/metadata \
-    --metadata-zip gs://my-bucket/postgres_metadata/postgresql-metadata.zip \
-    --default-schema public \
-    --output-dir ./export_sql
-```
-
-### F. Amazon Redshift Export SQL Generator (`./export_redshift_tables.py`)
-
-Generates explicit-cast Amazon Redshift `SELECT` scripts (`.sql`) with `--
-Unload Table: <SCHEMA>.<TABLE> -> Parquet` and `-- Required Columns:` markers
-consumed by downstream Python Parquet streaming scripts (for example, by using
-`psycopg2` and `pyarrow`). Pass `--metadata-zip` alongside
-`--translation-metadata-dir` to restore exact `DECIMAL(p, s)` precision/scale
-and `NOT NULL` details omitted from BigQuery Migration Service Redshift YAML
-configs (see Section 4 of the
-[Amazon Redshift Parquet mapping reference][redshift_map] for all CLI flags such
-as `--schema`, `--database`, `--unbounded-number-scale`, and
-`--keep-char-padding`). Generate per-table export SQL from BigQuery Migration
-Service translation output enriched with `metadata.zip`:
-
-```bash
-python3 ./export_redshift_tables.py \
-    --translation-metadata-dir ./translated_output/metadata \
-    --metadata-zip gs://my-bucket/redshift_metadata/dwh-migration-redshift-metadata.zip \
-    --schema public \
-    --output-dir ./export_sql
-```
-
-Or generate a unified export SQL script directly from a Redshift extractor
-`metadata.zip`:
-
-```bash
-python3 ./export_redshift_tables.py \
-    --metadata-zip gs://my-bucket/redshift_metadata/dwh-migration-redshift-metadata.zip \
-    --schema public \
-    --output-sql redshift_export.sql
-```
-
---------------------------------------------------------------------------------
+    ```bash
+    python3 ./export_redshift_tables.py \
+        --translation-metadata-dir ./translated_output/metadata \
+        --metadata-zip gs://my-bucket/redshift_metadata/dwh-migration-redshift-metadata.zip \
+        --schema public --output-dir ./export_sql
+    ```
 
 ## 4. Generated SQL Pattern
 
@@ -533,31 +379,24 @@ ALTER SESSION SET TIMESTAMP_TZ_OUTPUT_FORMAT = 'YYYY-MM-DD HH24:MI:SS.FF6 TZHTZM
 
 COPY INTO 'gcs://my-bucket/data_unload/RAW_POS/MENU/'
 FROM (
-    SELECT
-      CAST(MENU_ID AS BIGINT) AS MENU_ID,
-      CAST(COST_OF_GOODS_USD AS DECIMAL(38, 4)) AS COST_OF_GOODS_USD,
-      TO_VARCHAR(MENU_ITEM_HEALTH_METRICS_OBJ) AS MENU_ITEM_HEALTH_METRICS_OBJ
-    FROM MY_DB.RAW_POS.MENU
-  )
-  STORAGE_INTEGRATION = my_gcs_integration
-FILE_FORMAT = (
-  TYPE = PARQUET
-  COMPRESSION = SNAPPY
+  SELECT CAST(MENU_ID AS BIGINT) AS MENU_ID,
+         CAST(COST_OF_GOODS_USD AS DECIMAL(38, 4)) AS COST_OF_GOODS_USD,
+         TO_VARCHAR(MENU_ITEM_HEALTH_METRICS_OBJ) AS MENU_ITEM_HEALTH_METRICS_OBJ
+  FROM MY_DB.RAW_POS.MENU
 )
-HEADER = TRUE
-OVERWRITE = TRUE
-MAX_FILE_SIZE = 104857600;
+STORAGE_INTEGRATION = my_gcs_integration
+FILE_FORMAT = (TYPE = PARQUET COMPRESSION = SNAPPY)
+HEADER = TRUE OVERWRITE = TRUE MAX_FILE_SIZE = 104857600;
 ```
 
-### Databricks, Teradata, Oracle, PostgreSQL, and Amazon Redshift Patterns
+### Other Dialects
 
 Section 4 (Section 5 for Amazon Redshift) of the [Databricks][databricks_map],
 [Teradata][teradata_map], [Oracle][oracle_map], [PostgreSQL][postgres_map], and
 [Amazon Redshift][redshift_map] mapping references shows the complete generated
-script: Spark SQL `INSERT OVERWRITE DIRECTORY ... USING PARQUET SELECT ...` for
-Databricks, and explicit-cast `SELECT ...` statements (`LOCKING ROW FOR ACCESS
-SELECT ...` in Teradata) with `-- Unload Table:` and `-- Required Columns:`
-markers for the others.
+script (`INSERT OVERWRITE DIRECTORY ... USING PARQUET` for Databricks;
+explicit-cast `SELECT` / Teradata `LOCKING ROW FOR ACCESS SELECT` with `--
+Unload Table:` and `-- Required Columns:` markers for the others).
 
 [snowflake_exporter_template]: assets/export_snowflake_tables_template.py
 [databricks_exporter_template]: assets/export_databricks_tables_template.py
