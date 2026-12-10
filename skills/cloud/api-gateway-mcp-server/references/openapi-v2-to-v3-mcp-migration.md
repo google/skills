@@ -16,7 +16,7 @@ Model Context Protocol (MCP) support in Google Cloud API Gateway (Public Preview
 - NEVER add `x-google-api-management.mcp` or `x-google-mcp-tool` to an OpenAPI 2.0 (`swagger: "2.0"`) specification. **Rationale:** MCP is not supported for OpenAPI 2.0, and the MCP extensions are defined only for OpenAPI 3.x.
 - If an existing gateway runs an OpenAPI 2.0 specification, start from the spec file in the user's repository. If there is no file, find the active config ID with `gcloud api-gateway gateways describe {gateway_id} --location={region} --project={project_id} --format="value(apiConfig.basename())"`, and print its spec with `gcloud api-gateway api-configs describe {config_id} --api={api_id} --project={project_id} --view=FULL --format=json | python3 -c 'import base64,json,sys; [print(base64.urlsafe_b64decode(d["document"]["contents"]).decode()) for d in json.load(sys.stdin)["openapiDocuments"]]'`. gcloud prints the contents as URL-safe base64, so `base64.b64decode` can silently corrupt the spec. Then convert it as [General OpenAPI 2.0 to 3.x Conversion](#general-openapi-20-to-3x-conversion) describes, apply the [Swagger 2.0 Construct Conversion Map](#swagger-20-construct-conversion-map), and compare your result with the [Complete Converted Example](#complete-converted-example).
 
-References: [Supported OpenAPI versions](https://docs.cloud.google.com/api-gateway/docs/openapi-overview.md.txt) and [Modify a gateway to use OpenAPI 3.x](https://docs.cloud.google.com/api-gateway/docs/migrate-oasv3.md.txt)
+References: [Supported OpenAPI versions](https://docs.cloud.google.com/api-gateway/docs/openapi-overview.md) and [Modify a gateway to use OpenAPI 3.x](https://docs.cloud.google.com/api-gateway/docs/migrate-oasv3.md)
 
 ## General OpenAPI 2.0 to 3.x Conversion
 
@@ -40,8 +40,8 @@ In OpenAPI 3.x, `x-google-backend` is a string that names a backend in `x-google
 
 For the 3.x form of each extension, read these pages:
 
-- [Modify a gateway to use OpenAPI 3.x](https://docs.cloud.google.com/api-gateway/docs/migrate-oasv3.md.txt)
-- [OpenAPI 3.x extensions in API Gateway](https://docs.cloud.google.com/api-gateway/docs/oasv3-extensions.md.txt)
+- [Modify a gateway to use OpenAPI 3.x](https://docs.cloud.google.com/api-gateway/docs/migrate-oasv3.md)
+- [OpenAPI 3.x extensions in API Gateway](https://docs.cloud.google.com/api-gateway/docs/oasv3-extensions.md)
 
 ## Swagger 2.0 Construct Conversion Map
 
@@ -137,7 +137,7 @@ paths:
           description: Purge status
 ```
 
-Reference: [Configure Model Context Protocol](https://docs.cloud.google.com/api-gateway/docs/mcp-configure.md.txt)
+Reference: [Configure Model Context Protocol](https://docs.cloud.google.com/api-gateway/docs/mcp-configure.md)
 
 ## Tool Discovery Security (`tools/list`) vs Tool Calls (`tools/call`)
 
@@ -254,5 +254,6 @@ Values to fill in:
 - API Gateway checks the token claims against the scheme. It does not check the IAM permissions that you granted to the caller's service account. A Google ID token scheme accepts every caller that can get a Google ID token with this audience. To accept only one service account, check the `email` claim in the backend (API Gateway forwards the JWT payload in the `X-Apigateway-Api-Userinfo` header), or use a self-signed JWT with `issuer` set to the service account email.
 
 References:
-- [Using Google ID tokens to authenticate users](https://docs.cloud.google.com/api-gateway/docs/authenticating-users-googleid.md.txt)
-- [Authentication between services](https://docs.cloud.google.com/api-gateway/docs/authenticate-service-account.md.txt)
+
+- [Using Google ID tokens to authenticate users](https://docs.cloud.google.com/api-gateway/docs/authenticating-users-googleid.md)
+- [Authentication between services](https://docs.cloud.google.com/api-gateway/docs/authenticate-service-account.md)

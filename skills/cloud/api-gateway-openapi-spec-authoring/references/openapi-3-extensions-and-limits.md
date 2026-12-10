@@ -111,7 +111,7 @@ The OpenAPI path in each row is `/items/{itemId}`.
 - Set `x-google-backend` at the root or on an operation, never on a path item. **Rationale:** API Gateway rejects `x-google-backend` at the path level.
 - For a Cloud Run backend that requires authentication, keep the default token, and grant the gateway service account the Cloud Run Invoker role (`roles/run.invoker`) on the service.
 
-Reference: [OpenAPI 3.x extensions: Backends](https://docs.cloud.google.com/api-gateway/docs/oasv3-extensions.md.txt)
+Reference: [OpenAPI 3.x extensions: Backends](https://docs.cloud.google.com/api-gateway/docs/oasv3-extensions.md)
 
 ## Security
 
@@ -143,7 +143,7 @@ Security requirement rules:
 - API Gateway does not check OAuth scopes. Check scopes in the backend.
 - API Gateway checks the token claims against the scheme. It does not check the IAM roles of the caller. A Google ID token scheme accepts every caller that can get a token with an accepted audience. To accept only some callers, check the claims in the backend: API Gateway forwards the JWT payload in the `X-Apigateway-Api-Userinfo` header.
 
-Reference: [OpenAPI 3.x feature limitations](https://docs.cloud.google.com/api-gateway/docs/openapi-v3-limitations.md.txt)
+Reference: [OpenAPI 3.x feature limitations](https://docs.cloud.google.com/api-gateway/docs/openapi-v3-limitations.md)
 
 ## Quotas
 
@@ -155,7 +155,7 @@ Reference: [OpenAPI 3.x feature limitations](https://docs.cloud.google.com/api-g
 
 For per-consumer limits, consumer overrides, and HTTP 429 handling, use the `api-gateway-backend-security-and-rate-limiting` skill if it is installed.
 
-Reference: [Quotas apply to the whole API](https://docs.cloud.google.com/api-gateway/docs/quotas-overview.md.txt)
+Reference: [Quotas apply to the whole API](https://docs.cloud.google.com/api-gateway/docs/quotas-overview.md)
 
 ## Servers, Base Path, and CORS
 
@@ -166,7 +166,7 @@ Reference: [Quotas apply to the whole API](https://docs.cloud.google.com/api-gat
 - If the API uses MCP, the MCP endpoint `/mcp` stays at the host root, and the base path does not change it. Keep all MCP operations in one document. **Rationale:** API Gateway fails to create an API config that has MCP extensions in more than one document, and the error does not say why.
 - `allowCors: true` makes API Gateway pass CORS requests, including preflight `OPTIONS` requests, to the backend. API Gateway does not add CORS headers. Make the backend answer each preflight request and add the CORS response headers.
 
-Reference: [OpenAPI 3.x feature limitations: Servers](https://docs.cloud.google.com/api-gateway/docs/openapi-v3-limitations.md.txt)
+Reference: [OpenAPI 3.x feature limitations: Servers](https://docs.cloud.google.com/api-gateway/docs/openapi-v3-limitations.md)
 
 ## Paths, Operations, and Schemas
 
@@ -182,4 +182,4 @@ Reference: [OpenAPI 3.x feature limitations: Servers](https://docs.cloud.google.
 - Use `$ref` instead of YAML anchors and aliases. API Gateway rejects an alias to a mapping or to a sequence, and the error (`string found, object expected` or `string found, array expected`) does not name the alias. An alias to a scalar works, but avoid it.
 - Keep the files of one API config at 10 MB in total, and at most 50 files.
 
-Reference: [OpenAPI 3.x feature limitations](https://docs.cloud.google.com/api-gateway/docs/openapi-v3-limitations.md.txt) and [Path templating](https://docs.cloud.google.com/api-gateway/docs/path-templating.md.txt)
+Reference: [OpenAPI 3.x feature limitations](https://docs.cloud.google.com/api-gateway/docs/openapi-v3-limitations.md) and [Path templating](https://docs.cloud.google.com/api-gateway/docs/path-templating.md)

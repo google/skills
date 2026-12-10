@@ -10,7 +10,7 @@
 
 **Service account does not exist.** An error in this form means the config
 needs an explicit backend service account
-([Troubleshooting overview](https://docs.cloud.google.com/api-gateway/docs/troubleshoot.md.txt)):
+([Troubleshooting overview](https://docs.cloud.google.com/api-gateway/docs/troubleshoot.md)):
 
 ```
 ERROR: (gcloud.api-gateway.api-configs.create) FAILED_PRECONDITION:
@@ -24,7 +24,7 @@ API Gateway uses the project's default Compute Engine service account
 when the Compute Engine API is enabled. The person who creates or updates an
 API config or a gateway needs `iam.serviceAccounts.actAs` on the account, which
 the `roles/iam.serviceAccountUser` role includes
-([Configure your development environment](https://docs.cloud.google.com/api-gateway/docs/configure-dev-env.md.txt)).
+([Configure your development environment](https://docs.cloud.google.com/api-gateway/docs/configure-dev-env.md)).
 
 **The OpenAPI document is rejected.** Hand off errors about the OpenAPI
 document, such as an unsupported extension or an invalid path, parameter,
@@ -33,17 +33,17 @@ skill, which matches the error text and fixes the spec. If that skill isn't
 installed, fix what the error message names, run
 `python3 scripts/lint_openapi_for_gateway.py {spec_path}`, and fix the `ERROR`
 findings
-([OpenAPI 2.0 limitations](https://docs.cloud.google.com/api-gateway/docs/openapi-limitations.md.txt),
-[OpenAPI 3.x limitations](https://docs.cloud.google.com/api-gateway/docs/openapi-v3-limitations.md.txt)).
+([OpenAPI 2.0 limitations](https://docs.cloud.google.com/api-gateway/docs/openapi-limitations.md),
+[OpenAPI 3.x limitations](https://docs.cloud.google.com/api-gateway/docs/openapi-v3-limitations.md)).
 
 **Two configs at once.** If a second config was started before the first
 finished, one or both may not be usable in a gateway; create the config again
 after the first finishes
-([Create an API config](https://docs.cloud.google.com/api-gateway/docs/creating-api-config.md.txt)).
+([Create an API config](https://docs.cloud.google.com/api-gateway/docs/creating-api-config.md)).
 
 **Limits.** API Gateway allows 50 APIs, 100 API configs per API, and 50
 gateways per region
-([Quotas and limits](https://docs.cloud.google.com/api-gateway/docs/quotas.md.txt)).
+([Quotas and limits](https://docs.cloud.google.com/api-gateway/docs/quotas.md)).
 Suggest deleting unused configs (after approval) before requesting more.
 
 ## Quota metric conflicts across API configs
@@ -53,13 +53,13 @@ Symptom: requests to quota-enforced methods fail with
 gateway logs show `jsonPayload.responseDetails="service_control_quota_error"`
 with `httpRequest.status=500`. The same `responseDetails` with status `429`
 means a caller legitimately exceeded the quota
-([Troubleshooting overview](https://docs.cloud.google.com/api-gateway/docs/troubleshoot.md.txt)).
+([Troubleshooting overview](https://docs.cloud.google.com/api-gateway/docs/troubleshoot.md)).
 
 Cause: quota metrics and limits apply to the whole API, and only the values
 from the most recently created API config are enforced. A gateway that still
 serves an older config fails if its methods charge a metric that the newest
 config renamed or removed
-([About quotas](https://docs.cloud.google.com/api-gateway/docs/quotas-overview.md.txt)).
+([About quotas](https://docs.cloud.google.com/api-gateway/docs/quotas-overview.md)).
 
 Confirm by comparing the newest config with each config that a gateway still
 serves (commands in
@@ -77,7 +77,7 @@ For changes to quota definitions, hand off to the
 
 A config that a gateway still uses can't be deleted. First deploy a different
 config to the gateway, or delete the gateway
-([Create an API config](https://docs.cloud.google.com/api-gateway/docs/creating-api-config.md.txt)).
+([Create an API config](https://docs.cloud.google.com/api-gateway/docs/creating-api-config.md)).
 
 ## gateways create or update fails
 
@@ -86,12 +86,12 @@ config to the gateway, or delete the gateway
     [backend-routing-and-timeouts.md](backend-routing-and-timeouts.md#504-and-slow-responses).
 -   **Streaming mode change.** You can't update a gateway to change its
     streaming mode; create a new gateway
-    ([Deploy an API to a gateway](https://docs.cloud.google.com/api-gateway/docs/deploying-api.md.txt)).
+    ([Deploy an API to a gateway](https://docs.cloud.google.com/api-gateway/docs/deploying-api.md)).
 -   **Gateway limit.** A region allows 50 gateways.
 
 ## gcloud api-gateway commands fail
 
 Running `gcloud api-gateway` commands needs an up-to-date Google Cloud CLI and
 the required services enabled
-([Troubleshooting overview](https://docs.cloud.google.com/api-gateway/docs/troubleshoot.md.txt)).
+([Troubleshooting overview](https://docs.cloud.google.com/api-gateway/docs/troubleshoot.md)).
 Check the CLI version and the enabled services before you look further.

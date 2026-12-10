@@ -1,7 +1,7 @@
 ---
 name: bigquery-migration-metadata-extractor
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   category: BigDataAndAnalytics
   publisher: google
 description: >-
@@ -479,8 +479,8 @@ shared prefix as a cloud `--output`). Then:
     (including the [Snowflake transfer connector][snowflake_dts]) or exporting
     to Parquet/CSV in Cloud Storage and loading with `bq load`.
 
-[bq_dts]: https://docs.cloud.google.com/bigquery/docs/dts-introduction.md.txt
+[bq_dts]: https://docs.cloud.google.com/bigquery/docs/dts-introduction.md
 [cloud_locations]: https://cloud.google.com/about/locations
 [extraction_stats_template]: assets/extraction_stats_template.py
 [gcloud_install]: https://cloud.google.com/sdk/docs/install
-[snowflake_dts]: https://docs.cloud.google.com/bigquery/docs/migration/snowflake-transfer.md.txt
+[snowflake_dts]: https://docs.cloud.google.com/bigquery/docs/migration/snowflake-transfer.md

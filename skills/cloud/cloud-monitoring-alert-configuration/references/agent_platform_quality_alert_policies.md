@@ -272,7 +272,7 @@ resource "google_monitoring_alert_policy" "hallucination" {
     *   Sampling Rate Recommendation: For production agents, configure a
         conservative sampling percentage (default: **10%**) to control LLM
         evaluation costs. For details, refer to
-        [Continuous evaluation with online monitors](https://docs.cloud.google.com/gemini-enterprise-agent-platform/optimize/evaluation/evaluate-online.md.txt).
+        [Continuous evaluation with online monitors](https://docs.cloud.google.com/gemini-enterprise-agent-platform/optimize/evaluation/evaluate-online.md).
 2.  **check_telemetry**: Verify whether telemetry is enabled on a Vertex AI
     Reasoning Engine using this script:
     *   Command: `python3 scripts/agent_platform/check_telemetry.py

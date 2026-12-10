@@ -20,8 +20,9 @@ API Gateway rate limits traffic as requests per minute per consumer Google Cloud
 - **Approximate enforcement:** The gateway aggregates and batches quota calls to keep request latency low, so quota enforcement is approximate. A consumer can get more or fewer requests than the configured limit, and the difference is not a fixed percentage. Do not use API Gateway quotas for exact billing ledgers, spike arrest, or high-accuracy rate limiting.
 
 References:
-- [About quotas in API Gateway](https://docs.cloud.google.com/api-gateway/docs/quotas-overview.md.txt)
-- [About quotas in Cloud Endpoints](https://docs.cloud.google.com/endpoints/docs/openapi/quotas-overview.md.txt)
+
+- [About quotas in API Gateway](https://docs.cloud.google.com/api-gateway/docs/quotas-overview.md)
+- [About quotas in Cloud Endpoints](https://docs.cloud.google.com/endpoints/docs/openapi/quotas-overview.md)
 
 ## Critical Rule: Quotas Apply to the Whole API
 
@@ -33,7 +34,7 @@ You declare quota `metrics` and `quota.limits` inside an API config, but API Gat
    - **Path A (Additive dual-metric transition, recommended for zero-downtime multi-gateway setups):** Run `python3 scripts/check_quota_metrics.py` against all active gateways (`--project` and `--api`). Keep both the old metric and the new metric defined in `metrics` and `quota.limits` in every newly created API config until all gateways of the API have been updated to configs that no longer reference the old metric.
    - **Path B (Immediate uniform upgrade):** Update every gateway of the API to the newly created API config immediately so no gateway continues serving an earlier config that references the removed metric.
 
-Reference: [Quotas apply to the whole API](https://docs.cloud.google.com/api-gateway/docs/quotas-overview.md.txt)
+Reference: [Quotas apply to the whole API](https://docs.cloud.google.com/api-gateway/docs/quotas-overview.md)
 
 ## Unexpected HTTP 429 or HTTP 500 Errors
 
@@ -159,7 +160,7 @@ paths:
           description: Created
 ```
 
-Reference: [OpenAPI 3.x extensions - x-google-quota](https://docs.cloud.google.com/api-gateway/docs/oasv3-extensions.md.txt)
+Reference: [OpenAPI 3.x extensions - x-google-quota](https://docs.cloud.google.com/api-gateway/docs/oasv3-extensions.md)
 
 ## Quota Migration from OpenAPI 2.0 to 3.x
 
@@ -170,4 +171,4 @@ When converting an OpenAPI 2.0 specification to OpenAPI 3.x:
 3. Remove `valueType`, `metricKind`, `unit`, and `STANDARD:` wrapper keys (`values` in OpenAPI 3.x is a direct `int64` integer).
 4. Replace `x-google-quota: { metricCosts: { ... } }` with `x-google-quota: { {metric_name}: {cost} }`.
 
-Reference: [Modify a gateway to use OpenAPI 3.x](https://docs.cloud.google.com/api-gateway/docs/migrate-oasv3.md.txt)
+Reference: [Modify a gateway to use OpenAPI 3.x](https://docs.cloud.google.com/api-gateway/docs/migrate-oasv3.md)

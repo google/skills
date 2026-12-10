@@ -1,7 +1,7 @@
 ---
 name: bigquery-udfs
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   publisher: google
   category: BigDataAndAnalytics
 description: >-
@@ -58,7 +58,7 @@ Ensure the Google Cloud project has an active billing account attached (see
     `bq`) explicitly on each command instead of running `gcloud config set`,
     which persists beyond the task. Default to `us-central1` when the user has
     not specified a region (see
-    [BigQuery Locations](https://docs.cloud.google.com/bigquery/docs/locations.md.txt)).
+    [BigQuery Locations](https://docs.cloud.google.com/bigquery/docs/locations.md)).
 
 2.  **Enable Required APIs**:
 
@@ -390,14 +390,14 @@ gcloud storage rm gs://{bucket_name}/udf_libs/bundle.js
 -   [SQL and JavaScript UDFs](references/sql-and-js-udfs.md): Templated SQL
     parameters (`ANY TYPE`), aggregate UDFs, JavaScript type mappings, and Cloud
     Storage library loading
-    (`https://docs.cloud.google.com/bigquery/docs/user-defined-functions.md.txt`).
+    (`https://docs.cloud.google.com/bigquery/docs/user-defined-functions.md`).
 -   [Python UDFs](references/python-udfs.md): Offline vs. `WITH CONNECTION`
     online service access, Pandas/PyArrow vectorization, container resource
     limits (`container_cpu`/`container_memory`), and Cloud Logging debugging
-    (`https://docs.cloud.google.com/bigquery/docs/user-defined-functions-python.md.txt`).
+    (`https://docs.cloud.google.com/bigquery/docs/user-defined-functions-python.md`).
 -   [Remote Functions](references/remote-functions.md): Cloud Run HTTP request
     and response JSON schema, batch sizing, retry semantics, and VPC egress
-    (`https://docs.cloud.google.com/bigquery/docs/remote-functions.md.txt`).
+    (`https://docs.cloud.google.com/bigquery/docs/remote-functions.md`).
 -   [IAM, Authorized Routines, and Quotas](references/iam-and-quotas.md):
     Sharing routines across datasets (`Authorized Routines`), container quotas,
     and troubleshooting errors.

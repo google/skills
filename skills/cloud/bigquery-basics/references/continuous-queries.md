@@ -90,8 +90,9 @@ AS (
 
 For more detail on how to use or structure continuous queries, please refer
 to the public documentation for BigQuery continuous queries:
--   https://docs.cloud.google.com/bigquery/docs/continuous-queries-introduction.md.txt
--   https://docs.cloud.google.com/bigquery/docs/continuous-queries.md.txt
--   https://docs.cloud.google.com/bigquery/docs/continuous-query-joins.md.txt
--   https://docs.cloud.google.com/bigquery/docs/window-aggregations.md.txt
--   https://docs.cloud.google.com/bigquery/docs/continuous-queries-monitor.md.txt
+
+-   https://docs.cloud.google.com/bigquery/docs/continuous-queries-introduction.md
+-   https://docs.cloud.google.com/bigquery/docs/continuous-queries.md
+-   https://docs.cloud.google.com/bigquery/docs/continuous-query-joins.md
+-   https://docs.cloud.google.com/bigquery/docs/window-aggregations.md
+-   https://docs.cloud.google.com/bigquery/docs/continuous-queries-monitor.md

@@ -1,7 +1,7 @@
 ---
 name: cloud-run-basics
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   publisher: google
   category: Serverless
 description: >-
@@ -55,7 +55,7 @@ MUST read and follow the instructions in
     `--no-invoker-iam-check` (recommended) to expose a public service without
     adding an `allUsers` IAM binding. For private services, keep
     `--invoker-iam-check` (default) and see
-    [Testing private services](https://docs.cloud.google.com/run/docs/triggering/https-request.md.txt).
+    [Testing private services](https://docs.cloud.google.com/run/docs/triggering/https-request.md).
 
 ### Required roles
 
@@ -104,16 +104,16 @@ Run instance is started.
 ### Supported container images
 
 You can directly use container images stored in
-[Artifact Registry](https://docs.cloud.google.com/artifact-registry/docs/overview.md.txt),
+[Artifact Registry](https://docs.cloud.google.com/artifact-registry/docs/overview.md),
 [Docker Hub](https://hub.docker.com/), or public
 [GitHub Container Registry (`ghcr.io`)](https://ghcr.io/) repositories. Google
 recommends Artifact Registry because Docker Hub and public `ghcr.io` images are
-[cached](https://docs.cloud.google.com/artifact-registry/docs/pull-cached-dockerhub-images.md.txt)
+[cached](https://docs.cloud.google.com/artifact-registry/docs/pull-cached-dockerhub-images.md)
 for up to one hour.
 
 For private `ghcr.io` repositories or other registries (such as JFrog
 Artifactory or Nexus), set up an
-[Artifact Registry remote repository](https://docs.cloud.google.com/artifact-registry/docs/repositories/remote-repo.md.txt).
+[Artifact Registry remote repository](https://docs.cloud.google.com/artifact-registry/docs/repositories/remote-repo.md).
 
 Only consider Docker Hub for popular container images such as
 [Docker Official Images](https://docs.docker.com/docker-hub/official_images/)
@@ -152,7 +152,7 @@ There are two ways to deploy your service from source:
     Docker locally.
 
     *   With automatic base image updates enabled (requires
-        [Google Cloud buildpacks base images](https://docs.cloud.google.com/docs/buildpacks/base-images.md.txt)):
+        [Google Cloud buildpacks base images](https://docs.cloud.google.com/docs/buildpacks/base-images.md)):
 
         ```bash
         gcloud run deploy SERVICE_NAME \
@@ -191,14 +191,14 @@ There are two ways to deploy your service from source:
 
     *   `SERVICE_NAME`: Name of your Cloud Run service.
     *   `APPLICATION_PATH`: Path to your application on the local filesystem.
-    *   `BASE_IMAGE`: The [runtime base image](https://docs.cloud.google.com/run/docs/configuring/services/runtime-base-images.md.txt)
+    *   `BASE_IMAGE`: The [runtime base image](https://docs.cloud.google.com/run/docs/configuring/services/runtime-base-images.md)
         shorthand (for example, `nodejs24`, or `osonly24` for a pre-compiled
         binary).
     *   `COMMAND`: Entrypoint command the container starts with.
     *   `ARG1,ARG2`: Comma-separated arguments passed to `COMMAND`.
 
     For examples, see
-    [Deploying from source code](https://docs.cloud.google.com/run/docs/deploying-source-code.md.txt).
+    [Deploying from source code](https://docs.cloud.google.com/run/docs/deploying-source-code.md).
 
     > **Warning:** `--no-build` ignores `.gitignore` (files excluded by
     > `.gitignore` are still uploaded), but it **does** honor `.gcloudignore`.
@@ -284,7 +284,7 @@ image reference (for example,
 ### Deploy a worker pool from source
 
 Deploy a worker pool directly from source code using
-[Google Cloud buildpacks](https://docs.cloud.google.com/docs/buildpacks/overview.md.txt)
+[Google Cloud buildpacks](https://docs.cloud.google.com/docs/buildpacks/overview.md)
 and Cloud Build:
 
 ```bash

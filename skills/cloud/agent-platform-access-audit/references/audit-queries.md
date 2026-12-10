@@ -345,15 +345,15 @@ perimeter blocks (`VpcServiceControlAuditMetadata`), refer to the official
 public documentation below:
 
 *   **Log Analytics & `_AllLogs` Schema:**
-    *   [Query and analyze logs with Log Analytics](https://docs.cloud.google.com/logging/docs/analyze/query-and-view.md.txt)
-    *   [Query a linked BigQuery dataset (`_AllLogs` view)](https://docs.cloud.google.com/logging/docs/analyze/query-linked-dataset.md.txt)
-    *   [Sample SQL queries for Log Analytics](https://docs.cloud.google.com/logging/docs/analyze/examples.md.txt)
+    *   [Query and analyze logs with Log Analytics](https://docs.cloud.google.com/logging/docs/analyze/query-and-view.md)
+    *   [Query a linked BigQuery dataset (`_AllLogs` view)](https://docs.cloud.google.com/logging/docs/analyze/query-linked-dataset.md)
+    *   [Sample SQL queries for Log Analytics](https://docs.cloud.google.com/logging/docs/analyze/examples.md)
 *   **Cloud Audit Logs (`AuditLog` Schema & Identities):**
-    *   [`AuditLog` REST & Protobuf reference (`AuthenticationInfo`, `AuthorizationInfo`)](https://docs.cloud.google.com/logging/docs/reference/audit/auditlog/rest/Shared.Types/AuditLog.md.txt)
+    *   [`AuditLog` REST & Protobuf reference (`AuthenticationInfo`, `AuthorizationInfo`)](https://docs.cloud.google.com/logging/docs/reference/audit/auditlog/rest/Shared.Types/AuditLog.md)
     *   [Open-source `audit_log.proto` definition (`googleapis/googleapis`)](https://github.com/googleapis/googleapis/blob/master/google/cloud/audit/audit_log.proto)
-    *   [Understanding Cloud Audit Logs & caller identities (`principalEmail` vs. `principalSubject`)](https://docs.cloud.google.com/logging/docs/audit/understanding-audit-logs.md.txt)
+    *   [Understanding Cloud Audit Logs & caller identities (`principalEmail` vs. `principalSubject`)](https://docs.cloud.google.com/logging/docs/audit/understanding-audit-logs.md)
 *   **VPC Service Controls Audit Metadata:**
-    *   [`VpcServiceControlAuditMetadata` schema reference (`vpcServiceControlsUniqueId`, `violationReason`)](https://docs.cloud.google.com/vpc-service-controls/docs/audit-logging.md.txt)
-    *   [Troubleshoot VPC Service Controls violations using `vpcServiceControlsUniqueId`](https://docs.cloud.google.com/vpc-service-controls/docs/troubleshooting.md.txt)
+    *   [`VpcServiceControlAuditMetadata` schema reference (`vpcServiceControlsUniqueId`, `violationReason`)](https://docs.cloud.google.com/vpc-service-controls/docs/audit-logging.md)
+    *   [Troubleshoot VPC Service Controls violations using `vpcServiceControlsUniqueId`](https://docs.cloud.google.com/vpc-service-controls/docs/troubleshooting.md)
 *   **CLI Execution (`bq` & `gcloud`):**
     *   [BigQuery `bq query` CLI reference](https://docs.cloud.google.com/bigquery/docs/reference/bq-cli-reference#bq_query)

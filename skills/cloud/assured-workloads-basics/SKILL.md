@@ -10,7 +10,7 @@ description: >-
   or custom frameworks (use assuredworkloads-environment-assessor or
   assuredworkloads-frameworks-*), or non-compliant folders.
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
   category: Security
 ---
@@ -36,7 +36,7 @@ For all `gcloud` CLI, REST API, and MCP attribution requirements when executing 
 
 Verify these 5 prerequisites before running Assured Workloads operations:
 
-1. **CLI & Python Libraries:** Install the Google Cloud SDK (`gcloud` — see the [Google Cloud SDK Installation Guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)) and Python client libraries:
+1. **CLI & Python Libraries:** Install the Google Cloud SDK (`gcloud` — see the [Google Cloud SDK Installation Guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md)) and Python client libraries:
    ```bash
    pip install "google-cloud-assured-workloads>=1.0,<2" "google-api-python-client>=2.0,<3" "google-auth>=2.0,<3"
    ```
@@ -225,4 +225,4 @@ gcloud assured operations describe {operation_id} --organization={org_id} --loca
 ## Reference Documentation
 
 * **[references/regimes.md](references/regimes.md):** Complete table of all 45 Assured Workloads V1 compliance regimes, modern `DATA_BOUNDARY_FOR_*` enums, legacy aliases, partner enums, and supported regional/multi-regional locations.
-* **Official Google Cloud Documentation:** [Assured Workloads Overview](https://docs.cloud.google.com/assured-workloads/docs/overview.md.txt), [Supported Locations & Data Boundaries](https://docs.cloud.google.com/assured-workloads/docs/locations.md.txt), [Assured Workloads Pricing](https://cloud.google.com/assured-workloads/pricing), [Apply Workload Updates](https://docs.cloud.google.com/assured-workloads/docs/apply-updates.md.txt), [Sovereign Controls by Partners Overview](https://cloud.google.com/sovereign-controls-by-partners/docs/overview), [Sovereign Controls by Partners Locations](https://cloud.google.com/sovereign-controls-by-partners/docs/locations).
+* **Official Google Cloud Documentation:** [Assured Workloads Overview](https://docs.cloud.google.com/assured-workloads/docs/overview.md), [Supported Locations & Data Boundaries](https://docs.cloud.google.com/assured-workloads/docs/locations.md), [Assured Workloads Pricing](https://cloud.google.com/assured-workloads/pricing), [Apply Workload Updates](https://docs.cloud.google.com/assured-workloads/docs/apply-updates.md), [Sovereign Controls by Partners Overview](https://cloud.google.com/sovereign-controls-by-partners/docs/overview), [Sovereign Controls by Partners Locations](https://cloud.google.com/sovereign-controls-by-partners/docs/locations).

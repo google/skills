@@ -2,7 +2,7 @@
 
 This catalog compiles public Google Kubernetes Engine (GKE) telemetry metrics
 from
-[Google Cloud Kubernetes Metrics](https://docs.cloud.google.com/monitoring/api/metrics_kubernetes.md.txt)
+[Google Cloud Kubernetes Metrics](https://docs.cloud.google.com/monitoring/api/metrics_kubernetes.md)
 and critical alerting rules from the open-source
 [Awesome Prometheus Alerts for Kubernetes](https://samber.github.io/awesome-prometheus-alerts/rules/orchestrators/kubernetes/)
 catalog.

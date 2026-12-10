@@ -36,7 +36,7 @@ performance, availability, and operational requirements:
 ## Supported Engines
 
 Cloud SQL supports the following database engines (see [supported
-versions](https://docs.cloud.google.com/sql/docs/db-versions.md.txt)):
+versions](https://docs.cloud.google.com/sql/docs/db-versions.md)):
 
 -   **MySQL:** Versions 5.6, 5.7, 8.0, 8.4 (default), and 9.7.
 

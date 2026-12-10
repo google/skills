@@ -18,10 +18,10 @@ still uses it. With
 ingress set to *Internal*, only the sources listed on the ingress page can reach
 the service, and requests from other sources can't reach it at the `run.app`
 URL, a custom URL, or a custom domain
-([Cloud Run ingress](https://docs.cloud.google.com/run/docs/securing/ingress.md.txt)).
+([Cloud Run ingress](https://docs.cloud.google.com/run/docs/securing/ingress.md)).
 Cloud Run documents that requests blocked by these ingress settings, or sent
 to a disabled `run.app` URL, get `404` and don't appear in its request log
-([Cloud Run troubleshooting](https://docs.cloud.google.com/run/docs/troubleshooting.md.txt)).
+([Cloud Run troubleshooting](https://docs.cloud.google.com/run/docs/troubleshooting.md)).
 Read the `run.googleapis.com/ingress` annotation to confirm. Fix, after
 approval: `gcloud run services update {service} --ingress=all
 --region={backend_region} --project={backend_project}`, and keep the service
@@ -30,7 +30,7 @@ only (see [auth-errors.md](auth-errors.md)).
 
 **`via_upstream`, and the backend logged the `404`.** The backend received a
 path it doesn't serve. Check path translation in `x-google-backend`
-([OpenAPI 2.0 extensions](https://docs.cloud.google.com/api-gateway/docs/oasv2-extensions.md.txt)):
+([OpenAPI 2.0 extensions](https://docs.cloud.google.com/api-gateway/docs/oasv2-extensions.md)):
 
 | Where `x-google-backend` is set | Default `path_translation` | Effect |
 | :--- | :--- | :--- |
@@ -52,7 +52,7 @@ API Gateway allows requests up to 32 megabytes, responses up to 32 megabytes
 (streamed and chunked responses are exempt), and 60 kilobytes of request
 headers. gRPC transcoding requests and responses are limited to 1 megabyte
 each. The backend may have lower limits
-([Quotas and limits](https://docs.cloud.google.com/api-gateway/docs/quotas.md.txt)).
+([Quotas and limits](https://docs.cloud.google.com/api-gateway/docs/quotas.md)).
 The docs list these limits but not the status codes returned when a limit is
 exceeded, so confirm from the response body and `responseDetails`. Compare the
 request's body and header sizes with the limits, then suggest smaller payloads,
@@ -75,7 +75,7 @@ fewer or smaller headers, or streaming for large responses.
     raised up to 3600 seconds, but a non-streaming gateway rejects values above
     600 seconds when the gateway is created or updated, not when the API config
     is created
-    ([OpenAPI 2.0 extensions](https://docs.cloud.google.com/api-gateway/docs/oasv2-extensions.md.txt)).
+    ([OpenAPI 2.0 extensions](https://docs.cloud.google.com/api-gateway/docs/oasv2-extensions.md)).
     Check `effectiveStreamingMode` before you propose a value above 600. The
     docs don't name the status code returned when the deadline expires, and a
     `504` with `via_upstream` can come from the backend's own request
@@ -97,12 +97,12 @@ fewer or smaller headers, or streaming for large responses.
 -   **Streaming endpoints.** On an SSE or chunked-transfer path, the deadline
     bounds the whole response, so a stream is cut when it elapses. On a gRPC
     or WebSocket endpoint, it bounds the gap between messages
-    ([OpenAPI 2.0 extensions](https://docs.cloud.google.com/api-gateway/docs/oasv2-extensions.md.txt),
-    [Configure streaming](https://docs.cloud.google.com/api-gateway/docs/streaming-configure.md.txt)).
+    ([OpenAPI 2.0 extensions](https://docs.cloud.google.com/api-gateway/docs/oasv2-extensions.md),
+    [Configure streaming](https://docs.cloud.google.com/api-gateway/docs/streaming-configure.md)).
 -   **Cold starts.** After 15 to 20 minutes without traffic, the first
     requests can see added latency. If latency persists after warm-up, check the
     backend's request logs
-    ([Troubleshooting overview](https://docs.cloud.google.com/api-gateway/docs/troubleshoot.md.txt)).
+    ([Troubleshooting overview](https://docs.cloud.google.com/api-gateway/docs/troubleshoot.md)).
 
 ## CORS
 
@@ -112,8 +112,8 @@ the right `Access-Control-*` headers:
 
 | OpenAPI version | Setting |
 | :--- | :--- |
-| 2.0 | Top-level `x-google-endpoints` with `allowCors: True` ([extensions](https://docs.cloud.google.com/api-gateway/docs/oasv2-extensions.md.txt)) |
-| 3.x | `allowCors: true` in the `x-google-endpoint` extension on the server ([extensions](https://docs.cloud.google.com/api-gateway/docs/oasv3-extensions.md.txt)) |
+| 2.0 | Top-level `x-google-endpoints` with `allowCors: True` ([extensions](https://docs.cloud.google.com/api-gateway/docs/oasv2-extensions.md)) |
+| 3.x | `allowCors: true` in the `x-google-endpoint` extension on the server ([extensions](https://docs.cloud.google.com/api-gateway/docs/oasv3-extensions.md)) |
 
 After the change, create a new API config and deploy it, then repeat the
 browser request and inspect the preflight response.
@@ -122,8 +122,8 @@ browser request and inspect the preflight response.
 
 -   You can't update a gateway to change its streaming mode; create a new
     gateway, which gets a new hostname
-    ([Deploy an API to a gateway](https://docs.cloud.google.com/api-gateway/docs/deploying-api.md.txt)).
+    ([Deploy an API to a gateway](https://docs.cloud.google.com/api-gateway/docs/deploying-api.md)).
 -   Gateways with streaming enabled can't sit behind a load balancer or
     serverless NEG, so they can't use custom domains during Public Preview
-    ([Configure streaming](https://docs.cloud.google.com/api-gateway/docs/streaming-configure.md.txt)).
+    ([Configure streaming](https://docs.cloud.google.com/api-gateway/docs/streaming-configure.md)).
 -   Terraform can't enable streaming yet.

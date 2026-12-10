@@ -88,4 +88,4 @@ Where:
 
 ## Supporting Links
 
-*   [PagerDuty Notification Channel Options](https://docs.cloud.google.com/monitoring/support/notification-options.md.txt#pagerduty)
+*   [PagerDuty Notification Channel Options](https://docs.cloud.google.com/monitoring/support/notification-options.md#pagerduty)

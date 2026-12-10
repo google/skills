@@ -136,6 +136,6 @@ Exclusive to **Cloud SQL Enterprise Plus Edition**, Advanced DR simplifies regio
 
 For more information, see:
 
-- [About Backups in Cloud SQL](https://docs.cloud.google.com/sql/docs/mysql/backup-recovery/manage-standard-backups.md.txt)
-- [About High Availability (HA)](https://docs.cloud.google.com/sql/docs/mysql/high-availability.md.txt)
-- [About Disaster Recovery in Cloud SQL](https://docs.cloud.google.com/sql/docs/mysql/intro-to-cloud-sql-disaster-recovery.md.txt)
+- [About Backups in Cloud SQL](https://docs.cloud.google.com/sql/docs/mysql/backup-recovery/manage-standard-backups.md)
+- [About High Availability (HA)](https://docs.cloud.google.com/sql/docs/mysql/high-availability.md)
+- [About Disaster Recovery in Cloud SQL](https://docs.cloud.google.com/sql/docs/mysql/intro-to-cloud-sql-disaster-recovery.md)

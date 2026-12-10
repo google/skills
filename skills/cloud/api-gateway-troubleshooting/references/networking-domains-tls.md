@@ -25,10 +25,10 @@ before the gateway. Check, with read-only commands on the caller's machine:
 
 A custom domain for a gateway goes through a global external (or classic)
 Application Load Balancer with a serverless NEG
-([Use a custom domain](https://docs.cloud.google.com/api-gateway/docs/using-custom-domains.md.txt),
-[Get started with load balancing for API Gateway](https://docs.cloud.google.com/api-gateway/docs/gateway-serverless-neg.md.txt)).
+([Use a custom domain](https://docs.cloud.google.com/api-gateway/docs/using-custom-domains.md),
+[Get started with load balancing for API Gateway](https://docs.cloud.google.com/api-gateway/docs/gateway-serverless-neg.md)).
 Check these documented constraints
-([Load balancing for API Gateway](https://docs.cloud.google.com/api-gateway/docs/gateway-load-balancing.md.txt)):
+([Load balancing for API Gateway](https://docs.cloud.google.com/api-gateway/docs/gateway-load-balancing.md)):
 
 -   The domain's DNS A or AAAA record must point to the load balancer's IP
     address. DNS changes can take from seconds to hours to propagate.
@@ -53,14 +53,14 @@ earlier complete the handshake and then get
 `400 Bad Request - The request was malformed`. External SSL-checking sites may
 see the successful handshake and wrongly report that TLS 1.1 and earlier are
 supported
-([Release notes, July 23, 2025](https://docs.cloud.google.com/api-gateway/docs/release-notes.md.txt)).
+([Release notes, July 23, 2025](https://docs.cloud.google.com/api-gateway/docs/release-notes.md)).
 
 -   For a scanner finding, repeat the test with a client pinned to TLS 1.1, and
     show the `400` response as evidence that the request is refused.
 -   For control over minimum TLS versions and cipher suites, put a global
     external Application Load Balancer with an SSL policy in front of the
     gateway
-    ([Use SSL policies](https://docs.cloud.google.com/load-balancing/docs/use-ssl-policies.md.txt)).
+    ([Use SSL policies](https://docs.cloud.google.com/load-balancing/docs/use-ssl-policies.md)).
     The SSL policy applies only to the load balancer's frontend; the gateway's
     own hostname keeps API Gateway's TLS settings, so a scanner pointed at it
     gives the same result. This doesn't apply to streaming gateways.
@@ -79,7 +79,7 @@ supported
     IAM-based backend authentication (see [auth-errors.md](auth-errors.md)),
     and escalate if the design depends on private connectivity.
 -   **VPC Service Controls.** Check the
-    [supported products page](https://docs.cloud.google.com/vpc-service-controls/docs/supported-products.md.txt)
+    [supported products page](https://docs.cloud.google.com/vpc-service-controls/docs/supported-products.md)
     before you assume a perimeter covers API Gateway. Model routing gateways
     don't support VPC Service Controls
-    ([Model routing overview](https://docs.cloud.google.com/api-gateway/docs/model-routing-overview.md.txt)).
+    ([Model routing overview](https://docs.cloud.google.com/api-gateway/docs/model-routing-overview.md)).

@@ -153,7 +153,7 @@ gcloud run deploy my-service \
     `--container=NAME` (subsequent flags apply to that container) and use
     `--depends-on=CONTAINER` for startup ordering (configure a startup probe on
     the dependency container). See
-    [Deploy multiple containers](https://docs.cloud.google.com/run/docs/configuring/services/containers.md.txt).
+    [Deploy multiple containers](https://docs.cloud.google.com/run/docs/configuring/services/containers.md).
 
 ## Cloud Run Jobs
 
@@ -230,7 +230,7 @@ gcloud run deploy my-service \
 -   **Cloud Run instances:** Create and manage standalone, long-lived singleton
     containers with `gcloud beta run instances` (`create`, `ssh`, `stop`,
     `start`, `restart`, `list`, `delete`). See
-    [Create a Cloud Run instance](https://docs.cloud.google.com/run/docs/quickstarts/instances/create-instance.md.txt).
+    [Create a Cloud Run instance](https://docs.cloud.google.com/run/docs/quickstarts/instances/create-instance.md).
 
     ```bash
     # On-demand Linux box with SSH access (disable default HTTPS URL)
@@ -266,7 +266,7 @@ gcloud run deploy my-service \
     gcloud run compose up compose.yaml --region europe-west1 --quiet
     ```
 
-    See [Deploy with Cloud Run Compose](https://docs.cloud.google.com/run/docs/deploy-run-compose.md.txt).
+    See [Deploy with Cloud Run Compose](https://docs.cloud.google.com/run/docs/deploy-run-compose.md).
 
 ## Configuration, Logs, Proxy and Teardown
 

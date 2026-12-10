@@ -1,7 +1,7 @@
 ---
 name: cloud-operator-admin-setup
 metadata:
-  version: "1.3.0"
+  version: "1.3.1"
   publisher: google
   category: CloudInfrastructureAndServices
 description: >-
@@ -64,7 +64,7 @@ you need their answer only before the first change. If it's installed but not
 signed in, they run `gcloud auth login` and
 `gcloud auth application-default login`. Otherwise, or if signing in fails,
 use [the console](#without-gcloud-the-console), or they install gcloud
-(https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt) first. Without
+(https://docs.cloud.google.com/sdk/docs/install-sdk.md) first. Without
 gcloud, don't reach the APIs another way (for example by reading credential
 files or creating tokens).
 

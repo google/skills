@@ -91,7 +91,7 @@ curl -sS -X POST "https://{default_hostname}/mcp" \
   }'
 ```
 
-Reference: [Configure Model Context Protocol - Verify MCP support](https://docs.cloud.google.com/api-gateway/docs/mcp-configure.md.txt)
+Reference: [Configure Model Context Protocol - Verify MCP support](https://docs.cloud.google.com/api-gateway/docs/mcp-configure.md)
 
 ## JSON-RPC and HTTP Error Diagnosis on `/mcp`
 
@@ -137,7 +137,7 @@ These rows cover `tools/list` only. If REST requests to the gateway return HTTP 
 
 If a backend error in `result.isError` also occurs on REST requests, or REST requests return HTTP `5xx` errors, use the `api-gateway-troubleshooting` skill. If it is not installed, read the backend error body in `result.content[0].text` and the backend logs.
 
-Reference: [Configure Model Context Protocol - Troubleshooting MCP failures](https://docs.cloud.google.com/api-gateway/docs/mcp-configure.md.txt)
+Reference: [Configure Model Context Protocol - Troubleshooting MCP failures](https://docs.cloud.google.com/api-gateway/docs/mcp-configure.md)
 
 ## Mutual Exclusion with Model Routing and Preview Limits
 
@@ -153,5 +153,6 @@ Reference: [Configure Model Context Protocol - Troubleshooting MCP failures](htt
   - In OpenAPI 3.1, each schema needs one `type`. A type list such as `type: ["string", "null"]` fails config creation with `Schema has multiple types defined. More than one type is not supported, please define only one type.`
 
 References:
-- [Model Context Protocol overview - Limitations](https://docs.cloud.google.com/api-gateway/docs/mcp-overview.md.txt)
-- [OpenAPI 3.x feature limitations - MCP limitations](https://docs.cloud.google.com/api-gateway/docs/openapi-v3-limitations.md.txt)
+
+- [Model Context Protocol overview - Limitations](https://docs.cloud.google.com/api-gateway/docs/mcp-overview.md)
+- [OpenAPI 3.x feature limitations - MCP limitations](https://docs.cloud.google.com/api-gateway/docs/openapi-v3-limitations.md)

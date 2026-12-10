@@ -18,11 +18,11 @@ API Gateway applies distinct authentication rules to each MCP method:
 | `tools/list` | Unauthenticated by default | Exactly one JWT scheme (`oauth2` with `x-google-auth`) or one API key scheme (`apiKey`) | Configured via `x-google-api-management.mcp.tools-list.security`. An empty map (`security: {}`) leaves `tools/list` open. `tools/list` reads an API key only from the `x-api-key` header, not from query parameters. |
 | `tools/call` | Inherits operation security | JWT (`oauth2`) and API keys (`apiKey`) | Transcoded into the underlying REST request and subject to the exact `security` and `x-google-quota` rules of that OpenAPI operation. |
 
-If an MCP call fails, use the `api-gateway-mcp-server` skill. If it is not installed, see [Configure Model Context Protocol](https://docs.cloud.google.com/api-gateway/docs/mcp-configure.md.txt). Check both the HTTP status and the JSON-RPC `error` field of the body, because an invalid API key on `tools/list` returns HTTP `200` with a JSON-RPC error.
+If an MCP call fails, use the `api-gateway-mcp-server` skill. If it is not installed, see [Configure Model Context Protocol](https://docs.cloud.google.com/api-gateway/docs/mcp-configure.md). Check both the HTTP status and the JSON-RPC `error` field of the body, because an invalid API key on `tools/list` returns HTTP `200` with a JSON-RPC error.
 
 If a gateway project is attached to Apigee API hub, MCP-enabled gateways are automatically published to API hub (`{api} (MCP)`) and Agent Registry.
 
-Reference: [Configure Model Context Protocol](https://docs.cloud.google.com/api-gateway/docs/mcp-configure.md.txt)
+Reference: [Configure Model Context Protocol](https://docs.cloud.google.com/api-gateway/docs/mcp-configure.md)
 
 ## Tool Discovery Security (`tools/list`)
 
@@ -103,4 +103,4 @@ API Gateway does not emit MCP tool annotations such as `destructiveHint` or `rea
 3. NEVER declare trust-bearing identity headers (such as a custom user ID or tenant role header) as OpenAPI `in: header` parameters on an MCP-exposed operation. **Rationale:** API Gateway exposes OpenAPI `header` parameters as top-level properties in the MCP tool `arguments` schema and injects the agent-supplied values into the backend HTTP request headers. (Parameters cannot bind to reserved system headers or headers starting with `x-google-`).
 4. For destructive operations that intentionally remain exposed as MCP tools, state in `x-google-mcp-tool.description` when the agent is permitted to call the tool and that the action cannot be undone.
 
-Reference: [OpenAPI 3.x feature limitations - MCP limitations](https://docs.cloud.google.com/api-gateway/docs/openapi-v3-limitations.md.txt)
+Reference: [OpenAPI 3.x feature limitations - MCP limitations](https://docs.cloud.google.com/api-gateway/docs/openapi-v3-limitations.md)

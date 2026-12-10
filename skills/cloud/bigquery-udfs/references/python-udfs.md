@@ -369,7 +369,7 @@ print('Local validation passed:', out.tolist())
 
 When validating Linux wheel builds (`requirements.txt`), container memory
 limits, or Google Cloud API calls in a serverless container environment (see
-[Build and create a Python job in Cloud Run](https://docs.cloud.google.com/run/docs/quickstarts/jobs/build-create-python.md.txt)):
+[Build and create a Python job in Cloud Run](https://docs.cloud.google.com/run/docs/quickstarts/jobs/build-create-python.md)):
 
 > [!NOTE] This Cloud Run Job buildpack execution serves as an approximation of
 > the BigQuery UDF container, since it validates wheel resolution and network

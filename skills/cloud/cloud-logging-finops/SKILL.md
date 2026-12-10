@@ -1,7 +1,7 @@
 ---
 name: cloud-logging-finops
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
   category: CloudObservabilityAndMonitoring
 description: >-
@@ -65,7 +65,7 @@ If the search found an export, tell the user: *"Next time, pass
 Check these prerequisites before Step 2; fix only what is missing:
 
 *   **gcloud:** if `gcloud` is not installed, follow
-    https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt.
+    https://docs.cloud.google.com/sdk/docs/install-sdk.md.
 *   **Project:** run `gcloud config get project`; if it isn't `{project_id}`
     (from Step 0), run `gcloud config set project {project_id}`.
 *   **Credentials:** the scripts use Application Default Credentials. Run

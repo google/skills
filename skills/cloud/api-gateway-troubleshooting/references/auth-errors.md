@@ -22,14 +22,14 @@ change IAM on the backend for a caller-side failure, or the reverse.
 
 When an API config requires an API key, a request without one gets an error
 like the one the API Gateway quickstart shows
-([Secure traffic with gcloud](https://docs.cloud.google.com/api-gateway/docs/secure-traffic-gcloud.md.txt)):
+([Secure traffic with gcloud](https://docs.cloud.google.com/api-gateway/docs/secure-traffic-gcloud.md)):
 
 ```
 UNAUTHENTICATED:Method doesn't allow unregistered callers (callers without established identity). Please use API Key or other form of API consumer identity to call this API.
 ```
 
 Check, in order
-([Authenticate with API keys](https://docs.cloud.google.com/api-gateway/docs/authenticate-api-keys.md.txt)):
+([Authenticate with API keys](https://docs.cloud.google.com/api-gateway/docs/authenticate-api-keys.md)):
 
 1.  **The key is sent where the spec expects it** (header or query parameter
     name in the security definition).
@@ -49,18 +49,18 @@ Check, in order
     The person who runs it needs `roles/serviceusage.serviceUsageAdmin` in the
     consumer project and `roles/servicemanagement.serviceConsumer` on the
     managed service, which the API owner grants
-    ([API access overview](https://docs.cloud.google.com/api-gateway/docs/api-access-overview.md.txt)).
+    ([API access overview](https://docs.cloud.google.com/api-gateway/docs/api-access-overview.md)).
 3.  **The key's restrictions allow the call.** API restrictions must include
     the managed service, and application restrictions (IP addresses, referrers,
     apps) must match the caller
-    ([Manage API keys](https://docs.cloud.google.com/docs/authentication/api-keys.md.txt)).
+    ([Manage API keys](https://docs.cloud.google.com/docs/authentication/api-keys.md)).
     Managing keys needs `roles/serviceusage.apiKeysAdmin`.
 4.  **The security requirements are supported.** The OpenAPI 2.0 and 3.x
     limitations pages say that API Gateway doesn't support alternative (logical
     OR) security requirements when one of them is an API key; API key and JWT
     can only be combined with AND
-    ([OpenAPI 2.0 limitations](https://docs.cloud.google.com/api-gateway/docs/openapi-limitations.md.txt),
-    [OpenAPI 3.x limitations](https://docs.cloud.google.com/api-gateway/docs/openapi-v3-limitations.md.txt)).
+    ([OpenAPI 2.0 limitations](https://docs.cloud.google.com/api-gateway/docs/openapi-limitations.md),
+    [OpenAPI 3.x limitations](https://docs.cloud.google.com/api-gateway/docs/openapi-v3-limitations.md)).
     API Gateway accepts a list in which every alternative has an API key
     scheme, so such a list isn't the cause.
 
@@ -72,7 +72,7 @@ Don't ask for the token: it's a live credential. Ask the user to decode its
 header and payload on their own machine (both are base64url-encoded) and paste
 only the `iss`, `aud`, `exp`, and `iat` claims. If they paste a token anyway,
 don't repeat it. Compare the claims with the security definition
-([Authenticate users with JWT](https://docs.cloud.google.com/api-gateway/docs/authenticating-users-jwt.md.txt)):
+([Authenticate users with JWT](https://docs.cloud.google.com/api-gateway/docs/authenticating-users-jwt.md)):
 
 | Claim | Must match |
 | :--- | :--- |
@@ -86,7 +86,7 @@ Also check:
 -   Each security definition must use a different issuer.
 -   Method-level security settings override API-level settings.
 -   The `jwks_queries` log shows whether the gateway could fetch the signing
-    keys ([Platform logs](https://docs.cloud.google.com/api-gateway/docs/platform-logging.md.txt)).
+    keys ([Platform logs](https://docs.cloud.google.com/api-gateway/docs/platform-logging.md)).
 
 If the response body names the failing check, quote it verbatim (redacted) and
 map it to the table above. Don't infer meanings for messages that the public
@@ -96,18 +96,18 @@ docs don't describe.
 
 `via_upstream` means the backend returned the `401` or `403`. Work through the
 causes that match the backend type
-([Securing backend services](https://docs.cloud.google.com/api-gateway/docs/securing-backend-services.md.txt)):
+([Securing backend services](https://docs.cloud.google.com/api-gateway/docs/securing-backend-services.md)):
 
 | Backend | Gateway service account needs |
 | :--- | :--- |
 | Cloud Run | `roles/run.invoker` (or a role with `run.routes.invoke`) on the service |
-| Cloud Run functions | An invoker binding on the function. The API Gateway page names `roles/cloudfunctions.invoker`; the current [Cloud Run functions access page](https://docs.cloud.google.com/functions/docs/securing/managing-access-iam.md.txt) grants `roles/run.invoker` on the function with `gcloud run services add-iam-policy-binding`. Read the function's IAM policy first; if neither binding exists, propose the role from the access page that matches how the function is deployed, and ask the user if that's unclear. |
+| Cloud Run functions | An invoker binding on the function. The API Gateway page names `roles/cloudfunctions.invoker`; the current [Cloud Run functions access page](https://docs.cloud.google.com/functions/docs/securing/managing-access-iam.md) grants `roles/run.invoker` on the function with `gcloud run services add-iam-policy-binding`. Read the function's IAM policy first; if neither binding exists, propose the role from the access page that matches how the function is deployed, and ask the user if that's unclear. |
 | App Engine behind IAP | `IAP-secured Web App User`, plus the extra permissions listed on the page, and a `jwt_audience` override (see below) |
 
 1.  **Missing invoker role.** Read the backend's IAM policy (see
     [triage-and-logs.md](triage-and-logs.md#inspect-the-backend)). Cloud Run
     documents the messages its callers see
-    ([Cloud Run troubleshooting](https://docs.cloud.google.com/run/docs/troubleshooting.md.txt)),
+    ([Cloud Run troubleshooting](https://docs.cloud.google.com/run/docs/troubleshooting.md)),
     for example `HTTP 403: Forbidden: Your client does not have permission to
     get URL from this server.` Fix, after approval, on the one service:
 
@@ -121,15 +121,15 @@ causes that match the backend type
 2.  **Wrong audience.** If an operation doesn't set `jwt_audience` or
     `disable_auth`, the gateway sets the token audience to the backend
     `address`
-    ([OpenAPI 2.0 extensions](https://docs.cloud.google.com/api-gateway/docs/oasv2-extensions.md.txt)).
+    ([OpenAPI 2.0 extensions](https://docs.cloud.google.com/api-gateway/docs/oasv2-extensions.md)).
     App Engine and IAP expect their OAuth client ID instead, so those backends
     need `jwt_audience` (`jwtAudience` in
-    [OpenAPI 3.x](https://docs.cloud.google.com/api-gateway/docs/oasv3-extensions.md.txt)).
+    [OpenAPI 3.x](https://docs.cloud.google.com/api-gateway/docs/oasv3-extensions.md)).
     Set only one of `jwt_audience` and `disable_auth`.
 3.  **Deleted or disabled service account.** Right after the account is deleted
     or disabled, the gateway may log `401` with `via_upstream`, and callers may
     also get `500` with no gateway log entry at all
-    ([Troubleshooting overview](https://docs.cloud.google.com/api-gateway/docs/troubleshoot.md.txt)).
+    ([Troubleshooting overview](https://docs.cloud.google.com/api-gateway/docs/troubleshoot.md)).
     Check with `gcloud iam service-accounts describe {service_account_email}`.
     Then read the gateway log from just before the `500`s began, without a
     status filter, and quote any `401` entries with `via_upstream` as evidence
@@ -142,7 +142,7 @@ causes that match the backend type
 4.  **Backend is a Google Cloud API (`*.googleapis.com`).** These APIs require
     an access token and reject the ID token that the gateway sends to other
     backends, so it depends on the gateway's `effectiveStreamingMode`
-    ([Securing backend services](https://docs.cloud.google.com/api-gateway/docs/securing-backend-services.md.txt)):
+    ([Securing backend services](https://docs.cloud.google.com/api-gateway/docs/securing-backend-services.md)):
     -   `EFFECTIVE_STREAMING_MODE_DISABLED`: the gateway doesn't support calling
         Google Cloud APIs, and calls can fail with `401`. Tell the user this is
         a product limitation of non-streaming gateways.
@@ -158,7 +158,7 @@ causes that match the backend type
     For model routing to Agent Platform endpoints such as
     `aiplatform.googleapis.com`, the gateway's service account needs
     `roles/aiplatform.user`
-    ([Configure model routing](https://docs.cloud.google.com/api-gateway/docs/model-routing-configure.md.txt)).
+    ([Configure model routing](https://docs.cloud.google.com/api-gateway/docs/model-routing-configure.md)).
 5.  **Backend reads the caller's JWT.** When backend authentication is on and
     the caller sent `Authorization`, the gateway copies it to
     `X-Forwarded-Authorization` and replaces `Authorization` with its own ID

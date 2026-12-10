@@ -36,7 +36,7 @@ components:
       in: header
 ```
 
-Reference: [Authenticate with an API key](https://docs.cloud.google.com/api-gateway/docs/authenticate-api-keys.md.txt)
+Reference: [Authenticate with an API key](https://docs.cloud.google.com/api-gateway/docs/authenticate-api-keys.md)
 
 ## API Key Restrictions and Managed Service
 
@@ -58,7 +58,7 @@ Before a consumer project can call an API with an API key, enable the managed se
    ```
 4. If you restrict an API key by HTTP referrer (website), you MUST include the URL scheme (`https://{domain}/*` instead of `{domain}/*`). **Rationale:** Unrestricted API keys can be used against any enabled API in the project, and referrer entries without a scheme fail validation.
 
-Reference: [Restrict API keys](https://docs.cloud.google.com/docs/authentication/api-keys.md.txt)
+Reference: [Restrict API keys](https://docs.cloud.google.com/docs/authentication/api-keys.md)
 
 ## JWT Configuration in OpenAPI 2.0 and 3.x
 
@@ -110,8 +110,9 @@ components:
 By default, API Gateway reads JWTs from `Authorization: Bearer `, `X-Goog-Iap-Jwt-Assertion`, or the `access_token` query parameter. Configure `jwtLocations` (`header` with optional `valuePrefix`, or `query`) only when the client sends the token in a custom header or query parameter.
 
 References:
-- [Authenticate users with JWT](https://docs.cloud.google.com/api-gateway/docs/authenticating-users-jwt.md.txt)
-- [Authentication between services](https://docs.cloud.google.com/api-gateway/docs/authenticate-service-account.md.txt)
+
+- [Authenticate users with JWT](https://docs.cloud.google.com/api-gateway/docs/authenticating-users-jwt.md)
+- [Authentication between services](https://docs.cloud.google.com/api-gateway/docs/authenticate-service-account.md)
 
 ## Identity Provider JWT Settings Table
 
@@ -143,5 +144,5 @@ To drop the root requirement on one operation, set `security: []` on that operat
 
 References:
 
-- [OpenAPI 3.x feature limitations](https://docs.cloud.google.com/api-gateway/docs/openapi-v3-limitations.md.txt)
-- [OpenAPI 2.0 feature limitations](https://docs.cloud.google.com/api-gateway/docs/openapi-limitations.md.txt)
+- [OpenAPI 3.x feature limitations](https://docs.cloud.google.com/api-gateway/docs/openapi-v3-limitations.md)
+- [OpenAPI 2.0 feature limitations](https://docs.cloud.google.com/api-gateway/docs/openapi-limitations.md)

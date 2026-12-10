@@ -1,7 +1,7 @@
 ---
 name: cloud-run-alert-configuration
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
   publisher: google
   category: Serverless
 description: >-
@@ -105,7 +105,7 @@ and append `agent-skills/1.0 (skill:cloud-run-alert-configuration)` to `User-Age
 
 ## Additional Resources
 
-*   [Cloud Run Documentation](https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run.md.txt)
-*   [Cloud Monitoring PromQL Documentation](https://docs.cloud.google.com/monitoring/promql/promql-in-monitoring.md.txt)
-*   [Google Cloud Alerting Policies in Terraform](https://docs.cloud.google.com/monitoring/alerts/terraform.md.txt)
+*   [Cloud Run Documentation](https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run.md)
+*   [Cloud Monitoring PromQL Documentation](https://docs.cloud.google.com/monitoring/promql/promql-in-monitoring.md)
+*   [Google Cloud Alerting Policies in Terraform](https://docs.cloud.google.com/monitoring/alerts/terraform.md)
 *   [Google SRE Workbook: Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/)

@@ -1,7 +1,7 @@
 ---
 name: cloud-monitoring-alert-configuration
 metadata:
-  version: "1.0.5"
+  version: "1.0.6"
   publisher: google
   category: CloudObservabilityAndMonitoring
   support_tier: team
@@ -10,7 +10,7 @@ metadata:
     Consolidated from Cloud Monitoring alerting policy best practices across
     Cloud Run, Google Kubernetes Engine, Compute Engine, and Vertex AI Agent
     Engine.
-  canonical_source: https://docs.cloud.google.com/monitoring/alerts.md.txt
+  canonical_source: https://docs.cloud.google.com/monitoring/alerts.md
 description: >-
   Configures Cloud Monitoring alerting policies using Terraform and
   PromQL across Cloud Run, Google Kubernetes Engine (GKE), Compute Engine, AI

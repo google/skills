@@ -15,7 +15,7 @@
 5. Set `pathTranslation` on every backend. Keep the behavior of the OpenAPI 2.0 spec: OpenAPI 2.0 has the same defaults (`APPEND_PATH_TO_ADDRESS` for a root backend, `CONSTANT_ADDRESS` for an operation-level backend).
 6. Run `python3 scripts/validate_apigw_openapi.py --spec={spec_file}`. Fix every error. Fix every warning, or tell the user why you keep it.
 
-Reference: [Modify a gateway to use OpenAPI 3.x](https://docs.cloud.google.com/api-gateway/docs/migrate-oasv3.md.txt)
+Reference: [Modify a gateway to use OpenAPI 3.x](https://docs.cloud.google.com/api-gateway/docs/migrate-oasv3.md)
 
 ## Extension Mapping Table
 
@@ -32,7 +32,7 @@ Reference: [Modify a gateway to use OpenAPI 3.x](https://docs.cloud.google.com/a
 | Catch-all routing | `x-google-allow: all` | Not supported | Remove it, and list every path. To forward every other path as OpenAPI 2.0 did, see the `x-google-allow` row of the [Swagger 2.0 Construct Conversion Map](#swagger-20-construct-conversion-map). |
 | Other OpenAPI 2.0 extensions | `x-google-deprecated`, `x-google-experimental-authorization`, `x-google-backend-url`, `x-google-backend-deadline`, and `x-security` | Not supported | Remove `x-google-deprecated` and `x-google-experimental-authorization`. Move a backend URL or deadline to `x-google-api-management.backends`, and move `x-security` to the OpenAPI `security` field. |
 
-Reference: [OpenAPI 3.x extensions in API Gateway](https://docs.cloud.google.com/api-gateway/docs/oasv3-extensions.md.txt)
+Reference: [OpenAPI 3.x extensions in API Gateway](https://docs.cloud.google.com/api-gateway/docs/oasv3-extensions.md)
 
 ## Extension Examples
 

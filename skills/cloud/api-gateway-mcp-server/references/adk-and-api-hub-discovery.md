@@ -55,14 +55,15 @@ root_agent = Agent(
    - API Gateway rejects complex nested schemas when you create the API config, but a simple nested object body works. If `gcloud api-gateway api-configs create` fails with a schema error, simplify that schema. Recommendations: prefer shallow request schemas for new tools, give each `requestBody` property a `description`, and check the tool's `inputSchema` in `tools/list` after you deploy. API Gateway does not emit MCP tool annotations (`destructiveHint`, `readOnlyHint`) in Public Preview.
 
 References:
-- [Turn your REST APIs into MCP tools with Google Cloud API Gateway](https://developers.googleblog.com/turn-your-rest-apis-into-mcp-tools-with-google-cloud-api-gateway/) (the source of the ADK sample). This post predates the September 30, 2026 release that added API key support for `tools/list`. See the [API Gateway release notes](https://docs.cloud.google.com/api-gateway/docs/release-notes.md.txt).
+
+- [Turn your REST APIs into MCP tools with Google Cloud API Gateway](https://developers.googleblog.com/turn-your-rest-apis-into-mcp-tools-with-google-cloud-api-gateway/) (the source of the ADK sample). This post predates the September 30, 2026 release that added API key support for `tools/list`. See the [API Gateway release notes](https://docs.cloud.google.com/api-gateway/docs/release-notes.md).
 - [ADK Model Context Protocol tools](https://google.github.io/adk-docs/tools-custom/mcp-tools/)
 
 ## Automatic Discovery in Apigee API Hub and Agent Registry
 
 When you connect API Gateway to Apigee API hub, API hub publishes an MCP-enabled gateway as an MCP server with MCP-specific metadata, and the server also appears in **Google Cloud Agent Registry**. These catalogs let developers and agents find MCP servers and their tools without knowing each gateway URL. No separate registration step is needed, so do not write a registration script or upload tool schemas.
 
-1. **Complete the API hub prerequisites:** provision API hub in a host project (`{hub_project_id}`, location `{hub_location}`), and grant the roles that connect API Gateway with API hub, such as `roles/apihub.runTimeProjectAttachmentsEditor` in the API Gateway project. For the steps, see [Connect API Gateway with API hub](https://docs.cloud.google.com/api-gateway/docs/api-hub-connect.md.txt).
+1. **Complete the API hub prerequisites:** provision API hub in a host project (`{hub_project_id}`, location `{hub_location}`), and grant the roles that connect API Gateway with API hub, such as `roles/apihub.runTimeProjectAttachmentsEditor` in the API Gateway project. For the steps, see [Connect API Gateway with API hub](https://docs.cloud.google.com/api-gateway/docs/api-hub-connect.md).
 2. **Attach the API Gateway project to API hub, and turn on metadata sync** (request human approval first):
    ```bash
    gcloud apihub runtime-project-attachments create {project_id} \
@@ -96,5 +97,6 @@ When you connect API Gateway to Apigee API hub, API hub publishes an MCP-enabled
    ```
 
 References:
-- [Model Context Protocol overview - Discovery through API Hub and Agent Registry](https://docs.cloud.google.com/api-gateway/docs/mcp-overview.md.txt)
-- [Connect API Gateway with API hub](https://docs.cloud.google.com/api-gateway/docs/api-hub-connect.md.txt)
+
+- [Model Context Protocol overview - Discovery through API Hub and Agent Registry](https://docs.cloud.google.com/api-gateway/docs/mcp-overview.md)
+- [Connect API Gateway with API hub](https://docs.cloud.google.com/api-gateway/docs/api-hub-connect.md)

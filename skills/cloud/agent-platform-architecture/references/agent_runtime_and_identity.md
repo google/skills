@@ -47,7 +47,7 @@ Governance**, and **Day-2 Lifecycle Operations**.
 ### 2.1 Model Version and Regional Availability Configuration
 
 Always verify the target model's supported regions in official documentation
-(`https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/{model_version}.md.txt`):
+(`https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/{model_version}.md`):
 
 -   **Global Endpoint Models (such as `gemini-4-argon` via `global`)**:
     -   When targeting the `global`, `us`, or `eu` endpoint rather than a

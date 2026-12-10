@@ -36,7 +36,7 @@ API Gateway enforces specific schema and payload rules when generating MCP tool 
 | Tool count limit | Maximum of `1,000` MCP tools per gateway. | Expose only curated, task-oriented operations rather than every raw database table route. |
 | Supported HTTP methods | Only `GET`, `POST`, `PUT`, `PATCH`, and `DELETE` can be exposed as MCP tools. `HEAD`, `OPTIONS`, and `TRACE` are not supported. | Global MCP enablement does not expose `HEAD`, `OPTIONS`, or `TRACE` operations. Do not set `x-google-mcp-tool` to `true` or an object on them: the validator reports an error. |
 
-Reference: [OpenAPI 3.x feature limitations - MCP limitations](https://docs.cloud.google.com/api-gateway/docs/openapi-v3-limitations.md.txt)
+Reference: [OpenAPI 3.x feature limitations - MCP limitations](https://docs.cloud.google.com/api-gateway/docs/openapi-v3-limitations.md)
 
 ## Chatty CRUD and Destructive Endpoint Rules
 

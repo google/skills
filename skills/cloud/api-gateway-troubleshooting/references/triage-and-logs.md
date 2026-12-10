@@ -15,8 +15,8 @@ All commands are read-only. Prefix each `gcloud` command as described in
 Match the request host against the `defaultHostname` of each gateway. The
 release notes put it plainly: to get a gateway's URL, read its
 `defaultHostname` property. Hostnames come in these shapes
-([Configure streaming](https://docs.cloud.google.com/api-gateway/docs/streaming-configure.md.txt),
-[Deploy an API to a gateway](https://docs.cloud.google.com/api-gateway/docs/deploying-api.md.txt)):
+([Configure streaming](https://docs.cloud.google.com/api-gateway/docs/streaming-configure.md),
+[Deploy an API to a gateway](https://docs.cloud.google.com/api-gateway/docs/deploying-api.md)):
 
 | Gateway | `defaultHostname` shape |
 | :--- | :--- |
@@ -31,8 +31,8 @@ A `run.app` host can therefore be a gateway, not a Cloud Run service. Check
 external (or classic) Application Load Balancer. Its serverless NEG targets a
 gateway, or several gateways through a URL mask, in the NEG's own region and
 the load balancer's project
-([Use a custom domain](https://docs.cloud.google.com/api-gateway/docs/using-custom-domains.md.txt),
-[Load balancing for API Gateway](https://docs.cloud.google.com/api-gateway/docs/gateway-load-balancing.md.txt)).
+([Use a custom domain](https://docs.cloud.google.com/api-gateway/docs/using-custom-domains.md),
+[Load balancing for API Gateway](https://docs.cloud.google.com/api-gateway/docs/gateway-load-balancing.md)).
 To trace it, match the domain's IP address to a forwarding rule, then find the
 NEG and the gateway it targets:
 
@@ -51,7 +51,7 @@ for what it limits.
 API Gateway writes these platform logs. The first three use the
 `apigateway.googleapis.com/Gateway` resource; produced API logs use
 `resource.type="api"`
-([Platform logs](https://docs.cloud.google.com/api-gateway/docs/platform-logging.md.txt)):
+([Platform logs](https://docs.cloud.google.com/api-gateway/docs/platform-logging.md)):
 
 | Log | Use it for |
 | :--- | :--- |
@@ -81,7 +81,7 @@ Run it with `gcloud logging read '{filter}' --project={project_id}
 list from step 4 of SKILL.md. In each entry, `jsonPayload.apiConfig` and
 `jsonPayload.apiMethod` identify the API config and method that served the
 request
-([Troubleshooting overview](https://docs.cloud.google.com/api-gateway/docs/troubleshoot.md.txt)).
+([Troubleshooting overview](https://docs.cloud.google.com/api-gateway/docs/troubleshoot.md)).
 
 ## When the logs are empty
 
@@ -93,7 +93,7 @@ request
     may be deleted or disabled; see [auth-errors.md](auth-errors.md).
 -   **Logs excluded.** A log sink exclusion filter can drop entries before
     they're stored; check the project's sinks
-    ([Routing overview](https://docs.cloud.google.com/logging/docs/routing/overview.md.txt)).
+    ([Routing overview](https://docs.cloud.google.com/logging/docs/routing/overview.md)).
 -   **Wrong scope.** Recheck the project, region, and gateway ID from step 2.
 -   **The request never reached the gateway.** See
     [networking-domains-tls.md](networking-domains-tls.md).
@@ -103,7 +103,7 @@ request
 In Metrics Explorer, select **API Gateway > Proxy > Request Count**, and group
 by `response_code_class`, `api_config`, `gateway_id`, or `location` to see when
 errors started and which API config was serving
-([Monitoring your API](https://docs.cloud.google.com/api-gateway/docs/monitoring.md.txt)).
+([Monitoring your API](https://docs.cloud.google.com/api-gateway/docs/monitoring.md)).
 
 ## Inspect the deployed API config
 
@@ -158,4 +158,4 @@ gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.serv
 
 Cloud Run documents that a request blocked by ingress settings returns `404`
 and doesn't appear in this log
-([Cloud Run troubleshooting](https://docs.cloud.google.com/run/docs/troubleshooting.md.txt)).
+([Cloud Run troubleshooting](https://docs.cloud.google.com/run/docs/troubleshooting.md)).

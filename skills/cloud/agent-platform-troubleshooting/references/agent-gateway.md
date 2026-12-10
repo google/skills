@@ -65,7 +65,7 @@ provisioning blocks on Agent Gateway and Agent Connectivity Templates (ACT).
 
 7.  **Multi-Runtime Sharing vs. In-Place Rebinding**: Multiple Agent Runtime
     (Reasoning Engine) instances in the same region **can** share a single
-    `AGENT_TO_ANYWHERE` gateway (<https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-agent-gateway.md.txt>), provided gateway
+    `AGENT_TO_ANYWHERE` gateway (<https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-agent-gateway.md>), provided gateway
     mutations are serialized and essential platform APIs are allowlisted before
     binding (binding an enforcing gateway before allowlisting APIs causes
     immediate **`HTTP 498`** failures).

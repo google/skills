@@ -113,4 +113,4 @@ Where:
 
 ## Supporting Links
 
-*   [Webhook Notification Channel Options](https://docs.cloud.google.com/monitoring/support/notification-options.md.txt#webhooks)
+*   [Webhook Notification Channel Options](https://docs.cloud.google.com/monitoring/support/notification-options.md#webhooks)

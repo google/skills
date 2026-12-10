@@ -1,7 +1,7 @@
 ---
 name: api-gateway-openapi-spec-authoring
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
   publisher: google
   category: ApplicationDevelopment
 description: >-
@@ -38,7 +38,7 @@ MUST read and follow the instructions in
 ## Prerequisites
 
 1. **Install the tools:**
-   - If the Google Cloud CLI is not installed, give the user the [install guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt). Do not install it yourself. Until it is installed, give the user the commands to run, and continue from the output that they paste. If the CLI is old, ask the user before you run `gcloud components update`. **Rationale:** an old CLI can fail when it uploads an OpenAPI 3.x API config.
+   - If the Google Cloud CLI is not installed, give the user the [install guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md). Do not install it yourself. Until it is installed, give the user the commands to run, and continue from the output that they paste. If the CLI is old, ask the user before you run `gcloud components update`. **Rationale:** an old CLI can fail when it uploads an OpenAPI 3.x API config.
    - Install Python 3.10 or later and PyYAML for the validator script. A JSON spec does not need PyYAML. Ask the user before you install it.
      ```bash
      pip install "PyYAML>=6.0,<7.0"
@@ -47,7 +47,7 @@ MUST read and follow the instructions in
    - Run `gcloud auth login`.
    - Ask the user which project to use, and use that ID as `{project_id}`. If no project exists, create one with `gcloud projects create {project_id}`. Pass `--project={project_id}` on every `gcloud` command. Do not change the default project of the user with `gcloud config set project`.
    - Make sure that an active billing account is linked to `{project_id}`. API Gateway has a free monthly allowance of API calls, but it still needs an active billing account. For current prices, see [API Gateway pricing](https://cloud.google.com/api-gateway/pricing).
-   - Use `us-central1` as the default `--location` for gateway commands. For the other supported regions, see [API Gateway deployment model](https://docs.cloud.google.com/api-gateway/docs/deployment-model.md.txt).
+   - Use `us-central1` as the default `--location` for gateway commands. For the other supported regions, see [API Gateway deployment model](https://docs.cloud.google.com/api-gateway/docs/deployment-model.md).
 3. **Enable the required Google Cloud APIs:**
    ```bash
    gcloud services enable \
@@ -71,8 +71,8 @@ MUST read and follow the instructions in
 | Authenticate callers | JWT: `type: oauth2` scheme with `x-google-auth` (`issuer`, `jwksUri`, `audiences`). API key: `type: apiKey` scheme with `x-api-key` in a header, or `key` or `api_key` in the query. | API Gateway does not check OAuth scopes. In a `security` list, put an API key in every alternative (OR) or in none. NEVER put two JWT schemes in one requirement object (AND). **Rationale:** API Gateway rejects these combinations. If the user asks for one of them, such as a JWT or an API key as alternatives, do not write it in the spec. Explain the rule, and write a supported option, such as an API key in every alternative or a separate path for each kind of caller. For API key, JWT provider, or backend lockdown setup beyond the spec, use the `api-gateway-backend-security-and-rate-limiting` skill. If it is not installed, use this row. | [Extensions and Limits](references/openapi-3-extensions-and-limits.md#security) |
 | Add quotas | `x-google-api-management.metrics` and `quota.limits` + `x-google-quota: {metric_name: cost}` on each operation | NEVER rely on `x-google-quota` at the root or path level. **Rationale:** API Gateway ignores it there without an error, in OpenAPI 3.x and in OpenAPI 2.0. Require an API key on each operation that has a quota, and keep each metric name the same in every API config. For quota setup beyond the spec, use the `api-gateway-backend-security-and-rate-limiting` skill. If it is not installed, use this row. | [Extensions and Limits](references/openapi-3-extensions-and-limits.md#quotas) |
 | Set the base path and CORS | One `servers` entry with `x-google-endpoint`, such as `url: /v1` | API Gateway ignores `servers` entries without `x-google-endpoint`. `allowCors: true` only passes CORS requests to the backend. **Rationale:** the gateway does not add CORS headers, so the backend must answer them. | [Extensions and Limits](references/openapi-3-extensions-and-limits.md#servers-base-path-and-cors) |
-| Fix a failed `api-configs create` | Match the error text to the error table, and fix the spec. | Fix the spec before you retry, unless the error is about IAM or another `api-configs create` that runs. **Rationale:** API Gateway returns the same error for the same spec. For a service account, IAM, or concurrency error, use the `api-gateway-troubleshooting` skill. If it is not installed, read the [troubleshoot page](https://docs.cloud.google.com/api-gateway/docs/troubleshoot.md.txt), but do not grant the Editor role. | [API Config Errors](references/api-config-errors.md) |
-| Expose operations as MCP tools, or fix `/mcp` errors | The `api-gateway-mcp-server` skill | MCP adds rules for tool names, descriptions, and `tools/list` security. If that skill is not installed, use this skill for the OpenAPI 3.x spec, and follow the [Configure MCP](https://docs.cloud.google.com/api-gateway/docs/mcp-configure.md.txt) guide for the MCP extensions. | - |
+| Fix a failed `api-configs create` | Match the error text to the error table, and fix the spec. | Fix the spec before you retry, unless the error is about IAM or another `api-configs create` that runs. **Rationale:** API Gateway returns the same error for the same spec. For a service account, IAM, or concurrency error, use the `api-gateway-troubleshooting` skill. If it is not installed, read the [troubleshoot page](https://docs.cloud.google.com/api-gateway/docs/troubleshoot.md), but do not grant the Editor role. | [API Config Errors](references/api-config-errors.md) |
+| Expose operations as MCP tools, or fix `/mcp` errors | The `api-gateway-mcp-server` skill | MCP adds rules for tool names, descriptions, and `tools/list` security. If that skill is not installed, use this skill for the OpenAPI 3.x spec, and follow the [Configure MCP](https://docs.cloud.google.com/api-gateway/docs/mcp-configure.md) guide for the MCP extensions. | - |
 
 ## Execution Workflow and Validation Loop
 
@@ -127,13 +127,13 @@ MUST read and follow the instructions in
    - If an operation requires an API key, enable the managed service of the API. Get its name with `gcloud api-gateway apis describe {api_id} --project={project_id} --format="value(managedService)"`, and then run `gcloud services enable {managed_service} --project={project_id}`. Also enable it in each project that creates API keys for the API.
    - Use a new config ID for each change, because you cannot change the spec of an existing API config.
    - Run one `api-configs create` at a time for each API, and wait for it to finish. A large API config can take up to ten minutes to create.
-   - If `api-configs create` fails, find the error text in [API Config Errors](references/api-config-errors.md), fix the spec, and go back to step 3. For an OpenAPI 2.0 spec that you keep in 2.0, skip step 3 and create the API config again. For a service account, IAM, or concurrency error, use the `api-gateway-troubleshooting` skill. If it is not installed, read the [troubleshoot page](https://docs.cloud.google.com/api-gateway/docs/troubleshoot.md.txt), but do not grant the Editor role.
+   - If `api-configs create` fails, find the error text in [API Config Errors](references/api-config-errors.md), fix the spec, and go back to step 3. For an OpenAPI 2.0 spec that you keep in 2.0, skip step 3 and create the API config again. For a service account, IAM, or concurrency error, use the `api-gateway-troubleshooting` skill. If it is not installed, read the [troubleshoot page](https://docs.cloud.google.com/api-gateway/docs/troubleshoot.md), but do not grant the Editor role.
    - Keep the previous API config until the new one serves traffic. To roll back, run `gateways update` with the previous config ID.
 6. **Verify the gateway:**
    - Run `gcloud api-gateway gateways describe {gateway_id} --location={region} --project={project_id} --format="value(state,defaultHostname)"`, and wait until the state is `ACTIVE`.
    - Send a request to each changed path at `https://{default_hostname}{base_path}{path}`, with the credential that the operation requires. Check that the backend receives the path and parameters that you expect.
    - An HTML `404 Page not found` means that the gateway is not ready. Check that the last create or update finished, and retry before you change the config. During a gateway update, some requests can still reach the previous API config. A JSON 404 (`The current request is not defined by this API.`) means that the active API config does not define the path.
-   - For a 401, 403, 429, or 5xx response, or a timeout, after the deploy, use the `api-gateway-troubleshooting` skill. If it is not installed, read the [troubleshoot page](https://docs.cloud.google.com/api-gateway/docs/troubleshoot.md.txt). Do not grant the Editor role, and do not make the backend public, even if the page suggests it.
+   - For a 401, 403, 429, or 5xx response, or a timeout, after the deploy, use the `api-gateway-troubleshooting` skill. If it is not installed, read the [troubleshoot page](https://docs.cloud.google.com/api-gateway/docs/troubleshoot.md). Do not grant the Editor role, and do not make the backend public, even if the page suggests it.
 
 ## Pre-Deployment Checklist
 

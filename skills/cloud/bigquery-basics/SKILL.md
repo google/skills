@@ -1,7 +1,7 @@
 ---
 name: bigquery-basics
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   publisher: google
   category: BigDataAndAnalytics
 description: >-

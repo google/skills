@@ -1,7 +1,7 @@
 ---
 name: assuredworkloads-environment-assessor
 metadata:
-  version: "1.0.5"
+  version: "1.0.6"
   publisher: google
   category: SecurityAndCompliance
 description: >-
@@ -124,7 +124,7 @@ To prevent hallucinations, incorrect compliance assessments, and false blockers 
 Before executing environment assessment, ensure your local or Cloud Shell environment meets the following prerequisites:
 
 1. **Google Cloud SDK**:
-   * Install and initialize the latest Google Cloud CLI (`gcloud`): https://docs.cloud.google.com/sdk/docs/install.md.txt
+   * Install and initialize the latest Google Cloud CLI (`gcloud`): https://docs.cloud.google.com/sdk/docs/install-sdk.md
 2. **Project Setup & Target Selection**:
    * Select or configure an administrative project for running assessment queries:
      ```bash

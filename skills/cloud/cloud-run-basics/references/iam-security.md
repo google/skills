@@ -66,7 +66,7 @@ service account or the default Compute Engine service account—Cloud Run checks
     (`http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token`
     for OAuth 2.0 tokens and `.../identity?audience=AUDIENCE` for OIDC ID
     tokens, with header `Metadata-Flavor: Google`). See
-    [Service identity](https://docs.cloud.google.com/run/docs/securing/service-identity.md.txt).
+    [Service identity](https://docs.cloud.google.com/run/docs/securing/service-identity.md).
 
 ## Authenticated (OIDC) Invocation
 
@@ -129,7 +129,7 @@ Invoker IAM check (recommended)**:
 Disabling the Invoker IAM check avoids Domain Restricted Sharing organization
 policy conflicts with `allUsers` IAM bindings. Alternatively, you can bind
 `roles/run.invoker` to `allUsers` (legacy IAM-binding approach). See
-[Managing access](https://docs.cloud.google.com/run/docs/securing/managing-access.md.txt).
+[Managing access](https://docs.cloud.google.com/run/docs/securing/managing-access.md).
 
 ## Direct Identity-Aware Proxy (IAP)
 
@@ -192,13 +192,13 @@ default `.run.app` URL and load balancers—with identity-aware access control
     IAM checks on the IAP service account and replaces the caller identity, so
     callers like Pub/Sub push subscriptions that rely on their own IAM
     authentication might fail. See
-    [Configure IAP for Cloud Run](https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run.md.txt).
+    [Configure IAP for Cloud Run](https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run.md).
 
 ## Put an API gateway in front of a service
 
 For API keys, per-project quotas, JWTs from a third-party issuer (such as
 Firebase or Auth0), or MCP tools for a REST API (Preview), use
-[API Gateway](https://docs.cloud.google.com/api-gateway/docs/get-started-cloud-run.md.txt).
+[API Gateway](https://docs.cloud.google.com/api-gateway/docs/get-started-cloud-run.md).
 For Google accounts and service accounts, use the invoker IAM check
 ([Authenticated (OIDC) Invocation](#authenticated-oidc-invocation)) or
 [Direct IAP](#direct-identity-aware-proxy-iap) instead.

@@ -14,7 +14,7 @@ description: >-
   Engine code (use agent-platform-deploy), or runtime trace debugging (use
   agent-platform-troubleshooting).
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   publisher: google
   category: AiAndMachineLearning
 ---
@@ -38,7 +38,7 @@ Interact with Google Cloud Agent Registry using `gcloud agent-registry` (`agents
    Store the results as `SESSION_PROJECT` and `SESSION_LOCATION` and use them as defaults.
 2. **Parse** the user's request to identify the target resource and action.
 3. **Construct** the `gcloud` command or Kubernetes manifest using session defaults. See [gcloud Command Reference](references/gcloud-command.md) for full flag synopses, command summary tables, and 60+ natural-language-to-command examples.
-4. **Documentation Fallback** — if a user asks about a feature, flag, schema, or error message not covered in this skill, query the `developerknowledge` MCP server or public `.md.txt` documentation (see [Documentation Fallback](#documentation-fallback-developerknowledge-mcp-server)).
+4. **Documentation Fallback** — if a user asks about a feature, flag, schema, or error message not covered in this skill, query the `developerknowledge` MCP server or public `.md` documentation (see [Documentation Fallback](#documentation-fallback-developerknowledge-mcp-server)).
 5. **Approval**:
    - **Read-only commands** (`list`, `describe`, `search`, `get-iam-policy`): Execute immediately without asking for approval.
    - **Mutating commands** (`create`, `delete`, `update`, `deploy`, `set-iam-policy`, `add-iam-policy-binding`, `remove-iam-policy-binding`): Display the exact command and ask: _"Ready to run this command? (yes/no)"_
@@ -47,9 +47,9 @@ Interact with Google Cloud Agent Registry using `gcloud agent-registry` (`agents
 
 ## Prerequisites, Auth, Billing, Region & IAM Permissions
 
-- **Cloud SDK**: Requires `gcloud` **560.0.0+** (`beta` **2026.03.09+** for Cloud Run automatic registration; ensure `gcloud` is up to date for GA `gcloud agent-registry skills`). Do **not** install or update tools or packages on the host without explicit user approval; if `gcloud` is missing, share `https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt` and fall back to `.md.txt` documentation.
+- **Cloud SDK**: Requires `gcloud` **560.0.0+** (`beta` **2026.03.09+** for Cloud Run automatic registration; ensure `gcloud` is up to date for GA `gcloud agent-registry skills`). Do **not** install or update tools or packages on the host without explicit user approval; if `gcloud` is missing, share `https://docs.cloud.google.com/sdk/docs/install-sdk.md` and fall back to `.md` documentation.
 - **Billing & Pricing**: The target project must be linked to an active Google Cloud Billing account. For Cloud Run, GKE, or Vertex AI pricing, direct users to `https://cloud.google.com/pricing`.
-- **Region & Location Availability**: Configure a default region (`gcloud config set compute/region us-central1`) and verify supported regions at `https://docs.cloud.google.com/agent-registry/locations.md.txt` and `https://cloud.google.com/about/locations` (note: Skills only support `global`, `us`, or `eu`).
+- **Region & Location Availability**: Configure a default region (`gcloud config set compute/region us-central1`) and verify supported regions at `https://docs.cloud.google.com/agent-registry/locations.md` and `https://cloud.google.com/about/locations` (note: Skills only support `global`, `us`, or `eu`).
 - **Authentication**: Check active credentials first with `gcloud auth list`. Because `gcloud auth login` and `gcloud auth application-default login` launch interactive browser flows and stop responding in non-interactive shells, **never** execute them directly — if unauthenticated, ask the user to run `gcloud auth login` (for CLI sessions) or `gcloud auth application-default login` (for local Python ADK Application Default Credentials) in their own terminal, or configure `GOOGLE_APPLICATION_CREDENTIALS`.
 
 ```bash
@@ -467,26 +467,26 @@ Whenever the user asks to discover or connect to registered Agents (`get_remote_
 
 ## Documentation Fallback (`developerknowledge` MCP Server)
 
-For CLI synopses, read [gcloud Command Reference](references/gcloud-command.md). If a user asks about a feature, Terraform resource (`google_agent_registry_service`), or error not covered in `SKILL.md` or `references/`, query the `developerknowledge` MCP server (`search_documents` + `get_documents`, or `answer_query`) or fetch the public `.md.txt` documentation pages:
-- `https://docs.cloud.google.com/agent-registry/overview.md.txt`
-- `https://docs.cloud.google.com/agent-registry/automatic-registration.md.txt`
-- `https://docs.cloud.google.com/agent-registry/manual-registration.md.txt`
-- `https://docs.cloud.google.com/agent-registry/register-agents.md.txt`
-- `https://docs.cloud.google.com/agent-registry/register-mcp-servers.md.txt`
-- `https://docs.cloud.google.com/agent-registry/register-endpoints.md.txt`
-- `https://docs.cloud.google.com/agent-registry/register-skills.md.txt`
-- `https://docs.cloud.google.com/agent-registry/manage-skills.md.txt`
-- `https://docs.cloud.google.com/agent-registry/skills-architecture.md.txt`
-- `https://docs.cloud.google.com/agent-registry/scan-skills.md.txt`
-- `https://docs.cloud.google.com/agent-registry/boundaries-and-topology.md.txt`
-- `https://docs.cloud.google.com/agent-registry/access-control.md.txt`
-- `https://docs.cloud.google.com/agent-registry/roles-permissions.md.txt`
-- `https://docs.cloud.google.com/agent-registry/a2a-protocol.md.txt`
-- `https://docs.cloud.google.com/agent-registry/resolve-endpoints-and-build-orchestrators.md.txt`
-- `https://docs.cloud.google.com/agent-registry/search-agents-and-tools.md.txt`
-- `https://docs.cloud.google.com/agent-registry/identity-and-identifiers.md.txt`
-- `https://docs.cloud.google.com/agent-registry/troubleshooting.md.txt`
-- `https://docs.cloud.google.com/run/docs/ai/agent-platform-features.md.txt`
+For CLI synopses, read [gcloud Command Reference](references/gcloud-command.md). If a user asks about a feature, Terraform resource (`google_agent_registry_service`), or error not covered in `SKILL.md` or `references/`, query the `developerknowledge` MCP server (`search_documents` + `get_documents`, or `answer_query`) or fetch the public `.md` documentation pages:
+- `https://docs.cloud.google.com/agent-registry/overview.md`
+- `https://docs.cloud.google.com/agent-registry/automatic-registration.md`
+- `https://docs.cloud.google.com/agent-registry/manual-registration.md`
+- `https://docs.cloud.google.com/agent-registry/register-agents.md`
+- `https://docs.cloud.google.com/agent-registry/register-mcp-servers.md`
+- `https://docs.cloud.google.com/agent-registry/register-endpoints.md`
+- `https://docs.cloud.google.com/agent-registry/register-skills.md`
+- `https://docs.cloud.google.com/agent-registry/manage-skills.md`
+- `https://docs.cloud.google.com/agent-registry/skills-architecture.md`
+- `https://docs.cloud.google.com/agent-registry/scan-skills.md`
+- `https://docs.cloud.google.com/agent-registry/boundaries-and-topology.md`
+- `https://docs.cloud.google.com/agent-registry/access-control.md`
+- `https://docs.cloud.google.com/agent-registry/roles-permissions.md`
+- `https://docs.cloud.google.com/agent-registry/a2a-protocol.md`
+- `https://docs.cloud.google.com/agent-registry/resolve-endpoints-and-build-orchestrators.md`
+- `https://docs.cloud.google.com/agent-registry/search-agents-and-tools.md`
+- `https://docs.cloud.google.com/agent-registry/identity-and-identifiers.md`
+- `https://docs.cloud.google.com/agent-registry/troubleshooting.md`
+- `https://docs.cloud.google.com/run/docs/ai/agent-platform-features.md`
 
 ## Error Handling
 
