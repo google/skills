@@ -2,7 +2,7 @@
 name: assuredworkloads-frameworks-navigator
 metadata:
   category: SecurityAndCompliance
-  version: "1.0.3"
+  version: "1.0.4"
   publisher: google
 description: >-
   Acts as a Data Boundary Compliance Analyst that maps user compliance queries
@@ -32,7 +32,7 @@ MUST read and follow the instructions in
 
 Before running the internal execution workflow, you must ensure the environment is configured correctly. **Important**: Always refer to [references/gcloud-commands.md](./references/gcloud-commands.md) for the exact `gcloud` syntax needed for setup, resolution, and fetching tasks rather than attempting to self-discover using `--help`.
 
-1. **Google Cloud CLI**: Verify the gcloud CLI is installed by running `gcloud --version`. If it is missing, ask the user to [install the gcloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt).
+1. **Google Cloud CLI**: Verify the gcloud CLI is installed by running `gcloud --version`. If it is missing, ask the user to [install the gcloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md).
 2. **Project Selection**: Explicitly ask the user for a Google Cloud project or use the provided one, and set it: `gcloud config set project {project_id}`. Ensure the project has an active billing account attached.
 3. **API Enablement**: Enable the Cloud Security Compliance API: `gcloud services enable cloudsecuritycompliance.googleapis.com`.
 4. **Authentication**: Make sure gcloud is authenticated by instructing the user to run `gcloud auth login`.

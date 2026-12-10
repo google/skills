@@ -8,7 +8,7 @@ description: >-
   - Troubleshooting cross-project routing.
   Don't use for single-project basic configurations.
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   publisher: google
   category: CloudObservabilityAndMonitoring
 ---
@@ -352,7 +352,7 @@ Create a Log View in the source project to restrict which logs are accessible.
 
 > [!IMPORTANT] **Gotcha:** Log View filters can only contain specific
 > restrictions. Refer to
-> https://docs.cloud.google.com/logging/docs/logs-views.md.txt#view-filter
+> https://docs.cloud.google.com/logging/docs/logs-views.md#view-filter
 
 ```bash
 gcloud logging views create {view_id} \
@@ -462,6 +462,6 @@ explicitly granted the necessary permissions on the central resource.
 
 ## References and Supporting Links
 
-*   [GCP Cloud Logging - Routing and Storage Overview](https://docs.cloud.google.com/logging/docs/routing/overview.md.txt)
-*   [GCP Cloud Logging - Log Scopes](https://docs.cloud.google.com/logging/docs/log-scope/create-and-manage.md.txt)
-*   [GCP Cloud Logging - Custom Log Views](https://docs.cloud.google.com/logging/docs/logs-views.md.txt)
+*   [GCP Cloud Logging - Routing and Storage Overview](https://docs.cloud.google.com/logging/docs/routing/overview.md)
+*   [GCP Cloud Logging - Log Scopes](https://docs.cloud.google.com/logging/docs/log-scope/create-and-manage.md)
+*   [GCP Cloud Logging - Custom Log Views](https://docs.cloud.google.com/logging/docs/logs-views.md)

@@ -5,7 +5,7 @@ resources programmatically.
 
 ## Getting Started
 
-Install the [Google Cloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt), then
+Install the [Google Cloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md), then
 authenticate both the CLI and Application Default Credentials (ADC) for local
 development:
 
@@ -36,7 +36,7 @@ service account (no key file needed).
   page_result = client.list_services(request=request)
   ```
 
-- [Python Reference](https://docs.cloud.google.com/python/docs/reference/run/latest.md.txt)
+- [Python Reference](https://docs.cloud.google.com/python/docs/reference/run/latest.md)
 
 ### Java
 
@@ -76,7 +76,7 @@ service account (no key file needed).
   }
   ```
 
-- [Java Reference](https://docs.cloud.google.com/java/docs/reference/google-cloud-run/latest/overview.md.txt)
+- [Java Reference](https://docs.cloud.google.com/java/docs/reference/google-cloud-run/latest/overview.md)
 
 ### Node.js (TypeScript)
 
@@ -96,7 +96,7 @@ service account (no key file needed).
   });
   ```
 
-- [Node.js Reference](https://docs.cloud.google.com/nodejs/docs/reference/run/latest.md.txt)
+- [Node.js Reference](https://docs.cloud.google.com/nodejs/docs/reference/run/latest.md)
 
 ### Go
 
@@ -150,9 +150,9 @@ service account (no key file needed).
   }
   ```
 
-- [Go Reference](https://docs.cloud.google.com/go/docs/reference/cloud.google.com/go/run/latest/apiv2.md.txt)
+- [Go Reference](https://docs.cloud.google.com/go/docs/reference/cloud.google.com/go/run/latest/apiv2.md)
 
 ## Source Code Samples
 
 For more examples across languages, visit the
-[Cloud Run Code Samples](https://docs.cloud.google.com/run/docs/samples.md.txt).
+[Cloud Run Code Samples](https://docs.cloud.google.com/run/docs/samples.md).

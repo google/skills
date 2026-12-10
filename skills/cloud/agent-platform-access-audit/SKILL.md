@@ -2,7 +2,7 @@
 name: agent-platform-access-audit
 metadata:
   category: AiAndMachineLearning
-  version: "1.0.1"
+  version: "1.0.2"
   publisher: google
 description: >-
   Audits AI agent data access, blast radius, and blocked policy operations in
@@ -34,7 +34,7 @@ authentication, API, billing, or `PERMISSION_DENIED` error, tell the user what
 they need to do (do NOT configure or grant these yourself):
 
 *   **Google Cloud CLI:** `gcloud` and `bq` installed
-    ([installation guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)).
+    ([installation guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md)).
 *   **Authentication:** Active credentials via `gcloud auth login` or `gcloud
     auth application-default login`.
 *   **Active Billing Account:** The Google Cloud project must have an active
@@ -223,7 +223,7 @@ Do not include the scenario number or the word "Scenario" in the response.
 
 ## Supporting links
 
-*   [Query and analyze logs with Log Analytics](https://docs.cloud.google.com/logging/docs/analyze/query-and-view.md.txt)
-*   [Query a linked BigQuery dataset (`_AllLogs` view)](https://docs.cloud.google.com/logging/docs/analyze/query-linked-dataset.md.txt)
-*   [`AuditLog` REST & Protobuf reference](https://docs.cloud.google.com/logging/docs/reference/audit/auditlog/rest/Shared.Types/AuditLog.md.txt)
-*   [Troubleshoot VPC Service Controls violations using `vpcServiceControlsUniqueId`](https://docs.cloud.google.com/vpc-service-controls/docs/troubleshooting.md.txt)
+*   [Query and analyze logs with Log Analytics](https://docs.cloud.google.com/logging/docs/analyze/query-and-view.md)
+*   [Query a linked BigQuery dataset (`_AllLogs` view)](https://docs.cloud.google.com/logging/docs/analyze/query-linked-dataset.md)
+*   [`AuditLog` REST & Protobuf reference](https://docs.cloud.google.com/logging/docs/reference/audit/auditlog/rest/Shared.Types/AuditLog.md)
+*   [Troubleshoot VPC Service Controls violations using `vpcServiceControlsUniqueId`](https://docs.cloud.google.com/vpc-service-controls/docs/troubleshooting.md)

@@ -155,4 +155,4 @@ Where:
 
 ## Supporting Links
 
-*   [Pub/Sub Notification Channel Options](https://docs.cloud.google.com/monitoring/support/notification-options.md.txt#pubsub)
+*   [Pub/Sub Notification Channel Options](https://docs.cloud.google.com/monitoring/support/notification-options.md#pubsub)

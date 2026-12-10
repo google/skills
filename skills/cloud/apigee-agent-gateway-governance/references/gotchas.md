@@ -783,9 +783,9 @@ it appears to "fix" the agent.
 
 The gateway itself is out of scope for this skill, but these cost hours if you
 are standing one up to test against. Background:
-[Agent Gateway overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-overview.md.txt)
+[Agent Gateway overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-overview.md)
 and
-[Set up an Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-agent-gateway.md.txt).
+[Set up an Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-agent-gateway.md).
 
 **Everything is built, and no traffic arrives.** Check where the agent runs
 before anything else. A GCE VM can never reach the gateway — the supported

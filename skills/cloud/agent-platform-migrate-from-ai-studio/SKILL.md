@@ -1,7 +1,7 @@
 ---
 name: agent-platform-migrate-from-ai-studio
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   publisher: google
   category: AiAndMachineLearning
 description: >-
@@ -58,7 +58,7 @@ Feature / Control      | Google AI Studio (Gemini Developer API)                
 **Inferencing Scope**  | Global endpoints only                                                 | Both Global and strict Regional endpoints
 
 See
-[Google Cloud Documentation](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/migrate/migrate-google-ai.md.txt)
+[Google Cloud Documentation](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/migrate/migrate-google-ai.md)
 to learn more about the differences between the two offerings.
 
 --------------------------------------------------------------------------------
@@ -68,7 +68,7 @@ to learn more about the differences between the two offerings.
 ### Billing and Credits
 
 Google Cloud Free Trial credits
-**[do not apply to AI Studio](https://docs.cloud.google.com/free/docs/free-cloud-features.md.txt)**.
+**[do not apply to AI Studio](https://docs.cloud.google.com/free/docs/free-cloud-features.md)**.
 To use your credits for Gemini models, you must route calls through the Agent
 Platform.
 
@@ -97,7 +97,7 @@ gcloud services enable aiplatform.googleapis.com --project="{project_id}"
 #### User Auth
 
 For local debugging or script execution, authenticate using
-[Application Default Credentials](https://docs.cloud.google.com/docs/authentication/application-default-credentials.md.txt)
+[Application Default Credentials](https://docs.cloud.google.com/docs/authentication/application-default-credentials.md)
 (ADC).
 
 **Option 1 - Automated Script**:
@@ -126,7 +126,7 @@ gcloud projects add-iam-policy-binding "{project_id}" \
 When running your application on Google Cloud infrastructure such as a Compute
 Engine VM, authenticate using the machine's attached Service Account. For
 example, the
-[Compute Engine Default Service Account](https://docs.cloud.google.com/compute/docs/access/service-accounts#default_service_account.md.txt).
+[Compute Engine Default Service Account](https://docs.cloud.google.com/compute/docs/access/service-accounts.md#default_service_account).
 
 1.  Grant the virtual machine's underlying Service Account the user role:
 
@@ -136,7 +136,7 @@ gcloud projects add-iam-policy-binding "{project_id}" \
     --role="roles/aiplatform.user"
 ```
 
-2.  **[Compute Engine Access Scopes](https://docs.cloud.google.com/compute/docs/access/service-accounts.md.txt):**
+2.  **[Compute Engine Access Scopes](https://docs.cloud.google.com/compute/docs/access/service-accounts.md):**
     Legacy access scopes can override IAM bindings. When provisioning or
     modifying your Compute Engine instance, you must verify that the VM access scope is
     configured to either **Allow full access to all Cloud APIs**
@@ -150,7 +150,7 @@ gcloud projects add-iam-policy-binding "{project_id}" \
 ### SDKs (Client Libraries)
 
 You can continue to use the unified
-[Google GenAI SDK](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/sdks/overview.md.txt)
+[Google GenAI SDK](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/sdks/overview.md)
 (`google-genai`). This SDK works with both AI Studio and Agent Platform. You
 only need to switch the routing flags via your runtime environment variables to
 target the Agent Platform backend.
@@ -291,7 +291,7 @@ gcloud iam service-accounts keys create ~/.config/gcloud/application_default_cre
 ```
 
 > ⚠️ **Troubleshooting Policy Constraints on New Orgs**: New Google
-> Cloud organizations (created on or after May 4th, 2024) enforce a [legacy Organization Policy, restricting Service Account Key Creation](https://docs.cloud.google.com/organization-policy/restrict-service-accounts.md.txt). To complete this step, this Org Policy must be temporarily disabled.
+> Cloud organizations (created on or after May 4th, 2024) enforce a [legacy Organization Policy, restricting Service Account Key Creation](https://docs.cloud.google.com/organization-policy/restrict-service-accounts.md). To complete this step, this Org Policy must be temporarily disabled.
 > An Organization Policy Admin must set this policy to Inactive. 
 > To the agent: Check if this policy is enforced, and if it is: pause, and 
 > prompt the user to disable it at this Console link: 
@@ -367,9 +367,9 @@ openclaw agent --agent main --message "Hello world!"
 
 ## Additional Resources
 
-*   [Google Cloud Free Trial Features & Limits](https://docs.cloud.google.com/free/docs/free-cloud-features.md.txt)
-*   [Migrate from Google AI Studio to Gemini Enterprise Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/migrate/migrate-google-ai.md.txt)
-*   [Gemini Enterprise Agent Platform - Models](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models.md.txt)
+*   [Google Cloud Free Trial Features & Limits](https://docs.cloud.google.com/free/docs/free-cloud-features.md)
+*   [Migrate from Google AI Studio to Gemini Enterprise Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/migrate/migrate-google-ai.md)
+*   [Gemini Enterprise Agent Platform - Models](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models.md)
 *   [Agent Development Kit Documentation - Connect to Models in Agent Platform](https://adk.dev/agents/models/agent-platform/#agent-platform-setup)
 *   [OpenClaw Documentation - Connect to Google models](https://docs.openclaw.ai/providers/google)
-*   [Google Cloud Budget Alerts - Setup Guide](https://docs.cloud.google.com/billing/docs/how-to/budgets#steps-to-create-budget.md.txt)
+*   [Google Cloud Budget Alerts - Setup Guide](https://docs.cloud.google.com/billing/docs/how-to/budgets.md#steps-to-create-budget)

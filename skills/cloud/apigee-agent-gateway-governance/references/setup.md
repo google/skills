@@ -22,7 +22,7 @@ The skill drives `gcloud` throughout and several steps have no `gcloud`
 equivalent, so it also calls the Apigee REST API with a token minted by
 `gcloud`.
 
--   [Install the gcloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)
+-   [Install the gcloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md)
 
 Version **588.0.0 or later** is required: `gcloud apigee apis import
 --from-template` is GA only from 588. `assess_integration.sh` checks this and
@@ -44,7 +44,7 @@ setting or the conversation in dev mode. One project holds the gateway, the
 VPC and the network attachment. Apigee may live in **a different project** —
 the callout reaches it over PSC — but the region must match (see 5).
 
--   [Create and manage projects](https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt)
+-   [Create and manage projects](https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md)
 
 ## 3. Attach a billing account
 
@@ -57,7 +57,7 @@ or the index deploy, after earlier steps have already created resources.
 gcloud billing projects describe PROJECT_ID
 ```
 
--   [Enable, disable or change billing for a project](https://docs.cloud.google.com/billing/docs/how-to/modify-project.md.txt)
+-   [Enable, disable or change billing for a project](https://docs.cloud.google.com/billing/docs/how-to/modify-project.md)
 -   For what each component costs, see the published pricing pages rather than
     any figure quoted in a skill: [Google Cloud pricing](https://cloud.google.com/pricing)
 
@@ -102,7 +102,7 @@ gcloud services enable modelarmor.googleapis.com --project PROJECT_ID
 `aiplatform.googleapis.com` is also what the agent itself runs on, so it is
 usually already enabled in a project that has a working agent.
 
--   [Enabling and disabling services](https://docs.cloud.google.com/service-usage/docs/enable-disable.md.txt)
+-   [Enabling and disabling services](https://docs.cloud.google.com/service-usage/docs/enable-disable.md)
 
 ## 5. Pick the region, once
 
@@ -117,8 +117,8 @@ gcloud config set compute/region REGION
 Choose a region where **both** Apigee and Agent Gateway are available —
 availability differs by product, so check before committing:
 
--   [Google Cloud locations](https://docs.cloud.google.com/about/locations.md.txt)
--   [Apigee locations](https://docs.cloud.google.com/apigee/docs/locations.md.txt)
+-   [Google Cloud locations](https://cloud.google.com/about/locations)
+-   [Apigee locations](https://docs.cloud.google.com/apigee/docs/locations.md)
 
 This skill has been exercised in `us-west1` and `us-east1`. Preview features
 are often restricted to `us-central1` or `global`, so if you are enabling
@@ -149,7 +149,7 @@ TOKEN=$(gcloud auth application-default print-access-token)
 
 For an unattended or CI run, use a service account instead:
 
--   [Service account credentials](https://docs.cloud.google.com/iam/docs/service-account-creds.md.txt)
+-   [Service account credentials](https://docs.cloud.google.com/iam/docs/service-account-creds.md)
 
 ## 7. IAM roles
 
@@ -176,7 +176,7 @@ Granting a role to a service account is a **sensitive operation**: it widens
 what the deployed proxy can reach. Review the grant before applying it, and
 prefer a dedicated service account for the proxy over the Compute default.
 
--   [Understanding IAM roles](https://docs.cloud.google.com/iam/docs/roles-overview.md.txt)
+-   [Understanding IAM roles](https://docs.cloud.google.com/iam/docs/roles-overview.md)
 
 ## 8. What the skill still needs from you
 

@@ -45,9 +45,10 @@ The Cloud SQL MCP server includes the following tools:
 ## Setup Instructions
 
 For remote server setup, see the documentation for:
--   [PostgreSQL MCP](https://docs.cloud.google.com/sql/docs/postgres/use-cloudsql-mcp.md.txt)
--   [MySQL MCP](https://docs.cloud.google.com/sql/docs/mysql/use-cloudsql-mcp.md.txt)
--   [SQL Server MCP](https://docs.cloud.google.com/sql/docs/sqlserver/use-cloudsql-mcp.md.txt)
+
+-   [PostgreSQL MCP](https://docs.cloud.google.com/sql/docs/postgres/use-cloudsql-mcp.md)
+-   [MySQL MCP](https://docs.cloud.google.com/sql/docs/mysql/use-cloudsql-mcp.md)
+-   [SQL Server MCP](https://docs.cloud.google.com/sql/docs/sqlserver/use-cloudsql-mcp.md)
 
 ## Supported Operations
 

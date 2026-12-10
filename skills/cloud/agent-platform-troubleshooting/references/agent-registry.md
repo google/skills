@@ -972,27 +972,27 @@ Manual registration locations: any region or `global`. **Not** `us` or `eu`.
 ## Source Index
 
 -   Agent Registry overview:
-    <https://docs.cloud.google.com/agent-registry/overview.md.txt>
+    <https://docs.cloud.google.com/agent-registry/overview.md>
 -   Agent Registry concepts:
-    <https://docs.cloud.google.com/agent-registry/concepts.md.txt>
+    <https://docs.cloud.google.com/agent-registry/concepts.md>
 -   Register agents (manual):
-    <https://docs.cloud.google.com/agent-registry/register-agents.md.txt>
--   Manage agents: <https://docs.cloud.google.com/agent-registry/manage-agents.md.txt>
+    <https://docs.cloud.google.com/agent-registry/register-agents.md>
+-   Manage agents: <https://docs.cloud.google.com/agent-registry/manage-agents.md>
 -   Register MCP servers:
-    <https://docs.cloud.google.com/agent-registry/register-mcp-servers.md.txt>
+    <https://docs.cloud.google.com/agent-registry/register-mcp-servers.md>
 -   Manage MCP servers/tools:
-    <https://docs.cloud.google.com/agent-registry/manage-mcp-tools.md.txt>
+    <https://docs.cloud.google.com/agent-registry/manage-mcp-tools.md>
 -   Register endpoints:
-    <https://docs.cloud.google.com/agent-registry/register-endpoints.md.txt>
+    <https://docs.cloud.google.com/agent-registry/register-endpoints.md>
 -   Manage endpoints:
-    <https://docs.cloud.google.com/agent-registry/manage-endpoints.md.txt>
+    <https://docs.cloud.google.com/agent-registry/manage-endpoints.md>
 -   Agent Registry MCP server:
-    <https://docs.cloud.google.com/agent-registry/use-agentregistry-mcp.md.txt>
+    <https://docs.cloud.google.com/agent-registry/use-agentregistry-mcp.md>
 -   Govern (Gemini Enterprise Agent Platform):
-    <https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/agent-registry.md.txt>
--   IAP for agents: <https://docs.cloud.google.com/iap/docs/agent-overview.md.txt>
--   IAP IAM roles: <https://docs.cloud.google.com/iam/docs/roles-permissions/iap.md.txt>
+    <https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/agent-registry.md>
+-   IAP for agents: <https://docs.cloud.google.com/iap/docs/agent-overview.md>
+-   IAP IAM roles: <https://docs.cloud.google.com/iam/docs/roles-permissions/iap.md>
 -   Configure IAM policies (IAP egressor examples):
-    <https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies.md.txt>
+    <https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies.md>
 -   Regional service endpoint hostname formats:
-    <https://docs.cloud.google.com/docs/security/compliance/restrict-endpoint-usage.md.txt>
+    <https://docs.cloud.google.com/docs/security/compliance/restrict-endpoint-usage.md>

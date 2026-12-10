@@ -4,8 +4,8 @@ Reference for diagnosing "who is this request from?" issues on Gemini Enterprise
 Agent Platform / Agent Runtime (Reasoning Engines).
 
 Primary source:
-<https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/agent-identity-overview.md.txt>
-(mirrored at <https://docs.cloud.google.com/iam/docs/agent-identity-overview.md.txt>)
+<https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/agent-identity-overview.md>
+(mirrored at <https://docs.cloud.google.com/iam/docs/agent-identity-overview.md>)
 
 ## Table of Contents
 
@@ -69,7 +69,7 @@ Primary source:
 
 ## What "agent identity" means (vs service account, vs principal set)
 
-Source: <https://docs.cloud.google.com/iam/docs/agent-identity-overview.md.txt>
+Source: <https://docs.cloud.google.com/iam/docs/agent-identity-overview.md>
 
 Agent Identity provides cryptographic, SPIFFE-based identities for agents so
 they can authenticate to MCP servers, Google Cloud APIs, the Agent Gateway, and
@@ -112,8 +112,8 @@ boundaries, Google Cloud separates three distinct identity layers:
 
 ## Identity format and trust domains
 
-Source: <https://docs.cloud.google.com/iam/docs/agent-identity-overview.md.txt> and
-<https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/identity-delegation-architecture.md.txt>
+Source: <https://docs.cloud.google.com/iam/docs/agent-identity-overview.md> and
+<https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/identity-delegation-architecture.md>
 
 -   **SPIFFE ID (X.509 SAN)**: `spiffe://<TRUST_DOMAIN>/resources/<SERVICE>/<RESOURCE_PATH>`
 -   **IAM principal**: `principal://<TRUST_DOMAIN>/resources/<SERVICE>/<RESOURCE_PATH>`
@@ -136,13 +136,13 @@ Trust domain (auto-provisioned when the Agent Platform API is first enabled):
 -   Orgless project: `agents.global.proj-<PROJECT_NUMBER>.system.id.goog` (`proj-`, **not** `project-`)
 
 Source:
-<https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt>
+<https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md>
 
 --------------------------------------------------------------------------------
 
 ## Principal set forms (for IAM policy debugging)
 
-Source: <https://docs.cloud.google.com/iam/docs/principal-identifiers.md.txt>
+Source: <https://docs.cloud.google.com/iam/docs/principal-identifiers.md>
 
 | Scope     | Identifier                                                                                                                       |
 | :-------- | :------------------------------------------------------------------------------------------------------------------------------- |
@@ -211,9 +211,9 @@ Important rules for UAP principal matching:
 ## How identities are created and bound to ReasoningEngines
 
 Source:
-<https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt>
+<https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md>
 Source:
-<https://docs.cloud.google.com/vertex-ai/generative-ai/docs/reference/rest/v1beta1/projects.locations.reasoningEngines.md.txt>
+<https://docs.cloud.google.com/vertex-ai/generative-ai/docs/reference/rest/v1beta1/projects.locations.reasoningEngines.md>
 
 The `IdentityType` enum on `ReasoningEngineSpec`:
 
@@ -281,7 +281,7 @@ remote_app = client.agent_engines.create(
 ## How to inspect / enumerate the identity at runtime
 
 Source:
-<https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt>
+<https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md>
 
 ### Read the effective identity (authoritative)
 
@@ -336,9 +336,9 @@ creds, project_id = default()
 ## Token format / what shows up in logs
 
 Source:
-<https://docs.cloud.google.com/access-context-manager/docs/caa-agent-security.md.txt>
+<https://docs.cloud.google.com/access-context-manager/docs/caa-agent-security.md>
 Source:
-<https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt>
+<https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md>
 
 Agent Identity uses two artifacts (not a plain bearer JWT):
 
@@ -371,7 +371,7 @@ When grepping logs the SPIFFE identity will look like the
 ## Required roles for the identity to function
 
 Source:
-<https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt>
+<https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md>
 
 ### Granted automatically on create
 
@@ -476,7 +476,7 @@ least-privilege roles (e.g., `roles/storage.objectViewer` on staging buckets).
 ## Granting roles — exact gcloud commands
 
 Source:
-<https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt>
+<https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md>
 
 ### Single agent
 
@@ -545,7 +545,7 @@ gcloud projects get-iam-policy PROJECT_ID \
 
 ### `401 UNAUTHENTICATED` from a Google Cloud API
 
-Source: <https://docs.cloud.google.com/iam/docs/troubleshoot-auth-manager.md.txt>
+Source: <https://docs.cloud.google.com/iam/docs/troubleshoot-auth-manager.md>
 
 ```
 { "error": { "code": 401, "status": "UNAUTHENTICATED",
@@ -646,7 +646,7 @@ endpoints are publicly reachable.
 
 ## Code: pulling the bound token via ADC inside the agent
 
-Source: <https://docs.cloud.google.com/iam/docs/auth-agent-own-identity.md.txt>
+Source: <https://docs.cloud.google.com/iam/docs/auth-agent-own-identity.md>
 
 ```python
 from google.auth import default
@@ -673,28 +673,28 @@ config={
 ## Quick reference — useful URLs
 
 -   Agent identity overview (govern):
-    <https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/agent-identity-overview.md.txt>
+    <https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/agent-identity-overview.md>
 -   Agent identity overview (IAM mirror):
-    <https://docs.cloud.google.com/iam/docs/agent-identity-overview.md.txt>
+    <https://docs.cloud.google.com/iam/docs/agent-identity-overview.md>
 -   Agent identity in runtime (create / list / grant):
-    <https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt>
+    <https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md>
 -   Setup identity & permissions:
-    <https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup.md.txt>
+    <https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup.md>
 -   Manage agent access (SA mode):
-    <https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-agent-access.md.txt>
+    <https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-agent-access.md>
 -   Principal identifiers (table of all forms):
-    <https://docs.cloud.google.com/iam/docs/principal-identifiers.md.txt>
+    <https://docs.cloud.google.com/iam/docs/principal-identifiers.md>
 -   ReasoningEngineSpec REST reference:
-    <https://docs.cloud.google.com/vertex-ai/generative-ai/docs/reference/rest/v1beta1/projects.locations.reasoningEngines.md.txt>
+    <https://docs.cloud.google.com/vertex-ai/generative-ai/docs/reference/rest/v1beta1/projects.locations.reasoningEngines.md>
 -   Context-Aware Access for agents (mTLS / DPoP):
-    <https://docs.cloud.google.com/access-context-manager/docs/caa-agent-security.md.txt>
+    <https://docs.cloud.google.com/access-context-manager/docs/caa-agent-security.md>
 -   Auth manager troubleshooting (401 / connectors role):
-    <https://docs.cloud.google.com/iam/docs/troubleshoot-auth-manager.md.txt>
+    <https://docs.cloud.google.com/iam/docs/troubleshoot-auth-manager.md>
 -   Auth using agent's own identity (ADC sample):
-    <https://docs.cloud.google.com/iam/docs/auth-agent-own-identity.md.txt>
+    <https://docs.cloud.google.com/iam/docs/auth-agent-own-identity.md>
 -   Configure IAM policies (IAP egressor examples):
-    <https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies.md.txt>
+    <https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies.md>
 -   Three-identity delegation architecture:
-    <https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/identity-delegation-architecture.md.txt>
+    <https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/identity-delegation-architecture.md>
 -   Secure Cloud Run MCP servers with IAP:
-    <https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/iap-cloud-run-mcp.md.txt>
+    <https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/iap-cloud-run-mcp.md>

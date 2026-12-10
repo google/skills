@@ -16,7 +16,12 @@ This reference lists the compliance regimes (control packages) supported by Assu
 
 ## 1. How Free-Tier Regional Data Boundaries Work (`REGIONAL_DATA_BOUNDARY`)
 
-In the [Assured Workloads Control Packages documentation](https://docs.cloud.google.com/assured-workloads/docs/control-packages.md.txt#regional-data-boundaries) and Google Cloud Console UI, Google Cloud lists **17 Free-tier regional data boundary control packages** by country/region name (such as *US Data Boundary*, *EU Data Boundary*, *Australia Data Boundary*, *India Data Boundary*, *UK Data Boundary*, etc.).
+In the [Assured Workloads Control Packages
+documentation](https://docs.cloud.google.com/assured-workloads/docs/control-packages.md#regional-data-boundaries)
+and Google Cloud Console UI, Google Cloud lists **17 Free-tier regional data
+boundary control packages** by country/region name (such as *US Data Boundary*,
+*EU Data Boundary*, *Australia Data Boundary*, *India Data Boundary*, *UK Data
+Boundary*, etc.).
 
 In the **Assured Workloads V1 API and `gcloud assured workloads create` CLI**, all 17 of these Free-tier regional data boundary packages use a **single `--compliance-regime` enum**:
 * **Recommended Enum:** `REGIONAL_DATA_BOUNDARY`
@@ -117,11 +122,11 @@ Each partner control package is bound to specific supported regions and billing 
 
 ## 6. Official Documentation Links
 
-* [Assured Workloads Control Packages Overview](https://docs.cloud.google.com/assured-workloads/docs/control-packages.md.txt)
-* [Assured Workloads Supported Locations](https://docs.cloud.google.com/assured-workloads/docs/locations.md.txt)
-* [Supported Products by Control Package](https://docs.cloud.google.com/assured-workloads/docs/supported-products.md.txt)
-* [Create an Assured Workloads Folder](https://docs.cloud.google.com/assured-workloads/docs/create-folder.md.txt)
+* [Assured Workloads Control Packages Overview](https://docs.cloud.google.com/assured-workloads/docs/control-packages.md)
+* [Assured Workloads Supported Locations](https://docs.cloud.google.com/assured-workloads/docs/locations.md)
+* [Supported Products by Control Package](https://docs.cloud.google.com/assured-workloads/docs/supported-products.md)
+* [Create an Assured Workloads Folder](https://docs.cloud.google.com/assured-workloads/docs/create-folder.md)
 * [gcloud assured workloads create Reference](https://cloud.google.com/sdk/gcloud/reference/assured/workloads/create)
-* [REST Resource: workloads (ComplianceRegime Enum Reference)](https://docs.cloud.google.com/assured-workloads/docs/reference/rest/Shared.Types/Workload.md.txt#ComplianceRegime)
+* [REST Resource: workloads (ComplianceRegime Enum Reference)](https://docs.cloud.google.com/assured-workloads/docs/reference/rest/Shared.Types/Workload.md#ComplianceRegime)
 * [Sovereign Controls by Partners Overview](https://cloud.google.com/sovereign-controls-by-partners/docs/overview)
 * [Sovereign Controls by Partners Locations](https://cloud.google.com/sovereign-controls-by-partners/docs/locations)

@@ -49,7 +49,7 @@ enabled in the Google Cloud console.
 
 3.  **Provider access token** in a private curl config file. The token wraps
     your Google Cloud access token and expires with it (about one hour; see
-    [Exchange tokens](https://docs.cloud.google.com/network-intelligence-center/docs/cloud-network-insights/access-appneta-api.md.txt#exchange-tokens));
+    [Exchange tokens](https://docs.cloud.google.com/network-intelligence-center/docs/cloud-network-insights/access-appneta-api.md#exchange-tokens));
     without a signed-in `gcloud` account, the command falls back to
     Application Default Credentials. This form keeps the token out of command
     lines and output; never run the token commands without the redirect, and

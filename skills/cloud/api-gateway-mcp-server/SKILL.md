@@ -1,7 +1,7 @@
 ---
 name: api-gateway-mcp-server
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
   publisher: google
   category: AiAndMachineLearning
 description: >-
@@ -35,7 +35,7 @@ MUST read and follow the instructions in
 ## Prerequisites
 
 1. **Install the Google Cloud CLI and the validator dependency:**
-   - If the Google Cloud CLI is not installed, give the user the [install guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt). Do not install it yourself. Until it is installed, give the user the commands to run, and continue from the output that they paste. An old CLI can fail when it uploads an OpenAPI 3.x API config. Ask the user before you run `gcloud components update`.
+   - If the Google Cloud CLI is not installed, give the user the [install guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md). Do not install it yourself. Until it is installed, give the user the commands to run, and continue from the output that they paste. An old CLI can fail when it uploads an OpenAPI 3.x API config. Ask the user before you run `gcloud components update`.
    - Install Python 3.10 or later and `PyYAML` for the local OpenAPI MCP validator script. Ask the user before you install it:
      ```bash
      pip install "PyYAML>=6.0,<7.0"
@@ -46,7 +46,7 @@ MUST read and follow the instructions in
 3. **Select or create a project, confirm billing, and pick a supported gateway location:**
    - Ask the user which project to use, and use that ID as `{project_id}`. If no project exists, create one (`gcloud projects create {project_id}`). Pass `--project={project_id}` on every command. Do not change the active project with `gcloud config set project`.
    - Confirm that an active billing account is linked to `{project_id}`. API Gateway has a free monthly allowance of API calls for each billing account, but you still need an active billing account to deploy. Calls above the allowance and network data transfer out are charged. For current prices, see [API Gateway pricing](https://cloud.google.com/api-gateway/pricing).
-   - Use `us-central1` as the default `--location` for gateway commands. For the other supported regions, see [API Gateway deployment model](https://docs.cloud.google.com/api-gateway/docs/deployment-model.md.txt).
+   - Use `us-central1` as the default `--location` for gateway commands. For the other supported regions, see [API Gateway deployment model](https://docs.cloud.google.com/api-gateway/docs/deployment-model.md).
 4. **Enable the required Google Cloud APIs:**
    ```bash
    gcloud services enable \
@@ -61,7 +61,7 @@ MUST read and follow the instructions in
    - To reference the gateway service account in an API config: Service Account User (`roles/iam.serviceAccountUser`) on `{gateway_sa_name}@{project_id}.iam.gserviceaccount.com`.
    - For a Cloud Run backend: grant the gateway service account the Cloud Run Invoker role (`roles/run.invoker`) on the service.
    - To mint test ID tokens as a caller service account: Service Account Token Creator (`roles/iam.serviceAccountTokenCreator`) on `{caller_sa_email}`.
-   - Reference: [Configure the development environment](https://docs.cloud.google.com/api-gateway/docs/configure-dev-env.md.txt).
+   - Reference: [Configure the development environment](https://docs.cloud.google.com/api-gateway/docs/configure-dev-env.md).
 
 ## Decision Matrix: MCP Server Configuration and Client Integration
 
@@ -115,7 +115,7 @@ MUST read and follow the instructions in
    ```
     *(For a brand-new gateway, run `gcloud api-gateway gateways create {gateway_id} ...` instead of `gateways update`).*
    - Run one `api-configs create` at a time per API. Wait for it to finish before you start the next one, because API Gateway creates only one config for an API at a time. A complex API config can take up to ten minutes to create.
-   - If clients use API keys from other projects, enable the managed service in each of those projects too. API Gateway rejects an API key unless the API is enabled in the project that created the key. For other API key setup, use the `api-gateway-backend-security-and-rate-limiting` skill. If it is not installed, see [Authenticate with API keys](https://docs.cloud.google.com/api-gateway/docs/authenticate-api-keys.md.txt).
+   - If clients use API keys from other projects, enable the managed service in each of those projects too. API Gateway rejects an API key unless the API is enabled in the project that created the key. For other API key setup, use the `api-gateway-backend-security-and-rate-limiting` skill. If it is not installed, see [Authenticate with API keys](https://docs.cloud.google.com/api-gateway/docs/authenticate-api-keys.md).
 4. **Verify the JSON-RPC 2.0 lifecycle and connect ADK / API hub:**
    - Send every probe to `https://{default_hostname}/mcp`, even when the spec sets a `servers` base path.
    - An HTML `404 Page not found` means that the gateway may not be deployed correctly, or that the last create or update did not finish. Check that the gateway state is `ACTIVE` and that the last create or update finished, and retry before you change the config. During a gateway update, some requests can still reach the previous API config. A JSON 404 (`The current request is not defined by this API.`) means that the active config does not define the path.

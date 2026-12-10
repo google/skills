@@ -17,7 +17,7 @@ Replace `REGION` with the target Google Cloud region ID (e.g., `us-central1`).
     calls.
 3.  Point your MCP host to the regional endpoint. For detailed instructions, see
     the
-    [Use the AlloyDB remote MCP server](https://docs.cloud.google.com/alloydb/docs/ai/use-alloydb-mcp.md.txt)
+    [Use the AlloyDB remote MCP server](https://docs.cloud.google.com/alloydb/docs/ai/use-alloydb-mcp.md)
     guide.
 
 ## Resources
@@ -26,4 +26,4 @@ Replace `REGION` with the target Google Cloud region ID (e.g., `us-central1`).
 -   [MCP Toolbox](https://mcp-toolbox.dev/): Use this open-source tool as a
     local alternative to run the remote MCP server in development environments.
     -   [MCP Toolbox AlloyDB Integration](https://mcp-toolbox.dev/integrations/alloydb/source/)
-    -   [Configure your MCP client](https://docs.cloud.google.com/alloydb/docs/connect-ide-using-mcp-toolbox.md.txt)
+    -   [Configure your MCP client](https://docs.cloud.google.com/alloydb/docs/connect-ide-using-mcp-toolbox.md)

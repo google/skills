@@ -62,7 +62,7 @@ API Gateway signs outbound backend requests with an OpenID Connect (OIDC) ID tok
      ```
    - Do not use `gcloud run services update --no-allow-unauthenticated`. `gcloud run deploy` has that flag, but `services update` does not.
 
-Reference: [Secure traffic to a service with the gcloud CLI](https://docs.cloud.google.com/api-gateway/docs/secure-traffic-gcloud.md.txt)
+Reference: [Secure traffic to a service with the gcloud CLI](https://docs.cloud.google.com/api-gateway/docs/secure-traffic-gcloud.md)
 
 ## Backend Authentication Extensions (OpenAPI 2.0 vs 3.x)
 
@@ -95,7 +95,7 @@ x-google-api-management:
 x-google-backend: orders-backend
 ```
 
-Reference: [OpenAPI 3.x extensions in API Gateway](https://docs.cloud.google.com/api-gateway/docs/oasv3-extensions.md.txt)
+Reference: [OpenAPI 3.x extensions in API Gateway](https://docs.cloud.google.com/api-gateway/docs/oasv3-extensions.md)
 
 ## Header Override and X-Apigateway-Api-Userinfo
 
@@ -105,7 +105,7 @@ When `x-google-backend` routes a request to a backend with backend authenticatio
 - API Gateway sends `X-Apigateway-Api-Userinfo` only when the operation authenticated a JWT. An operation with only an API key, or with no `security`, gets no such header.
 - Decode `X-Apigateway-Api-Userinfo` in the backend using standard `base64url` decoding (adding `=` padding if required by the language runtime) and parse the JSON claims (`sub`, `iss`, `aud`).
 
-Reference: [Authenticate users with JWT - Receive authenticated results](https://docs.cloud.google.com/api-gateway/docs/authenticating-users-jwt.md.txt)
+Reference: [Authenticate users with JWT - Receive authenticated results](https://docs.cloud.google.com/api-gateway/docs/authenticating-users-jwt.md)
 
 ## Default Gateway Hostname and Load Balancer Limitation
 
@@ -114,4 +114,4 @@ API Gateway assigns every gateway a default hostname in `defaultHostname`, typic
 - API Gateway does not support ingress restriction settings to disable direct access to the gateway's `defaultHostname`.
 - If you place an External Application Load Balancer, Google Cloud Armor policy, or Identity-Aware Proxy (IAP) in front of API Gateway via a serverless Network Endpoint Group (NEG), NEVER rely on the load balancer alone to block unauthorized requests. **Rationale:** Clients that discover the gateway's `defaultHostname` (`*.gateway.dev`) can send requests directly to the gateway and bypass the load balancer and Google Cloud Armor. Always enforce JWT or API key security in the API Gateway OpenAPI specification and IAM on the backend.
 
-Reference: [Use a load balancer with API Gateway](https://docs.cloud.google.com/api-gateway/docs/gateway-load-balancing.md.txt)
+Reference: [Use a load balancer with API Gateway](https://docs.cloud.google.com/api-gateway/docs/gateway-load-balancing.md)

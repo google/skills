@@ -1,7 +1,7 @@
 ---
 name: bigtable-basics
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   publisher: google
   category: Databases
 description: >-
@@ -165,7 +165,7 @@ defined as SQL queries but they must be created using gcloud CLI.
 ## External Resources
 
 *   [Cloud Bigtable Documentation](https://cloud.google.com/bigtable/docs)
-*   [Analyze Access Patterns](https://docs.cloud.google.com/bigtable/docs/access-patterns.md.txt)
+*   [Analyze Access Patterns](https://docs.cloud.google.com/bigtable/docs/access-patterns.md)
 *   [Bigtable SQL Reference](https://cloud.google.com/bigtable/docs/googlesql-overview)
 *   [cbt CLI Reference](https://cloud.google.com/bigtable/docs/cbt-reference)
 *   [gcloud bigtable Reference](https://cloud.google.com/sdk/gcloud/reference/bigtable)

@@ -16,7 +16,7 @@
 The Agent Registry client library within the Agent Development Kit (ADK) allows
 developers to discover, look up, and connect to AI Agents and MCP Servers
 cataloged within the
-[Google Cloud Agent Registry](https://docs.cloud.google.com/agent-registry/overview.md.txt).
+[Google Cloud Agent Registry](https://docs.cloud.google.com/agent-registry/overview.md).
 This enables dynamic composition of agent-based applications using governed
 components.
 
@@ -32,14 +32,14 @@ components.
 ## Prerequisites
 
 - A
-  [Google Cloud project](https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt)
+  [Google Cloud project](https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md)
   with an active billing account attached.
 - The
-  [Agent Registry API](https://docs.cloud.google.com/agent-registry/setup.md.txt)
+  [Agent Registry API](https://docs.cloud.google.com/agent-registry/setup.md)
   enabled in your Google Cloud project (`gcloud services enable
   agentregistry.googleapis.com`).
 - Authentication configured for your environment using
-  [Application Default Credentials](https://docs.cloud.google.com/docs/authentication/application-default-credentials.md.txt)
+  [Application Default Credentials](https://docs.cloud.google.com/docs/authentication/application-default-credentials.md)
   (ask the user to run `gcloud auth application-default login` interactively).
 - Environment variables `GOOGLE_CLOUD_PROJECT` set to your project ID and
   `GOOGLE_CLOUD_LOCATION` set to the appropriate region (e.g., `global`,
@@ -297,6 +297,6 @@ The `AgentRegistry` constructor accepts the following arguments:
 
 ## Additional Resources
 
-- [Build Multi-Agent Systems & Call A2A Agents](https://docs.cloud.google.com/agent-registry/resolve-endpoints-and-build-orchestrators.md.txt)
+- [Build Multi-Agent Systems & Call A2A Agents](https://docs.cloud.google.com/agent-registry/resolve-endpoints-and-build-orchestrators.md)
 - [ADK Agent Registry Integration](https://google.github.io/adk-docs/integrations/agent-registry/)
 - [Google Auth Library](https://google-auth.readthedocs.io/en/latest/)

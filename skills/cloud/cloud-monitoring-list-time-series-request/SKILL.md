@@ -1,7 +1,7 @@
 ---
 name: cloud-monitoring-list-time-series-request
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
   category: CloudObservabilityAndMonitoring
 description: >-
@@ -221,6 +221,6 @@ If the `list_timeseries` tool is unavailable, fall back to a direct API call.
 ## References
 
 *   [Cloud Monitoring ListTimeSeries Basic Aggregations Reference](references/basic_aggregations.md)
-*   [Cloud Monitoring Monitored Resource Types Reference](https://docs.cloud.google.com/monitoring/api/resources.md.txt)
-*   [Cloud Monitoring Filter Syntax](https://docs.cloud.google.com/monitoring/api/v3/filters.md.txt)
-*   [Cloud Monitoring REST API Reference: projects.timeSeries.list](https://docs.cloud.google.com/monitoring/api/ref_v3/rest/v3/projects.timeSeries/list.md.txt)
+*   [Cloud Monitoring Monitored Resource Types Reference](https://docs.cloud.google.com/monitoring/api/resources.md)
+*   [Cloud Monitoring Filter Syntax](https://docs.cloud.google.com/monitoring/api/v3/filters.md)
+*   [Cloud Monitoring REST API Reference: projects.timeSeries.list](https://docs.cloud.google.com/monitoring/api/ref_v3/rest/v3/projects.timeSeries/list.md)

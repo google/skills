@@ -5,7 +5,7 @@ description: >-
   IAM permissions for views (Logs View Accessor, IAM conditions), logs-based metrics, log exclusions, and sampling.
   Don't use for cross-project logging or multi-project setups.
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
   publisher: google
   category: CloudObservabilityAndMonitoring
 ---
@@ -83,7 +83,7 @@ following safety tiers based on the action requested:
 ## Getting Started
 
 If the `gcloud` executable is missing, refer to the
-[Google Cloud CLI Installation Guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)
+[Google Cloud CLI Installation Guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md)
 to install it.
 
 ## Creating Log Buckets (Compliance and Analytics) (Tier M)
@@ -170,7 +170,7 @@ gcloud logging metrics create {metric_name} \
 *   `{description}`: for example, "Count of log entries about OOMs"
 
 Refer to
-[REST Resource: projects.metric](https://docs.cloud.google.com/logging/docs/reference/v2/rest/v2/projects.metrics.md.txt#LogMetric)
+[REST Resource: projects.metric](https://docs.cloud.google.com/logging/docs/reference/v2/rest/v2/projects.metrics.md#LogMetric)
 for restrictions on the metric fields.
 
 ### 2. Verify the logs-based metric (Tier R)
@@ -349,6 +349,6 @@ gcloud logging sinks describe _Default --project={project_id}
 
 ## References and Supporting Links
 
-*   [Cloud Logging - Counter Metrics](https://docs.cloud.google.com/logging/docs/logs-based-metrics/counter-metrics.md.txt)
-*   [Cloud Logging - Custom Log Views](https://docs.cloud.google.com/logging/docs/logs-views.md.txt)
-*   [Cloud Logging - Exclusions](https://docs.cloud.google.com/logging/docs/routing/overview.md.txt)
+*   [Cloud Logging - Counter Metrics](https://docs.cloud.google.com/logging/docs/logs-based-metrics/counter-metrics.md)
+*   [Cloud Logging - Custom Log Views](https://docs.cloud.google.com/logging/docs/logs-views.md)
+*   [Cloud Logging - Exclusions](https://docs.cloud.google.com/logging/docs/routing/overview.md)

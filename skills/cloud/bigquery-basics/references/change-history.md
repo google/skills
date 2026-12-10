@@ -72,4 +72,4 @@ FROM
 For a full list of constraints, such as unsupported table types and time range
 limits, please refer to the public documentation for BigQuery change
 history:
-https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/time-series-functions.md.txt
+https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/time-series-functions.md

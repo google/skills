@@ -31,14 +31,14 @@ except ImportError:
 _DOCS = 'https://docs.cloud.google.com/api-gateway/docs/'
 # LIMITS and EXTENSIONS resolve to the page for the OpenAPI version of a file.
 _PAGES = {
-    ('LIMITS', False): _DOCS + 'openapi-limitations.md.txt',
-    ('LIMITS', True): _DOCS + 'openapi-v3-limitations.md.txt',
-    ('EXTENSIONS', False): _DOCS + 'oasv2-extensions.md.txt',
-    ('EXTENSIONS', True): _DOCS + 'oasv3-extensions.md.txt',
+    ('LIMITS', False): _DOCS + 'openapi-limitations.md',
+    ('LIMITS', True): _DOCS + 'openapi-v3-limitations.md',
+    ('EXTENSIONS', False): _DOCS + 'oasv2-extensions.md',
+    ('EXTENSIONS', True): _DOCS + 'oasv3-extensions.md',
 }
 _V3_LIMITS = _PAGES[('LIMITS', True)]
-_BACKENDS = _DOCS + 'securing-backend-services.md.txt'
-_OVERVIEW = _DOCS + 'openapi-overview.md.txt'
+_BACKENDS = _DOCS + 'securing-backend-services.md'
+_OVERVIEW = _DOCS + 'openapi-overview.md'
 
 # Documented limits. The messages in _FINDINGS repeat them.
 _MAX_YAML_ALIASES = 200

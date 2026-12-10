@@ -212,21 +212,21 @@ spec:
   #   feature              Apigee policies it generates
   #   -------------------  ----------------------------------------------------
   #   identity             VerifyJWT, AssignMessage
-  #                        https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/verify-jwt-policy.md.txt
-  #                        https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/assign-message-policy.md.txt
+  #                        https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/verify-jwt-policy.md
+  #                        https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/assign-message-policy.md
   #   tokenMetering        Javascript, LLMTokenQuota (one per model), AssignMessage
-  #                        https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/llm-token-quota-policy.md.txt
-  #                        https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/javascript-policy.md.txt
+  #                        https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/llm-token-quota-policy.md
+  #                        https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/javascript-policy.md
   #   modelArmor           SanitizeUserPrompt
-  #                        https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/sanitize-user-prompt-policy.md.txt
+  #                        https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/sanitize-user-prompt-policy.md
   #                        (response-side equivalent, not generated today:
-  #                        https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/sanitize-llm-response-policy.md.txt)
+  #                        https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/sanitize-llm-response-policy.md)
   #   semanticCache        SemanticCacheLookup, SemanticCachePopulate
-  #                        https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/semantic-cache-lookup-policy.md.txt
-  #                        https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/semantic-cache-populate-policy.md.txt
-  #                        https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/parse-payload-policy.md.txt
-  #                        https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/verify-api-key-policy.md.txt
-  #                        https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy.md.txt
+  #                        https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/semantic-cache-lookup-policy.md
+  #                        https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/semantic-cache-populate-policy.md
+  #                        https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/parse-payload-policy.md
+  #                        https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/verify-api-key-policy.md
+  #                        https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy.md
   #
   # Field-by-field mapping, including which parameter drives which policy
   # element: references/recipes.md.

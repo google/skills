@@ -51,5 +51,5 @@ Preview):
 3.  Connect your MCP client to `https://run.googleapis.com/mcp` using OAuth
     2.0.
 4.  Follow the official setup and tool references:
-    *   [Use the Cloud Run MCP server](https://docs.cloud.google.com/run/docs/use-cloud-run-mcp.md.txt)
-    *   [Cloud Run MCP reference](https://docs.cloud.google.com/run/docs/reference/mcp.md.txt)
+    *   [Use the Cloud Run MCP server](https://docs.cloud.google.com/run/docs/use-cloud-run-mcp.md)
+    *   [Cloud Run MCP reference](https://docs.cloud.google.com/run/docs/reference/mcp.md)

@@ -10,7 +10,7 @@ triage, read efficiency analysis, and in-memory tier or Data Boost
 qualification; keep **Key Visualizer** primary for row-key hotspotting. For the
 complete query-type taxonomy, filter lists, IAM permissions, and console
 walkthrough, see
-[Analyze Access Patterns](https://docs.cloud.google.com/bigtable/docs/access-patterns.md.txt).
+[Analyze Access Patterns](https://docs.cloud.google.com/bigtable/docs/access-patterns.md).
 
 > [!NOTE] **GoogleSQL Limitation:** Bigtable does not classify GoogleSQL for
 > Bigtable queries as access patterns and excludes them from row, cell, and byte
@@ -33,7 +33,7 @@ walkthrough, see
 ## Prerequisites and Required Roles
 
 Before querying access pattern metrics via CLI or API, ensure the
-[gcloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt) is
+[gcloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md) is
 installed (do not install tools on the host without explicit user approval) and
 verify project, API, authentication, and IAM configuration:
 
@@ -58,7 +58,7 @@ verify project, API, authentication, and IAM configuration:
 4.  **Verify least-privilege IAM roles**: Grant `roles/bigtable.viewer` (or
     `roles/bigtable.reader`) and `roles/monitoring.viewer` rather than broad
     Admin roles (see
-    [Analyze Access Patterns](https://docs.cloud.google.com/bigtable/docs/access-patterns.md.txt)
+    [Analyze Access Patterns](https://docs.cloud.google.com/bigtable/docs/access-patterns.md)
     for exact permissions).
 
 ## Classification Gotchas and Slicing Heuristics
@@ -67,7 +67,7 @@ Bigtable classifies Data API requests **on the server after execution
 completes** using both request parameters and actual scan/return statistics
 rather than client method names alone. Keep these non-obvious rules in mind
 during triage (refer to
-[Analyze Access Patterns](https://docs.cloud.google.com/bigtable/docs/access-patterns.md.txt)
+[Analyze Access Patterns](https://docs.cloud.google.com/bigtable/docs/access-patterns.md)
 for the full 10-query-type definitions table and complete filter lists):
 
 -   **Precedence favors anomaly detection**: Reverse reads
@@ -190,7 +190,7 @@ Observed Telemetry Pattern                                                      
 Aggregate `ReadRows` P99 spikes while `QUERY_TYPE_POINT_READ` stays flat                | Multi-tenant contention or a burst of `SPARSE_READ` / `OTHER_READ` skewing averages            | Group by `app_profile` and `table` to confirm serving SLIs are healthy and isolate the offending job before resizing nodes.
 High `QUERY_TYPE_SPARSE_READ`, low read efficiency (`sent_cells / cells_seen << 1.0`), or `scanned_rows >> returned_rows` | 1. Unbounded historical cell versions read. 2. Obsolete cells awaiting garbage collection compaction. 3. Value or regex filters discarding rows after scan. | 1. Add simple `cells_per_column_limit_filter` (e.g., `1` for latest version). 2. Tighten column-family garbage collection (`maxversions` / `maxage`). 3. Move selective predicates into row-key prefixes/ranges or a continuous materialized view.
 Frequent `QUERY_TYPE_REVERSE_SCAN` or `QUERY_TYPE_REVERSE_SHORT_SCAN` with high latency | Reverse traversal carries extra storage overhead vs. forward lexicographical scans             | Invert timestamps in row keys (`Long.MAX_VALUE - ts` or `math.MaxInt64 - ts`) so latency-sensitive paths use fast forward `QUERY_TYPE_SHORT_SCAN`.
-High-volume `QUERY_TYPE_POINT_READ` under strict tail-latency targets                   | Hot single-row lookups hitting disk/storage latency ceiling                                    | Group by `table` and `app_profile` to confirm point-read-dominant workloads, then qualify the cluster for the **in-memory tier** (Enterprise Plus edition, enabled at the cluster level and routed via a dedicated single-cluster routing app profile). Do not recommend it for bulk reads or range scans, which are ineligible; check [Bigtable In-Memory Tier](https://docs.cloud.google.com/bigtable/docs/in-memory-overview.md.txt) for current limitations and client requirements before enabling.
+High-volume `QUERY_TYPE_POINT_READ` under strict tail-latency targets                   | Hot single-row lookups hitting disk/storage latency ceiling                                    | Group by `table` and `app_profile` to confirm point-read-dominant workloads, then qualify the cluster for the **in-memory tier** (Enterprise Plus edition, enabled at the cluster level and routed via a dedicated single-cluster routing app profile). Do not recommend it for bulk reads or range scans, which are ineligible; check [Bigtable In-Memory Tier](https://docs.cloud.google.com/bigtable/docs/in-memory-overview.md) for current limitations and client requirements before enabling.
 Periodic `QUERY_TYPE_BULK_READ` or `QUERY_TYPE_OTHER_READ` bursts raising serving latency | Batch analytics, feature hydration, or export scans competing for serving node CPU             | Group by `app_profile` to identify the batch job and route it through a dedicated app profile configured for **Data Boost** serverless compute.
 Elevated `QUERY_TYPE_READ_WRITE` latency or CPU usage                                   | Heavy `CheckAndMutateRow` / `ReadModifyWriteRow` read-before-write overhead                    | Confirm single-cluster routing app profile; replace high-frequency counters with Bigtable aggregate column families.
 High `QUERY_TYPE_UNKNOWN` QPS or latency share                                          | GoogleSQL for Bigtable queries, other unclassified RPCs (`PingAndWarm`, `SampleRowKeys`, `ReadChangeStream`, `GenerateInitialChangeStreamPartitions`, `PrepareQuery`), or failed Data API RPCs with non-OK status | Group `query_type/request_count` by `method` and check `bigtable.googleapis.com/server/error_count` first to rule out error spikes or non-SQL RPCs; if traffic is GoogleSQL, inspect the query in **Bigtable Studio** to detect full table scans and tighten `WHERE` clauses onto row-key prefixes or ranges.
@@ -201,7 +201,7 @@ High `QUERY_TYPE_UNKNOWN` QPS or latency share                                  
 > optimizations (such as upgrading to Enterprise Plus for the in-memory tier or
 > enabling Data Boost), refer users to
 > [Bigtable Pricing](https://cloud.google.com/bigtable/pricing) and
-> [Bigtable Locations](https://docs.cloud.google.com/bigtable/docs/locations.md.txt).
+> [Bigtable Locations](https://docs.cloud.google.com/bigtable/docs/locations.md).
 
 ## Agent Triage and Remediation Checklist
 
@@ -232,11 +232,11 @@ performance regressions with an agent:
 
 ## External Resources
 
-*   [Analyze Access Patterns](https://docs.cloud.google.com/bigtable/docs/access-patterns.md.txt)
-*   [Bigtable Metrics](https://docs.cloud.google.com/bigtable/docs/metrics.md.txt)
-*   [Bigtable In-Memory Tier](https://docs.cloud.google.com/bigtable/docs/in-memory-overview.md.txt)
-*   [Bigtable Data Boost](https://docs.cloud.google.com/bigtable/docs/data-boost-overview.md.txt)
-*   [Using Filters](https://docs.cloud.google.com/bigtable/docs/using-filters.md.txt)
-*   [Garbage Collection Overview](https://docs.cloud.google.com/bigtable/docs/garbage-collection.md.txt)
+*   [Analyze Access Patterns](https://docs.cloud.google.com/bigtable/docs/access-patterns.md)
+*   [Bigtable Metrics](https://docs.cloud.google.com/bigtable/docs/metrics.md)
+*   [Bigtable In-Memory Tier](https://docs.cloud.google.com/bigtable/docs/in-memory-overview.md)
+*   [Bigtable Data Boost](https://docs.cloud.google.com/bigtable/docs/data-boost-overview.md)
+*   [Using Filters](https://docs.cloud.google.com/bigtable/docs/using-filters.md)
+*   [Garbage Collection Overview](https://docs.cloud.google.com/bigtable/docs/garbage-collection.md)
 *   [Bigtable Pricing](https://cloud.google.com/bigtable/pricing)
-*   [Bigtable Locations](https://docs.cloud.google.com/bigtable/docs/locations.md.txt)
+*   [Bigtable Locations](https://docs.cloud.google.com/bigtable/docs/locations.md)

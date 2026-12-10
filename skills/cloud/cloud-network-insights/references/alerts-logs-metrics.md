@@ -16,7 +16,7 @@ logs, and path performance metrics. Follow the rules in
 Path and Monitoring Point alarms and events reach Cloud Logging as two logs on
 `resource.type` `networkmanagement.googleapis.com/NetworkPath`, `.../WebPath`,
 or `.../MonitoringPoint` (fields:
-[Set up logging](https://docs.cloud.google.com/network-intelligence-center/docs/cloud-network-insights/set-up-logging.md.txt)).
+[Set up logging](https://docs.cloud.google.com/network-intelligence-center/docs/cloud-network-insights/set-up-logging.md)).
 
 -   **`insights_alarm`**: `jsonPayload` has `alarm_id`, `state` (`RAISED`,
     `UPDATED`, `CLEARED`), `alarm_severity` (`CRITICAL`, `MAJOR`, `MINOR`,
@@ -48,7 +48,7 @@ and run `gcloud monitoring policies create --project=PROJECT_ID
 --policy-from-file=POLICY_FILE` (to delete it, follow `SKILL.md` Rule 4 and run
 `gcloud monitoring policies delete POLICY_ID --project=PROJECT_ID --quiet`). It
 opens an incident when a new entry matches the filter (see
-[Set up alerts and notifications](https://docs.cloud.google.com/network-intelligence-center/docs/cloud-network-insights/set-up-alerts.md.txt)):
+[Set up alerts and notifications](https://docs.cloud.google.com/network-intelligence-center/docs/cloud-network-insights/set-up-alerts.md)):
 
 ```json
 {
@@ -144,9 +144,9 @@ labels `resource_container`, `location`, `network_monitoring_provider_id`, and
 Metric labels include `destination`, `source_monitoring_point_display_name`,
 and `monitoring_policy_display_name`; `metric.labels.destination = "TARGET"`
 selects every path to a target without ID lookups. Full lists and charts:
-[Monitoring metrics](https://docs.cloud.google.com/network-intelligence-center/docs/cloud-network-insights/monitoring-metrics.md.txt),
-[networkmanagement metrics](https://docs.cloud.google.com/monitoring/api/metrics_gcp_i_o.md.txt#networkmanagement),
-[View dashboards](https://docs.cloud.google.com/network-intelligence-center/docs/cloud-network-insights/view-dashboards.md.txt).
+[Monitoring metrics](https://docs.cloud.google.com/network-intelligence-center/docs/cloud-network-insights/monitoring-metrics.md),
+[networkmanagement metrics](https://docs.cloud.google.com/monitoring/api/metrics_gcp_i_o.md#networkmanagement),
+[View dashboards](https://docs.cloud.google.com/network-intelligence-center/docs/cloud-network-insights/view-dashboards.md).
 
 Query one metric type per `projects.timeSeries.list` call (GNU `date`; `-K`
 keeps the access token out of the process list, and the token falls back to
