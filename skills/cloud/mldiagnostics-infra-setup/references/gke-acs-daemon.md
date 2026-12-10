@@ -44,7 +44,7 @@ Verify these platform constraints before deploying on Kubernetes:
 ## 2. Deploy the Diagon DaemonSet (Preview)
 
 This manifest follows the official
-[GKE ML Diagnostics configuration guide](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/gke.md.txt)
+[GKE ML Diagnostics configuration guide](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/gke.md)
 (`#deploy-daemonset`).
 
 1.  **Create the `diagon` namespace and ServiceAccount** (only after user
@@ -184,7 +184,7 @@ gcloud beta container clusters update {cluster} \
 
 *(Pass either the cluster's region or compute zone for `{cluster_location}`. For
 Terraform-managed clusters, see the
-[GKE configuration guide](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/gke.md.txt#setup-gcloud)
+[GKE configuration guide](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/gke.md#setup-gcloud)
 for `managed_machine_learning_diagnostics_config` on `google-beta >= 7.28.0`.)*
 
 -   **Coexistence:** Per the official GKE guide, you do **not** need to remove
@@ -202,8 +202,8 @@ for `managed_machine_learning_diagnostics_config` on `google-beta >= 7.28.0`.)*
 
 -   **SDK parameters and workload manifests:** Out of scope for infrastructure
     setup; refer users to the
-    [ML Diagnostics SDK documentation](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/sdk.md.txt)
-    and [GKE configuration guide](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/gke.md.txt).
+    [ML Diagnostics SDK documentation](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/sdk.md)
+    and [GKE configuration guide](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/gke.md).
 
 ## 5. Manual Helm Installation (Earlier GKE Versions and Self-Managed Kubernetes)
 

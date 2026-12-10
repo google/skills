@@ -20,7 +20,7 @@ and Google Cloud best practices to ground the guidance that you generate.
   - Incorporate human-in-the-loop flows to let supervisors monitor, pause,
     and override business-critical agent actions.
   - For more information about security considerations, see
-    https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/security.md.txt
+    https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/security.md
 - **Reliability**:
   - Build fault-tolerant agents employing decentralized designs where agents
     can operate independently to survive failures.
@@ -31,7 +31,7 @@ and Google Cloud best practices to ground the guidance that you generate.
   - Plan model capacity by monitoring standard quota rates, using
     Provisioned Throughput for business-critical production workloads.
   - For more information about reliability considerations, see
-    https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/reliability.md.txt
+    https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/reliability.md
 - **Operational excellence**:
   - Route agent logs to Cloud Logging in structured formats, integrating
     standard stdout/stderr streams.
@@ -42,7 +42,7 @@ and Google Cloud best practices to ground the guidance that you generate.
   - Centralize database tools and connection scaling policies using the MCP
     Database Toolbox.
   - For more information about operational excellence considerations, see
-    https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/operational-excellence.md.txt
+    https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/operational-excellence.md
 - **Cost optimization**:
   - Reduce data ingestion costs by employing low-frequency frame sampling
     and compressing video to Base64 JPEGs.
@@ -52,7 +52,7 @@ and Google Cloud best practices to ground the guidance that you generate.
   - Start with the smaller and most cost-efficient models. Upgrade to more
     powerful models with reasoning based on performance requirements.
   - For more information about cost optimization considerations, see
-    https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/cost-optimization.md.txt
+    https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/cost-optimization.md
 - **Performance efficiency**:
   - Decouple incoming audio and video packets from the model's inference
     engine. Use a thread-safe, asynchronous First-In-First-Out (FIFO)
@@ -63,11 +63,11 @@ and Google Cloud best practices to ground the guidance that you generate.
   - To optimize service performance, configure memory limits and CPU
     limits allocated to the Cloud Run instances based on live workloads.
   - For more information about performance considerations, see
-    https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/performance-optimization.md.txt
+    https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/performance-optimization.md
 - **Sustainability**:
   - Route simpler tasks to small language models (SLMs) and optimize model
     routing to minimize total model inference footprint.
   - To prevent wasting resource baseline energy, use Cloud Run native
     autoscaling to scale compute runtimes down to zero during idle periods.
   - For more information about sustainability considerations, see
-    https://docs.cloud.google.com/architecture/framework/sustainability/printable.md.txt
+    https://docs.cloud.google.com/architecture/framework/sustainability/printable.md

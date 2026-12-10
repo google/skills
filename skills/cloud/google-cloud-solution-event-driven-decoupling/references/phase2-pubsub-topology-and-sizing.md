@@ -10,11 +10,11 @@
 
 Grounding documentation:
 
--   Overview: https://docs.cloud.google.com/pubsub/docs/overview.md.txt
--   Pull subscriptions and flow control: https://docs.cloud.google.com/pubsub/docs/pull.md.txt
--   Dead-letter topics: https://docs.cloud.google.com/pubsub/docs/dead-letter-topics.md.txt
--   Subscription filters: https://docs.cloud.google.com/pubsub/docs/subscription-message-filter.md.txt
--   Pub/Sub quotas and limits (10 MB message size): https://docs.cloud.google.com/pubsub/quotas.md.txt
+-   Overview: https://docs.cloud.google.com/pubsub/docs/overview.md
+-   Pull subscriptions and flow control: https://docs.cloud.google.com/pubsub/docs/pull.md
+-   Dead-letter topics: https://docs.cloud.google.com/pubsub/docs/dead-letter-topics.md
+-   Subscription filters: https://docs.cloud.google.com/pubsub/docs/subscription-message-filter.md
+-   Pub/Sub quotas and limits (10 MB message size): https://docs.cloud.google.com/pubsub/quotas.md
 
 Architect topic topology, dead-letter handling, retry backoff, and consumer
 flow control so bursts never starve the downstream database and poison

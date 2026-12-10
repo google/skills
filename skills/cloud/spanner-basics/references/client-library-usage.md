@@ -1,7 +1,7 @@
 # Client Library Usage
 
 Instructions on how to install the Google Cloud SDK can be found at
-[Install the Google Cloud SDK](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt).
+[Install the Google Cloud SDK](https://docs.cloud.google.com/sdk/docs/install-sdk.md).
 
 ## Client Libraries
 
@@ -30,7 +30,7 @@ from your preferred programming language.
             print(row)
     ```
 
--   [Python Reference](https://docs.cloud.google.com/python/docs/reference/spanner/latest.md.txt)
+-   [Python Reference](https://docs.cloud.google.com/python/docs/reference/spanner/latest.md)
 
 ### Java
 
@@ -55,7 +55,7 @@ from your preferred programming language.
     }
     ```
 
--   [Java Reference](https://docs.cloud.google.com/java/docs/reference/google-cloud-spanner/latest/overview.md.txt)
+-   [Java Reference](https://docs.cloud.google.com/java/docs/reference/google-cloud-spanner/latest/overview.md)
 
 ### Node.js
 
@@ -99,7 +99,7 @@ from your preferred programming language.
     defer iter.Stop()
     ```
 
--   [Go Reference](https://docs.cloud.google.com/go/docs/reference/cloud.google.com/go/spanner/latest.md.txt)
+-   [Go Reference](https://docs.cloud.google.com/go/docs/reference/cloud.google.com/go/spanner/latest.md)
 
 ## Additional Libraries
 
@@ -114,7 +114,7 @@ Spanner integrates with LangChain to help you build LLM-powered applications.
     conversation history.
 
 For more information, see the
-[Spanner guide for LangChain](https://docs.cloud.google.com/spanner/docs/langchain.md.txt).
+[Spanner guide for LangChain](https://docs.cloud.google.com/spanner/docs/langchain.md).
 
 ### Spring Data Spanner
 
@@ -122,4 +122,4 @@ For Java applications using the Spring Framework, the Spring Data Spanner module
 provides a familiar Spring Data interface.
 
 For more information, see
-[Add Spring Data Spanner to your application](https://docs.cloud.google.com/spanner/docs/adding-spring.md.txt).
+[Add Spring Data Spanner to your application](https://docs.cloud.google.com/spanner/docs/adding-spring.md).

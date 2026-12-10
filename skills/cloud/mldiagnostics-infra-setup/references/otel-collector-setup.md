@@ -69,5 +69,5 @@ service:
 Enabling dual-routing in Python training code (`metrics_exporter_config`) is
 application-side instrumentation and out of scope for infrastructure setup.
 Refer to the
-[ML Diagnostics SDK documentation](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/sdk.md.txt)
+[ML Diagnostics SDK documentation](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/sdk.md)
 for exact SDK configuration parameters.

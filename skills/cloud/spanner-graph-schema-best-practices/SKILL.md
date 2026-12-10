@@ -1,7 +1,7 @@
 ---
 name: spanner-graph-schema-best-practices
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   publisher: google
   category: Databases
 description: >-
@@ -54,7 +54,7 @@ general Spanner instance provisioning and MCP setup):
 
 1. **Google Cloud SDK & Static DDL Fallback**: Verify whether the CLI is
    installed (do not install `gcloud` without explicit user permission; see
-   [Install the gcloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)).
+   [Install the gcloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md)).
    If `gcloud` or the local emulator is unavailable, generate and review the
    Spanner Graph DDL statically using the rules and reference templates below.
 2. **Project, Billing & API Enablement**: Configure the target project (`gcloud
@@ -77,7 +77,7 @@ general Spanner instance provisioning and MCP setup):
 5. **Region & Instance Configuration**: When creating a new instance, select a
    supported regional or multi-region configuration such as
    `regional-us-central1` (`gcloud config set spanner/instance {instance_id}`;
-   see [Instance configurations](https://docs.cloud.google.com/spanner/docs/instance-configurations.md.txt)
+   see [Instance configurations](https://docs.cloud.google.com/spanner/docs/instance-configurations.md)
    and [Cloud locations](https://cloud.google.com/about/locations)).
 
 ## Terminology Glossary
@@ -115,7 +115,7 @@ Steps 3–4).
 
 Select the graph storage model based on schema stability and query patterns.
 Read the *Compare schema types* section of the official
-[Spanner Graph schema design best practices](https://docs.cloud.google.com/spanner/docs/graph/best-practices-designing-schema.md.txt)
+[Spanner Graph schema design best practices](https://docs.cloud.google.com/spanner/docs/graph/best-practices-designing-schema.md)
 alongside [Topology & Edge Folding](references/topology-and-edge-folding.md)
 for the full decision matrix:
 
@@ -454,7 +454,7 @@ before presenting it as final:
    Never apply unvalidated DDL to an existing database that contains data.
 2. **Fallback — Local Spanner Emulator**: If no Spanner instance is available,
    follow the official
-   [Spanner Emulator guide](https://docs.cloud.google.com/spanner/docs/emulator.md.txt)
+   [Spanner Emulator guide](https://docs.cloud.google.com/spanner/docs/emulator.md)
    to start or connect to the local emulator (if it isn't installed, ask the
    user before installing it). Create an isolated `gcloud` configuration
    (`gcloud config configurations create emulator --no-activate`) and pass
@@ -523,7 +523,7 @@ before presenting it as final:
   matrix for schematized vs. schemaless graphs, multi-table label alignment, 1:N
   node hierarchy interleaving, 1:1 subtype consolidation, and cardinality-safe
   `many-to-{0,1}` / `many-to-1` edge folding.
-- [Official Spanner Graph Schema Design Best Practices](https://docs.cloud.google.com/spanner/docs/graph/best-practices-designing-schema.md.txt):
+- [Official Spanner Graph Schema Design Best Practices](https://docs.cloud.google.com/spanner/docs/graph/best-practices-designing-schema.md):
   Google Cloud documentation for Spanner Graph physical schema design.
 
 If you need product information that's not found in these references, use the

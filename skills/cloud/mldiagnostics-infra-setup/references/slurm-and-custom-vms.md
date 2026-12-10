@@ -356,7 +356,7 @@ Standalone Compute Engine and Custom workloads register with
 using the CLI). Export a shared `RUN_WORKLOAD_ID` environment variable across
 workers when grouping multi-host VM runs; for Python SDK parameters, refer to
 the
-[ML Diagnostics SDK documentation](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/sdk.md.txt).
+[ML Diagnostics SDK documentation](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/sdk.md).
 
 ## 3. Teardown
 

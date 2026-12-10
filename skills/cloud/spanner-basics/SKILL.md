@@ -1,7 +1,7 @@
 ---
 name: spanner-basics
 metadata:
-  version: "1.1.3"
+  version: "1.1.4"
   publisher: google
   category: Databases
 description: >-

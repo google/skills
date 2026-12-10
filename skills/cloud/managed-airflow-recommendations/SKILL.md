@@ -9,7 +9,7 @@ description: >-
   health. Don't use for troubleshooting individual DAG or task run failures,
   authoring DAGs, or migrating DAGs to newer Airflow versions.
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
   category: BigDataAndAnalytics
 ---
@@ -71,7 +71,7 @@ Verify the following before gathering data. The scripts and `gcloud` commands
 fail without them.
 
 1.  **Google Cloud SDK**: Verify `gcloud` is installed
-    ([Installation Guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)).
+    ([Installation Guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md)).
 2.  **Python**: The scripts require Python 3.9 or later and use only the
     standard library (no extra packages to install).
 3.  **Authentication**: Authenticate the CLI and Application Default
@@ -108,7 +108,7 @@ fail without them.
     *   `roles/logging.viewer`: Read environment logs.
 
     See
-    [Access control](https://docs.cloud.google.com/composer/docs/composer-3/access-control.md.txt)
+    [Access control](https://docs.cloud.google.com/composer/docs/composer-3/access-control.md)
     for details.
 
 7.  **Region**: Use the location of the existing environment as `{env_region}`

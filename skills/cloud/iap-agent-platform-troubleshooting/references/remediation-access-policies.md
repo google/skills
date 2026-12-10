@@ -46,7 +46,7 @@ gcloud org-policies describe iam.managed.disableAccessPolicyBinding \
 
 The second command confirms the override. Then print the binding template.
 Source:
-[Create and manage organization policies](https://docs.cloud.google.com/organization-policy/create-organization-policies.md.txt).
+[Create and manage organization policies](https://docs.cloud.google.com/organization-policy/create-organization-policies.md).
 
 ## Bind an Access policy to the project
 
@@ -65,7 +65,7 @@ gcloud iam policy-bindings create {binding_id} \
 
 If it fails because of the organization policy constraint, print the override
 template first. Source:
-[Configure IAM Unified Access Policies](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt).
+[Configure IAM Unified Access Policies](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md).
 
 ## Create an Access policy
 
@@ -105,7 +105,7 @@ valid, gcloud prints `done` for the operation and then reports `NOT_FOUND` for
 the policy, because it reads back a policy that validation didn't create. Tell
 the user to expect this. A failed operation with `INVALID_ARGUMENT` means the
 rules need fixing. Then print the binding template. Source:
-[Configure IAM Unified Access Policies](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt).
+[Configure IAM Unified Access Policies](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md).
 
 ## Change Access policy rules
 
@@ -142,12 +142,12 @@ contain every rule.
 
 A 412 or `ABORTED` error means the etag is out of date. Start again from step
 1. Source:
-[Manage IAM Unified Access Policies](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/manage-iam-policies-uap.md.txt).
+[Manage IAM Unified Access Policies](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/manage-iam-policies-uap.md).
 
 ## Wait times
 
 | Change | Wait |
 | :--- | :--- |
-| Organization policy | Up to 15 minutes ([Apply organization policies](https://docs.cloud.google.com/organization-policy/apply-policies.md.txt)) |
-| Principal set membership | A few minutes ([Troubleshoot Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway.md.txt)) |
+| Organization policy | Up to 15 minutes ([Apply organization policies](https://docs.cloud.google.com/organization-policy/apply-policies.md)) |
+| Principal set membership | A few minutes ([Troubleshoot Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway.md)) |
 | Access policies and bindings | No published figure, and a change can take a few minutes to apply. Retest after a few minutes, and look for a new audit entry |

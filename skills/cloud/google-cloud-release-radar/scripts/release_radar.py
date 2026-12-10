@@ -26,7 +26,7 @@ Capabilities:
 - Strip noisy "Libraries" boilerplate sections and diff entry hashes against
   local state so "--since-last-check" only returns genuinely new updates.
 - Enrich brief release notes by fetching linked docs.cloud.google.com pages
-  (preferring raw Markdown via .md.txt URLs).
+  (preferring raw Markdown via .md URLs).
 - Optional Google Chat delivery via incoming webhook (--notify-webhook).
 """
 
@@ -543,7 +543,7 @@ def fetch_feed_entries(
 
 
 def enrich_sparse_entry(entry: dict[str, object]) -> dict[str, object]:
-  """Enriches brief product release notes using docs.cloud.google.com .md.txt."""
+  """Enriches brief product release notes using docs.cloud.google.com .md."""
   md = str(entry.get("markdown", ""))
   if len(md) > 280 or entry.get("kind") != "product":
     return entry
@@ -554,10 +554,11 @@ def enrich_sparse_entry(entry: dict[str, object]) -> dict[str, object]:
   ]
   if not urls:
     return entry
-  doc_url = urls[0].split("#")[0].rstrip("/")
-  md_txt_url = doc_url if doc_url.endswith(".md.txt") else f"{doc_url}.md.txt"
+  base_url = urls[0].split("#")[0].rstrip("/")
+  base_url = base_url.removesuffix(".md.txt").removesuffix(".md")
+  md_url = f"{base_url}.md"
   try:
-    req = urllib.request.Request(md_txt_url, headers={"User-Agent": USER_AGENT})
+    req = urllib.request.Request(md_url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=8) as resp:
       raw_md = resp.read().decode("utf-8", errors="replace")
     first_para = ""
@@ -574,7 +575,7 @@ def enrich_sparse_entry(entry: dict[str, object]) -> dict[str, object]:
     pass
 
   try:
-    req = urllib.request.Request(doc_url, headers={"User-Agent": USER_AGENT})
+    req = urllib.request.Request(base_url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=8) as resp:
       doc_html = resp.read().decode("utf-8", errors="replace")
     desc_m = re.search(
@@ -818,7 +819,7 @@ def main() -> None:
       "--enrich-docs",
       action="store_true",
       help=(
-          "Fetch linked docs.cloud.google.com pages (.md.txt) for brief "
+          "Fetch linked docs.cloud.google.com pages (.md) for brief "
           "release notes"
       ),
   )

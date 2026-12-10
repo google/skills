@@ -5,7 +5,7 @@ Set up the environment before you run any check.
 ## Google Cloud CLI
 
 1.  Install the Google Cloud CLI by following the
-    [installation guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt).
+    [installation guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md).
 2.  Update the installed components, so that the `agent-registry`,
     `iam access-policies`, and `iap web` command groups are current:
 

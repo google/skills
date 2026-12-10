@@ -24,7 +24,7 @@ recommendations:
     encryption.
   - For more information about security, privacy, and compliance in Google
     Cloud, see
-    https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/security.md.txt
+    https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/security.md
 - **Reliability**:
   - To ensure reliable performance and minimize data transfer costs over
     borderless networks, use Cross-Cloud Interconnect to establish a private
@@ -35,7 +35,7 @@ recommendations:
   - Use Cloud DNS routing policies to route traffic to regional load balancers,
     enabling automatic failover to alternative regions during outages.
   - For more information about reliability in Google Cloud, see
-    https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/reliability.md.txt
+    https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/reliability.md
 - **Operational excellence**:
   - Place external connections and routing in a dedicated transit VPC to serve
     as a shared, modular connectivity service for other VPCs and simplify
@@ -46,7 +46,7 @@ recommendations:
   - Configure bidirectional DNS forwarding between Cloud DNS and external DNS
     servers to enable seamless name resolution across hybrid environments.
   - For more information about operational excellence in Google Cloud, see
-    https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/operational-excellence.md.txt
+    https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/operational-excellence.md
 - **Cost optimization**:
   - To save costs and overhead associated with building and maintaining CDC
     pipelines, use BigQuery federated queries to AlloyDB to query your data
@@ -54,7 +54,7 @@ recommendations:
   - In cases where latency is not critical, use the Standard Network Service
     Tier for outbound internet traffic to reduce network egress costs.
   - For more information about cost optimization in Google Cloud, see
-    https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/cost-optimization.md.txt
+    https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/cost-optimization.md
 - **Performance efficiency**:
   - To mitigate AI model hallucinations, ground your model on the unified data
     profile to enforce business definitions and statistical validation.
@@ -71,7 +71,7 @@ recommendations:
   - Select Google Cloud regions that are geographically close to the external
     CSP's regions to minimize latency and improve data transfer performance.
   - For more information about performance efficiency in Google Cloud, see
-    https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/performance-optimization.md.txt
+    https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/performance-optimization.md
 - **Sustainability**:
   - To maximize compute efficiency and reduce energy consumption, use Managed
     Service for Apache Spark with Lightning Engine to handle massive joins and
@@ -79,4 +79,4 @@ recommendations:
   - Use BigQuery Omni to query data in place on AWS or Azure (Amazon S3 or Azure
     Blob Storage) to avoid resource-intensive borderless data replication.
   - For more information about sustainability considerations, see
-    https://docs.cloud.google.com/architecture/framework/sustainability/printable.md.txt
+    https://docs.cloud.google.com/architecture/framework/sustainability/printable.md

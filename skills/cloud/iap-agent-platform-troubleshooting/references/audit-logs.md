@@ -12,11 +12,11 @@ most services, so check the configuration before you trust an empty result.
 - [What the signals mean](#what-the-signals-mean): Lines 100-124
 
 Sources:
-[Configure Data Access audit logs](https://docs.cloud.google.com/logging/docs/audit/configure-data-access.md.txt),
-[Troubleshoot Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway.md.txt),
-[Monitor Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/monitor-agent-gateway.md.txt),
-[IAP roles and permissions](https://docs.cloud.google.com/iam/docs/roles-permissions/iap.md.txt),
-[Logging query language](https://docs.cloud.google.com/logging/docs/view/logging-query-language.md.txt).
+[Configure Data Access audit logs](https://docs.cloud.google.com/logging/docs/audit/configure-data-access.md),
+[Troubleshoot Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway.md),
+[Monitor Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/monitor-agent-gateway.md),
+[IAP roles and permissions](https://docs.cloud.google.com/iam/docs/roles-permissions/iap.md),
+[Logging query language](https://docs.cloud.google.com/logging/docs/view/logging-query-language.md).
 
 ## Check whether Data Access audit logs are on
 

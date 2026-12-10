@@ -153,15 +153,15 @@ curl -X POST \
 
 For general provisioning quotas (such as connections per region, unique regions
 per project, and maximum nodes per connection), see
-[Integration Connectors limits](https://docs.cloud.google.com/integration-connectors/docs/quotas.md.txt).
+[Integration Connectors limits](https://docs.cloud.google.com/integration-connectors/docs/quotas.md).
 The runtime payload, timeout, and pagination limits below govern task execution
 troubleshooting:
 
 Limit                                                            | Value                                                               | Source & Notes
 ---------------------------------------------------------------- | ------------------------------------------------------------------- | --------------
-**Connectors task payload (Integration Connectors limit)**       | 10 MB                                                               | [Integration Connectors limits](https://docs.cloud.google.com/integration-connectors/docs/quotas.md.txt); max payload size supported by the Connectors task in Application Integration.
-**Connectors task data size (Application Integration)**          | 8 MB                                                                | [Application Integration quotas and limits](https://docs.cloud.google.com/application-integration/docs/quotas.md.txt); max cumulative input/output variable data sent and received from connections.
-**Connectors task execution timeout (Application Integration)**  | 3 minutes                                                           | [Application Integration quotas and limits](https://docs.cloud.google.com/application-integration/docs/quotas.md.txt); Connectors task timeout.
-**Connectors task max response (Application Integration)**       | 20 MB                                                               | [Application Integration quotas and limits](https://docs.cloud.google.com/application-integration/docs/quotas.md.txt); add `pageSize` or `WHERE` filters to reduce response size.
-**Execute Custom Query (`executeSqlQuery`) via Connectors task** | 180 seconds max timeout / 50,000 rows max                           | [Application Integration quotas and limits](https://docs.cloud.google.com/application-integration/docs/quotas.md.txt); paginate large result sets with `LIMIT` / `OFFSET` or keyset pagination.
+**Connectors task payload (Integration Connectors limit)**       | 10 MB                                                               | [Integration Connectors limits](https://docs.cloud.google.com/integration-connectors/docs/quotas.md); max payload size supported by the Connectors task in Application Integration.
+**Connectors task data size (Application Integration)**          | 8 MB                                                                | [Application Integration quotas and limits](https://docs.cloud.google.com/application-integration/docs/quotas.md); max cumulative input/output variable data sent and received from connections.
+**Connectors task execution timeout (Application Integration)**  | 3 minutes                                                           | [Application Integration quotas and limits](https://docs.cloud.google.com/application-integration/docs/quotas.md); Connectors task timeout.
+**Connectors task max response (Application Integration)**       | 20 MB                                                               | [Application Integration quotas and limits](https://docs.cloud.google.com/application-integration/docs/quotas.md); add `pageSize` or `WHERE` filters to reduce response size.
+**Execute Custom Query (`executeSqlQuery`) via Connectors task** | 180 seconds max timeout / 50,000 rows max                           | [Application Integration quotas and limits](https://docs.cloud.google.com/application-integration/docs/quotas.md); paginate large result sets with `LIMIT` / `OFFSET` or keyset pagination.
 **List entities pagination (`v2` `entities.list`)**              | Default `pageSize` 25, max `200` (connector-specific docs may differ) | Pass `pageSize` and `pageToken`.

@@ -1,7 +1,7 @@
 ---
 name: iap-agent-platform-troubleshooting
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   publisher: google
   category: Security
 description: >-
@@ -84,7 +84,7 @@ updates, or deletes anything, such as `create_binding` or `delete_service`.
 ## Prerequisites
 
 The Google Cloud CLI must be
-[installed](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt) and
+[installed](https://docs.cloud.google.com/sdk/docs/install-sdk.md) and
 authenticated for `{project_id}`. Load
 [prerequisites.md](references/prerequisites.md) if it isn't, or when a read
 fails with `PERMISSION_DENIED` or a disabled API. It covers

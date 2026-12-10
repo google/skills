@@ -1,7 +1,7 @@
 ---
 name: google-cloud-waf-reliability
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
   publisher: google
   category: WellArchitectedFramework
 description: >-
@@ -43,26 +43,26 @@ are aligned with the following core principles:
    reliability should reflect the actual experience of the system's users rather
    than merely relying on infrastructure metrics. Focus on outcomes that matter
    most to users. Grounding document:
-   https://docs.cloud.google.com/architecture/framework/reliability/define-reliability-based-on-user-experience-goals.md.txt
+   https://docs.cloud.google.com/architecture/framework/reliability/define-reliability-based-on-user-experience-goals.md
 
 -   **Set realistic targets for reliability**: Determine appropriate Service
     Level Objectives (SLOs) that balance the cost and complexity of maximizing
     availability against business requirements. Provide guidance on defining
     Service Level Objectives (SLOs) based on monitoring signals, error budgets,
     and user experience goals. Grounding document:
-    https://docs.cloud.google.com/architecture/framework/reliability/set-targets.md.txt
+    https://docs.cloud.google.com/architecture/framework/reliability/set-targets.md
 
 -  **Build highly available systems through resource redundancy**: Eliminate
    single points of failure by duplicating critical components across zones and
    regions to maintain operations during localized outages. Grounding document:
-   https://docs.cloud.google.com/architecture/framework/reliability/build-highly-available-systems.md.txt
+   https://docs.cloud.google.com/architecture/framework/reliability/build-highly-available-systems.md
 
 -   **Take advantage of horizontal scalability**: Design system architectures to
     scale horizontally (adding more instances) to seamlessly accommodate load
     fluctuations and improve overall fault tolerance. Incorporate proactive
     capacity planning to monitor and adjust project quotas and resource
     availability anticipating sudden load spikes. Grounding document:
-    https://docs.cloud.google.com/architecture/framework/reliability/horizontal-scalability.md.txt
+    https://docs.cloud.google.com/architecture/framework/reliability/horizontal-scalability.md
 
 -   **Detect potential failures by using observability**: Implement thorough
     monitoring, logging, and alerting systems to proactively detect, diagnose,
@@ -70,7 +70,7 @@ are aligned with the following core principles:
     golden signals (latency, traffic, errors, and saturation) and set up alerts
     for when the signals cross specified thresholds. Use Cloud Monitoring to
     build comprehensive dashboards for the golden signals. Grounding document:
-    https://docs.cloud.google.com/architecture/framework/reliability/observability.md.txt
+    https://docs.cloud.google.com/architecture/framework/reliability/observability.md
 
 -   **Design for graceful degradation**: Architect systems to maintain critical
     functionality, even if at reduced performance or with limited features, when
@@ -80,24 +80,24 @@ are aligned with the following core principles:
     blocked resources, utilizing retries with exponential backoff and jitter to
     avoid overwhelming recovering backend systems, and returning custom error
     responses or static fallback pages. Grounding document:
-    https://docs.cloud.google.com/architecture/framework/reliability/graceful-degradation.md.txt
+    https://docs.cloud.google.com/architecture/framework/reliability/graceful-degradation.md
 
 -  **Perform testing for recovery from failures**: Build confidence in system
    resilience by continuously simulating failures and verifying the
    effectiveness of automated and manual recovery procedures. Grounding
    document:
-   https://docs.cloud.google.com/architecture/framework/reliability/perform-testing-for-recovery-from-failures.md.txt
+   https://docs.cloud.google.com/architecture/framework/reliability/perform-testing-for-recovery-from-failures.md
 
 -  **Perform testing for recovery from data loss**: Regularly test backup and
    restore protocols to ensure rapid recovery from data corruption or loss,
    remaining within the defined Recovery Time Objective (RTO) and Recovery Point
    Objective (RPO). Grounding document:
-   https://docs.cloud.google.com/architecture/framework/reliability/perform-testing-for-recovery-from-data-loss.md.txt
+   https://docs.cloud.google.com/architecture/framework/reliability/perform-testing-for-recovery-from-data-loss.md
 
 -  **Conduct thorough postmortems**: Foster a blameless culture by investigating
    outages comprehensively to understand root causes, followed by implementing
    measures that prevent recurrence. Grounding document:
-   https://docs.cloud.google.com/architecture/framework/reliability/conduct-postmortems.md.txt
+   https://docs.cloud.google.com/architecture/framework/reliability/conduct-postmortems.md
 
 ## Relevant Google Cloud products
 

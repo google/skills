@@ -1,7 +1,7 @@
 ---
 name: google-cloud-solution-event-driven-decoupling
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   publisher: google
   category: MultiProductSolutions
 description: >-
@@ -85,7 +85,7 @@ MUST read and follow the instructions in
 ## Prerequisites
 
 Use the Google Cloud CLI (install guide:
-https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt) and, for GKE,
+https://docs.cloud.google.com/sdk/docs/install-sdk.md) and, for GKE,
 `kubectl`. Never install host tools or grant IAM bindings without explicit user
 approval: both alter the user's host or production access. If `gcloud` is
 unavailable, produce design artifacts, code, Kubernetes YAML, or Terraform
@@ -198,7 +198,7 @@ directly.
 -   **Querying existing traces** (*"find traces slower than 2s"*): state that
     this is a Cloud Trace query task rather than instrumentation; point to the
     Cloud Trace console/API
-    (https://docs.cloud.google.com/trace/docs/finding-traces.md.txt) or the
+    (https://docs.cloud.google.com/trace/docs/finding-traces.md) or the
     `cloud-trace-querying` skill. Never emit OpenTelemetry SDK setup code,
     never require re-instrumenting first, and never invent a trace query DSL.
 -   **Orchestration engines & sagas**: Workflows, Managed Service for Apache

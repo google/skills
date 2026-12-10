@@ -1,7 +1,7 @@
 ---
 name: google-cloud-waf-operational-excellence
 metadata:
-  version: "1.1.2"
+  version: "1.1.3"
   publisher: google
   category: WellArchitectedFramework
 description: >-
@@ -40,28 +40,28 @@ Framework are aligned with the following core principles:
 -   **Ensure operational readiness**: Define and measure criteria for a workload
     to be considered ready for production across staffing, processes, tools,
     and governance. Grounding document:
-    https://docs.cloud.google.com/architecture/framework/operational-excellence/operational-readiness-and-performance-using-cloudops.md.txt
+    https://docs.cloud.google.com/architecture/framework/operational-excellence/operational-readiness-and-performance-using-cloudops.md
 
 -   **Manage incidents and problems**: Establish structured processes for
     incident response, communication, and root cause analysis to minimize impact
     and prevent recurrence. Grounding document:
-    https://docs.cloud.google.com/architecture/framework/operational-excellence/manage-incidents-and-problems.md.txt
+    https://docs.cloud.google.com/architecture/framework/operational-excellence/manage-incidents-and-problems.md
 
 -   **Manage and optimize cloud resources**: Monitor resource utilization and
     right-size environments to maintain performance while ensuring operational
     efficiency. Grounding document:
-    https://docs.cloud.google.com/architecture/framework/operational-excellence/manage-and-optimize-cloud-resources.md.txt
+    https://docs.cloud.google.com/architecture/framework/operational-excellence/manage-and-optimize-cloud-resources.md
 
 -   **Automate and manage change**: Use Infrastructure as Code (IaC) and CI/CD
     pipelines to ensure consistent, repeatable, and low-risk deployments and
     configuration changes. Grounding document:
-    https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change.md.txt
+    https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change.md
 
 -   **Continuously improve and innovate**: Adopt a flexible and agile approach
     to cloud operations, foster a culture of continuous improvement, and
     periodically review your cloud architecture against current business
     goals, technological advancements, and industry trends. Grounding document:
-    https://docs.cloud.google.com/architecture/framework/operational-excellence/continuously-improve-and-innovate.md.txt
+    https://docs.cloud.google.com/architecture/framework/operational-excellence/continuously-improve-and-innovate.md
 
 ## Relevant Google Cloud products
 

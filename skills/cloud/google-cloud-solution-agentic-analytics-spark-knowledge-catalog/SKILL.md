@@ -1,7 +1,7 @@
 ---
 name: google-cloud-solution-agentic-analytics-spark-knowledge-catalog
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   publisher: google
   category: MultiProductSolutions
 description: >-
@@ -164,7 +164,7 @@ the latest and official Google Cloud guidance, ground the generated content by
 using the following resources:
 *   Google Developer Knowledge MCP server
     *   Instructions to connect to the MCP Server:
-        https://developers.google.com/knowledge/mcp.md.txt
+        https://developers.google.com/knowledge/mcp.md
     *   Server: https://developerknowledge.googleapis.com/mcp
         *   Tools:
             *   `developerknowledge:search_documents`
@@ -175,7 +175,7 @@ using the following resources:
     *   Reference architecture for agentic cross-cloud analytics workflows
         across multi-cloud data lakes, structured data warehouses, and
         unstructured data stores:
-        https://docs.cloud.google.com/architecture/agentic-ai-cross-cloud-analytics.md.txt
+        https://docs.cloud.google.com/architecture/agentic-ai-cross-cloud-analytics.md
     *   Decision-making guides for the products and topics that are relevant to
         the workload:
         https://github.com/google/skills/blob/main/skills/cloud/google-cloud-solution-architecture/references/decision-making-guides.md
@@ -273,10 +273,10 @@ using the following resources:
             BigQuery, apply rigid metadata tags (Knowledge Catalog Aspects) to
             differentiate valid data from noise, and use the Gemini CLI to
             locally test if the LLM strictly follows your governance rules.
-        -   https://docs.cloud.google.com/dataplex/docs/establish-foundational-data-context.md.txt:
+        -   https://docs.cloud.google.com/dataplex/docs/establish-foundational-data-context.md:
             A tutorial that shows how to establish data context in Knowledge
             Catalog.
-        -   https://docs.cloud.google.com/dataplex/docs/ingest-custom-sources.md.txt:
+        -   https://docs.cloud.google.com/dataplex/docs/ingest-custom-sources.md:
             A guide that explains how to bring information about your unique,
             custom data sources into Knowledge Catalog.
 2.  Present the generated deployment guidance to the user and ask whether the
@@ -314,13 +314,13 @@ using the following resources:
 
 ## Supporting resources
 
-*   https://docs.cloud.google.com/data-cloud-extension/antigravity/transform-data.md.txt:
+*   https://docs.cloud.google.com/data-cloud-extension/antigravity/transform-data.md:
     Guide to how the Data Agent Kit extension lets you use notebooks for data
     transformation and analysis.
-*   https://docs.cloud.google.com/dataplex/docs/use-cases.md.txt: Use cases for
+*   https://docs.cloud.google.com/dataplex/docs/use-cases.md: Use cases for
     Knowledge Catalog.
-*   https://docs.cloud.google.com/managed-spark/docs/guides/lightning-engine-serverless.md.txt:
+*   https://docs.cloud.google.com/managed-spark/docs/guides/lightning-engine-serverless.md:
     Guide to accelerating Apache Spark workloads by using Lightning Engine.
-*   https://docs.cloud.google.com/bigquery/docs/use-knowledge-catalog.md.txt:
+*   https://docs.cloud.google.com/bigquery/docs/use-knowledge-catalog.md:
     Guide to use Knowledge Catalog as a governance and agentic layer for
     BigQuery.

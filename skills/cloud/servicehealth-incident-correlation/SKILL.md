@@ -1,7 +1,7 @@
 ---
 name: servicehealth-incident-correlation
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   publisher: google
   category: CloudObservabilityAndMonitoring
 description: >-
@@ -21,7 +21,7 @@ description: >-
 # Personalized Service Health incident correlation
 
 Correlates
-[Personalized Service Health (PSH)](https://docs.cloud.google.com/service-health/docs/overview.md.txt)
+[Personalized Service Health (PSH)](https://docs.cloud.google.com/service-health/docs/overview.md)
 events (`v1`) and resource-level impacts (`v1beta`, Preview) with observed
 workload symptoms (product, location, resource, time) to return a per-project
 impact verdict. Read-only: relay published PSH symptoms and workarounds without
@@ -52,12 +52,12 @@ MUST read and follow the instructions in
 *   **Authentication & IAM:** Authenticate via `gcloud auth login`,
     `gcloud auth application-default login`, or
     `GOOGLE_APPLICATION_CREDENTIALS` (install the
-    [Google Cloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)
+    [Google Cloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md)
     if `gcloud` is missing). Requires `roles/servicehealth.viewer` on
     `{project_id}` (`servicehealth.events.*` and `servicehealth.impacts.*`;
     custom roles may omit `impacts`), plus `roles/mcp.toolUser` for remote MCP.
 *   **Transports:** Use the
-    [PSH remote MCP server](https://docs.cloud.google.com/service-health/docs/use-service-health-mcp.md.txt)
+    [PSH remote MCP server](https://docs.cloud.google.com/service-health/docs/use-service-health-mcp.md)
     (`https://servicehealth.googleapis.com/mcp`, scope
     `https://www.googleapis.com/auth/servicehealth.readonly`). Read
     [REST API and gcloud fallback](references/rest-fallback.md) only if the MCP
@@ -90,7 +90,7 @@ MUST read and follow the instructions in
         `INCONCLUSIVE` right away, naming the missing project ID, without
         substituting any environment or quota project.
 4.  **PSH coverage.** Whenever web access is available, fetch the live
-    [Supported products and locations](https://docs.cloud.google.com/service-health/docs/supported-products-locations.md.txt)
+    [Supported products and locations](https://docs.cloud.google.com/service-health/docs/supported-products-locations.md)
     page first; otherwise use the [PSH coverage](references/coverage.md)
     snapshot. Both list onboarded products and mark emerging incident (`*`),
     `IMPACTED` relevance (`†`), and resource-level impact (`‡`, Preview)
@@ -304,5 +304,5 @@ Read each reference only when its condition applies, to keep context small:
 *   [REST API and gcloud fallback](references/rest-fallback.md): only when MCP
     is unavailable.
 *   [Report examples](references/report-examples.md): when writing the report.
-*   [PSH concepts](https://docs.cloud.google.com/service-health/docs/concepts.md.txt)
-    and [PSH MCP reference](https://docs.cloud.google.com/service-health/docs/reference/mcp.md.txt)
+*   [PSH concepts](https://docs.cloud.google.com/service-health/docs/concepts.md)
+    and [PSH MCP reference](https://docs.cloud.google.com/service-health/docs/reference/mcp.md)

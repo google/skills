@@ -3,7 +3,7 @@
 For each component in the confirmed technical decomposition and agentic design
 pattern, identify the appropriate Google Cloud products and features, based on
 the following guidance. Use
-https://docs.cloud.google.com/architecture/choose-agentic-ai-architecture-components.md.txt
+https://docs.cloud.google.com/architecture/choose-agentic-ai-architecture-components.md
 to ground the product mapping and guidance that you generate.
 
 - **Cloud Run networking**:

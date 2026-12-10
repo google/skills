@@ -1,7 +1,7 @@
 ---
 name: spanner-relational-to-graph
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   publisher: google
   category: Databases
 description: >-
@@ -35,7 +35,7 @@ When inspecting a live Spanner instance or verifying DDL (see `spanner-basics`
 for general Spanner instance provisioning and MCP setup):
 
 1. **Google Cloud SDK (`gcloud`)**: Ensure the CLI is installed (see
-   [Install the Google Cloud SDK](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)).
+   [Install the Google Cloud SDK](https://docs.cloud.google.com/sdk/docs/install-sdk.md)).
 2. **Project, Billing & API**: Verify an active Google Cloud project with
    billing enabled (required even when provisioning a free trial instance) is
    configured (`gcloud config set project {project_id}`) and, after the user
@@ -52,7 +52,7 @@ for general Spanner instance provisioning and MCP setup):
    `CREATE PROPERTY GRAPH` DDL requires `roles/spanner.databaseAdmin`.
 4. **Instance Region & Pricing**: For sandbox test instances, default to
    `regional-us-central1` unless specified otherwise (see
-   [Spanner instance configurations](https://docs.cloud.google.com/spanner/docs/instance-configurations.md.txt),
+   [Spanner instance configurations](https://docs.cloud.google.com/spanner/docs/instance-configurations.md),
    [Google Cloud locations](https://cloud.google.com/about/locations),
    [Spanner pricing](https://cloud.google.com/spanner/pricing), and
    [Google Cloud pricing](https://cloud.google.com/pricing)).
@@ -293,7 +293,7 @@ CREATE OR REPLACE PROPERTY GRAPH GraphName
   complete relational-to-property-graph conversion examples (E-Commerce,
   Financial AML, Enterprise Org Matrix, and Threat Intelligence).
 - **Official Spanner Graph Schema Design Documentation**:
-  [Spanner Graph schema design best practices](https://docs.cloud.google.com/spanner/docs/graph/best-practices-designing-schema.md.txt)
+  [Spanner Graph schema design best practices](https://docs.cloud.google.com/spanner/docs/graph/best-practices-designing-schema.md)
 
 If you need product information that's not found in these references, use the
 `search_documents` tool of the Developer Knowledge MCP server.

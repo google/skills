@@ -15,10 +15,10 @@ extension.
 - [Unsupported topologies](#unsupported-topologies): Lines 144-151
 
 Sources:
-[Troubleshoot Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway.md.txt),
-[Use Agent Identity with Agent Runtime](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt),
-[Configure IAM Unified Access Policies](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt),
-[IAP roles and permissions](https://docs.cloud.google.com/iam/docs/roles-permissions/iap.md.txt).
+[Troubleshoot Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway.md),
+[Use Agent Identity with Agent Runtime](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md),
+[Configure IAM Unified Access Policies](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md),
+[IAP roles and permissions](https://docs.cloud.google.com/iam/docs/roles-permissions/iap.md).
 
 ## Request path
 

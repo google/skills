@@ -1,7 +1,7 @@
 ---
 name: iam-helper-for-troubleshooting
 metadata:
-  version: "1.0.5"
+  version: "1.0.6"
   publisher: google
   category: Security
 description: >-
@@ -69,7 +69,7 @@ All access modifications and role provisioning operations are governed by the ap
 * [Resolver Flow Reference](references/resolver.md): Administrator and security resolver authoritative playbook
 * [Guardrails & Approval Policy](references/guardrails.md): Human-in-the-loop approval tiers and security boundaries
 * [MCP Usage Reference](references/mcp-usage.md): Using the Policy Troubleshooter remote MCP server
-* [Policy Troubleshooter Overview](https://docs.cloud.google.com/policy-intelligence/docs/troubleshoot-access.md.txt)
-* [Understanding IAM Predefined Roles](https://docs.cloud.google.com/iam/docs/roles-permissions.md.txt)
+* [Policy Troubleshooter Overview](https://docs.cloud.google.com/policy-intelligence/docs/troubleshoot-access.md)
+* [Understanding IAM Predefined Roles](https://docs.cloud.google.com/iam/docs/roles-permissions.md)
 * [gcloud SDK iam roles list CLI Reference](https://cloud.google.com/sdk/gcloud/reference/iam/roles/list)
 

@@ -2,7 +2,7 @@
 name: integration-connectors-troubleshooting
 metadata:
   publisher: google
-  version: "1.0.0"
+  version: "1.0.1"
   category: ApplicationDevelopment
 description: >-
   Diagnoses Google Cloud Integration Connectors connections that fail to provision, enter
@@ -55,7 +55,7 @@ read and follow the instructions in
     zones, and custom connectors live under `locations/global`. If the
     connection's region is unknown, list connections in the user's primary
     region or check
-    [Integration Connectors locations](https://docs.cloud.google.com/integration-connectors/docs/locations.md.txt).
+    [Integration Connectors locations](https://docs.cloud.google.com/integration-connectors/docs/locations.md).
 -   **Sibling skills:**
     -   Use `integration-connectors-network-troubleshooting` when a connection
         fails with CData transport codes (`[10001]` `ECONNREFUSED`, `[10002]`
@@ -92,7 +92,7 @@ read and follow the instructions in
 ## Prerequisites and Setup Check
 
 -   **CLI and evidence-mode fallback:** Requires `curl` and the Google Cloud CLI
-    ([install gcloud](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)).
+    ([install gcloud](https://docs.cloud.google.com/sdk/docs/install-sdk.md)).
     If `gcloud` or live project access is unavailable, proceed in evidence mode
     by asking the user for the `connections.get?view=FULL` JSON output, error
     messages, and relevant Cloud Logging entries.

@@ -1,7 +1,7 @@
 ---
 name: google-cloud-release-radar
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   publisher: google
   category: CloudInfrastructureAndServices
 description: >-
@@ -211,7 +211,7 @@ breaking changes this month?"*, or asks about specific products ad-hoc:
 
 ---
 
-### Workflow 4: Web-Fetch Fallback, Raw Markdown (`.md.txt`), & BigQuery Analytics
+### Workflow 4: Web-Fetch Fallback, Raw Markdown (`.md`), & BigQuery Analytics
 
 If local script execution (`python3`) is unavailable in the host environment:
 
@@ -220,11 +220,11 @@ If local script execution (`python3`) is unavailable in the host environment:
     -   **CRITICAL Raw Markdown Rule**: Whenever you fetch a documentation or
         release-notes page from `docs.cloud.google.com` via `web_fetch` or
         `curl` (excluding `.xml` RSS/Atom feed endpoints), **always append
-        `.md.txt` to the URL** to retrieve clean, token-efficient Markdown
+        `.md` to the URL** to retrieve clean, token-efficient Markdown
         instead of HTML:
-        -   `https://docs.cloud.google.com/release-notes.md.txt`
-        -   `https://docs.cloud.google.com/bigquery/docs/release-notes.md.txt`
-        -   `https://docs.cloud.google.com/spanner/docs/release-notes.md.txt`
+        -   `https://docs.cloud.google.com/release-notes.md`
+        -   `https://docs.cloud.google.com/bigquery/docs/release-notes.md`
+        -   `https://docs.cloud.google.com/spanner/docs/release-notes.md`
 
 2.  **Optional Historical SQL Query via BigQuery**: Always estimate bytes
     scanned with `--dry_run` before executing:

@@ -73,7 +73,7 @@ that should be repeated on a real instance before production use.
 
 To validate the combined relational + property graph DDL without touching a
 remote database, follow the official
-[Spanner Emulator guide](https://docs.cloud.google.com/spanner/docs/emulator.md.txt)
+[Spanner Emulator guide](https://docs.cloud.google.com/spanner/docs/emulator.md)
 (if the emulator isn't installed, ask the user before installing it). Create an
 isolated `gcloud` configuration (`--no-activate`) and pass
 `--configuration=emulator` on every command so verification never reaches a real
