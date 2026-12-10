@@ -3,7 +3,7 @@ name: secops-triage
 metadata:
   category: Security
   author: Google LLC
-  version: "1.2.1"
+  version: "1.2.2"
   publisher: google
   status: published
 description: >-
@@ -35,14 +35,19 @@ MUST read and follow the instructions in
 
 Before initiating any triage step, evaluate the tool capabilities available in the current environment:
 
-1. **Remote MCP Tools (Preferred)**:
+1. **Remote MCP Tools (Preferred)** (all remote tools require `projectId`,
+   `customerId`, and `region`):
    - **SOAR Case & Alert Operations**: `get_case` (with expand parameters),
-     `list_cases`, `list_case_alerts`, `get_case_alert`, `get_security_alert`,
-     `create_case_comment`, `update_case`, `execute_bulk_close_case`
+     `list_cases`, `list_case_alerts`, `get_case_alert`, `update_case_alert`,
+     `list_case_comments`, `create_case_comment`, `update_case`,
+     `execute_bulk_close_case`, `get_security_alert`, `update_security_alert`
    - **SIEM / UDM Telemetry**: `udm_search` (execute structured UDM queries), `translate_udm_query` (natural language to UDM translation)
    - **Entity & Threat Intelligence**: `summarize_entity`, `get_ioc_match`
 2. **Local Tools (Fallback)**:
-   - **SOAR Case & Alert Operations**: `get_case_full_details`, `list_cases`, `get_security_alert`, `post_case_comment`, `change_case_priority`
+   - **SOAR Case & Alert Operations**: `get_case_full_details`, `list_cases`,
+     `get_security_alerts`, `get_security_alert_by_id`,
+     `do_update_security_alert`, `post_case_comment`, `change_case_priority`,
+     `add_case_tag`, `close_case`
    - **SIEM / UDM Telemetry**: `search_udm` or `search_security_events`
    - **Entity & Threat Intelligence**: `lookup_entity`, `get_ioc_matches`
 
@@ -88,8 +93,10 @@ Follow the standardized end-to-end triage lifecycle:
 
 1. **Gather Context & Detection Metadata**:
    - Retrieve full case details and associated alert records:
-     - Remote: `get_case` (expand='tasks,tags,products'), `list_case_alerts`, `get_case_alert`, and `get_security_alert`
-     - Local: `get_case_full_details` and `get_security_alert`
+     - Remote: `get_case` (`expand="tasks,tags,products"`), `list_case_alerts`,
+       `get_case_alert`, `list_case_comments`, and `get_security_alert`
+     - Local: `get_case_full_details`, `get_security_alerts`, and
+       `get_security_alert_by_id`
    - Extract key detection attributes:
      - Detection title and triggering YARA-L rule name
      - Rule logic, MITRE ATT&CK technique tags, and original rule severity
@@ -103,7 +110,13 @@ Follow the standardized end-to-end triage lifecycle:
    - **Handling Duplicates**:
      - If an active investigation for the same alert or incident already exists (`${SIMILAR_CASE_IDS}`):
        - Add comment referencing primary case: `create_case_comment` (Remote) or `post_case_comment` (Local).
-       - Close redundant ticket using `execute_bulk_close_case` (Reason="DUPLICATE").
+       - Close redundant case with `execute_bulk_close_case` (Remote) passing
+         `projectId`, `customerId`, `region`, integer `casesIds` (`[456]`),
+         `closeReason="NOT_MALICIOUS"` (valid values: `MALICIOUS`,
+         `NOT_MALICIOUS`, `MAINTENANCE`, `INCONCLUSIVE`, `UNKNOWN`; do not pass
+         `DUPLICATE`), `rootCause` (`"Duplicate of case {primary_case_id}"`),
+         and `closeComment`, or call `close_case` with `reason="NotMalicious"`
+         (Local).
        - STOP triage for this duplicate.
 
 3. **Alert-Specific SIEM Search & Event Reconstruction**:
@@ -185,11 +198,27 @@ Alert severity must be adjusted dynamically based on corroborated evidence, enti
 | **Low / Medium** | High-value entity involved (Tier 0/1), confirmed IoC match, or active credential dumping | **High / Critical** | Upgrade priority immediately; initiate containment review |
 | **Medium / High** | Verified legitimate IT administration script, authorized change management ticket, or QA testing | **Low / Informational** | Downgrade severity; proceed to closure as BTP |
 | **Any** | Corroborated lateral movement, persistence, or beaconing to malicious C2 | **Critical** | Escalate to Incident Response / Tier 2; notify SOC lead |
-| **High** | Benign software update from signed vendor with wide enterprise prevalence | **Low / Closed** | Close as False Positive; flag rule tuning |
+| **High** | Benign software update from signed vendor with wide enterprise prevalence | **Low / Informational** | Close as False Positive; flag rule tuning |
 
 ### Applying Severity Adjustments
-- Remote: `update_case` (modifying `priority` or `severity` fields)
-- Local: `change_case_priority`
+- **Remote SOAR Case Priority**: Call `update_case` with `projectId`,
+  `customerId`, `region`, numeric string `caseId` (e.g., `"456"`), and
+  `priority="PRIORITY_HIGH"` (`update_case` has no `severity` or `status` field;
+  valid values: `PRIORITY_INFO`, `PRIORITY_LOW`, `PRIORITY_MEDIUM`,
+  `PRIORITY_HIGH`, `PRIORITY_CRITICAL`).
+- **Remote SOAR Case Alert Priority**: Call `update_case_alert` with
+  `projectId`, `customerId`, `region`, numeric string `caseId` (`"456"`),
+  numeric string `caseAlertId` (`"789"`), and `priority="HIGH"` (uses
+  `INFORMATIVE`, `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`, without the `PRIORITY_`
+  prefix).
+- **Remote SIEM Alert Severity & Priority**: Call `update_security_alert` with
+  `projectId`, `customerId`, `region`, `alertId` (e.g.,
+  `"de_11111111-2222-3333-4444-555555555555"`), lowercase `severity`
+  (`informational`, `low`, `medium`, `high`, `critical`), and lowercase
+  `priority` (`info`, `low`, `medium`, `high`, `critical`).
+- **Local**: Call `change_case_priority` (`PriorityInfo`, `PriorityLow`,
+  `PriorityMedium`, `PriorityHigh`, `PriorityCritical`) for SOAR cases, or
+  `do_update_security_alert` for SIEM alerts.
 
 ---
 
@@ -222,18 +251,67 @@ Classify the alert into one of four standard categories:
      - **Rule Tuning Recommendation**: <Suggested allowlist or UDM filter adjustment>
      ```
 
-2. **Execute Case Closure**:
-   - Close case in SOAR:
-     - Remote: `execute_bulk_close_case` with parameters:
-       - `reason`: `"NOT_MALICIOUS"`
-       - `rootCause`: `"Legit action/Normal behavior"` or `"Authorized Admin Work"`
-     - Local: Post final comment with closure recommendation and notify analyst if automated closure RPC is not available locally.
+2. **Execute Alert or Case Closure**:
+   - **Remote SOAR Case (or Last Open Alert in a Case)**: Call
+     `execute_bulk_close_case` (the only remote tool that sets a SOAR case to
+     `CLOSED`; `update_case` cannot close a case, and `update_case_alert`
+     errors on the last open alert).
+     - Schema-required: `projectId`, `customerId`, `region`, integer
+       `casesIds` (e.g., `[456]`, not strings), and uppercase `closeReason`
+       (`MALICIOUS`, `NOT_MALICIOUS`, `MAINTENANCE`, `INCONCLUSIVE`, `UNKNOWN`).
+     - Policy-required (schema-optional): `rootCause` (for example,
+       `"Authorized Admin Work"`) and `closeComment`.
+   - **Remote SOAR Alert (Non-Final Alert in a Multi-Alert Case)**: Call
+     `update_case_alert` with `projectId`, `customerId`, `region`, numeric
+     string `caseId` and `caseAlertId`, and `status="CLOSE"` (not `"CLOSED"`).
+     Because `closureDetails` subfields are marked read-only in the remote MCP
+     schema and may be stripped or rejected by strict MCP clients, always also
+     record rationale via `create_case_comment`. Use `execute_bulk_close_case`
+     instead for the last open alert.
+   - **Remote SIEM Alert (`de_...`, not a SOAR Case Alert)**: Call
+     `update_security_alert` with `projectId`, `customerId`, `region`,
+     `alertId`, uppercase `status="CLOSED"`, lowercase `verdict`, `reason`,
+     `rootCause`, and `comment`. This updates SIEM alert feedback only and does
+     not close linked SOAR cases or case alerts. Both `reason="false_positive"`
+     and `reason="resolved"` map to `REASON_NOT_MALICIOUS`; use them for
+     FP/benign closures, and omit `reason` or pass `"other"` for true-positive
+     SIEM alerts.
+   - **Local**: Call `close_case` (`reason="NotMalicious"`) for SOAR cases or
+     `do_update_security_alert` for SIEM alerts.
+
+   ```text
+   # Remote: close SOAR case (or last open alert)
+   execute_bulk_close_case(projectId="...", customerId="...", region="us",
+                           casesIds=[456], closeReason="NOT_MALICIOUS",
+                           rootCause="Authorized Admin Work",
+                           closeComment="Verified against change ticket.")
+
+   # Remote: close non-final SOAR alert in a multi-alert case
+   update_case_alert(projectId="...", customerId="...", region="us",
+                     caseId="456", caseAlertId="789", status="CLOSE",
+                     closureDetails={"reason": "NOT_MALICIOUS",
+                                     "rootCause": "Authorized Admin Work",
+                                     "comment": "Verified benign."})
+
+   # Remote: close standalone SIEM alert (SIEM only, not SOAR)
+   update_security_alert(projectId="...", customerId="...", region="us",
+                         alertId="de_11111111-2222-3333-4444-555555555555",
+                         status="CLOSED", verdict="false_positive",
+                         reason="false_positive",
+                         rootCause="Authorized Admin Work",
+                         comment="Verified benign.")
+   ```
 
 ### Escalation Procedure (TP / Suspicious)
 
 1. **Update Case Metadata**:
-   - Set priority to `High` or `Critical` using `update_case` / `change_case_priority`.
-   - Add tags: `escalated`, `tier2-investigation`, `incident-candidate`.
+   - Set priority using `update_case` (`PRIORITY_HIGH` or `PRIORITY_CRITICAL`)
+     for Remote cases, `update_case_alert` (`HIGH` or `CRITICAL`) for Remote
+     case alerts, or `change_case_priority` (`PriorityHigh` or
+     `PriorityCritical`) for Local cases.
+   - Record escalation tags (`escalated`, `tier2-investigation`,
+     `incident-candidate`) using local `add_case_tag`, the SOAR UI, or a case
+     comment (remote `update_case` does not update case tags).
 2. **Document Findings & Timeline**:
    - Post a structured escalation dossier comment on the case:
      ```markdown
@@ -260,7 +338,7 @@ Classify the alert into one of four standard categories:
    - [ ] Verified that the alert is not a known false positive or approved admin activity.
    - [ ] Confirmed that all principal and target entities have been resolved to concrete assets/users.
    - [ ] Bound the initial discovery timeframe and verified relevant UDM logs exist for context.
-   - [ ] Case priority and status updated in SOAR.
+   - [ ] Case priority and stage updated in SOAR.
 
 4. **Pivoting to Hunting or Deep Investigation**:
    - Hand off to `secops-investigate` for deep host timelines and root cause analysis.
