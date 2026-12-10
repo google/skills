@@ -39,7 +39,7 @@ jobs:
           EOF
           cat ./lychee/out.md >> ./lychee/issue-body.md
 
-          # Auto-triage .md.txt and HTML 404 failures and markdown syntax errors
+          # Auto-triage .md (and legacy .md.txt) and HTML 404 failures and markdown syntax errors
           python3 - << 'PYEOF' >> ./lychee/issue-body.md
           import pathlib
           import re
@@ -93,10 +93,10 @@ jobs:
               return code == "200" and ctype.startswith("text/markdown")
 
           def format_fix(canonical_html: str) -> str:
-              md_candidate = f"{canonical_html.rstrip('/')}.md.txt"
+              md_candidate = f"{canonical_html.rstrip('/')}.md"
               if has_md_endpoint(md_candidate):
                   return f"Update to `{md_candidate}` (or HTML `{canonical_html}`, HTTP 200)"
-              return f"Update to `{canonical_html}` (HTTP 200, no `.md.txt` endpoint)"
+              return f"Update to `{canonical_html}` (HTTP 200, no `.md` endpoint)"
 
           def resolve_devsite_html_404(url: str) -> str:
               parsed = urllib.parse.urlparse(url)
@@ -144,53 +144,68 @@ jobs:
                           return eff
               return ""
 
+          # DevSite hosts that serve a Markdown version of a page at `.md`.
+          DEVSITE_MD_HOSTS = {
+              "cloud.google.com",
+              "docs.cloud.google.com",
+              "developers.google.com",
+              "firebase.google.com",
+              "developer.android.com",
+              "developer.chrome.com",
+              "ai.google.dev",
+              "web.dev",
+          }
+
           rows = []
           for url in urls_404:
               try:
-                  if url.endswith(".md.txt"):
-                      bare_url = url[:-len(".md.txt")]
+                  if (
+                      url.endswith((".md", ".md.txt"))
+                      and urllib.parse.urlparse(url).netloc in DEVSITE_MD_HOSTS
+                  ):
+                      bare_url = url.removesuffix(".md.txt").removesuffix(".md")
                       bare_code, effective = probe_url(bare_url)
                       if bare_code == "200" and effective and effective != bare_url.rstrip("/"):
-                          candidate_md = f"{effective}.md.txt"
+                          candidate_md = f"{effective}.md"
                           if has_md_endpoint(candidate_md):
                               rows.append((
                                   f"`{url}`",
-                                  "`.md.txt` Redirect 404",
+                                  "`.md` Redirect 404",
                                   f"Update to `{candidate_md}` (HTTP 200)",
                               ))
                           else:
                               rows.append((
                                   f"`{url}`",
                                   "Non-DevSite Redirect Target",
-                                  f"Update to `{effective}` (HTTP 200, no `.md.txt` endpoint)",
+                                  f"Update to `{effective}` (HTTP 200, no `.md` endpoint)",
                               ))
                       elif bare_code == "200":
                           target = bare_url.rstrip("/")
-                          candidate_md = f"{target}.md.txt"
+                          candidate_md = f"{target}.md"
                           if candidate_md != url and has_md_endpoint(candidate_md):
                               rows.append((
                                   f"`{url}`",
-                                  "`.md.txt` Trailing Slash 404",
+                                  "`.md` Trailing Slash 404" if bare_url != target else "Legacy `.md.txt` 404",
                                   f"Update to `{candidate_md}` (HTTP 200)",
                               ))
                           else:
                               rows.append((
                                   f"`{url}`",
-                                  "`.md.txt` Not Available (HTML 200)",
-                                  f"Update to `{target}` (HTTP 200, no `.md.txt` endpoint)",
+                                  "`.md` Not Available (HTML 200)",
+                                  f"Update to `{target}` (HTTP 200, no `.md` endpoint)",
                               ))
                       else:
                           resolved_html = resolve_devsite_html_404(bare_url)
                           if resolved_html:
                               rows.append((
                                   f"`{url}`",
-                                  "`.md.txt` 404 (Moved DevSite Path)",
+                                  "`.md` 404 (Moved DevSite Path)",
                                   format_fix(resolved_html),
                               ))
                           else:
                               rows.append((
                                   f"`{url}`",
-                                  "`.md.txt` 404 Not Found",
+                                  "`.md` 404 Not Found",
                                   "Verify canonical documentation URL in source skill",
                               ))
                   else:
@@ -205,7 +220,7 @@ jobs:
                           rows.append((
                               f"`{url}`",
                               "HTML 404 Not Found",
-                              "Replace broken HTML URL (prefer `.md.txt` if on DevSite)",
+                              "Replace broken HTML URL (prefer `.md` if on DevSite)",
                           ))
               except Exception:
                   pass
