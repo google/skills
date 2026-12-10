@@ -2,7 +2,7 @@
 name: integration-connectors-network-troubleshooting
 metadata:
   publisher: google
-  version: "1.0.0"
+  version: "1.0.1"
   category: ApplicationDevelopment
 description: >-
   Diagnoses network connectivity, Private Service Connect, load balancer, firewall,
@@ -94,14 +94,14 @@ read and follow the instructions in
 ## Prerequisites and Setup Check
 
 -   **CLI and evidence-mode fallback:** Requires `curl` and the Google Cloud CLI
-    ([install gcloud](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)).
+    ([install gcloud](https://docs.cloud.google.com/sdk/docs/install-sdk.md)).
     If `gcloud` or live project access is unavailable, proceed in evidence mode
     by asking the user for the `connections.get?view=FULL` JSON, Endpoint
     Attachment / Service Attachment YAML, and Connectivity Test trace outputs.
 -   **Billing, pricing, and locations:** Ensure the Google Cloud project has an
     active billing account attached (see
     [Google Cloud Pricing](https://cloud.google.com/pricing) and
-    [Integration Connectors regional availability](https://docs.cloud.google.com/integration-connectors/docs/locations.md.txt)).
+    [Integration Connectors regional availability](https://docs.cloud.google.com/integration-connectors/docs/locations.md)).
 -   **Operator IAM roles (read-only diagnostics):** Ensure the troubleshooting
     identity holds `roles/connectors.viewer`, `roles/compute.networkViewer`,
     `roles/networkmanagement.admin` (or `roles/networkmanagement.viewer` for
@@ -340,14 +340,14 @@ If packets reach the backend but fail with
     Direct Private Service Connect, set
     `--ssl-mode=ALLOW_UNENCRYPTED_AND_ENCRYPTED` (requires user confirmation;
     note that while Google Cloud encrypts VPC network traffic in transit—see
-    [Encryption in transit](https://docs.cloud.google.com/docs/security/encryption-in-transit.md.txt)—allowing
+    [Encryption in transit](https://docs.cloud.google.com/docs/security/encryption-in-transit.md)—allowing
     unencrypted database traffic provides no end-to-end TLS server identity
     verification), or switch to a connector/proxy setup that supports SSL (such
     as generic PostgreSQL with `sslmode: require`/`verify-full`, or Cloud SQL
     Auth Proxy over SOCKS5). Do not treat `SQLSTATE [28000]` (invalid
     authorization specification) as a TLS handshake signature.
 -   **20-Minute Private Service Connect NAT Idle Timeout (1,200s):** Per the
-    [Private Service Connect producer documentation](https://docs.cloud.google.com/vpc/docs/configure-private-service-connect-producer.md.txt),
+    [Private Service Connect producer documentation](https://docs.cloud.google.com/vpc/docs/configure-private-service-connect-producer.md),
     the TCP Established Connection Idle Timeout for Private Service Connect NAT
     is **20 minutes (1,200 seconds)**, and Integration Connectors does not
     expose user-configurable CData JDBC pool timeout overrides under

@@ -2,7 +2,7 @@
 name: google-cloud-scc-remediation
 metadata:
   category: Security
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
 description: >-
   Remediates Google Cloud Security Command Center findings, including IAM
@@ -135,8 +135,8 @@ Detection, Container Threat Detection):
 2.  **Provide Documentation & Containment Guidance**:
     *   Refer the user to the relevant Security Command Center documentation
         (e.g.,
-        [Cloud Run Threat Detection](https://docs.cloud.google.com/security-command-center/docs/cloud-run-threat-detection-overview.md.txt#detectors),
-        [Agent Platform Threat Detection](https://docs.cloud.google.com/security-command-center/docs/agent-platform-threat-detection-overview.md.txt#detectors)).
+        [Cloud Run Threat Detection](https://docs.cloud.google.com/security-command-center/docs/cloud-run-threat-detection-overview.md#detectors),
+        [Agent Platform Threat Detection](https://docs.cloud.google.com/security-command-center/docs/agent-platform-threat-detection-overview.md#detectors)).
     *   Recommend manual investigation steps: analyzing audit logs in Cloud
         Logging, identifying compromised service accounts or API keys, and
         isolating affected workloads.

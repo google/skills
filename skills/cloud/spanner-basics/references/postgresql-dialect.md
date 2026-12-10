@@ -30,4 +30,4 @@ Spanner does not support some open source PostgreSQL features:
 - User-defined data types and operators
 
 For more information, see
-[The PostgreSQL language in Spanner](https://docs.cloud.google.com/spanner/docs/reference/postgresql/overview.md.txt).
+[The PostgreSQL language in Spanner](https://docs.cloud.google.com/spanner/docs/reference/postgresql/overview.md).

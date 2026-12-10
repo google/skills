@@ -6,12 +6,12 @@ its hostname matches a registered interface URL exactly. Policies that name a
 registry resource must use the name that Agent Registry assigned.
 
 Sources:
-[Troubleshoot Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway.md.txt),
-[Set up Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-agent-gateway.md.txt),
-[Register endpoints](https://docs.cloud.google.com/agent-registry/register-endpoints.md.txt),
-[Register MCP servers](https://docs.cloud.google.com/agent-registry/register-mcp-servers.md.txt),
-[Agent Registry locations](https://docs.cloud.google.com/agent-registry/locations.md.txt),
-[IAP allow policies overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/iam-overview.md.txt).
+[Troubleshoot Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway.md),
+[Set up Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-agent-gateway.md),
+[Register endpoints](https://docs.cloud.google.com/agent-registry/register-endpoints.md),
+[Register MCP servers](https://docs.cloud.google.com/agent-registry/register-mcp-servers.md),
+[Agent Registry locations](https://docs.cloud.google.com/agent-registry/locations.md),
+[IAP allow policies overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/iam-overview.md).
 
 ## Which registry to search
 

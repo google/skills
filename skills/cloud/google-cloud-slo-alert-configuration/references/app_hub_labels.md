@@ -13,7 +13,7 @@
 >
 > For full public documentation on label mappings across logs, metrics, and
 > traces, refer to:
-> `https://docs.cloud.google.com/stackdriver/docs/observability/application-monitoring-labels.md.txt`
+> `https://docs.cloud.google.com/stackdriver/docs/observability/application-monitoring-labels.md`
 
 When configuring an SLO that scopes to an App Hub Application, Service, or
 Workload and you have verified the labels exist, use the following standard

@@ -13,7 +13,7 @@ description: >-
   discovering existing runs (use mldiagnostics-mlrun-discovery), capturing
   on-demand profiles, or analyzing run failures.
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   publisher: google
   category: AiAndMachineLearning
 ---
@@ -50,7 +50,7 @@ MUST read and follow the instructions in
         using a system package manager such as APT or DNF, then use the system
         package manager instead; for full installation flows, defer to the
         `gcloud` skill or the
-        [Google Cloud CLI installation guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)).
+        [Google Cloud CLI installation guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md)).
     -   **Missing-CLI behavior:** If required CLIs remain unavailable (for
         example, the user declines installation or host mutation is disallowed),
         then **do not execute live audit or setup commands**; report the missing
@@ -185,7 +185,7 @@ out-of-scope requests, explicitly state that `mldiagnostics-infra-setup` covers
 only project APIs, IAM roles, Observability Analytics, cluster/VM daemon
 deployment, and optional OpenTelemetry collector infrastructure, direct users to
 the
-[ML Diagnostics SDK documentation](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/sdk.md.txt)
+[ML Diagnostics SDK documentation](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/sdk.md)
 for application-side SDK parameters and framework instrumentation, and **never**
 recommend the unused `DIAGON_ENABLE_OTEL` environment variable (the SDK runtime
 ignores it; OTel routing is configured through `metrics_exporter_config`).
@@ -241,13 +241,13 @@ Request explicit user confirmation before executing teardown commands:
 
 ## Official Documentation
 
--   [Google Cloud CLI installation](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)
--   [ML Diagnostics overview](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/overview.md.txt)
--   [Configure GKE or self-managed Kubernetes](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/gke.md.txt)
+-   [Google Cloud CLI installation](https://docs.cloud.google.com/sdk/docs/install-sdk.md)
+-   [ML Diagnostics overview](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/overview.md)
+-   [Configure GKE or self-managed Kubernetes](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/gke.md)
 -   [Configure Slurm clusters](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/slurm)
 -   [Configure Compute Engine VMs](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/gce)
--   [ML Diagnostics CLI reference](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md.txt)
--   [ML Diagnostics SDK reference](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/sdk.md.txt)
--   [GKE Workload Monitoring](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/workload-monitoring.md.txt)
+-   [ML Diagnostics CLI reference](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md)
+-   [ML Diagnostics SDK reference](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/sdk.md)
+-   [GKE Workload Monitoring](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/workload-monitoring.md)
 -   [Managed profiling with XProf](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/xprof)
 -   [Monitor workload framework metrics](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/metrics)

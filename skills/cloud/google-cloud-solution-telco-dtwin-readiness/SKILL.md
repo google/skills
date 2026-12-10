@@ -14,7 +14,7 @@ description: >-
   or BigQuery Graph CREATE PROPERTY GRAPH DDL, authoring Dataflow streaming
   pipelines, or building GraphFlow (dgf) GNN models.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   category: MultiProductSolutions
   publisher: google
 ---
@@ -60,7 +60,7 @@ ensure the following Google Cloud environment requirements are met:
     whether `gcloud` and `bq` are available in your shell environment (e.g.,
     `command -v gcloud bq`).
     *   If either CLI is missing, share the
-        [Google Cloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)
+        [Google Cloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md)
         installation link with the user or request explicit user permission
         before installing anything on the host. Never auto-install CLI tools or
         modify the host system without explicit user approval.

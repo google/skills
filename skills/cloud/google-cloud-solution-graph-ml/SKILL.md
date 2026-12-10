@@ -1,7 +1,7 @@
 ---
 name: google-cloud-solution-graph-ml
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   category: MultiProductSolutions
   publisher: google
 description: >-
@@ -40,7 +40,7 @@ obtain human authorization for billable actions:
 
 -   **Google Cloud SDK (`gcloud`)**: Ensure `gcloud` and `bq` CLI tools are
     installed
-    ([Cloud SDK Installation](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)).
+    ([Cloud SDK Installation](https://docs.cloud.google.com/sdk/docs/install-sdk.md)).
     If missing locally, provide copy-ready commands for the user to run. Never
     install software packages on the host machine without explicit approval,
     because unsolicited host changes can conflict with local environments or

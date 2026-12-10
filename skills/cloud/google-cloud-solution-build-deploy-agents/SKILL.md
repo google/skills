@@ -1,7 +1,7 @@
 ---
 name: google-cloud-solution-build-deploy-agents
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   publisher: google
   category: MultiProductSolutions
 description: >-

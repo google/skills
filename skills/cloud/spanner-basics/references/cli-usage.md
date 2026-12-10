@@ -2,7 +2,7 @@
 
 Common `gcloud` commands for interacting with Spanner. For instructions on how
 to install the Google Cloud SDK, see
-[Install the Google Cloud SDK](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt).
+[Install the Google Cloud SDK](https://docs.cloud.google.com/sdk/docs/install-sdk.md).
 
 ## Instances
 

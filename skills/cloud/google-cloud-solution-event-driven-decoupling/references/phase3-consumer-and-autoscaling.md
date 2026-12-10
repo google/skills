@@ -11,12 +11,12 @@
 
 Grounding documentation:
 
--   Autoscaling on Pub/Sub metrics (GKE): https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/autoscaling-metrics.md.txt
--   Scale to zero on GKE using KEDA: https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/scale-to-zero-using-keda.md.txt
--   Pub/Sub push subscriptions: https://docs.cloud.google.com/pubsub/docs/push.md.txt
--   Eventarc overview: https://docs.cloud.google.com/eventarc/docs/overview.md.txt
--   Cloud Run + Pub/Sub tutorial: https://docs.cloud.google.com/run/docs/tutorials/pubsub.md.txt
--   Cloud Run functions retry semantics: https://docs.cloud.google.com/functions/docs/bestpractices/retries.md.txt
+-   Autoscaling on Pub/Sub metrics (GKE): https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/autoscaling-metrics.md
+-   Scale to zero on GKE using KEDA: https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/scale-to-zero-using-keda.md
+-   Pub/Sub push subscriptions: https://docs.cloud.google.com/pubsub/docs/push.md
+-   Eventarc overview: https://docs.cloud.google.com/eventarc/docs/overview.md
+-   Cloud Run + Pub/Sub tutorial: https://docs.cloud.google.com/run/docs/tutorials/pubsub.md
+-   Cloud Run functions retry semantics: https://docs.cloud.google.com/functions/docs/bestpractices/retries.md
 
 Trigger domain workflows from asynchronous events reliably: every delivery ends
 in a deterministic ack, nack, or quarantine; a rollout never aborts an
@@ -396,7 +396,7 @@ gcloud projects add-iam-policy-binding "{project_id}" \
 
 If the consumer must scale to zero, use the KEDA `gcp-pubsub` scaler (`mode:
 SubscriptionSize`) as the escape hatch instead of HPA plus adapter
-(https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/scale-to-zero-using-keda.md.txt).
+(https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/scale-to-zero-using-keda.md).
 `AverageValue` divides the backlog across replicas; set it to 1–2× the
 per-replica `MaxOutstandingMessages`. Cap `maxReplicas` so
 `maxReplicas * pool_max_open_conns <= database_connection_budget`:

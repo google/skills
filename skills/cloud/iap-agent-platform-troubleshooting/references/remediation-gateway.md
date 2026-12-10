@@ -58,7 +58,7 @@ as the extension.
     ```
 
 A gateway accepts at most four custom authorization policies. Source:
-[Delegate authorization](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/delegate-authorization.md.txt).
+[Delegate authorization](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/delegate-authorization.md).
 
 ## Turn on enforcement
 
@@ -91,7 +91,7 @@ allow, including the Google services that the agent calls at startup.
     ```
 
 Source:
-[Troubleshoot IAM Unified Access Policies](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-iam-policies-uap.md.txt).
+[Troubleshoot IAM Unified Access Policies](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-iam-policies-uap.md).
 
 ## Wait time
 

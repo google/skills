@@ -7,7 +7,7 @@ type.
 **IMPORTANT DOCUMENTATION LINK**: If the user's Google Cloud resource is not
 listed below, you **MUST** use the `read_url_content` tool to fetch the live
 infrastructure list from:
-`https://docs.cloud.google.com/monitoring/docs/application-monitoring-services.md.txt`
+`https://docs.cloud.google.com/monitoring/docs/application-monitoring-services.md`
 
 ### Cloud Run (`run.googleapis.com`)
 

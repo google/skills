@@ -23,14 +23,14 @@ limits evolve. Fetch the current pages (or query the Developer Knowledge MCP ser
 
 | Page | Use it for |
 | :--- | :--- |
-| [Queues Overview](https://docs.cloud.google.com/spanner/docs/queues/queues-overview.md.txt) | Concepts, delivery semantics, when to use queues. |
-| [Use Spanner Queues](https://docs.cloud.google.com/spanner/docs/queues/queues-using.md.txt) | Task-by-task how-to: create, send, receive, renew, ack. |
-| [Queue Examples](https://docs.cloud.google.com/spanner/docs/queues/queues-examples.md.txt) | End-to-end examples and worker patterns. |
-| [At-Most-Once Processing](https://docs.cloud.google.com/spanner/docs/queues/queues-at-most-once.md.txt) | Achieving at-most-once processing. |
-| [GoogleSQL DDL Reference](https://docs.cloud.google.com/spanner/docs/reference/standard-sql/data-definition-language.md.txt) | Authoritative GoogleSQL queue DDL grammar and options. |
-| [PostgreSQL DDL Reference](https://docs.cloud.google.com/spanner/docs/reference/postgresql/data-definition-language.md.txt) | Authoritative PostgreSQL-dialect queue DDL grammar. |
-| [Fine-Grained Access Control for Queues](https://docs.cloud.google.com/spanner/docs/fgac-queues.md.txt) | Fine-grained access control for queues. |
-| [Spanner Quotas & Limits](https://docs.cloud.google.com/spanner/quotas.md.txt) | Queue quotas and limits, including receiver concurrency. |
+| [Queues Overview](https://docs.cloud.google.com/spanner/docs/queues/queues-overview.md) | Concepts, delivery semantics, when to use queues. |
+| [Use Spanner Queues](https://docs.cloud.google.com/spanner/docs/queues/queues-using.md) | Task-by-task how-to: create, send, receive, renew, ack. |
+| [Queue Examples](https://docs.cloud.google.com/spanner/docs/queues/queues-examples.md) | End-to-end examples and worker patterns. |
+| [At-Most-Once Processing](https://docs.cloud.google.com/spanner/docs/queues/queues-at-most-once.md) | Achieving at-most-once processing. |
+| [GoogleSQL DDL Reference](https://docs.cloud.google.com/spanner/docs/reference/standard-sql/data-definition-language.md) | Authoritative GoogleSQL queue DDL grammar and options. |
+| [PostgreSQL DDL Reference](https://docs.cloud.google.com/spanner/docs/reference/postgresql/data-definition-language.md) | Authoritative PostgreSQL-dialect queue DDL grammar. |
+| [Fine-Grained Access Control for Queues](https://docs.cloud.google.com/spanner/docs/fgac-queues.md) | Fine-grained access control for queues. |
+| [Spanner Quotas & Limits](https://docs.cloud.google.com/spanner/quotas.md) | Queue quotas and limits, including receiver concurrency. |
 
 ---
 
@@ -185,7 +185,7 @@ Durable behaviors that shape architecture, and that are easy to get wrong:
 Queue metrics are published to Cloud Monitoring under the **`spanner.googleapis.com/queue/*`**
 prefix, on the `spanner_instance` resource, labeled by `database` and `queue`. For the current list
 of names, kinds, and units, search the metrics reference for `queue/`:
-[Spanner Cloud Monitoring Metrics](https://docs.cloud.google.com/monitoring/api/metrics_gcp.md.txt#gcp-spanner)
+[Spanner Cloud Monitoring Metrics](https://docs.cloud.google.com/monitoring/api/metrics_gcp.md#gcp-spanner)
 
 The signal to alert on is the age of the oldest unacknowledged message: it is the end-to-end measure
 of a queue falling behind. Send and ack counts show whether consumers keep up with producers, and
@@ -193,7 +193,7 @@ lease expirations point at slow handlers, crashes, or a missing renewal loop.
 
 There are no queue-specific `SPANNER_SYS` tables. Receive queries and ack transactions show up in
 the general introspection views, and tagging those statements with request tags makes them easy to
-find. See [Spanner Introspection Overview](https://docs.cloud.google.com/spanner/docs/introspection.md.txt).
+find. See [Spanner Introspection Overview](https://docs.cloud.google.com/spanner/docs/introspection.md).
 
 ---
 

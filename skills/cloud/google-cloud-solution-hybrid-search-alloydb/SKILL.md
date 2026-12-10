@@ -1,7 +1,7 @@
 ---
 name: google-cloud-solution-hybrid-search-alloydb
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   publisher: google
   category: MultiProductSolutions
 description: >-
@@ -65,7 +65,7 @@ The workflow consists of the following phases:
   you MUST ground the generated content by using the following resources:
 
   - Google Developer Knowledge MCP server:
-    https://developers.google.com/knowledge/mcp.md.txt
+    https://developers.google.com/knowledge/mcp.md
     - Server: https://developerknowledge.googleapis.com/mcp
       - Tools:
         - `developerknowledge:search_documents`

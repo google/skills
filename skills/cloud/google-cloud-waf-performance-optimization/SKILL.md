@@ -1,7 +1,7 @@
 ---
 name: google-cloud-waf-performance-optimization
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
   category: WellArchitectedFramework
 description: >-
@@ -37,23 +37,23 @@ Well-Architected Framework are aligned with the following core principles:
 -   **Plan resource allocation**: Carefully select and configure the compute,
     storage, and networking resources that best match the specific requirements
     of your workload. Grounding document:
-    https://docs.cloud.google.com/architecture/framework/performance-optimization/plan-resource-allocation.md.txt
+    https://docs.cloud.google.com/architecture/framework/performance-optimization/plan-resource-allocation.md
 
 -   **Take advantage of elasticity**: Utilize automated scaling and serverless
     technologies to dynamically adjust resource capacity in response to
     real-time demand fluctuations. Grounding document:
-    https://docs.cloud.google.com/architecture/framework/performance-optimization/elasticity.md.txt
+    https://docs.cloud.google.com/architecture/framework/performance-optimization/elasticity.md
 
 -   **Promote modular design**: Architect systems using independent, loosely
     coupled components to enhance scalability and allow individual parts to be
     optimized without affecting the entire system. Grounding document:
-    https://docs.cloud.google.com/architecture/framework/performance-optimization/promote-modular-design.md.txt
+    https://docs.cloud.google.com/architecture/framework/performance-optimization/promote-modular-design.md
 
 -   **Continuously monitor and improve performance**: Implement robust
     observability to identify bottlenecks and use performance data to drive
     iterative enhancements throughout the software development lifecycle.
     Grounding document:
-    https://docs.cloud.google.com/architecture/framework/performance-optimization/continuously-monitor-and-improve-performance.md.txt
+    https://docs.cloud.google.com/architecture/framework/performance-optimization/continuously-monitor-and-improve-performance.md
 
 ## Relevant Google Cloud products
 

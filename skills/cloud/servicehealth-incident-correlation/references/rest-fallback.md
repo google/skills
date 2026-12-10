@@ -109,5 +109,5 @@ gcloud beta service-health impacts describe {impact_id} --project={project_id} \
 ```
 
 See the REST references for
-[events (`v1`)](https://docs.cloud.google.com/service-health/docs/reference/rest/v1/projects.locations.events.md.txt)
-and [impacts (`v1beta`)](https://docs.cloud.google.com/service-health/docs/reference/rest/v1beta/projects.locations.impacts.md.txt).
+[events (`v1`)](https://docs.cloud.google.com/service-health/docs/reference/rest/v1/projects.locations.events.md)
+and [impacts (`v1beta`)](https://docs.cloud.google.com/service-health/docs/reference/rest/v1beta/projects.locations.impacts.md).

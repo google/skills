@@ -1,7 +1,7 @@
 ---
 name: google-cloud-solution-guided-gke-ai-migration
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
   category: MultiProductSolutions
 description: >-
@@ -59,7 +59,15 @@ When designing the solution, always default to the latest GKE AI best practices:
   - **Explicit Entrypoint Override:** Regardless of the chosen image, the vLLM Deployment MUST explicitly set `command: ["python", "-m", "vllm.entrypoints.openai.api_server"]` to bypass potentially problematic entrypoint scripts (like `gcs_download_launcher.sh` in Vertex AI images) that crash when passed standard vLLM arguments.
   - Always pin an explicit, stable vLLM image tag, never `:latest`. Resolve the current stable release at design time (check the vLLM releases page, or take the tag from `gcloud container ai profiles manifests create` output) and record it in `migration-state.md`; do not reuse a tag remembered from a previous migration or from documentation examples.
   - Expose the service through the GKE Gateway API. Default to a regional internal Application Load Balancer (`gatewayClassName: gke-l7-rilb`) with an HTTPRoute that sends `/v1` requests to the vLLM ClusterIP service (`{workload_name}-vllm-svc`) on port 8000, based on `assets/gke-inference-gateway.yaml.tmpl`.
-  - If the user needs LLM-aware load balancing (routing on KV-cache utilization, queue depth, or LoRA adapter placement), offer the GKE Inference Gateway as an upgrade: it requires an `InferencePool` resource as the HTTPRoute backend instead of a Service, and it is only supported on the `gke-l7-rilb` and `gke-l7-regional-external-managed` GatewayClasses. Fetch [About GKE Inference Gateway](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-gke-inference-gateway.md.txt) before generating InferencePool manifests; do not improvise them from memory.
+  - If the user needs LLM-aware load balancing (routing on KV-cache utilization,
+    queue depth, or LoRA adapter placement), offer the GKE Inference Gateway as
+    an upgrade: it requires an `InferencePool` resource as the HTTPRoute backend
+    instead of a Service, and it is only supported on the `gke-l7-rilb` and
+    `gke-l7-regional-external-managed` GatewayClasses. Fetch [About GKE
+    Inference
+    Gateway](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-gke-inference-gateway.md)
+    before generating InferencePool manifests; do not improvise them from
+    memory.
   - For multi-node models, use **LeaderWorkerSet (LWS)** with vLLM.
 - **Security & Access:**
   - Always use **GKE Workload Identity** for Google Cloud API access.
@@ -171,11 +179,11 @@ Based on the discovery phase, design the architecture and manifests needed to ac
 
 1. **Map components and alternatives:** For each major component (e.g., Load Balancing, Autoscaling, Single vs Multi-node), present your recommended "Golden Path" option along with alternatives. If the user requested HPA, ensure the design addresses the LLM Autoscaling Trap and recommends custom metrics (defaulting to Queue Size).
 2.  **Accelerator Selection:** Refer to
-    [GPU platforms](https://docs.cloud.google.com/compute/docs/gpus.md.txt) or
-    [Plan your TPU configuration in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/plan-tpus.md.txt) to
+    [GPU platforms](https://docs.cloud.google.com/compute/docs/gpus.md) or
+    [Plan your TPU configuration in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/plan-tpus.md) to
     recommend the best accelerator for the target model.
     *(Note: the manifest templates in `assets/` are GPU-only. If the user selects Cloud TPU, state this explicitly, and base the serving manifests on the GKE TPU serving documentation instead of the templates in this skill.)*
-3. **Storage Selection:** Refer to [GCP AI Storage Options](https://docs.cloud.google.com/ai-hypercomputer/docs/storage.md.txt) to recommend the best storage solution for model staging and serving.
+3. **Storage Selection:** Refer to [GCP AI Storage Options](https://docs.cloud.google.com/ai-hypercomputer/docs/storage.md) to recommend the best storage solution for model staging and serving.
 4. **Hardware & VRAM Sizing:** Accurately calculate VRAM using the [Deterministic VRAM Sizing Formula](#deterministic-vram-sizing-formula) below, based on parameters, context window, and quantization. Map to appropriate GPUs (L4, A100, H100).
 5. **Cluster & Node Setup:** Design the appropriate cluster for the job. Add appropriate sized nodes for the task using Custom Compute Classes (CCC). Design Workload Identity if required. The vLLM Deployment MUST select nodes with `nodeSelector: cloud.google.com/compute-class: {compute_class_name}` so the workload actually schedules through the ComputeClass. If the user declines CCC and wants on-demand nodes only, replace this selector with `cloud.google.com/gke-accelerator: {accelerator_type}` and skip `ccc-profile.yaml` entirely; do not apply a ComputeClass that no workload references.
 6. **Model Staging Design:** Determine if a staging Job is required based on the source location of the model weights and the target storage solution. If the source is Hugging Face, or if the target is Lustre and source is GCS, plan for a Job to download/copy weights. If the source is GCS and target is GCS FUSE, skip staging. Plan for using Cloud Storage FUSE or Lustre CSI to mount this storage to the workload.
@@ -253,12 +261,12 @@ When users report issues where pods are created but the inference endpoint is no
 
 Use these references as needed to ground your design choices, answer user questions, and generate implementation manifests:
 
-*   [GPU platforms](https://docs.cloud.google.com/compute/docs/gpus.md.txt)
-*   [Plan your TPU configuration in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/plan-tpus.md.txt)
+*   [GPU platforms](https://docs.cloud.google.com/compute/docs/gpus.md)
+*   [Plan your TPU configuration in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/plan-tpus.md)
 *   [Gemini Cloud Assist MCP Documentation](https://docs.cloud.google.com/cloud-assist/configure-mcp)
-*   [About AI/ML model inference on GKE](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/machine-learning/inference.md.txt)
-*   [Choose a load balancing strategy for AI/ML model inference on GKE](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/machine-learning/choose-lb-strategy.md.txt)
-*   [Best practices for autoscaling large language model inference workloads with GPUs on Google Kubernetes Engine](https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/machine-learning/inference/autoscaling.md.txt)
-*   [Google Cloud AI Storage Options](https://docs.cloud.google.com/ai-hypercomputer/docs/storage.md.txt)
-*   [Optimize AI/ML workloads with Cloud Storage FUSE](https://docs.cloud.google.com/architecture/optimize-ai-ml-workloads-cloud-storage-fuse.md.txt)
-*   [Optimize AI/ML workloads with Managed Lustre](https://docs.cloud.google.com/architecture/optimize-ai-ml-workloads-managed-lustre.md.txt)
+*   [About AI/ML model inference on GKE](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/machine-learning/inference.md)
+*   [Choose a load balancing strategy for AI/ML model inference on GKE](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/machine-learning/choose-lb-strategy.md)
+*   [Best practices for autoscaling large language model inference workloads with GPUs on Google Kubernetes Engine](https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/machine-learning/inference/autoscaling.md)
+*   [Google Cloud AI Storage Options](https://docs.cloud.google.com/ai-hypercomputer/docs/storage.md)
+*   [Optimize AI/ML workloads with Cloud Storage FUSE](https://docs.cloud.google.com/architecture/optimize-ai-ml-workloads-cloud-storage-fuse.md)
+*   [Optimize AI/ML workloads with Managed Lustre](https://docs.cloud.google.com/architecture/optimize-ai-ml-workloads-managed-lustre.md)

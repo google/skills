@@ -1,7 +1,7 @@
 ---
 name: spanner-graph-query-tuning
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   publisher: google
   category: Databases
 description: >-
@@ -39,7 +39,7 @@ Before profiling or executing queries against a Spanner instance (see
 1. **Google Cloud SDK (`gcloud`) & Static Analysis Fallback**: Verify whether
    the CLI is installed (do not install `gcloud` without explicit user
    permission; see
-   [Install the Google Cloud SDK](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)).
+   [Install the Google Cloud SDK](https://docs.cloud.google.com/sdk/docs/install-sdk.md)).
    If `gcloud` or live Spanner database access is unavailable, do not block on
    executing `gcloud spanner databases ddl describe` or
    `--query-mode=PROFILE`—instead, perform static GQL query analysis and
@@ -59,7 +59,7 @@ Before profiling or executing queries against a Spanner instance (see
    `roles/spanner.databaseUser`) on `{database_id}`.
 4. **Instance Region, Pricing & Teardown**: For test instances, default to
    `regional-us-central1` unless specified otherwise (see
-   [Spanner instance configurations](https://docs.cloud.google.com/spanner/docs/instance-configurations.md.txt),
+   [Spanner instance configurations](https://docs.cloud.google.com/spanner/docs/instance-configurations.md),
    [Google Cloud locations](https://cloud.google.com/about/locations),
    [Spanner pricing](https://cloud.google.com/spanner/pricing), and
    [Google Cloud pricing](https://cloud.google.com/pricing)). After benchmarking
@@ -389,7 +389,7 @@ statement level before `GRAPH`. Writing a hint after the label
   `Residual Condition`) and exact syntax for statement-level, node-level, and
   edge-level hints.
 - **Official Spanner Graph Query Tuning Documentation**:
-  [Spanner Graph query tuning best practices](https://docs.cloud.google.com/spanner/docs/graph/best-practices-tuning-queries.md.txt)
+  [Spanner Graph query tuning best practices](https://docs.cloud.google.com/spanner/docs/graph/best-practices-tuning-queries.md)
 
 If you need product information that's not found in these references, use the
 `search_documents` tool of the Developer Knowledge MCP server.

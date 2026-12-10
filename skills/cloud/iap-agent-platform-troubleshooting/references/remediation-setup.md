@@ -12,7 +12,7 @@ gcloud services enable {api} --project={project_id}
 ```
 
 Source:
-[Enable and disable services](https://docs.cloud.google.com/service-usage/docs/enable-disable.md.txt).
+[Enable and disable services](https://docs.cloud.google.com/service-usage/docs/enable-disable.md).
 
 ## Enable Data Access audit logs for IAP
 
@@ -57,7 +57,7 @@ for example through Project IAM Admin (`roles/resourcemanager.projectIamAdmin`).
     [audit-logs.md](audit-logs.md).
 
 Data Access audit logs add log volume, which might be charged. Source:
-[Configure Data Access audit logs](https://docs.cloud.google.com/logging/docs/audit/configure-data-access.md.txt).
+[Configure Data Access audit logs](https://docs.cloud.google.com/logging/docs/audit/configure-data-access.md).
 
 ## Wait time
 

@@ -31,7 +31,7 @@ gcloud iap web add-iam-policy-binding \
     `--condition=^:^title={title}:expression={cel_expression}`.
 
 Source:
-[Configure IAP allow policies](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies.md.txt).
+[Configure IAP allow policies](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies.md).
 
 ## Register a destination in Agent Registry
 
@@ -61,9 +61,9 @@ gcloud agent-registry services create {service_id} \
 
 To group several URLs into one endpoint and one IAP policy binding, repeat
 `--interfaces`. For MCP servers, follow
-[Register MCP servers](https://docs.cloud.google.com/agent-registry/register-mcp-servers.md.txt).
+[Register MCP servers](https://docs.cloud.google.com/agent-registry/register-mcp-servers.md).
 Source:
-[Register endpoints](https://docs.cloud.google.com/agent-registry/register-endpoints.md.txt).
+[Register endpoints](https://docs.cloud.google.com/agent-registry/register-endpoints.md).
 
 ## Add a hostname variant to a registered service
 
@@ -114,11 +114,11 @@ gcloud agent-registry services update {service_id} \
 `{service_id}` is the name that the server was registered with (see
 `gcloud agent-registry services list`), not the generated MCP server ID. The
 spec is limited to 10 KB. Source:
-[Register MCP servers](https://docs.cloud.google.com/agent-registry/register-mcp-servers.md.txt).
+[Register MCP servers](https://docs.cloud.google.com/agent-registry/register-mcp-servers.md).
 
 ## Wait times
 
 | Change | Wait |
 | :--- | :--- |
-| IAP allow policy (V1) binding | Typically 2 minutes, sometimes 7 minutes or longer ([Access change propagation](https://docs.cloud.google.com/iam/docs/access-change-propagation.md.txt)) |
+| IAP allow policy (V1) binding | Typically 2 minutes, sometimes 7 minutes or longer ([Access change propagation](https://docs.cloud.google.com/iam/docs/access-change-propagation.md)) |
 | Agent Registry | No published figure, and a change can take a few minutes to apply. Retest after a few minutes, and look for a new audit entry |

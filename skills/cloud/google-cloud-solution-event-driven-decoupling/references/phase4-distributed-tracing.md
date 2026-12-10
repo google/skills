@@ -10,11 +10,11 @@
 
 Grounding documentation:
 
--   Cloud Trace with OpenTelemetry in Go: https://docs.cloud.google.com/trace/docs/setup/go-ot.md.txt
--   Migrate from the Trace exporter to OTLP: https://docs.cloud.google.com/trace/docs/migrate-to-otlp-endpoints.md.txt
--   Cloud Run trace sampling behaviour: https://docs.cloud.google.com/run/docs/trace.md.txt
--   Pub/Sub client-library tracing (`googclient_traceparent`): https://docs.cloud.google.com/pubsub/docs/open-telemetry-tracing.md.txt
--   Cloud Logging structured logging special fields: https://docs.cloud.google.com/logging/docs/structured-logging.md.txt
+-   Cloud Trace with OpenTelemetry in Go: https://docs.cloud.google.com/trace/docs/setup/go-ot.md
+-   Migrate from the Trace exporter to OTLP: https://docs.cloud.google.com/trace/docs/migrate-to-otlp-endpoints.md
+-   Cloud Run trace sampling behaviour: https://docs.cloud.google.com/run/docs/trace.md
+-   Pub/Sub client-library tracing (`googclient_traceparent`): https://docs.cloud.google.com/pubsub/docs/open-telemetry-tracing.md
+-   Cloud Logging structured logging special fields: https://docs.cloud.google.com/logging/docs/structured-logging.md
 
 Instrument services end to end so inbound HTTP/gRPC requests start a server
 span, outbound calls and Pub/Sub publishes carry W3C Trace Context forward,
@@ -82,7 +82,7 @@ Scope rules for Phase 4:
     and do not blame the exporter or IAM before fixing the sampler).
 -   **Querying existing traces**: if the user asks how to find slow traces
     (e.g. *"all traces slower than 2s"*), answer with the Cloud Trace console
-    or API (https://docs.cloud.google.com/trace/docs/finding-traces.md.txt) or
+    or API (https://docs.cloud.google.com/trace/docs/finding-traces.md) or
     the `cloud-trace-querying` skill — never answer with OpenTelemetry setup
     code, never require re-instrumenting first, and never invent a trace query
     language.

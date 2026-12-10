@@ -9,7 +9,7 @@ You can use pre-built tools provided by Spanner to connect your IDE or
 application to Spanner using MCP.
 
 For detailed instructions, see the official documentation:
-[Connect your IDE to Spanner using MCP](https://docs.cloud.google.com/spanner/docs/use-spanner-mcp.md.txt)
+[Connect your IDE to Spanner using MCP](https://docs.cloud.google.com/spanner/docs/use-spanner-mcp.md)
 
 ## MCP Tools for Spanner
 
@@ -31,4 +31,4 @@ The Spanner MCP server exposes the following tools to LLM agents:
 - `update_database_schema`: Update the schema for a given database.
 - `get_operation`: Get the status of a long-running operation.
 
-For more details, see the [Spanner MCP reference](https://docs.cloud.google.com/spanner/docs/reference/mcp.md.txt).
+For more details, see the [Spanner MCP reference](https://docs.cloud.google.com/spanner/docs/reference/mcp.md).

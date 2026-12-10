@@ -280,7 +280,7 @@ gcloud sql instances describe "CLOUDSQL_INSTANCE_NAME" \
         Connect and the user explicitly accepts the security trade-off (database
         connections will not have end-to-end TLS server identity verification,
         relying only on Google Cloud's underlying
-        [encryption in transit](https://docs.cloud.google.com/docs/security/encryption-in-transit.md.txt)),
+        [encryption in transit](https://docs.cloud.google.com/docs/security/encryption-in-transit.md)),
         set `--ssl-mode=ALLOW_UNENCRYPTED_AND_ENCRYPTED`. **Important:**
         `--allowed-psc-projects` **overwrites** the entire
         `allowedConsumerProjects` list on the Cloud SQL instance, which can drop

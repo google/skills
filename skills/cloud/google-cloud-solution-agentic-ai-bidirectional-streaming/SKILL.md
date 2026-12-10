@@ -1,7 +1,7 @@
 ---
 name: google-cloud-solution-agentic-ai-bidirectional-streaming
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   publisher: google
   category: MultiProductSolutions
 description: >-
@@ -77,10 +77,10 @@ phases:
 ### Phase 2: Solution design
 
 - [ ] **Step 1: Retrieve relevant Google Cloud documentation**:
-   - [Enable live bidirectional multimodal streaming](https://docs.cloud.google.com/architecture/agentic-ai-bidirectional-multimodal-streaming.md.txt)
-   - [Multi-agent AI system in Google Cloud](https://docs.cloud.google.com/architecture/multiagent-ai-system.md.txt)
-   - [Choose your agentic AI architecture components](https://docs.cloud.google.com/architecture/choose-agentic-ai-architecture-components.md.txt)
-   - [Multi-agent private networking patterns in Google Cloud](https://docs.cloud.google.com/architecture/multi-agent-private-networking-patterns.md.txt)
+   - [Enable live bidirectional multimodal streaming](https://docs.cloud.google.com/architecture/agentic-ai-bidirectional-multimodal-streaming.md)
+   - [Multi-agent AI system in Google Cloud](https://docs.cloud.google.com/architecture/multiagent-ai-system.md)
+   - [Choose your agentic AI architecture components](https://docs.cloud.google.com/architecture/choose-agentic-ai-architecture-components.md)
+   - [Multi-agent private networking patterns in Google Cloud](https://docs.cloud.google.com/architecture/multi-agent-private-networking-patterns.md)
 
    *Important*: Use the content that you retrieve from Google Cloud
    documentation to ground the guidance that you generate in the remaining
@@ -113,9 +113,9 @@ phases:
 ### Phase 3: Implementation plan
 
 - [ ] **Step 1: Retrieve relevant implementation resources**:
-   - [Host AI agents on Cloud Run](https://docs.cloud.google.com/run/docs/ai-agents.md.txt)
-   - [Triggering Cloud Run with WebSockets](https://docs.cloud.google.com/run/docs/triggering/websockets.md.txt)
-   - [Start and Manage a Gemini Live API Session](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session.md.txt)
+   - [Host AI agents on Cloud Run](https://docs.cloud.google.com/run/docs/ai-agents.md)
+   - [Triggering Cloud Run with WebSockets](https://docs.cloud.google.com/run/docs/triggering/websockets.md)
+   - [Start and Manage a Gemini Live API Session](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session.md)
    - [ADK Streaming Tools](https://adk.dev/live/tools/)
    - [ADK Streaming Configuration](https://adk.dev/live/configuration/)
    - [Codelab: Way Back Home Level 4 instructions](https://codelabs.developers.google.com/way-back-home-level-4/instructions#0)

@@ -239,7 +239,7 @@ Application Load Balancer reachability, and Cloud Armor WAF SQLi interception:]
 
 ## 7. References
 
-*   [Google Cloud Architecture Framework](https://docs.cloud.google.com/architecture/framework.md.txt)
-*   [Cloud Run Direct VPC Egress](https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc.md.txt)
-*   [Private Service Connect for Cloud SQL](https://docs.cloud.google.com/sql/docs/postgres/configure-private-service-connect.md.txt)
-*   [Google Cloud Terraform Best Practices](https://docs.cloud.google.com/docs/terraform/best-practices/general-style-structure.md.txt)
+*   [Google Cloud Architecture Framework](https://docs.cloud.google.com/architecture/framework.md)
+*   [Cloud Run Direct VPC Egress](https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc.md)
+*   [Private Service Connect for Cloud SQL](https://docs.cloud.google.com/sql/docs/postgres/configure-private-service-connect.md)
+*   [Google Cloud Terraform Best Practices](https://docs.cloud.google.com/docs/terraform/best-practices/general-style-structure.md)

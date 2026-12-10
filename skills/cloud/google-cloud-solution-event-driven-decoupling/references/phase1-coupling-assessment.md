@@ -75,12 +75,12 @@ document so the post-cut comparison is objective:
 
 | Signal | Where | What it reveals |
 | --- | --- | --- |
-| Critical path and per-hop latency (p50/p99) | Cloud Trace: filter the entry span, sort by latency, open the waterfall (https://docs.cloud.google.com/trace/docs/finding-traces.md.txt) | Which downstream call dominates the request and whether it runs inside the transaction span |
+| Critical path and per-hop latency (p50/p99) | Cloud Trace: filter the entry span, sort by latency, open the waterfall (https://docs.cloud.google.com/trace/docs/finding-traces.md) | Which downstream call dominates the request and whether it runs inside the transaction span |
 | Fan-out count per request | Cloud Trace span counts per trace | N+1 lookups that belong in a batched pre-fetch |
-| Request latency and instance count per revision (Cloud Run) | Cloud Monitoring: `run.googleapis.com/request_latencies`, `run.googleapis.com/container/instance_count` (https://docs.cloud.google.com/run/docs/monitoring.md.txt) | Whether latency grows with instance count (downstream-bound) or not (CPU-bound) |
+| Request latency and instance count per revision (Cloud Run) | Cloud Monitoring: `run.googleapis.com/request_latencies`, `run.googleapis.com/container/instance_count` (https://docs.cloud.google.com/run/docs/monitoring.md) | Whether latency grows with instance count (downstream-bound) or not (CPU-bound) |
 | Connection-pool saturation | Cloud SQL for PostgreSQL: `cloudsql.googleapis.com/database/postgresql/num_backends` against the `max_connections` flag, and `num_backends_by_state` filtered to `state="idle_in_transaction"`; MySQL / SQL Server: `cloudsql.googleapis.com/database/network/connections`; otherwise the pool's own gauge (Go `sql.DB.Stats().WaitCount`) | Transactions left open while the application waits on something else, the symptom of locks held across network calls |
-| Lock waits and long transactions | PostgreSQL: `SELECT pid, state, wait_event_type, wait_event, now() - xact_start AS tx_age, query FROM pg_stat_activity WHERE state = 'idle in transaction' OR cardinality(pg_blocking_pids(pid)) > 0;` plus Cloud SQL Query Insights lock-wait load (https://docs.cloud.google.com/sql/docs/postgres/using-query-insights.md.txt) | Which sessions hold locks while blocked, and on what |
-| CPU hot spots inside the hop | Cloud Profiler (https://docs.cloud.google.com/profiler/docs/about-profiler.md.txt) | Whether the hop is slow because of compute or because of waiting |
+| Lock waits and long transactions | PostgreSQL: `SELECT pid, state, wait_event_type, wait_event, now() - xact_start AS tx_age, query FROM pg_stat_activity WHERE state = 'idle in transaction' OR cardinality(pg_blocking_pids(pid)) > 0;` plus Cloud SQL Query Insights lock-wait load (https://docs.cloud.google.com/sql/docs/postgres/using-query-insights.md) | Which sessions hold locks while blocked, and on what |
+| CPU hot spots inside the hop | Cloud Profiler (https://docs.cloud.google.com/profiler/docs/about-profiler.md) | Whether the hop is slow because of compute or because of waiting |
 
 If the service is not yet traced, apply Phase 4
 (`references/phase4-distributed-tracing.md`) first; to query existing traces use

@@ -22,7 +22,7 @@ via `nodeConfig` on each connection:
     nodes per connection for Pay-As-You-Go projects (Subscription projects must
     contact Support).
 -   **Node capacity:** Per the
-    [Autoscaling documentation](https://docs.cloud.google.com/integration-connectors/docs/autoscaling.md.txt),
+    [Autoscaling documentation](https://docs.cloud.google.com/integration-connectors/docs/autoscaling.md),
     the maximum transactions a node can handle depends on various factors;
     verify your backend systems can handle increased traffic before raising
     `minNodeCount`.
@@ -69,7 +69,7 @@ regardless of whether `connection/request_count` is `0`. Lowering
 ### How to Stop Node Billing Without Deleting the Connection
 
 Per
-[Suspend and resume a connection](https://docs.cloud.google.com/integration-connectors/docs/suspend-resume-connection.md.txt),
+[Suspend and resume a connection](https://docs.cloud.google.com/integration-connectors/docs/suspend-resume-connection.md),
 if a connection is idle (for example in dev/staging environments or temporarily
 unused), you can **suspend** it instead of deleting it. Suspending sets
 `status.state` to `INACTIVE`, frees up the nodes used by the connection, and
@@ -148,7 +148,7 @@ Query these diagnostic metrics on monitored resource
 `connectors.googleapis.com/Connection` (resource labels: `resource_container`,
 `location`, `connection`) to separate node saturation from downstream rate
 limits; see
-[Integration Connectors Cloud Monitoring metrics](https://docs.cloud.google.com/integration-connectors/docs/cloud-monitoring.md.txt)
+[Integration Connectors Cloud Monitoring metrics](https://docs.cloud.google.com/integration-connectors/docs/cloud-monitoring.md)
 for the full metric catalog:
 
 Metric (`connectors.googleapis.com/...`) | Type          | Key Labels                                     | Purpose

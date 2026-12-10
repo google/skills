@@ -12,7 +12,7 @@ description: >-
   monitored-event analysis, importing standalone GCS traces, or cluster and
   daemon setup.
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   publisher: google
   category: AiAndMachineLearning
 ---
@@ -52,7 +52,7 @@ Verify these prerequisites before running discovery commands:
         using a system package manager such as APT or DNF, then use the system
         package manager instead; for full installation flows, defer to the
         `gcloud` skill or the
-        [Google Cloud CLI installation guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)).
+        [Google Cloud CLI installation guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md)).
     -   **Missing-CLI behavior:** If `gcloud` or the `alpha` component remains
         unavailable (for example, the user declines installation or host
         mutation is disallowed), then **do not use this skill to execute live
@@ -227,10 +227,10 @@ Hand off cleanly instead of exceeding discovery scope:
 
 | User Need or Discovery Finding | Next Step / Reference | Identifiers to Pass |
 | :--- | :--- | :--- |
-| `runPhase == FAILED`, non-empty `errorDetails`, hang/slowdown investigation, or root-cause analysis | Report verbatim `errorDetails` and stop discovery; for GKE TPU hangs or slowdowns refer to `gke-ai-troubleshooting-tpu-mxla-hang` / `gke-ai-troubleshooting-tpu-performance-degradation` or [GKE Workload Monitoring](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/workload-monitoring.md.txt), and for Slurm or Compute Engine refer to [View ML Diagnostics runs](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/view-runs.md.txt) | `{run_id}`, `{region}`, `{project_id}`, `workloadDetails` |
+| `runPhase == FAILED`, non-empty `errorDetails`, hang/slowdown investigation, or root-cause analysis | Report verbatim `errorDetails` and stop discovery; for GKE TPU hangs or slowdowns refer to `gke-ai-troubleshooting-tpu-mxla-hang` / `gke-ai-troubleshooting-tpu-performance-degradation` or [GKE Workload Monitoring](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/workload-monitoring.md), and for Slurm or Compute Engine refer to [View ML Diagnostics runs](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/view-runs.md) | `{run_id}`, `{region}`, `{project_id}`, `workloadDetails` |
 | Trigger a new on-demand, continuous, or snapshot profile capture | [Managed profiling with XProf](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/xprof) | `{run_id}`, `{region}`, `{project_id}`, live target IDs |
-| Import or scan existing `.xplane.pb` traces already stored in Cloud Storage | [ML Diagnostics CLI reference](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md.txt) | `{project_id}`, `{region}`, GCS trace path |
-| API disabled, IAM denied, missing charts, or daemon not registering targets | [ML Diagnostics overview](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/overview.md.txt) | `{project_id}`, target orchestrator |
+| Import or scan existing `.xplane.pb` traces already stored in Cloud Storage | [ML Diagnostics CLI reference](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md) | `{project_id}`, `{region}`, GCS trace path |
+| API disabled, IAM denied, missing charts, or daemon not registering targets | [ML Diagnostics overview](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/overview.md) | `{project_id}`, target orchestrator |
 
 **NEVER** execute `monitored-events list`/`describe` or agentic AI profile
 analysis requests inside this skill; root-cause analysis is out of scope for
@@ -243,7 +243,7 @@ not modify or delete `MachineLearningRun` records.
 
 ## Official Documentation
 
--   [ML Diagnostics overview](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/overview.md.txt)
--   [ML Diagnostics CLI reference](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md.txt)
--   [View ML Diagnostics runs](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/view-runs.md.txt)
--   [GKE Workload Monitoring](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/workload-monitoring.md.txt)
+-   [ML Diagnostics overview](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/overview.md)
+-   [ML Diagnostics CLI reference](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md)
+-   [View ML Diagnostics runs](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/view-runs.md)
+-   [GKE Workload Monitoring](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/workload-monitoring.md)

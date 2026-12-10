@@ -66,10 +66,10 @@ Use the guidance in this file to do the following:
         (vs low-latency transactional OLTP in AlloyDB).
 *   **Resources** (Only put into context if the user selects this alternative
     product):
-    *   `https://docs.cloud.google.com/bigquery/docs/vector-search-intro.md.txt`
-    *   `https://docs.cloud.google.com/bigquery/docs/gemini-overview.md.txt`
-    *   `https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-ai-search.md.txt`
-    *   `https://docs.cloud.google.com/bigquery/docs/vector-index.md.txt`
+    *   `https://docs.cloud.google.com/bigquery/docs/vector-search-intro.md`
+    *   `https://docs.cloud.google.com/bigquery/docs/gemini-overview.md`
+    *   `https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-ai-search.md`
+    *   `https://docs.cloud.google.com/bigquery/docs/vector-index.md`
 
 ### <a id="cloud-sql"></a>Alternative 2: Cloud SQL
 
@@ -87,8 +87,8 @@ Use the guidance in this file to do the following:
         Cloud SQL for MySQL.
 *   **Resources** (Only put into context if the user selects this alternative
     product):
-    *   `https://docs.cloud.google.com/sql/docs/mysql/vector-search.md.txt`
-    *   `https://docs.cloud.google.com/sql/docs/mysql/integrate-cloud-sql-with-vertex-ai.md.txt`
+    *   `https://docs.cloud.google.com/sql/docs/mysql/vector-search.md`
+    *   `https://docs.cloud.google.com/sql/docs/mysql/integrate-cloud-sql-with-vertex-ai.md`
 
 ## <a id="vector-embeddings-engine"></a>Vector Embeddings Engine
 
@@ -109,8 +109,8 @@ Use the guidance in this file to do the following:
 *   **Advantages**: Complete control over customized fine-tuned open-source models.
 *   **Resources** (Only put into context if the user selects this alternative
     product):
-    * `https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-garden/self-deployed-models.md.txt`
-    * `https://docs.cloud.google.com/run/docs/deploying.md.txt`
+    * `https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-garden/self-deployed-models.md`
+    * `https://docs.cloud.google.com/run/docs/deploying.md`
 
 ## <a id="database-abstraction-agentic-tooling"></a>Database Abstraction & Agentic Tooling
 
@@ -140,7 +140,7 @@ Use the guidance in this file to do the following:
         (`tools/list`).
 *   **Resources** (Only put into context if the user selects this alternative
     product):
-    *   `https://docs.cloud.google.com/mcp/overview.md.txt`
+    *   `https://docs.cloud.google.com/mcp/overview.md`
 
 ### <a id="remote-custom-mcp-servers-hosted-on-cloud-run"></a>Alternative 2: Remote Custom MCP Servers Hosted on Cloud Run
 
@@ -154,7 +154,7 @@ Use the guidance in this file to do the following:
         agents, and service-to-service IAM authentication (`roles/run.invoker`).
 *   **Resources** (Only put into context if the user selects this alternative
     product):
-    *   `https://docs.cloud.google.com/run/docs/host-mcp-servers.md.txt`
+    *   `https://docs.cloud.google.com/run/docs/host-mcp-servers.md`
 
 ## <a id="web-application-hosting"></a>Web Application Hosting
 

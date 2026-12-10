@@ -15,7 +15,7 @@ products and resource types in
 
 > [!NOTE]
 > This is an offline snapshot of
-> [Supported products and locations](https://docs.cloud.google.com/service-health/docs/supported-products-locations.md.txt).
+> [Supported products and locations](https://docs.cloud.google.com/service-health/docs/supported-products-locations.md).
 > Fetch the live page first whenever web access is available: products,
 > markers, and resource types are added over time.
 

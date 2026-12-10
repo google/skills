@@ -1,7 +1,7 @@
 ---
 name: google-cloud-waf-cost-optimization
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   publisher: google
   category: WellArchitectedFramework
 description: Evaluates Google Cloud workloads for cost efficiency and FinOps alignment using the Google Cloud Well-Architected Framework Cost Optimization pillar. Use when the user asks to analyze Google Cloud spend, reduce cloud bills, rightsize resources (for example, Compute, GKE, Storage, Databases), evaluate discount options (for example, CUDs, SUDs, Spot VMs), or eliminate idle capacity. Do not use for standalone product pricing lookups or non-cost architecture design.
@@ -47,25 +47,25 @@ Framework are aligned with the following core principles:
    business objectives. Prioritize investments that directly contribute to
    revenue, customer satisfaction, or operational efficiency. Grounding
    document:
-   https://docs.cloud.google.com/architecture/framework/cost-optimization/align-cloud-spending-business-value.md.txt
+   https://docs.cloud.google.com/architecture/framework/cost-optimization/align-cloud-spending-business-value.md
 
 -  **Foster a culture of cost awareness**: Ensure that people across your
    organization consider the cost impact of their decisions and activities.
    Provide teams with the visibility and information they need to make informed,
    cost-conscious choices. Grounding document:
-   https://docs.cloud.google.com/architecture/framework/cost-optimization/foster-culture-cost-awareness.md.txt
+   https://docs.cloud.google.com/architecture/framework/cost-optimization/foster-culture-cost-awareness.md
 
 -  **Optimize resource usage**: Provision only the resources that you need and
    pay only for what you consume. Select the most cost-effective resource types,
    sizes, and locations that meet your technical and business requirements.
    Grounding document:
-   https://docs.cloud.google.com/architecture/framework/cost-optimization/optimize-resource-usage.md.txt
+   https://docs.cloud.google.com/architecture/framework/cost-optimization/optimize-resource-usage.md
 
 -  **Optimize continuously**: Continuously monitor your cloud resource usage and
    costs, and proactively make adjustments as needed to optimize your spending.
    This iterative approach helps identify and address inefficiencies before they
    become significant. Grounding document:
-   https://docs.cloud.google.com/architecture/framework/cost-optimization/optimize-continuously.md.txt
+   https://docs.cloud.google.com/architecture/framework/cost-optimization/optimize-continuously.md
 
 ## Relevant Google Cloud products
 
