@@ -2,7 +2,7 @@
 
 For the full public tool catalog, sample prompts, and `tools_config.yaml`
 examples, see the [Google Ads MCP Server
-guide](https://developers.google.com/google-ads/api/docs/developer-toolkit/mcp-server.md.txt).
+guide](https://developers.google.com/google-ads/api/docs/developer-toolkit/mcp-server.md).
 All tools mount by default across five namespaces (`customers`, `search`,
 `metadata`, `labels`, `assets`) with `{namespace}_{tool}` prefixes.
 
@@ -45,5 +45,5 @@ returned `checksum` (missing or mismatched checksums are rejected).
     default—explicitly set `customers: true`, `search: true`, and
     `metadata: true` alongside `labels: false` and `assets: false` (see the
     [public
-    guide](https://developers.google.com/google-ads/api/docs/developer-toolkit/mcp-server.md.txt)
+    guide](https://developers.google.com/google-ads/api/docs/developer-toolkit/mcp-server.md)
     for YAML examples).

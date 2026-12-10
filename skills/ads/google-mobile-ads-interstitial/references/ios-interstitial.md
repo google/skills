@@ -32,4 +32,4 @@ names.
 
 Additional documentation:
 
--   https://developers.google.com/admob/ios/interstitial.md.txt
+-   https://developers.google.com/admob/ios/interstitial.md

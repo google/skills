@@ -12,7 +12,7 @@ description: >-
 compatibility: Python 3.10+, pipx
 metadata:
   author: google-ads-api-team
-  version: "1.2.0"
+  version: "1.2.1"
   publisher: google
   category: GoogleAds
 ---
@@ -28,7 +28,7 @@ locally over `stdio` or remotely on Cloud Run over `streamable-http`.
 When answering questions about installing or setting up the MCP server, you
 **MUST** explicitly state that **Python 3.10+** and **`pipx`** are required
 prerequisites (plus the [Google Cloud CLI (`gcloud`
-CLI)](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt) to generate
+CLI)](https://docs.cloud.google.com/sdk/docs/install-sdk.md) to generate
 user Application Default Credentials for local `stdio` mode, and outbound HTTPS
 access to `googleads.googleapis.com` and PyPI).
 
@@ -88,7 +88,7 @@ Choose the authentication model that matches the deployment mode:
     [PATH_TO_CREDENTIALS_JSON]` (typically
     `~/.config/gcloud/application_default_credentials.json` on Linux/macOS; see
     the [Application Default Credentials
-    guide](https://docs.cloud.google.com/docs/authentication/application-default-credentials.md.txt)).
+    guide](https://docs.cloud.google.com/docs/authentication/application-default-credentials.md)).
     Run `gcloud auth application-default set-quota-project PROJECT_ID` (or set
     `GOOGLE_CLOUD_QUOTA_PROJECT`) if `quota_project_id` is missing or wrong.
 
@@ -207,7 +207,7 @@ hardcoding credentials inside the MCP server's Python source scripts):
 ### Remote `streamable-http` (Cloud Run) Environment Variables
 
 For the full remote variable reference, see the [Google Ads MCP Server
-guide](https://developers.google.com/google-ads/api/docs/developer-toolkit/mcp-server.md.txt).
+guide](https://developers.google.com/google-ads/api/docs/developer-toolkit/mcp-server.md).
 Key settings and gotchas:
 
 *   **Required:** `GOOGLE_ADS_MCP_OAUTH_CLIENT_ID`,
@@ -323,12 +323,12 @@ confirm `google-ads-mcp` appears in the active server list.
 
 Host the server on Cloud Run to share it across users or connect web-based AI
 clients over `streamable-http`. Follow the [Google Ads MCP Server Cloud Run
-guide](https://developers.google.com/google-ads/api/docs/developer-toolkit/mcp-server.md.txt)
+guide](https://developers.google.com/google-ads/api/docs/developer-toolkit/mcp-server.md)
 for the standard Artifact Registry, Cloud Build, and `gcloud run deploy` steps
 (with the [`gcloud`
-CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt) and [Cloud Run
+CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md) and [Cloud Run
 Secret Manager
-integration](https://docs.cloud.google.com/run/docs/configuring/services/secrets.md.txt)).
+integration](https://docs.cloud.google.com/run/docs/configuring/services/secrets.md)).
 
 ### 1. Critical Cloud Run & OAuth Gotchas
 

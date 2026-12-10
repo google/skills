@@ -56,7 +56,7 @@ dependencies {
 ```
 
 Use latest versions as posted on
-[Media3](https://developer.android.com/jetpack/androidx/releases/media3.md.txt)
+[Media3](https://developer.android.com/jetpack/androidx/releases/media3.md)
 
 ## IMA DAI SDK required permissions
 
@@ -227,7 +227,7 @@ Provide the following parameters:
 *   **<VIDEO_ID_PLACEHOLDER>**: The video ID in the CMS.
 
 For testing purposes, use values of DAI sample streams from
-https://developers.google.com/ad-manager/dynamic-ad-insertion/streams.md.txt?utm_source=agent-skills&utm_medium=content&utm_campaign=adr-ss-ai&utm_content=ima-dai-sdk
+https://developers.google.com/ad-manager/dynamic-ad-insertion/streams.md?utm_source=agent-skills&utm_medium=content&utm_campaign=adr-ss-ai&utm_content=ima-dai-sdk
 
 ## Clean up SDK resources
 

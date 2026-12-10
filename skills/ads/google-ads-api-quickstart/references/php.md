@@ -3,7 +3,8 @@
 This guide outlines how to configure, install, and write your first Google Ads API call using PHP.
 
 ## Prerequisites
-* PHP: Dynamic lookup required from [Supported Client Library Versions](https://developers.google.com/google-ads/api/docs/client-libs.md.txt#supported_api_versions)
+
+* PHP: Dynamic lookup required from [Supported Client Library Versions](https://developers.google.com/google-ads/api/docs/client-libs.md#supported_api_versions)
 * Package manager: Composer
 
 ## Step 1: Installation

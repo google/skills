@@ -11,7 +11,7 @@ description: >-
   errors, checking request status, or investigating missing conversions (use
   the data-manager-api-troubleshooting skill).
 metadata:
-  version: "1.3.2"
+  version: "1.3.3"
   publisher: google
   category: GoogleAds
 ---
@@ -49,17 +49,17 @@ metadata:
 
 | Destination (`operating_account.account_type`) | Use case | Implementation guide |
 | :--- | :--- | :--- |
-| **Google Ads** (`GOOGLE_ADS`) | Offline conversions, enhanced conversions for leads | [Send events](https://developers.google.com/data-manager/api/devguides/events/google-ads/offline/send-events.md.txt) |
-| **Google Ads** (`GOOGLE_ADS`) | Multi-source conversions supplementing the Google tag | [Send events](https://developers.google.com/data-manager/api/devguides/events/google-ads/online/send-events.md.txt) |
-| **Google Ads** (`GOOGLE_ADS`) | Store sales conversions | [Send events](https://developers.google.com/data-manager/api/devguides/events/google-ads/store-sales/send-events.md.txt) |
-| **Google Ads** (`GOOGLE_ADS`) | Call conversions | [Send events](https://developers.google.com/data-manager/api/devguides/events/google-ads/call/send-events.md.txt) |
-| **Google Analytics** (`GOOGLE_ANALYTICS_PROPERTY`) | Recommended and custom GA4 events | [Send events](https://developers.google.com/data-manager/api/devguides/events/analytics/recommended-custom-events/send-events.md.txt) |
-| **Google Analytics** (`GOOGLE_ANALYTICS_PROPERTY`) | Multi-source events with a transaction ID | [Send events](https://developers.google.com/data-manager/api/devguides/events/analytics/online/send-events.md.txt) |
-| **Floodlight** (`FLOODLIGHT_CONFIG`) | Floodlight offline conversions | [Send events](https://developers.google.com/data-manager/api/devguides/events/cm360/offline/send-events.md.txt) |
-| **Floodlight** (`FLOODLIGHT_CONFIG`) | Multi-source conversions supplementing the Google or Floodlight tag | [Send events](https://developers.google.com/data-manager/api/devguides/events/cm360/online/send-events.md.txt) |
+| **Google Ads** (`GOOGLE_ADS`) | Offline conversions, enhanced conversions for leads | [Send events](https://developers.google.com/data-manager/api/devguides/events/google-ads/offline/send-events.md) |
+| **Google Ads** (`GOOGLE_ADS`) | Multi-source conversions supplementing the Google tag | [Send events](https://developers.google.com/data-manager/api/devguides/events/google-ads/online/send-events.md) |
+| **Google Ads** (`GOOGLE_ADS`) | Store sales conversions | [Send events](https://developers.google.com/data-manager/api/devguides/events/google-ads/store-sales/send-events.md) |
+| **Google Ads** (`GOOGLE_ADS`) | Call conversions | [Send events](https://developers.google.com/data-manager/api/devguides/events/google-ads/call/send-events.md) |
+| **Google Analytics** (`GOOGLE_ANALYTICS_PROPERTY`) | Recommended and custom GA4 events | [Send events](https://developers.google.com/data-manager/api/devguides/events/analytics/recommended-custom-events/send-events.md) |
+| **Google Analytics** (`GOOGLE_ANALYTICS_PROPERTY`) | Multi-source events with a transaction ID | [Send events](https://developers.google.com/data-manager/api/devguides/events/analytics/online/send-events.md) |
+| **Floodlight** (`FLOODLIGHT_CONFIG`) | Floodlight offline conversions | [Send events](https://developers.google.com/data-manager/api/devguides/events/cm360/offline/send-events.md) |
+| **Floodlight** (`FLOODLIGHT_CONFIG`) | Multi-source conversions supplementing the Google or Floodlight tag | [Send events](https://developers.google.com/data-manager/api/devguides/events/cm360/online/send-events.md) |
 
 If the request doesn't match any row, fetch the
-[Events overview](https://developers.google.com/data-manager/api/devguides/events.md.txt)
+[Events overview](https://developers.google.com/data-manager/api/devguides/events.md)
 to find the right guide rather than guessing.
 
 ### Step 2: Retrieve Code Sample
@@ -86,23 +86,23 @@ to find the right guide rather than guessing.
 
 *   **Offline conversions, enhanced conversions for leads** (migrating from the
     Google Ads API):
-    [Google Ads Offline Conversions Migration Field Mappings](https://developers.google.com/data-manager/api/devguides/events/google-ads/offline/upgrade/field-mappings.md.txt)
+    [Google Ads Offline Conversions Migration Field Mappings](https://developers.google.com/data-manager/api/devguides/events/google-ads/offline/upgrade/field-mappings.md)
 *   **Store sales conversions** (migrating from the Google Ads API):
-    [Google Ads Store Sales Migration Field Mappings](https://developers.google.com/data-manager/api/devguides/events/google-ads/store-sales/upgrade/field-mappings.md.txt)
+    [Google Ads Store Sales Migration Field Mappings](https://developers.google.com/data-manager/api/devguides/events/google-ads/store-sales/upgrade/field-mappings.md)
 *   **Call conversions** (migrating from the Google Ads API):
-    [Google Ads Call Conversions Migration Field Mappings](https://developers.google.com/data-manager/api/devguides/events/google-ads/call/upgrade/field-mappings.md.txt)
+    [Google Ads Call Conversions Migration Field Mappings](https://developers.google.com/data-manager/api/devguides/events/google-ads/call/upgrade/field-mappings.md)
 
 #### Google Analytics
 
 *   **Recommended and custom GA4 events** (migrating from the Google Analytics
     Measurement Protocol):
-    [Google Analytics Measurement Protocol Migration Field Mappings](https://developers.google.com/data-manager/api/devguides/events/analytics/measurement-protocol/upgrade/field-mappings.md.txt)
+    [Google Analytics Measurement Protocol Migration Field Mappings](https://developers.google.com/data-manager/api/devguides/events/analytics/measurement-protocol/upgrade/field-mappings.md)
 
 #### Floodlight
 
 *   **Floodlight offline conversions** (migrating from the Campaign Manager 360
     API):
-    [Campaign Manager 360 Offline Conversions Migration Field Mappings](https://developers.google.com/data-manager/api/devguides/events/cm360/offline/upgrade/field-mappings.md.txt)
+    [Campaign Manager 360 Offline Conversions Migration Field Mappings](https://developers.google.com/data-manager/api/devguides/events/cm360/offline/upgrade/field-mappings.md)
 
 ### Step 4: Implementation
 
@@ -118,7 +118,7 @@ Implement the ingestion logic using the following checkpoints:
     partner link to a manager account). The Data Manager API does not support
     sending events to Floodlight or Google Analytics destinations using a linked
     data partner. **STRONGLY RECOMMENDED**: Refer to the
-    [Configure destinations and headers](https://developers.google.com/data-manager/api/devguides/concepts/destinations.md.txt)
+    [Configure destinations and headers](https://developers.google.com/data-manager/api/devguides/concepts/destinations.md)
     guide for more details on configuring destinations.
 -   [ ] **Prepare Event Data**: Use the utility library helpers to format and
     normalize user identifiers correctly.
@@ -150,7 +150,7 @@ Implement the ingestion logic using the following checkpoints:
 
 ## Formatting
 
-*   Fetch the [Format user data](https://developers.google.com/data-manager/api/devguides/concepts/formatting.md.txt)
+*   Fetch the [Format user data](https://developers.google.com/data-manager/api/devguides/concepts/formatting.md)
     guide and use that as the source of truth for formatting and
     normalization rules.
 
@@ -207,4 +207,4 @@ Implement the ingestion logic using the following checkpoints:
 
 ## API Reference
 
-*   [REST API Reference](https://developers.google.com/data-manager/api/reference/rest/v1/events/ingest.md.txt)
+*   [REST API Reference](https://developers.google.com/data-manager/api/reference/rest/v1/events/ingest.md)

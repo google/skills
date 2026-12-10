@@ -16,7 +16,7 @@ description: >-
   Samsung NPUs, GPU-only benchmarking, compiling .litertlm bundles, on-device
   JIT compilation, non-Gradle builds, or publishing to Google Play.
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
   publisher: google
   category: AiAndMachineLearning
 ---

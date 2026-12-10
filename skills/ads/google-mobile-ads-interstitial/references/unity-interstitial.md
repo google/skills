@@ -100,4 +100,4 @@ using GoogleMobileAds.Common;
 
 Additional documentation:
 
--   https://developers.google.com/admob/unity/interstitial.md.txt
+-   https://developers.google.com/admob/unity/interstitial.md

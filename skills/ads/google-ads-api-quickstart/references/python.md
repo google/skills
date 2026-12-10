@@ -7,7 +7,7 @@ This guide outlines how to configure, install, and write your first Google Ads A
 > [!IMPORTANT]
 > **Action Required: Dynamic Python Version Resolution**
 > Before presenting these prerequisites to the user, you **must** dynamically resolve the minimum required Python version to ensure compliance with current support cycles:
-> 1. Access the [Supported Client Library Versions](https://developers.google.com/google-ads/api/docs/client-libs.md.txt#supported_api_versions) documentation page.
+> 1. Access the [Supported Client Library Versions](https://developers.google.com/google-ads/api/docs/client-libs.md#supported_api_versions) documentation page.
 > 2. Scan the page/table for the **Python** client library to identify the minimum supported Python runtime version (e.g., Python 3.8+).
 > 3. Replace the `MINIMUM_PYTHON_VERSION` placeholder below with the dynamically retrieved version in your final output to the user.
 

@@ -114,4 +114,4 @@ using GoogleMobileAds.Common;
 
 Additional documentation:
 
--   https://developers.google.com/admob/unity/rewarded.md.txt
+-   https://developers.google.com/admob/unity/rewarded.md

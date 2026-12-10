@@ -17,7 +17,7 @@ Use this reference to fix synchronous errors from ingestion requests.
     [`ErrorReason`](https://developers.google.com/data-manager/api/reference/rest/v1/ErrorReason),
     says what's wrong.
 2.  Match the violation to the
-    [client-side validation](https://developers.google.com/data-manager/api/devguides/concepts/best-practices.md.txt#client-side-validation)
+    [client-side validation](https://developers.google.com/data-manager/api/devguides/concepts/best-practices.md#client-side-validation)
     check it breaks:
 
     | Violation | Check |
@@ -27,7 +27,7 @@ Use this reference to fix synchronous errors from ingestion requests.
     | `INVALID_HEX_ENCODING`, `INVALID_BASE64_ENCODING`, `INVALID_SHA256_FORMAT` | Check that the value was hashed, and that the request's `encoding` field (`HEX` or `BASE64`) matches how the hashed values were encoded. |
 
     For other reasons, see
-    [Format user data](https://developers.google.com/data-manager/api/devguides/concepts/formatting.md.txt).
+    [Format user data](https://developers.google.com/data-manager/api/devguides/concepts/formatting.md).
 3.  Fix the cause in the code that builds requests so later batches pass, not
     only in the failing records.
 4.  A failed response might not list every problem in the request. After
@@ -42,18 +42,18 @@ destination and use case, such as `transaction_id` for some event use cases or
 `terms_of_service` for Customer Match uploads. Check the implementation guide
 for the use case and link the user to it. For example, the guide for Google Ads
 offline conversions is
-[Send events](https://developers.google.com/data-manager/api/devguides/events/google-ads/offline/send-events.md.txt),
+[Send events](https://developers.google.com/data-manager/api/devguides/events/google-ads/offline/send-events.md),
 and the guide for Google Ads Customer Match is
-[Upload data](https://developers.google.com/data-manager/api/devguides/audiences/google-ads/customer-match/upload-data.md.txt).
+[Upload data](https://developers.google.com/data-manager/api/devguides/audiences/google-ads/customer-match/upload-data.md).
 Every events **Send events** guide has an **Event field requirements** section
 for required fields and an **Identifier requirements** section for the
 identifiers each event needs. Check the section that matches the violation.
 To find the guide for another use case, use the
 `data-manager-api-event-ingestion` or `data-manager-api-audience-ingestion`
 skill, or start from the
-[Events overview](https://developers.google.com/data-manager/api/devguides/events.md.txt)
+[Events overview](https://developers.google.com/data-manager/api/devguides/events.md)
 or the
-[Audiences overview](https://developers.google.com/data-manager/api/devguides/audiences.md.txt).
+[Audiences overview](https://developers.google.com/data-manager/api/devguides/audiences.md).
 
 ## Permission errors
 
@@ -66,4 +66,4 @@ for ingestion requests, the API checks access using each `Destination`, not
 request headers; for resource management requests (such as managing user lists
 or partner links), it uses request headers (`login-account` and
 `linked-account`). For the fields or headers to set in each access scenario, see
-[Configure destinations and headers](https://developers.google.com/data-manager/api/devguides/concepts/destinations.md.txt).
+[Configure destinations and headers](https://developers.google.com/data-manager/api/devguides/concepts/destinations.md).

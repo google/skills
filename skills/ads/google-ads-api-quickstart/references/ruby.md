@@ -3,7 +3,8 @@
 This guide outlines how to configure, install, and write your first Google Ads API call using Ruby.
 
 ## Prerequisites
-* Ruby: Dynamic lookup required from [Supported Client Library Versions](https://developers.google.com/google-ads/api/docs/client-libs.md.txt#supported_api_versions)
+
+* Ruby: Dynamic lookup required from [Supported Client Library Versions](https://developers.google.com/google-ads/api/docs/client-libs.md#supported_api_versions)
 * Package manager: RubyGems
 
 ## Step 1: Installation

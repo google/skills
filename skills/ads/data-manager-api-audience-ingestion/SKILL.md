@@ -8,7 +8,7 @@ description: >-
   conversions (use the data-manager-api-event-ingestion skill), or for debugging errors, checking
   request status, or investigating low match rates (use the data-manager-api-troubleshooting skill).
 metadata:
-  version: "1.2.1"
+  version: "1.2.2"
   publisher: google
   category: GoogleAds
 ---
@@ -42,8 +42,8 @@ metadata:
 
 | Destination | Audience Type | Accepted Data Types | Upload Guide | Remove All/Replace All Guide |
 | :--- | :--- | :--- | :--- | :--- |
-| **Google Ads** | Customer Match | `composite_data.user_data` (contact info), `mobile_data` (device IDs), `user_id_data` (user IDs) | [Upload Data](https://developers.google.com/data-manager/api/devguides/audiences/google-ads/customer-match/upload-data.md.txt) | [Remove All/Replace All](https://developers.google.com/data-manager/api/devguides/audiences/google-ads/customer-match/remove-all-members.md.txt) |
-| **Display & Video 360** (DV360) | Customer Match | `composite_data.user_data` (contact info), `mobile_data` (device IDs) | [Upload Data](https://developers.google.com/data-manager/api/devguides/audiences/display-video/customer-match/upload-data.md.txt) | [Remove All/Replace All](https://developers.google.com/data-manager/api/devguides/audiences/display-video/customer-match/remove-all-members.md.txt) |
+| **Google Ads** | Customer Match | `composite_data.user_data` (contact info), `mobile_data` (device IDs), `user_id_data` (user IDs) | [Upload Data](https://developers.google.com/data-manager/api/devguides/audiences/google-ads/customer-match/upload-data.md) | [Remove All/Replace All](https://developers.google.com/data-manager/api/devguides/audiences/google-ads/customer-match/remove-all-members.md) |
+| **Display & Video 360** (DV360) | Customer Match | `composite_data.user_data` (contact info), `mobile_data` (device IDs) | [Upload Data](https://developers.google.com/data-manager/api/devguides/audiences/display-video/customer-match/upload-data.md) | [Remove All/Replace All](https://developers.google.com/data-manager/api/devguides/audiences/display-video/customer-match/remove-all-members.md) |
 
 ### Step 2: Retrieve Code Sample
 
@@ -67,13 +67,13 @@ metadata:
 
 *   **Google Ads API Customer Match**: [Google Ads API to Customer Match
     Migration Field
-    Mappings](https://developers.google.com/data-manager/api/devguides/audiences/google-ads/customer-match/upgrade/field-mappings.md.txt)
+    Mappings](https://developers.google.com/data-manager/api/devguides/audiences/google-ads/customer-match/upgrade/field-mappings.md)
 
 #### Display & Video 360
 
 *   **Display & Video 360 API Customer Match**: [Display & Video 360 API to
     Customer Match Migration Field
-    Mappings](https://developers.google.com/data-manager/api/devguides/audiences/display-video/customer-match/upgrade/field-mappings.md.txt)
+    Mappings](https://developers.google.com/data-manager/api/devguides/audiences/display-video/customer-match/upgrade/field-mappings.md)
 
 ### Step 4: Implementation
 
@@ -87,7 +87,7 @@ Implement the ingestion logic using the following checkpoints:
     authenticating using a manager account or a data partner account), and
     `linked_account` (if you're a data partner accessing the account via a
     partner link to a manager account). **STRONGLY RECOMMENDED**: Refer to the
-    [Configure destinations and headers](https://developers.google.com/data-manager/api/devguides/concepts/destinations.md.txt)
+    [Configure destinations and headers](https://developers.google.com/data-manager/api/devguides/concepts/destinations.md)
     guide for more details on configuring destinations.
 -   [ ] **Format User Data**: If sending an `IngestAudienceMembersRequest` or
     `RemoveAudienceMembersRequest`, refer to **[Formatting User
@@ -144,7 +144,7 @@ Implement the ingestion logic using the following checkpoints:
 
 ## API Reference
 
-*   [Send audience members guide](https://developers.google.com/data-manager/api/devguides/audiences/send-audience-members.md.txt)
-*   [REST API Reference: Ingest](https://developers.google.com/data-manager/api/reference/rest/v1/audienceMembers/ingest.md.txt)
-*   [REST API Reference: Remove](https://developers.google.com/data-manager/api/reference/rest/v1/audienceMembers/remove.md.txt)
-*   [REST API Reference: Remove All](https://developers.google.com/data-manager/api/reference/rest/v1/audienceMembers/removeAll.md.txt)
+*   [Send audience members guide](https://developers.google.com/data-manager/api/devguides/audiences/send-audience-members.md)
+*   [REST API Reference: Ingest](https://developers.google.com/data-manager/api/reference/rest/v1/audienceMembers/ingest.md)
+*   [REST API Reference: Remove](https://developers.google.com/data-manager/api/reference/rest/v1/audienceMembers/remove.md)
+*   [REST API Reference: Remove All](https://developers.google.com/data-manager/api/reference/rest/v1/audienceMembers/removeAll.md)

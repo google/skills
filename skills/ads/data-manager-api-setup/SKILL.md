@@ -10,7 +10,7 @@ description: >-
   UNAUTHENTICATED, PERMISSION_DENIED, or other errors from requests after setup
   (use the data-manager-api-troubleshooting skill).
 metadata:
-  version: "1.1.2"
+  version: "1.1.3"
   publisher: google
   category: GoogleAds
 ---
@@ -18,7 +18,7 @@ metadata:
 
 ## Setup Authentication
 
-Refer to [Set up API access](https://developers.google.com/data-manager/api/devguides/quickstart/set-up-access.md.txt)
+Refer to [Set up API access](https://developers.google.com/data-manager/api/devguides/quickstart/set-up-access.md)
 for more details.
 
 ### 1. Enable the API
@@ -58,7 +58,7 @@ Choose the method that matches the user's scenario:
     scopes are sensitive. During **Testing**, External test users still see it
     and can continue past it. Before other users can sign in, the app must
     complete
-    [OAuth app verification](https://developers.google.com/data-manager/api/devguides/concepts/oauth-verification.md.txt).
+    [OAuth app verification](https://developers.google.com/data-manager/api/devguides/concepts/oauth-verification.md).
     Service accounts don't need verification.
 *   **Service account** (API calls are made as an app identity instead of a
     person): For local development, use service account impersonation rather
@@ -94,11 +94,11 @@ or its manager account). For service accounts, also confirm the
 
 **Production**: For production authentication (workloads in or outside Google
 Cloud, apps that act on behalf of other users, or partner links), see
-[Deploy to production](https://developers.google.com/data-manager/api/devguides/concepts/deploy.md.txt).
+[Deploy to production](https://developers.google.com/data-manager/api/devguides/concepts/deploy.md).
 
 ## Install Client & Utility Libraries
 
-Refer to [Install a client library](https://developers.google.com/data-manager/api/devguides/quickstart/install-library.md.txt)
+Refer to [Install a client library](https://developers.google.com/data-manager/api/devguides/quickstart/install-library.md)
 for more details.
 
 The companion utility libraries provide pre-built helper classes

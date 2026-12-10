@@ -4,7 +4,7 @@ This guide outlines how to configure, install, and write your first Google Ads A
 
 ## Prerequisites
 
-*   **Java Development Kit (JDK):** Version 1.8 or higher. Dynamic lookup of the minimum required version is recommended from the [Supported Client Library Versions](https://developers.google.com/google-ads/api/docs/client-libs.md.txt#supported_api_versions).
+*   **Java Development Kit (JDK):** Version 1.8 or higher. Dynamic lookup of the minimum required version is recommended from the [Supported Client Library Versions](https://developers.google.com/google-ads/api/docs/client-libs.md#supported_api_versions).
 *   **Build Tool:** Maven or Gradle.
 
 ---

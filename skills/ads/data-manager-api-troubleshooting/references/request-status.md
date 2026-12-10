@@ -51,7 +51,7 @@ for status in response.request_status_per_destination:
 If a field is missing from this list, see
 [`RequestStatusPerDestination`](https://developers.google.com/data-manager/api/reference/rpc/google.ads.datamanager.v1#requeststatusperdestination)
 or
-[Check event or audience status per destination](https://developers.google.com/data-manager/api/devguides/diagnostics.md.txt#event_or_audience_status)
+[Check event or audience status per destination](https://developers.google.com/data-manager/api/devguides/diagnostics.md#event_or_audience_status)
 instead of searching the client library or other skills.
 
 ## Processing reasons

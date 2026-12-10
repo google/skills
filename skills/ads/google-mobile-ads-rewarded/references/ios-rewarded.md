@@ -40,4 +40,4 @@ names.
 
 Additional documentation:
 
-- https://developers.google.com/admob/ios/rewarded.md.txt
+- https://developers.google.com/admob/ios/rewarded.md
