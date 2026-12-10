@@ -1,4 +1,3 @@
-<!-- disableFinding(all) -->
 <!-- mdlint off -->
 
 # Architectural Rules and Report Audit Checklist

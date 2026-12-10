@@ -1,4 +1,3 @@
-<!-- disableFinding(LINK_ID) --><!-- disableFinding(LIST_NO_LINE) -->
 
 # Troubleshooting GKE Upgrade Issues
 

@@ -24,7 +24,6 @@ metadata:
 
 # Google SecOps SIEM Data Architecture
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 Architect resilient, cost-efficient, and compliant security telemetry pipelines for Google Security Operations (Google SecOps), Bindplane OP (OpenTelemetry), Google Cloud Storage (Bucket Lock WORM), and BigQuery.
 

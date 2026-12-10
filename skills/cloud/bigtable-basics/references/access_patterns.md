@@ -137,7 +137,6 @@ include `monitored_resource="bigtable_table"`. Cloud Monitoring also accepts
 UTF-8 metric selectors such as
 `{"__name__"="bigtable.googleapis.com/query_type/sent_cells_count","monitored_resource"="bigtable_table"}`.
 
-<!-- disableFinding(SNIPPET_INVALID_LANGUAGE) -->
 
 -   **Read Efficiency Ratio** (`sent_cells_count / cells_seen_count`; near `1.0`
     is healthy, values well below `1.0` indicate wasteful cell scanning):

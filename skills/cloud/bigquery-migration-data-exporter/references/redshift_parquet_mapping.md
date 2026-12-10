@@ -50,7 +50,6 @@ migration pipeline separates SQL generation from database execution:
 
 ## 2. Amazon Redshift Data Type Mapping Matrix
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 Amazon Redshift Source Type                                                                       | `svv_columns` / `information_schema` `data_type`               | BigQuery Migration Service `sourceType` (`name` / `genericName`) | Parquet / Arrow Type                                | BigQuery Target Type                                | Export SQL Projection (`format_column_cast`)                                                                                                                         | Rationale & Validation Notes
 :------------------------------------------------------------------------------------------------ | :------------------------------------------------------------- | :------------------------------------------------------ | :-------------------------------------------------- | :-------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------
@@ -74,7 +73,6 @@ Amazon Redshift Source Type                                                     
 **`INTERVAL YEAR TO MONTH`** / **`INTERVAL DAY TO SECOND`**                                       | `intervaly2m`, `intervald2s`                                   | `INTERVALY2M`, `INTERVALD2S` (`targetType: ERROR_TYPE`) | `UTF8` (`pa.string()`)                              | **`STRING`**                                        | `CAST(col AS VARCHAR(64)) AS col`                                                                                                                                    | Normalizes Redshift interval columns (`OID 1188` / `1190`) to canonical text (`2 years 6 mons`, `3 days 04:05:06.123456`) for BigQuery `STRING` ingestion.
 **`HLLSKETCH`** *(HyperLogLog sketch; non-portable)*                                              | `hllsketch`                                                    | `HLLSKETCH` (`targetType: ERROR_TYPE`)                  | `UTF8` (`pa.string()`)                              | **`STRING`**                                        | `col AS col` *(or customize with `HLL_CARDINALITY(col)`)*                                                                                                            | Amazon Redshift rejects direct `CAST(col AS VARCHAR)` on `HLLSKETCH`; leaving it uncast emits native JSON/Base64 wire text, or customize by using `# CUSTOMIZE: Custom Type Projections` (`HLL_CARDINALITY(col)`) if only cardinality is needed.
 
-<!-- enableFinding(LINE_OVER_80) -->
 
 ## 3. Critical Implementation Details
 

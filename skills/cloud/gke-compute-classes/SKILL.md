@@ -8,7 +8,6 @@ metadata:
   category: Containers
 ---
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 # GKE ComputeClasses
 

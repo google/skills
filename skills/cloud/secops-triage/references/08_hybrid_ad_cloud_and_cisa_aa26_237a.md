@@ -1,6 +1,5 @@
 # Domain 8: Hybrid AD-to-Cloud Escalation, Workload Identity Persistence & CISA AA26-237A SOAR Playbooks
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 This reference module translates **CISA Cybersecurity Advisory AA26-237A** (*A Tale of Two SOCs: Insights From Two Red Team Assessments*, published August 25, 2026) and enterprise Red Team assessment lessons into High-Density UDM Hunting Selectors, Entity Graph CMDB guardrails, and cross-domain SOAR eviction playbooks.
 

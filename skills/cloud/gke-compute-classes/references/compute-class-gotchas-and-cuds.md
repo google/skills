@@ -1,4 +1,3 @@
-<!-- disableFinding(LINK_RELATIVE_G3DOC) -->
 
 # ComputeClass: Gotchas, CUDs & constraints
 

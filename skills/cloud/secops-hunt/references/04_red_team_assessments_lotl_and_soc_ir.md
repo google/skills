@@ -1,6 +1,5 @@
 # Reference Module 04: CISA Red Team Assessments, Mandiant M-Trends Cloud/SaaS NHIs, LOTL & SOC IR Playbooks
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 This module synthesizes CISA's Red Team Assessment series (**AA26-237A** *A Tale of Two SOCs*, **AA24-317A** *Critical Infrastructure Red Team*, **AA24-190A** *SILENTSHIELD FCEB Assessment*, **AA23-059A**), CISA's FCEB Incident Response Lessons Learned (**AA25-266A**), CISA's Joint Guidance on **Identifying and Mitigating Living Off the Land (LOTL) Techniques**, and **Mandiant M-Trends (2025 & 2026 Reports)** on **Cascading Third-Party SaaS & Non-Human Identity (NHI) Compromises (`UNC6395` `GATO-X`)**, **Vishing (`#1` Cloud Initial Vector at `23%`)**, **Infostealer Credentials (`UNC5537` Snowflake & `TRIPLESTRENGTH`)**, **ClickFix Lures**, and **Unsecured Internal Data Repositories**.
 

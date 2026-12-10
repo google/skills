@@ -23,7 +23,6 @@ metadata:
 
 # Google SecOps Logging Best Practices
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 Configure and audit high-signal, threat-driven event logging baselines across Windows, Linux, Kubernetes, Cloud Control Planes, SaaS suites, Operational Technology (OT), and non-EDR network appliances for Google Security Operations (Google SecOps).
 

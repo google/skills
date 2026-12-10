@@ -1,6 +1,5 @@
 # Reference Module 02: CISA #StopRansomware, Mandiant M-Trends & FBI eCrime Operations
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 This module synthesizes CISA's **#StopRansomware** advisories across Gunra (`AA26-222A`), Medusa (`AA26-225A`), Interlock (`AA25-203A`), Play (`AA25-163A` / `AA23-352A`), RansomHub (`AA24-242A`), Black Basta (`AA24-131A`), Akira (`AA24-109A`), LockBit 3.0 (`AA23-325A`), ALPHV/BlackCat (`AA24-058A`), and Scattered Spider (`AA23-320A`), integrated with **Mandiant M-Trends (2024, 2025, and 2026 Reports)** on **`22-second` Initial Access Broker (IAB) hand-offs**, **`REDBIKE` (Akira)**, **`AGENDA` (Qilin)**, **`FIN11`/`CL0P` (`GOLDVEIN.JAVA`)**, **Trusted Service Infrastructure (TSI) Recovery Denial**, and **"Second Wave" extortion**.
 

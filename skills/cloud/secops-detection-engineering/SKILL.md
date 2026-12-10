@@ -75,7 +75,6 @@ Choose **Detection Coverage Evaluation** when analyzing external intelligence to
 
 Before initiating detection engineering operations, verify tool availability in the environment:
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 | Capability & Stage | Primary / Fallback Tool | Key Input Arguments | Return Values / Output |
 | :--- | :--- | :--- | :--- |

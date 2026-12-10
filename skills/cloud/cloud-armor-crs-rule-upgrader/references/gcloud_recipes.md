@@ -1,6 +1,5 @@
 # Google Cloud Armor gcloud CLI Recipes Reference
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 This document provides exact, copy-pasteable `gcloud` CLI workflows for
 auditing, upgrading, and monitoring Google Cloud Armor security policies during

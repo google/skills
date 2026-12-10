@@ -1,6 +1,5 @@
 # Go Containerization & Manifest Example
 
-<!-- disableFinding(LINK_RELATIVE_G3DOC) -->
 
 Worked Go example for the [gke-app-onboarding](../SKILL.md) workflow: a
 multi-stage distroless Dockerfile and a baseline Deployment + Service manifest.

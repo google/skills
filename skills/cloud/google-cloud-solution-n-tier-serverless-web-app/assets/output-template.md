@@ -1,6 +1,5 @@
 <!-- Use this template to compile the solution architecture and code generated
 based on the instructions in SKILL.md. -->
-<!-- disableFinding(all) -->
 <!-- mdlint off -->
 
 # Google Cloud solution architecture: [Workload Name]

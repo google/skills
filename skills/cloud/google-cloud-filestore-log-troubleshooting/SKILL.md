@@ -16,7 +16,6 @@ description: >-
   don't use for Filestore capacity scaling or backup and export-policy auditing.
 ---
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 # Filestore Log-Based Troubleshooting
 

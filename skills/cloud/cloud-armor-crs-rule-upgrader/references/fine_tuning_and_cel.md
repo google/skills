@@ -1,6 +1,5 @@
 # Fine-Tuning and CEL Expression Syntax Reference
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 This reference documents Common Expression Language (CEL) syntax, opt-in/opt-out
 rules, structured `preconfiguredWafConfig` exclusions, and method enforcement

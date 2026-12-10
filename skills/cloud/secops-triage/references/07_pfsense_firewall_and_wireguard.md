@@ -1,6 +1,5 @@
 # Netgate pfSense Plus (24.11 / 26.03.1) & WireGuard (`PFSENSE`) Detection & Triage Guide
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 This reference documents the UDM parser quirks, syslog architecture, serial/console boot autologin forensics, and High-Density UDM Hunting Selectors for **Netgate pfSense Plus (`24.11-RELEASE` / `26.03.1-RELEASE amd64`)** ingested via Google Cloud Logging collectors (`log_type = "PFSENSE"`).
 

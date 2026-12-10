@@ -1,6 +1,5 @@
 # Kubernetes Control Plane, Containers, Artifact Registry & Port-Forward Forensics
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 ## Table of Contents
 

@@ -47,7 +47,6 @@ execution:
 
 ## 2. Teradata Data Type Mapping Matrix
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 | Teradata Source Type | `dbc.ColumnsV` Code | BQMS `sourceType` | Parquet / Arrow Type | BigQuery Target Type | Export SQL Projection (`format_column_cast`) | Rationale & Validation Notes |
 | :------------------- | :------------------ | :---------------- | :------------------- | :------------------- | :------------------------------------------- | :--------------------------- |
@@ -73,7 +72,6 @@ execution:
 | **`INTERVAL ...`** | `YR`, `YM`, `MO`, `DY`, `DH`, `DM`, `DS`, `HR`, `HM`, `HS`, `MI`, `MS`, `SC` | `INTERVAL` | `UTF8` (`pa.string()`) | **`INTERVAL`** / **`STRING`** | `TRIM(CAST(col AS VARCHAR(100))) AS col` | Teradata prefixes positive interval strings with a leading sign space (for example, `' 12-11'`); `TRIM` removes it. |
 | **`XML` / `ST_GEOMETRY` / `UDT` / `ARRAY`** | `XM`, `UT`, `A1`, `AN` | `XML`, `UDT`, `ARRAY` | `UTF8` (`pa.string()`) | **`STRING`** / **`GEOGRAPHY`** | `CAST(col AS VARCHAR(32000)) AS col` | Serialized as UTF-8 text (`VARCHAR(32000)` fits both `LATIN` and `UNICODE`; WKT for `ST_GEOMETRY`). |
 
-<!-- enableFinding(LINE_OVER_80) -->
 
 --------------------------------------------------------------------------------
 

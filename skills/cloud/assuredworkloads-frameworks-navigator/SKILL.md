@@ -15,7 +15,6 @@ description: >-
   framework selection.
 ---
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 # Data Boundary Framework Navigator (`assuredworkloads-frameworks-navigator`)
 

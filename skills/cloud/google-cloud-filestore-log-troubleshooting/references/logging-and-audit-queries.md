@@ -1,6 +1,3 @@
-<!-- disableFinding(LINE_OVER_80) -->
-<!-- disableFinding(LIST_NO_LINE) -->
-<!-- disableFinding(LINK_ID) -->
 
 # Cloud Logging & Audit Drift Queries for Google Cloud Filestore
 

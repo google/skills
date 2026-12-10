@@ -10,7 +10,6 @@ description: >-
 
 # Cloud Armor OWASP Rule Upgrader (CRS 3.0/3.3 -> 4.22)
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 This skill guides Network Security Agents and Google Cloud practitioners through
 auditing, assessing, and upgrading Google Cloud Armor security policies from

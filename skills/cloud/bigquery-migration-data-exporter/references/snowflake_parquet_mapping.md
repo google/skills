@@ -19,7 +19,6 @@ JSON deserialization errors.
 
 ## 1. Complete Type Mapping Matrix
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 | Snowflake Source Type | Parquet Physical & Logical Type | BigQuery Target Type | Snowflake Export Cast Expression | Rationale & Ingestion Details |
 | :-------------------- | :------------------------------ | :------------------- | :------------------------------- | :---------------------------- |
@@ -37,7 +36,6 @@ JSON deserialization errors.
 | **`TEXT` / `VARCHAR` / `STRING` / `CHAR`** | `BYTE_ARRAY` (`UTF8`) | **`STRING`** | `CAST(col AS VARCHAR) AS col` | UTF-8 string encoding. |
 | **`BINARY` / `VARBINARY`** | `BYTE_ARRAY` | **`BYTES`** | `CAST(col AS BINARY) AS col` | Raw byte sequence. |
 
-<!-- enableFinding(LINE_OVER_80) -->
 
 --------------------------------------------------------------------------------
 

@@ -1,6 +1,5 @@
 # CISA BOD 25-01, SCuBA (ScubaGoggles), UK NCSC AXT, and Microsoft 365 SaaS Logging
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 Practitioner telemetry collection, hardening baselines, and Google SecOps UDM hunting selectors grounded in **CISA `BOD 25-01`** (*Implementing Secure Practices for Cloud Services*), **CISA `SCuBA` (`cisagov/ScubaGoggles` 10 enterprise Google Workspace baselines and `cisagov/ScubaGear`)**, **UK NCSC *Logging for Detection of Compromised Cloud Environments***, and the **UK NCSC Cloud Security Principles Google Workspace Mapping**.
 

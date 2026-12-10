@@ -1,6 +1,5 @@
 # SIEM Storage Tiering, Data Export API, BigQuery & DLP Anonymization
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 This module provides data architecture retention models, tiering patterns, and export/rehydration specifications grounded in **OMB Memorandum M-26-14 Appendix B/C**, **DoD/NSA SIEM Practitioner Guidance** (May 2025), and independent enterprise SIEM architectural benchmarks.
 

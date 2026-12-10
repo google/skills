@@ -1,6 +1,5 @@
 # Zero Trust Visibility (IT & DoW OT), CDM Denominators & AI Governance
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 This module synthesizes **CISA Zero Trust Maturity Model v2.0** (April 2023), **NSA Cybersecurity Information Sheet `CSI_HARDENING_OT_WITH_ZT`** (*Hardening Department of War [DoW] Critical Operational Technology [OT] Environments with Zero Trust [ZT] Principles*, `U/OO/6070841-26 | PP-26-4325`, October 8, 2026), **CISA Continuous Diagnostics and Mitigation (CDM)** asset denominators (`HWAM`/`SWAM`/`MNGEVT`), **OMB Memorandum M-25-21**, **EO 14409 / EO 14434**, and **CISA LRA Sections 5.5 and 10**.
 

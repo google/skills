@@ -1,6 +1,5 @@
 # CISA Logging Reference Architecture (LRA) & OMB Memorandum M-26-14 Blueprint
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 Architectural design patterns, policy crosswalks, and CyberScope Agency Logging Plan matrices grounded in **OMB Memorandum M-26-14** (May 22, 2026) and CISA's **Logging Reference Architecture (LRA)** (August/September 2026).
 

@@ -44,7 +44,6 @@ execution:
 
 ## 2. Oracle Data Type Mapping Matrix
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 Oracle Source Type                                                                   | `ALL_TAB_COLUMNS` `DATA_TYPE`                               | BQMS `sourceType` (`name` / `genericName`)                  | Parquet / Arrow Type                                                   | BigQuery Target Type                                 | Export SQL Projection (`format_column_cast`)                                                                 | Rationale & Validation Notes
 :----------------------------------------------------------------------------------- | :---------------------------------------------------------- | :---------------------------------------------------------- | :--------------------------------------------------------------------- | :--------------------------------------------------- | :----------------------------------------------------------------------------------------------------------- | :---------------------------
@@ -67,7 +66,6 @@ Oracle Source Type                                                              
 **`XMLTYPE`**                                                                        | `XMLTYPE`                                                   | `XMLTYPE`                                                   | `UTF8` (`pa.string()`)                                                 | **`STRING`**                                         | `XMLSERIALIZE(CONTENT col AS CLOB) AS col`                                                                   | Serializes Oracle `XMLTYPE` to UTF-8 XML text (`CLOB`).
 **`JSON`** *(Oracle 21c+)*                                                           | `JSON`                                                      | `JSON`                                                      | `UTF8` (`pa.string()`)                                                 | **`JSON`** / **`STRING`**                            | `JSON_SERIALIZE(col RETURNING CLOB) AS col`                                                                  | Serializes native binary OSON `JSON` to UTF-8 JSON text.
 
-<!-- enableFinding(LINE_OVER_80) -->
 
 ## 3. Critical Implementation Details
 

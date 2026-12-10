@@ -1,6 +1,5 @@
 # Pipeline Engineering, Schema Normalization & Log Veracity
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 This module details practitioner best practices for log collection pipelines, time synchronization, schema normalization, cryptographic integrity, and parser resilience. It synthesizes **NIST SP 800-92 Rev. 1 (Initial Public Draft)** (*Cybersecurity Log Management Planning Guide*), the **Joint CSI Best Practices for Event Logging and Threat Detection** (Aug 2024), and **CISA LRA Section 7**.
 

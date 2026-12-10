@@ -1,6 +1,5 @@
 # Reference Module 05: CISA, NSA, Dragos & Mandiant OT / ICS Infrastructure, DoW OT Zero Trust & AI Workload Security
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 This module synthesizes CISA and NSA OT / ICS advisories (**NSA `CSI_HARDENING_OT_WITH_ZT`** (Oct 8, 2026), **CISA `AA26-231A`** Siemens S7 PLCs, **CISA `AA26-097A`** Iranian PLC Exploitation, **CISA `AA25-343A`** Pro-Russia Hacktivist OT Attacks), **Dragos OT Cybersecurity Year in Review Reports (2022 & 2025)** (covering 23 tracked OT threat groups including **`VOLTZITE`**, **`BAUXITE`**, **`GRAPHITE`**, **`CHERNOVITE` [`PIPEDREAM`/`INCONTROLLER`]**, **`ELECTRUM`**, **`KAMACITE`**, **`KOSTOVITE`**, **`ERYTHRITE`**, and **`FrostyGoop`** ICS malware), and Emerging Artificial Intelligence (AI) / Super Intelligence (SI) Workload Defense (**`AA26-251A`** Industrial-Scale AI Distillation, **Mandiant M-Trends 2026** in-the-wild AI malware **`PROMPTFLUX`**, **`PROMPTSTEAL`**, and **`QUIETVAULT`**, **OMB M-25-21**, **EO 14409 / EO 14434**, and **CISA LRA Section 5.5/10**).
 
