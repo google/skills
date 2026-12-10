@@ -1,7 +1,7 @@
 ---
 name: cloud-run-basics
 metadata:
-  version: "1.0.5"
+  version: "1.1.0"
   publisher: google
   category: Serverless
 description: >-
@@ -335,8 +335,10 @@ gcloud run worker-pools delete WORKER_POOL_NAME --region europe-west1 --quiet
 -   [Infrastructure as Code](references/iac-usage.md): Terraform examples for
     services, jobs, worker pools, and IAM bindings.
 
--   [IAM & Security](references/iam-security.md): Roles, service identities,
-    and ingress/egress controls.
+-   [IAM & Security](references/iam-security.md): Read for
+    service-to-service/OIDC auth, IAP, roles, service identities,
+    ingress/egress, and fronting Cloud Run with API Gateway (API keys,
+    per-project quotas, third-party JWTs, or MCP tools for a REST API).
 
 -   [Networking Best Practices & Cost Optimization](references/networking.md): Cost
     optimization strategies, Direct VPC egress, IP address and port exhaustion
