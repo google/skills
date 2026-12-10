@@ -89,7 +89,7 @@
 Additional documentation and guides:
 
 -   Quick Start Guide:
-    https://developers.google.com/admob/unity/quick-start.md.txt
+    https://developers.google.com/admob/unity/quick-start.md
 -   Global Settings Guide:
-    https://developers.google.com/admob/unity/global-settings.md.txt
+    https://developers.google.com/admob/unity/global-settings.md
 -   OpenUPM Package: https://openupm.com/packages/com.google.ads.mobile/

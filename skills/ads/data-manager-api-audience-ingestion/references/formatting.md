@@ -1,6 +1,6 @@
 # Format User Data
 
-*   Fetch the [Format user data](https://developers.google.com/data-manager/api/devguides/concepts/formatting.md.txt)
+*   Fetch the [Format user data](https://developers.google.com/data-manager/api/devguides/concepts/formatting.md)
     guide and use that as the source of truth for formatting and
     normalization rules.
 

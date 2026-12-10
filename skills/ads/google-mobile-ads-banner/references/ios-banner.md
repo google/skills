@@ -42,4 +42,4 @@ names.
 
 Additional documentation:
 
--   https://developers.google.com/admob/ios/banner.md.txt
+-   https://developers.google.com/admob/ios/banner.md

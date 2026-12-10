@@ -8,8 +8,8 @@ steps.
 [CRITICAL] Follow the relevant guide for sample requests and more information on
 how to create an audience using the Data Manager API:
 
-*   **Google Ads Customer Match**: [Create a Customer Match audience](https://developers.google.com/data-manager/api/devguides/audiences/google-ads/customer-match/create-audience.md.txt)
-*   **Display & Video 360 Customer Match**: [Create a Customer Match audience](https://developers.google.com/data-manager/api/devguides/audiences/display-video/customer-match/create-audience.md.txt)
+*   **Google Ads Customer Match**: [Create a Customer Match audience](https://developers.google.com/data-manager/api/devguides/audiences/google-ads/customer-match/create-audience.md)
+*   **Display & Video 360 Customer Match**: [Create a Customer Match audience](https://developers.google.com/data-manager/api/devguides/audiences/display-video/customer-match/create-audience.md)
 
 ## Common Mistakes & Gotchas
 
@@ -34,7 +34,7 @@ user_list_client = datamanager_v1.UserListServiceClient()
     *   Set `linked-account` if you're a data partner accessing the account via
         a partner link to a manager account.
     *   Consult the [Configure destinations and
-        headers](https://developers.google.com/data-manager/api/devguides/concepts/destinations.md.txt)
+        headers](https://developers.google.com/data-manager/api/devguides/concepts/destinations.md)
         documentation for example headers in different resource management
         request access scenarios.
 

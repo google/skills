@@ -73,4 +73,4 @@ fun interface OnAdapterInitializationCompleteListener {
 
 Additional documentation:
 
--   https://developers.google.com/admob/android/next-gen/quick-start.md.txt?utm_source=agent-skills&utm_medium=content&utm_campaign=adr-ss-ai&utm_content=google-mobile-ads-get-started
+-   https://developers.google.com/admob/android/next-gen/quick-start.md?utm_source=agent-skills&utm_medium=content&utm_campaign=adr-ss-ai&utm_content=google-mobile-ads-get-started

@@ -3,7 +3,7 @@
 A partner link connects an advertiser account to a data partner account. The
 data partner then manages audiences or events in the advertiser's account using
 credentials for its **own** data partner account. For the full guide, see
-[Partner links](https://developers.google.com/data-manager/api/devguides/accounts/partner-links.md.txt).
+[Partner links](https://developers.google.com/data-manager/api/devguides/accounts/partner-links.md).
 
 ## Data partner workflow
 
@@ -22,7 +22,7 @@ or when offering linking inside the partner's own application.
     or
     [OAuth 2.0 for Client-side Web Applications](https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow).
 2.  **Create the partner link** with the advertiser credentials. See
-    [Create or delete a partner link](https://developers.google.com/data-manager/api/devguides/accounts/partner-links/create-partner-link.md.txt)
+    [Create or delete a partner link](https://developers.google.com/data-manager/api/devguides/accounts/partner-links/create-partner-link.md)
     for the request fields and samples.
 3.  **Discard the advertiser credentials.** They're no longer needed.
 4.  **For all later requests**, use credentials for a Google Account or service
@@ -35,4 +35,4 @@ complete OAuth app verification before advertisers authorize it. Otherwise,
 advertisers see the unverified app screen.
 
 For details on the verification process, see
-[OAuth app verification](https://developers.google.com/data-manager/api/devguides/concepts/oauth-verification.md.txt).
+[OAuth app verification](https://developers.google.com/data-manager/api/devguides/concepts/oauth-verification.md).

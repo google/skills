@@ -1,7 +1,7 @@
 ---
 name: google-analytics-admin-api-basics
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   publisher: google
   category: GoogleAnalytics
 description: >-
@@ -62,7 +62,7 @@ automatically authenticate your requests.*
 You can use the Google Analytics Admin API to:
 
 *   Run Data Access reports (see
-    https://developers.google.com/analytics/devguides/config/admin/v1/access-api.md.txt
+    https://developers.google.com/analytics/devguides/config/admin/v1/access-api.md
     for more info)
 *   Create Account summaries
 *   Manage accounts

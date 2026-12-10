@@ -77,4 +77,4 @@ CAUSE THE APPLICATION TO CRASH.
 
 Additional documentation:
 
--   https://developers.google.com/admob/android/next-gen/rewarded.md.txt
+-   https://developers.google.com/admob/android/next-gen/rewarded.md

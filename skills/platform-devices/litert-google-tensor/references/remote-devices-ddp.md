@@ -1,7 +1,7 @@
 # Remote Pixel on Developer Device Platform (DDP)
 
 Use a remote physical Pixel from Google Cloud's Developer Device Platform
-([Device Streaming](https://docs.cloud.google.com/device-streaming/docs/overview.md.txt))
+([Device Streaming](https://docs.cloud.google.com/device-streaming/docs/overview.md))
 for step 3 (benchmark) and step 7 (install and check the app) when the user has
 no qualifying Pixel connected over USB, or asks to use DDP / Google Cloud.
 

@@ -6,7 +6,7 @@ description: >-
   applications. Use when the task involves setting up rewarded ads. Don't use
   for "rewarded interstitial" ads.
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
   publisher: google
   category: GoogleAds
 ---
