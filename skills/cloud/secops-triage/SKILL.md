@@ -346,7 +346,6 @@ Classify the alert into one of four standard categories:
 
 ---
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 ## UDM Log-Source Triage References
 

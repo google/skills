@@ -19,7 +19,6 @@ description: >-
   Balancing custom domain setup, or LLM model routing.
 ---
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 # API Gateway Backend Security and Rate Limiting
 

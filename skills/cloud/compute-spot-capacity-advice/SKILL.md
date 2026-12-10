@@ -13,7 +13,6 @@ description: >-
   GPU/TPU calendar bookings (use compute-future-reservations).
 ---
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 # Compute Engine Spot Capacity Advice
 

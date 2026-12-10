@@ -1,6 +1,5 @@
 # Contributing to Google SecOps Logging Best Practices
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 Follow these repository and schema invariants when updating `secops-logging-best-practices` or proposing automated skill refinements.
 

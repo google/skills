@@ -1,4 +1,3 @@
-<!-- disableFinding(LINE_OVER_80) -->
 
 # API Config Errors and Silent Behaviors
 

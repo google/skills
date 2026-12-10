@@ -21,7 +21,6 @@ description: >-
   routing, or GKE Gateway API.
 ---
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 # API Gateway Remote MCP Server (Public Preview)
 

@@ -1,6 +1,5 @@
 # Endpoint Forensics: Volume Shadow Dumping, AuditD, Sysmon & Linux Container UAC
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 ## Table of Contents
 

@@ -1,4 +1,3 @@
-<!-- disableFinding(LINE_OVER_80) -->
 
 # Client Authentication Reference (API Keys and JWT)
 

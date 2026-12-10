@@ -18,7 +18,6 @@ description: >-
   Endpoints, Apigee, or GKE Gateway API.
 ---
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 # API Gateway OpenAPI Spec Authoring
 

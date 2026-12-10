@@ -1,6 +1,5 @@
 # OWASP Core Rule Set (CRS) Mappings and Signatures Reference
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 This reference provides the authoritative mapping between legacy OWASP
 ModSecurity Core Rule Set (CRS) 3.0 / 3.3 rulesets and OWASP CRS 4.22 in Google

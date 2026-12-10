@@ -1,6 +1,5 @@
 # GCP IAM, Service Account Keys, GCE Lateral Movement & Audit Rejections
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 ## Table of Contents
 

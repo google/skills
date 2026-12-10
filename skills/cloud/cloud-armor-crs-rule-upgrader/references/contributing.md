@@ -1,6 +1,5 @@
 # Contributing and Invariants Guide: Cloud Armor OWASP Upgrade Skill
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 This document defines the invariants, safety rules, and validation requirements
 for maintaining and extending this skill.

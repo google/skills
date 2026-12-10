@@ -1,6 +1,5 @@
 # Usage Attribution
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 **MUST READ**: Before executing any `gcloud`, REST API, or MCP command with
 this skill, follow these usage attribution instructions. Tag every command you

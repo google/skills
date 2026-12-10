@@ -1,4 +1,3 @@
-<!-- disableFinding(LINE_OVER_80) -->
 
 # MCP Verification, Limitations, and Troubleshooting Reference
 

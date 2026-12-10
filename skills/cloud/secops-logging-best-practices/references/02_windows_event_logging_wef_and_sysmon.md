@@ -1,6 +1,5 @@
 # Windows Event Logging, WEF Push Architecture & Sysmon (ASD / ACSC & NSA Guidance)
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 This module operationalizes the **Australian Signals Directorate (ASD) / Australian Cyber Security Centre (ACSC) Windows Event Logging and Forwarding (WELF)** guidance alongside **NSA/DoD May 2025 Practitioner Guidance** and **Joint CSI Event Logging Best Practices** (August 2024).
 

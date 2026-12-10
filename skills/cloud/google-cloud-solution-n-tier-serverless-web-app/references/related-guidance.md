@@ -1,4 +1,3 @@
-<!-- disableFinding(all) -->
 <!-- mdlint off -->
 
 # Architectural reference: secure serverless three-tier web application

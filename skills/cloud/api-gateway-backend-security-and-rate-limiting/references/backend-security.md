@@ -1,4 +1,3 @@
-<!-- disableFinding(LINE_OVER_80) -->
 
 # Backend Security and Header Forwarding Reference
 

@@ -19,7 +19,6 @@ metadata:
   category: AiAndMachineLearning
 ---
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 # Google Cloud Agent Registry
 

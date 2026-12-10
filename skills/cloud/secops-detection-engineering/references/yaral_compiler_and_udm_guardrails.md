@@ -1,7 +1,5 @@
 # Google SecOps YARA-L 2.0 Compiler & UDM Schema Guardrails
 
-<!-- disableFinding(LINE_OVER_80) -->
-<!-- disableFinding(SNIPPET_INVALID_LANGUAGE) -->
 
 This reference defines the compiler syntax rules, type-checking constraints, aggregation invariants, and log-source UDM field mappings required to author zero-compile-error YARA-L 2.0 detection rules in Google SecOps.
 

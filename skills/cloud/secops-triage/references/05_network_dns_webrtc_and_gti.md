@@ -1,6 +1,5 @@
 # Network & Threat Intel: Cloud DNS Hunting, GCP Firewall, WebRTC STUN & GTI Translation
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 ## Table of Contents
 

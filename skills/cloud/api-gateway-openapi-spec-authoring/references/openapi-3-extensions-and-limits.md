@@ -1,4 +1,3 @@
-<!-- disableFinding(LINE_OVER_80) -->
 
 # OpenAPI 3.x Extensions and Limits in API Gateway
 

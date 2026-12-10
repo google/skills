@@ -1,6 +1,5 @@
 # Priority Logs for SIEM Ingestion: Practitioner Matrix (DoD, NSA, CISA, CIRCIA, CNSSI 1253F and DoD AI RMF)
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 This module operationalizes the joint **NSA, DoD, CISA, and ASD/ACSC Practitioner Guidance: Priority Logs for SIEM Ingestion** (May 27, 2025), **Joint CSI Best Practices for Event Logging and Threat Detection** (August 2024), **DISA CSP SRG V1R7** (30 June 2026), **CIRCIA**, **CNSSI 1253F**, and the **DoD CIO AI Cybersecurity Risk Management Tailoring Guide**, mapped to **Google SecOps Unified Data Model (UDM)** log types and event types.
 

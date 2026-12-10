@@ -51,7 +51,6 @@ topologies:
 
 ## 2. Databricks and Spark SQL Data Type Mapping Matrix
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 Databricks / Spark SQL Source Type                                                  | BQMS `sourceType`             | Parquet / Arrow Type                                          | BigQuery Target Type                  | Export SQL Projection (`format_column_cast`)               | Rationale & Validation Notes
 :---------------------------------------------------------------------------------- | :---------------------------- | :------------------------------------------------------------ | :------------------------------------ | :--------------------------------------------------------- | :---------------------------
@@ -75,7 +74,6 @@ Databricks / Spark SQL Source Type                                              
 **`STRUCT<...>` / `ARRAY<...>`** *(when target is `RECORD` / `ARRAY` or unset)*     | `STRUCT` / `ARRAY`            | Parquet `GROUP` / `LIST` (`pa.struct(...)` / `pa.list_(...)`) | **`STRUCT` (`RECORD`)** / **`ARRAY`** | `col`                                                      | Native Parquet nested struct/list passthrough. Note: `bq load --source_format=PARQUET` requires `--parquet_enable_list_inference=true` for native `ARRAY` columns.
 **`VARIANT` / `JSON`**                                                              | `VARIANT` / `JSON`            | `UTF8` (`pa.string()`)                                        | **`JSON`** / **`STRING`**             | `CAST(col AS STRING) AS col`                               | Serializes Spark 4.0+ / Databricks `VARIANT` values to UTF-8 JSON strings.
 
-<!-- enableFinding(LINE_OVER_80) -->
 
 --------------------------------------------------------------------------------
 

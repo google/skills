@@ -1,6 +1,5 @@
 # Linux, Cloud Control Plane & Kubernetes Audit Logging Best Practices
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 This module details practitioner logging configs, parser invariants, and High-Density UDM Hunting Selectors for Linux servers, Cloud Control Planes (GCP, AWS, Azure/Entra ID), and Kubernetes clusters, grounded in **NSA/DoD May 2025 Practitioner Guidance**, **UK NCSC *Logging for Detection of Compromised Cloud Environments***, **NIST SP 800-92 Rev. 1**, and **CISA Advisories (`AA26-237A`, `AA24-057A`)**.
 

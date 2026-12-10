@@ -1,4 +1,3 @@
-<!-- disableFinding(LINE_OVER_80) -->
 
 # OpenAPI 2.0 to 3.x Migration and MCP Extension Reference
 

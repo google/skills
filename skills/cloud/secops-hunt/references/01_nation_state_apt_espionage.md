@@ -1,6 +1,5 @@
 # Reference Module 01: CISA, Mandiant M-Trends & FBI Nation-State APT Espionage & Pre-Positioning
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 This module synthesizes CISA Cybersecurity Advisories, **Mandiant M-Trends (2024, 2025, and 2026 Reports)**, and **FBI Cyber Division Alerts (PINs, FLASHes, and PSAs)** covering PRC, Russian, Iranian, and DPRK state-sponsored cyber espionage campaigns, critical infrastructure pre-positioning, Operational Relay Box (ORB) covert networks, hypervisor/edge persistence (`BRICKSTORM`, `VIRTUALPITA`/`VIRTUALPIE`), DPRK remote IT worker laptop farms (`UNC5267`), and industrial-scale AI model distillation (`AA26-251A`).
 

@@ -1,6 +1,5 @@
 # Network Appliances (Joint CSA 250204) & Threat-Driven Protective Monitoring
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 This module operationalizes the **FBI, CISA, UK NCSC, ASD/ACSC, CCCS, and NCSC-NZ Joint Cybersecurity Advisory CSA 250204** (*Guidance on digital forensics and protective monitoring specifications for producers of network devices and appliances*, February 4, 2025) alongside the **UK NCSC Logging and Protective Monitoring Guidance** and **CISA Advisories (`AA26-194A`, `AA24-060A`, `AA26-222A`)**.
 

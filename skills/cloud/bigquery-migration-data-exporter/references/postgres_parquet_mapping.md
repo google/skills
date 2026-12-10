@@ -43,7 +43,6 @@ database execution:
 
 ## 2. PostgreSQL Data Type Mapping Matrix
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 PostgreSQL Source Type                                                                                                                                                                                       | `information_schema` `data_type` / `udt_name`                            | BQMS `sourceType` (`name` / `genericName`)                            | Parquet / Arrow Type                                | BigQuery Target Type                           | Export SQL Projection (`format_column_cast`)                                          | Rationale & Validation Notes
 :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------- | :-------------------------------------------------------------------- | :-------------------------------------------------- | :--------------------------------------------- | :------------------------------------------------------------------------------------ | :---------------------------
@@ -67,7 +66,6 @@ PostgreSQL Source Type                                                          
 **`JSON`** / **`JSONB`**                                                                                                                                                                                     | `json`, `jsonb`                                                          | `JSON`, `JSONB`                                                       | `UTF8` (`pa.string()`)                              | **`JSON`** / **`STRING`**                      | `CAST(col AS TEXT) AS col`                                                            | Serializes `json` (`OID 114`) and binary `jsonb` (`OID 3802`) as UTF-8 JSON text (`OID 25` -> `pa.string()`), which `bq load` ingests into both BigQuery `JSON` and `STRING` columns.
 **`UUID`** / **`XML`** / **`INET`** / **`CIDR`** / **`MACADDR`** / **`MACADDR8`** / **`BIT(n)`** / **`VARBIT(n)`** / **`TSVECTOR`** / **`TSQUERY`** / **`PG_LSN`** / **Geometric** / **Range** / **`ARRAY`** | `uuid`, `xml`, `inet`, `cidr`, `macaddr`, `bit`, `ARRAY`, `USER-DEFINED` | `UUID`, `XML`, `INET`, `STRING`, `ARRAY`                              | `UTF8` (`pa.string()`)                              | **`STRING`**                                   | `CAST(col AS TEXT) AS col`                                                            | Normalizes PostgreSQL network, bit-string, geometric, range, XML, UUID, array, and enum types to `TEXT` (`OID 25`) so `psycopg2` returns `str` -> `pa.string()` -> BigQuery `STRING`.
 
-<!-- enableFinding(LINE_OVER_80) -->
 
 ## 3. Critical Implementation Details
 

@@ -265,7 +265,6 @@ When concluding a threat hunt:
 
 ---
 
-<!-- disableFinding(LINE_OVER_80) -->
 
 ## Threat Hunting & Advisory UDM Reference Modules
 
