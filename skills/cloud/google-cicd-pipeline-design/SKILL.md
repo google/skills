@@ -1,7 +1,7 @@
 ---
 name: google-cicd-pipeline-design
 metadata:
-  version: "1.0.2"
+  version: "1.1.0"
   publisher: google
   category: DevOps
 description: >-
@@ -41,7 +41,10 @@ Ensure the following prerequisites are satisfied before executing live commands
     `gcloud services enable cloudbuild.googleapis.com
     developerconnect.googleapis.com artifactregistry.googleapis.com
     secretmanager.googleapis.com run.googleapis.com container.googleapis.com
-    clouddeploy.googleapis.com`, and verify least-privilege IAM roles per
+    clouddeploy.googleapis.com` (plus `binaryauthorization.googleapis.com` and
+    `containeranalysis.googleapis.com` in the production project and—for
+    cross-project builds—the build project when enabling Binary Authorization),
+    and verify least-privilege IAM roles per
     [how_to_create_cloudbuild_trigger.md](references/how_to_create_cloudbuild_trigger.md).
 
 ## Core Operational Logic: Intent Analysis
@@ -77,7 +80,12 @@ the user to a complete, concrete, and expert-designed pipeline plan.
 2.  **Guided Strategic Consultation**: Present your initial findings to the
     user. Then, ask key strategic questions to clarify their release strategy
     (e.g., trigger type, deployment target, environment needs, rollback
-    required?, canary deployments required?).
+    required?, canary deployments required?). Whenever the pipeline targets a
+    **production** Cloud Run or GKE deployment, proactively recommend enabling
+    **Binary Authorization** for production (while keeping `dev` unblocked) and
+    ask the user to confirm whether to include it in the plan—and whether to
+    start in active blocking mode (`ENFORCED_BLOCK_AND_AUDIT_LOG`) or dry-run
+    mode (`DRYRUN_AUDIT_LOG_ONLY`) for existing production workloads.
 3.  **Identify Pattern and Propose First Draft**: Based on the gathered context
     and user's release strategy, select the best-matching architectural pattern
     from the `references/` directory:
@@ -88,12 +96,31 @@ the user to a complete, concrete, and expert-designed pipeline plan.
 4.  **Best Practice Cross-Reference**: Before proposing the draft, you MUST read
     the relevant reference guides in `references/` — including
     [how_to_build_cloudbuild_yaml.md](references/how_to_build_cloudbuild_yaml.md),
-    [how_to_write_dockerfile.md](references/how_to_write_dockerfile.md), and
-    [programming_language_specific_project_setup.md](references/programming_language_specific_project_setup.md)
-    — to ensure the implementation follows all archetype-specific best practices
-    (e.g., linting, testing, image tagging, scanning, provenance).
+    [how_to_write_dockerfile.md](references/how_to_write_dockerfile.md),
+    [programming_language_specific_project_setup.md](references/programming_language_specific_project_setup.md),
+    and (for production Cloud Run or GKE pipelines)
+    [binary_authorization_prod_policy.md](references/binary_authorization_prod_policy.md)
+    — to ensure the implementation follows all archetype-specific and
+    supply-chain best practices (e.g., linting, testing, image tagging,
+    scanning, SLSA provenance, and Binary Authorization).
 5.  **Propose Draft 1**: Present the first draft, explicitly calling out how it
     aligns with both the selected pattern AND the implementation best practices.
+    For pipelines with a **production** Cloud Run or GKE target, include a
+    recommended Binary Authorization starter policy YAML (requiring the
+    `built-by-cloud-build` attestor paired with
+    `requestedVerifyOption: VERIFIED` in `cloudbuild.yaml`), how the policy is
+    applied (`gcloud container binauthz policy import` or Terraform
+    `google_binary_authorization_policy`), the runtime enablement configuration
+    (`--binary-authorization=default` for Cloud Run or
+    `--binauthz-evaluation-mode=PROJECT_SINGLETON_POLICY_ENFORCE` for GKE), a
+    separate CD build/trigger or Cloud Deploy promotion stage after image build
+    completion (since Cloud Build creates `built-by-cloud-build` attestations
+    only after the build completes), the optional `DRYRUN_AUDIT_LOG_ONLY`
+    rollout mode and organization-level hardening options per
+    [binary_authorization_prod_policy.md](references/binary_authorization_prod_policy.md),
+    and ask the user to confirm whether to include Binary Authorization in the
+    final YAML plan. If the user declines, omit Binary Authorization from the
+    final plan while briefly noting the supply-chain risk.
 6.  **Collaborative Design with Adaptive Re-planning**: Solicit feedback on the
     draft.
     *   **For minor changes** (e.g., "add a linter"), update the plan and
@@ -126,7 +153,10 @@ implementation phase.
     *   **If Terraform is selected**:
         *   Activate the `google-cicd-terraform` skill.
         *   Translate the approved YAML plan into Terraform HCL, following the
-            standards and structure defined in the skill.
+            standards and structure defined in the skill (and including the
+            Binary Authorization policy and runtime blocks from
+            [binary_authorization_prod_policy.md](references/binary_authorization_prod_policy.md)
+            if approved in Stage 1).
         *   Follow the skill's **Execution Protocol** (Init, Validate, Plan,
             Apply), ensuring manual confirmation before the final `apply`.
     *   **If Direct Implementation is selected**:
@@ -134,7 +164,8 @@ implementation phase.
             `stages` object in order.
         *   **Leverage Skills & `gcloud` Commands**: For each component, consult
             the relevant reference guides (e.g.,
-            [how_to_create_cloudbuild_trigger.md](references/how_to_create_cloudbuild_trigger.md))
+            [how_to_create_cloudbuild_trigger.md](references/how_to_create_cloudbuild_trigger.md),
+            [binary_authorization_prod_policy.md](references/binary_authorization_prod_policy.md))
             or companion skills (e.g., `google-cicd-release-orchestration`,
             `google-cicd-deploy`) and execute the corresponding `gcloud` CLI
             commands via shell execution (do not rely on a local MCP server).
@@ -201,3 +232,9 @@ Always obtain explicit user confirmation before deleting resources:
     --location=<REGION> --project=<PROJECT_ID>`
 *   **Artifact Registry**: `gcloud artifacts repositories delete <REPO_NAME>
     --location=<REGION> --project=<PROJECT_ID>`
+*   **Binary Authorization**: Disable Cloud Run enforcement with
+    `gcloud run services update <SERVICE_NAME> --region=<REGION>
+    --project=<PROJECT_ID> --clear-binary-authorization` or GKE enforcement with
+    `gcloud container clusters update <CLUSTER_NAME> --region=<REGION>
+    --project=<PROJECT_ID> --binauthz-evaluation-mode=DISABLED` (see
+    [binary_authorization_prod_policy.md](references/binary_authorization_prod_policy.md)).
