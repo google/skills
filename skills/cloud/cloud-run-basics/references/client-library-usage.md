@@ -3,6 +3,15 @@
 Google Cloud client libraries provide an idiomatic way to manage Cloud Run
 resources programmatically.
 
+## Table of Contents
+
+-   [Getting Started](#getting-started) (L15)
+-   [Python](#python) (L29)
+-   [Java](#java) (L50)
+-   [Node.js (TypeScript)](#nodejs-typescript) (L90)
+-   [Go](#go) (L110)
+-   [Source Code Samples](#source-code-samples) (L164)
+
 ## Getting Started
 
 Install the [Google Cloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md), then

@@ -1,7 +1,18 @@
-# Cloud Run Networking best practices and cost optimization
+# Cloud Run Networking Best Practices and Cost Optimization
 
-When configuring networking options for Cloud Run services, apply these best
-practices and cost optimization strategies.
+When configuring networking options for Cloud Run services, jobs, worker pools,
+and instances, apply these best practices and cost optimization strategies.
+
+## Table of Contents
+
+-   [Optimize Costs](#optimize-costs) (L17)
+-   [Isolate Outbound Internet Traffic](#isolate-outbound-internet-traffic) (L39)
+-   [Direct VPC Ingress (Worker Pools and Instances)](#direct-vpc-ingress-worker-pools-and-instances) (L57)
+-   [Monitor IP Address Usage](#monitor-ip-address-usage) (L69)
+-   [IP Address Exhaustion Strategies](#ip-address-exhaustion-strategies) (L84)
+-   [Port Exhaustion Reduction Strategies](#port-exhaustion-reduction-strategies) (L116)
+-   [Performance and Throughput Strategies](#performance-and-throughput-strategies) (L130)
+-   [Use the Default MTU Setting](#use-the-default-mtu-setting-for-cloud-run) (L161)
 
 ## Optimize costs
 
@@ -11,11 +22,11 @@ When configuring networking options for your resources, consider the following:
     region as your backend databases (like Cloud SQL or Firestore) and Cloud
     Storage buckets. Data transfer between Google Cloud resources within the
     same region is free (`$0.00 / GiB`).
-*   **Switch to Direct VPC egress**: If you are securely routing traffic to
-    internal VPC network resources, switch to Direct VPC egress from Serverless
-    VPC Access connectors. Direct VPC egress scales to zero, eliminating the
-    baseline compute overhead and idle costs associated with connector
-    instances.
+*   **Switch to Direct Virtual Private Cloud (VPC) egress**: If you are securely
+    routing traffic to internal VPC network resources, switch to Direct VPC
+    egress from Serverless VPC Access connectors. Direct VPC egress scales to
+    zero, eliminating the baseline compute overhead and idle costs associated
+    with connector instances.
 *   **Offload static assets**: Use Cloud CDN in front of your Cloud Run
     resources to cache static assets and highly cacheable content. Serving data
     from the edge is significantly cheaper than paying for standard internet
@@ -24,6 +35,36 @@ When configuring networking options for your resources, consider the following:
     GiB of free outbound internet data transfer is provided per month within
     North America. Focus your monitoring efforts on outbound traffic that
     crosses region boundaries or exceeds the free tier.
+
+## Isolate Outbound Internet Traffic
+
+By default, outbound internet traffic from Cloud Run exits through a **shared
+regional dynamic IP pool**. Do **not** rely on the default shared pool for
+reputation-sensitive destinations (such as payment gateways, third-party WAFs,
+or partner allowlists) or authorized scanning/probing/load testing.
+
+Instead, isolate outbound traffic using dedicated static IPs:
+
+1.  Configure a **Cloud NAT** gateway on your VPC subnet with reserved static
+    external IP addresses (and port reservation for high-connection workloads)
+    before routing egress, so outbound traffic is not interrupted.
+2.  Attach Direct VPC egress to your workload (`--network` / `--subnet`).
+3.  Route all egress through the VPC with `--vpc-egress=all-traffic`.
+
+See [Static outbound IP address](https://docs.cloud.google.com/run/docs/configuring/static-outbound-ip.md)
+and [Networking best practices](https://docs.cloud.google.com/run/docs/configuring/networking-best-practices.md).
+
+## Direct VPC Ingress (Worker Pools and Instances)
+
+Both **Cloud Run worker pools** and **Cloud Run instances** support Direct VPC
+ingress in addition to Direct VPC egress:
+
+*   Assigned VPC private IP addresses are **ephemeral** and reassign when an
+    instance stops, restarts, or updates (Cloud Run instances reserve 4 IPs per
+    instance on the subnet).
+*   VPC ingress firewall rules cannot target Cloud Run workloads by network tags
+    (network tags apply only to egress rules); target the **subnet's IP range**
+    instead of individual ephemeral instance IPs or network tags.
 
 ## Monitor IP address usage
 
@@ -91,18 +132,10 @@ request.
 This section covers scalable options for improving network performance and
 throughput towards the internet and Google services.
 
-### Use the second generation execution environment
-
-For the best networking performance for Cloud Run services, use the second
-generation execution environment when routing traffic with Direct VPC egress.
-The second generation environment provides faster network performance,
-especially in the presence of packet loss.
-
 ### Use Direct VPC egress for faster network egress throughput
 
 To achieve faster throughput across network egress connections, use Direct VPC
-egress to route traffic through your VPC network. We recommend using this in
-conjunction with the second generation execution environment.
+egress to route traffic through your VPC network.
 
 #### Example 1: External traffic to the internet
 
