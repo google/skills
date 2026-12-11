@@ -1,131 +1,77 @@
-# Cloud Run core concepts
+# Cloud Run Core Concepts
 
-Cloud Run is a fully managed application platform for running your code,
-function, or container on top of Google's highly scalable infrastructure. On
-Cloud Run, your code can run as a service, job, or worker pool. All of these
-resource types are running sandboxed container instances in the same execution
-environment and can integrate with Google Cloud services.
+Decision guidance, non-obvious constraints, and platform gotchas for Cloud Run.
+For full product overviews, see
+[What is Cloud Run](https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run.md).
 
-## Services vs. Jobs vs. Worker pools
+## Choosing a Resource Type
 
--   **Cloud Run services:** Used for code that handles requests or events (e.g.,
-    web apps, APIs). They provide an HTTPS endpoint and automatically scale
-    based on traffic.
+| Resource Type | Best For | Scaling & Lifecycle | Direct Virtual Private Cloud (VPC) Support |
+| :--- | :--- | :--- | :--- |
+| **Services** | Web apps, HTTP/gRPC APIs, Cloud Run functions, GPU inference | Autoscaled per immutable revision (scales to zero by default) | Egress only |
+| **Jobs** | Batch or scheduled tasks run to completion (DB migrations, GPU batch jobs) | Parallel task arrays (`--tasks`, `--parallelism`) | Egress only |
+| **Worker pools** | Continuous, non-HTTP pull workloads (Kafka, Pub/Sub pull, RabbitMQ) | Manual (`--instances`, `0` pauses pool), revision `update-instance-split`, or [CREMA](https://docs.cloud.google.com/run/docs/configuring/workerpools/crema-autoscaling.md) autoscaling | Egress and ingress |
+| **Instances** | Standalone, long-lived singleton containers (on-demand Linux dev boxes, singleton web servers) | Manual lifecycle (`create`, `stop`, `start`, `restart`, `ssh`, `delete`); no autoscaler | Egress and ingress |
 
--   **Cloud Run jobs:** Used for code that performs a specific task and then
-    exits (e.g., data processing, database migrations). They can run a single
-    task or an array of parallel tasks.
+*   **Cloud Run functions:** Deploy directly as Cloud Run services; Cloud
+    Functions v2 (2nd-gen) functions can be detached into standalone Cloud Run
+    services with `gcloud functions detach` and triggered via Eventarc.
 
--   **Cloud Run worker pools:** Designed for continuous, non-HTTP, pull-based
-    background processing (e.g., Kafka consumers).
+## Autoscaling and Billing Constraints
 
-## Resource model
+*   **Per-revision scaling:** Every Cloud Run service revision scales
+    automatically based on request concurrency (default `80`), CPU utilization
+    (1-minute average), and incoming events, bounded by `--min-instances` and
+    `--max-instances`.
+*   **Idle warm window:** Cloud Run scales down when traffic drops, but may keep
+    idle instances warm up to **15 minutes** (**10 minutes** with GPUs) to
+    reduce cold starts.
+*   **Billing models:** **Request-based** (`--cpu-throttling`, default for
+    services — billed only during request processing) vs. **Instance-based**
+    (`--no-cpu-throttling`, or always for worker pools — billed for the full
+    instance lifetime, including idle time). An active billing account is
+    required even within the free tier; see
+    [Cloud Run pricing](https://cloud.google.com/run/pricing).
 
-Cloud Run organizes resources as follows:
+## Container, Sidecar, and GPU Constraints
 
-1.  **Service:** The top-level resource. You can deploy a service from a
-    container, repository, or source code.
-    *   **Revision:** An immutable snapshot of a service's configuration and
-        container image. Each service deployment creates a new revision.
-    *   **Service instances:** The running container that processes requests.
-        Each service revision receiving requests is automatically scaled to the
-        number of instances needed to handle all these requests.
-    *   **Cloud Run functions:** Deploy functions as Cloud Run services. You
-        can deploy single-purpose functions that respond to events emitted from
-        your cloud infrastructure and services.
+*   **Runtime contract:** Binaries must target `linux/amd64` (multi-arch
+    manifests must include `linux/amd64`), and for services, the single ingress
+    container must listen on `0.0.0.0:$PORT` (default `8080`, never
+    `127.0.0.1`). Accepts
+    Docker Image Manifest V2, OCI, and Zstd-compressed images. See
+    [Container runtime contract](https://docs.cloud.google.com/run/docs/container-contract.md)
+    and [Runtime support schedule](https://docs.cloud.google.com/run/docs/runtime-support.md).
+*   **Multi-container sidecars:** Up to **10 containers** per instance (1
+    ingress container + up to 9 sidecars sharing `localhost` and mounted
+    volumes). Use `--depends-on` with a startup probe on the dependency
+    container to enforce startup order; see
+    [Multi-container deployments](https://docs.cloud.google.com/run/docs/configuring/services/containers.md).
+*   **GPUs (1 per instance):** NVIDIA L4 (`nvidia-l4`, min 4 vCPU / 16 GiB RAM)
+    and NVIDIA RTX PRO 6000 Blackwell (`nvidia-rtx-pro-6000`, min 20 vCPU /
+    80 GiB RAM for `--gpu=1`, or 10–16 vCPU / >= 40 GiB for fractional
+    `--gpu=0.5`). See GPU guides for
+    [services](https://docs.cloud.google.com/run/docs/configuring/services/gpu.md),
+    [jobs](https://docs.cloud.google.com/run/docs/configuring/jobs/gpu.md), and
+    [worker pools](https://docs.cloud.google.com/run/docs/configuring/workerpools/gpu.md).
 
-2.  **Job:** Executes one or more containers to completion. A job consists of
-    one or multiple independent tasks that are executed in parallel in a given
-    job execution.
+## Virtual Private Cloud (VPC) Connectivity
 
-3.  **Worker pools:** If your code processes workloads from an external source
-    but not from an HTTP request, such as pulling work from a message queue, you
-    can deploy it to a Cloud Run worker pool.
+*   **Services and jobs:** Support Direct Virtual Private Cloud (VPC) egress
+    only (no Direct VPC ingress).
+*   **Worker pools and instances:** Support both Direct VPC egress and Direct
+    VPC ingress. Assigned private IP addresses are ephemeral and reassign on
+    stop/restart/update (Cloud Run instances consume 4 IPs per instance).
+    Retrieve private IPs via the metadata server; see
+    [Direct VPC](https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc.md).
+    For worker pools with Direct VPC ingress (custom TCP protocols), listen on
+    the port exposed in your `Dockerfile` or `PORT`.
 
-## Autoscaling for Cloud Run services
+## Deprecations and Migrations
 
-Cloud Run services scale automatically based on:
-
--   **Request concurrency:** The number of concurrent requests per instance.
--   **CPU utilization:** The average CPU utilization of existing instances over
-    a one minute window.
--   **Scale to zero:** Cloud Run autoscales from one to zero instances only
-    after verifying that an instance is no longer processing requests. If you
-    use instance-based billing, Cloud Run instances are charged for the entire
-    lifecycle of instances, even when there are no incoming requests.
-
-## Container contract
-
-Your container image can run code written in the programming language
-of your choice and use any base image, provided that it respects the
-constraints listed in the [Container runtime contract](https://docs.cloud.google.com/run/docs/container-contract.md).
-
-Executables in the container image must be compiled for
-Linux 64-bit. Cloud Run specifically supports the Linux x86_64 ABI format.
-
-Cloud Run accepts container images in the Docker Image Manifest V2, Schema 1,
-Schema 2, and OCI image formats. Cloud Run also accepts Zstd compressed
-container images.
-
-If deploying a multi-architecture image, the manifest list must include
-linux/amd64.
-
-For functions deployed with Cloud Run, you can use one of the
-Cloud Run runtime base images that are published by Google
-Cloud's buildpacks to receive automatic security and maintenance updates.
-For more information about the supported runtimes, see the [Runtime support schedule](https://docs.cloud.google.com/run/docs/runtime-support.md).
-
-### Container requirements
-
-When deploying containers to Cloud Run, the following requirements must be met:
-
-* Container deployed to services must listen for requests on the correct port
-* A Cloud Run service starts Cloud Run instances to handle incoming
-  requests. A Cloud Run instance always has one single ingress
-  container that listens for requests, and optionally one or more
-  sidecar containers. The following port configuration details
-  apply only to the ingress container, not to sidecars.
-* The ingress container within an instance must listen for
-  requests on `0.0.0.0` on the port to which requests are sent. Notably,
-  the ingress container should not listen on `127.0.0.1`. By default, request
-  are sent to 8080, but you can configure Cloud Run to send requests to the port of your choice.
-  Cloud Run injects the PORT environment variable into the ingress container.
-
-## VPC network connectivity
-
-Cloud Run services and jobs support Direct VPC egress. This means
-that they can send traffic to private resources within your
-configured VPC network, such as databases or internal services. Cloud Run
-services and jobs don't support Direct VPC ingress.
-Cloud Run worker pools support both Direct VPC egress and Direct VPC
-ingress. When you configure Direct VPC for your Cloud Run worker pool
-deployment, each worker instance receives a private IP address on the
-configured network and subnet. Only resources from your VPC network can
-connect to the worker pool private IP address endpoint. For more information
-about obtaining the private IP addresses of your worker pool instance, see
-[Retrieve the private IP addresses using the metadata server (MDS)](https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc.md).
-
-For Cloud Run worker pools with Direct VPC ingress, such as database
-connections or any other custom TCP-based protocol, the container must
-listen for TCP connections on the port exposed in your container image
-through the Dockerfile or specified by the PORT environment variable.
-
-## AI and GPU support
-
-Cloud Run supports hosting AI inference models. You can configure services with
-GPUs (e.g., NVIDIA RTX PRO 6000 Blackwell GPU, NVIDIA L4) to accelerate
-workloads like LLM inference using Gemma 3. For more information, see GPU
-support for
-[services](https://docs.cloud.google.com/run/docs/configuring/services/gpu.md),
-[jobs](https://docs.cloud.google.com/run/docs/configuring/jobs/gpu.md), and [worker
-pools](https://docs.cloud.google.com/run/docs/configuring/workerpools/gpu.md).
-
-## Pricing
-
-Cloud Run uses a pay-as-you-go model:
-
--   **Request-based:** Charged for resources used during request processing.
--   **Instance-based:** Charged for the entire lifetime of an instance.
-
-For the latest pricing, visit: [Cloud Run
-pricing](https://cloud.google.com/run/pricing).
+*   **Container Registry (`gcr.io`):** Shut down on **March 18, 2025** (pushes
+    disabled). Use **Artifact Registry (`*.pkg.dev`)** for all new images; see
+    [Artifact Registry overview](https://docs.cloud.google.com/artifact-registry/docs/overview.md).
+*   **Cloud Run Integrations:** Discontinued on **February 7, 2025** (existing
+    deployments continue running). Configure native Google Cloud product
+    integrations directly (Terraform, `gcloud`, or the Google Cloud console).
