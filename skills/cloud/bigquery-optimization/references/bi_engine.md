@@ -1,4 +1,4 @@
-# BI Engine Acceleration Strategy
+# BigQuery BI Engine Acceleration Strategy
 
 Architectural guidelines, eligibility constraints, and remediation workflows for
 accelerating BI dashboard queries using BigQuery BI Engine.
@@ -22,7 +22,7 @@ Use BI Engine and Materialized Views together or independently depending on the
 bottleneck:
 
 <!-- mdformat off -->
-| Dimension | BigQuery BI Engine | Materialized Views (`CREATE MATERIALIZED VIEW`) | Combined (BI Engine + Materialized View) |
+| Dimension | BI Engine | Materialized Views (`CREATE MATERIALIZED VIEW`) | Combined (BI Engine + Materialized View) |
 | :--- | :--- | :--- | :--- |
 | **Primary Goal** | Accelerate BI dashboard queries from tools such as Looker, Data Studio (formerly Looker Studio), or Tableau. | Precompute and store aggregated results (such as `SUM` and `COUNT`) for queries that repeatedly aggregate large base tables. | Accelerate dashboards over a materialized view that pre-joins or pre-aggregates the data, so the same joins are not performed for each query. |
 | **Mechanism** | In-memory analysis service that caches only the queried parts of columns and partitions. | BigQuery automatically adds incremental base-table changes to the view; smart tuning can reroute eligible base-table queries to it. | The materialized view joins and flattens (or pre-aggregates) the data, and BI Engine accelerates queries to the view. |
@@ -49,7 +49,7 @@ bottleneck:
 *   **Configuring BI Engine Reservations & Preferred Tables:**
     *   Never execute CLI scripts to purchase or mutate BI Engine capacity
         reservations autonomously. Guide the user to configure BI Engine
-        capacity or **Preferred Tables** in the Google Cloud Console under
+        capacity or **Preferred Tables** in the Google Cloud console under
         **BigQuery** > **Administration** > **BI Engine**:
         `https://console.cloud.google.com/bigquery/admin/bi-engine?project={project_id}`
     *   **Preferred Tables:** If a subset of tables is queried more frequently

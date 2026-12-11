@@ -12,7 +12,7 @@ Decision matrix and parameters for at-rest storage right-sizing.
 | **Unpartitioned Table** | Mature table (>90d) with active-only spend | Partition table by date or timestamp | Unlocks 50% Long-Term discount on historical rows |
 | **Dev/Test Replication** | Full CTAS staging table copies | Replace with `CREATE TABLE CLONE` | Billed only for delta blocks added/modified |
 | **Disaster Recovery** | Point-in-time table backups | Replace with `CREATE SNAPSHOT TABLE` | Billed only for modified/deleted base rows |
-| **Cold Compliance** | Data accessed <1 time/year | Export to GCS Archive + query via BigLake | ~8x cheaper than BigQuery long-term logical rate |
+| **Cold Compliance** | Data accessed <1 time/year | Export to Cloud Storage Archive + query via BigLake | ~8x cheaper than BigQuery long-term logical rate |
 <!-- mdformat on -->
 
 ## 2. Savings Formulas & Calculation
@@ -36,5 +36,12 @@ estimated_tt_savings = (
 -   **Logical Billing Applicability:** Time Travel and Fail-Safe bytes are free
     under `LOGICAL` billing; tuning `max_time_travel_hours` yields \$0 storage
     savings on Logical datasets.
--   **TTL Permanent Drop:** Data dropped via partition expiration cannot be
-    recovered once Time Travel + Fail-Safe windows elapse.
+-   **TTL Permanent Drop & Confirmation Gate:** Data dropped via partition
+    expiration (`partition_expiration_days` or
+    `default_partition_expiration_days`) cannot be recovered once Time Travel +
+    Fail-Safe windows elapse, and lowering `max_time_travel_hours` shortens the
+    point-in-time recovery window (historical data older than the new window—and
+    tables deleted while the shorter window is active—cannot be recovered even
+    if the window is later increased). Always state the operational impact and
+    obtain explicit user confirmation before executing any `ALTER TABLE` or
+    `ALTER SCHEMA` retention or TTL change.
