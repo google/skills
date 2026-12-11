@@ -252,8 +252,8 @@ gcloud logging read \
 
 ## 4. Official Documentation
 
--   [Secure Web Proxy logs](https://docs.cloud.google.com/secure-web-proxy/docs/monitor-logs.md.txt)
--   [Secure Web Proxy TLS rule evaluation](https://docs.cloud.google.com/secure-web-proxy/docs/tls-rule-evaluation.md.txt)
--   [Troubleshoot Secure Web Proxy policy rule errors](https://docs.cloud.google.com/secure-web-proxy/docs/troubleshoot-policy-rule-errors.md.txt)
--   [Troubleshoot Secure Web Proxy TLS inspection errors](https://docs.cloud.google.com/secure-web-proxy/docs/troubleshoot-tls-inspection-errors.md.txt)
--   [Troubleshoot Secure Web Proxy Next-Hop deployment errors](https://docs.cloud.google.com/secure-web-proxy/docs/troubleshoot-next-hop-deployment-errors.md.txt)
+-   [Secure Web Proxy logs](https://docs.cloud.google.com/secure-web-proxy/docs/monitor-logs.md)
+-   [Secure Web Proxy TLS rule evaluation](https://docs.cloud.google.com/secure-web-proxy/docs/tls-rule-evaluation.md)
+-   [Troubleshoot Secure Web Proxy policy rule errors](https://docs.cloud.google.com/secure-web-proxy/docs/troubleshoot-policy-rule-errors.md)
+-   [Troubleshoot Secure Web Proxy TLS inspection errors](https://docs.cloud.google.com/secure-web-proxy/docs/troubleshoot-tls-inspection-errors.md)
+-   [Troubleshoot Secure Web Proxy Next-Hop deployment errors](https://docs.cloud.google.com/secure-web-proxy/docs/troubleshoot-next-hop-deployment-errors.md)

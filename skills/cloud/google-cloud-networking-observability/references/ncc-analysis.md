@@ -224,7 +224,7 @@ gcloud compute routers list-bgp-routes {router_name} \
 - **Bidirectional `siteToSiteDataTransfer`**: Site-to-site route exchange and
   data transfer across two hybrid spokes requires `siteToSiteDataTransfer: true`
   on **both** hybrid spokes (and only in supported site-to-site regions; see
-  `locations.md.txt` below). If enabled on only one spoke, VPC spokes still
+  `locations.md` below). If enabled on only one spoke, VPC spokes still
   reach both sites, while the Cloud Router suppresses cross-site BGP
   re-advertisement between the two hybrid spokes (`siteToSiteDataTransfer` is
   immutable after spoke creation).
@@ -393,14 +393,14 @@ so Cloud Monitoring uses its `100,000`-point default per page (paginate with
 
 ## Reference Documentation
 
-- [VPC spokes overview](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/vpc-spokes-overview.md.txt)
-- [Spoke export filters](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/spoke-filters-overview.md.txt)
-- [Preset connectivity topologies (Mesh and Star)](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/connectivity-topologies.md.txt)
-- [Dynamic route exchange with VPC spokes](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/dynamic-route-exchange-with-vpc-spokes.md.txt)
-- [Propagated Private Service Connect connections](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/psc-propagated-connection-overview.md.txt)
-- [Router appliance overview](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/ra-overview.md.txt)
-- [Supported NCC locations](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/locations.md.txt)
-- [Review proposed VPC spokes](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/how-to/vpc-review-proposed-spokes.md.txt)
-- [Policy-based routes overview](https://docs.cloud.google.com/vpc/docs/policy-based-routes.md.txt)
-- [Viewing NCC logs and metrics](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/how-to/viewing-logs-metrics.md.txt)
-- [Troubleshoot Network Connectivity Center](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/support/troubleshooting.md.txt)
+- [VPC spokes overview](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/vpc-spokes-overview.md)
+- [Spoke export filters](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/spoke-filters-overview.md)
+- [Preset connectivity topologies (Mesh and Star)](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/connectivity-topologies.md)
+- [Dynamic route exchange with VPC spokes](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/dynamic-route-exchange-with-vpc-spokes.md)
+- [Propagated Private Service Connect connections](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/psc-propagated-connection-overview.md)
+- [Router appliance overview](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/ra-overview.md)
+- [Supported NCC locations](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/locations.md)
+- [Review proposed VPC spokes](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/how-to/vpc-review-proposed-spokes.md)
+- [Policy-based routes overview](https://docs.cloud.google.com/vpc/docs/policy-based-routes.md)
+- [Viewing NCC logs and metrics](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/how-to/viewing-logs-metrics.md)
+- [Troubleshoot Network Connectivity Center](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/support/troubleshooting.md)

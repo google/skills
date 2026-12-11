@@ -1,7 +1,7 @@
 ---
 name: gemini-interactions-api
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
   publisher: google
   category: AiAndMachineLearning
 description: >-
@@ -44,7 +44,7 @@ background research, streaming, structured output, and function calling.
 >   (lightweight). Interactions relies on `previous_interaction_id` and implicit
 >   prefix caching; for explicit `cached_content`, use `generate_content` with
 >   `gemini-3.8-flash` (see `gemini-api`). Refer to
->   [latest model versions](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/migrate.md.txt).
+>   [latest model versions](https://docs.cloud.google.com/gemini/platform/models/migrate.md).
 >   Legacy models (`gemini-2.5-*`, `gemini-2.0-*`, `gemini-1.5-*`,
 >   `gemini-3-flash-preview`) are deprecated and unsupported for Interactions.
 >   *Mandatory Instruction*: In any interaction response, warn that legacy
@@ -79,7 +79,7 @@ MUST read and follow the instructions in
 ## 1. Authentication & Client Initialization
 
 Prerequisites:
-[install the gcloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt),
+[install the gcloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md),
 verify an active Cloud Billing account
 ([Pricing](https://cloud.google.com/pricing)) and `roles/aiplatform.user`,
 authenticate with `gcloud auth login` and Application Default Credentials
@@ -88,7 +88,7 @@ authenticate with `gcloud auth login` and Application Default Credentials
 (`gcloud services enable aiplatform.googleapis.com`). Set environment variables
 (recommended), using `global` (default) or multi-region `us`/`eu` for data
 residency and Customer-managed encryption keys (CMEK) — see
-[supported locations](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations.md.txt)
+[supported locations](https://docs.cloud.google.com/gemini/platform/resources/locations.md)
 (single-region locations like `us-central1` are not supported for Interactions
 and return `HTTP 400`):
 

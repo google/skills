@@ -129,4 +129,4 @@ destination.
     drops, PSC endpoints/interfaces, or serverless metadata), inspect a sample
     log record (`LIMIT 1` / `--limit=1`) or search/fetch the official public
     documentation (e.g., via `curl -sL`):
-    [VPC Flow Logs record format](https://docs.cloud.google.com/vpc/docs/about-flow-logs-records.md.txt)
+    [VPC Flow Logs record format](https://docs.cloud.google.com/vpc/docs/about-flow-logs-records.md)

@@ -3,7 +3,7 @@
 Run Supervised Fine-Tuning (SFT, default) or Preference Tuning on JSONL datasets in Cloud Storage using `client.tunings.tune`.
 
 - **Endpoint location**: Tuning jobs require a regional endpoint (for example, `location="us-central1"`), not `location="global"`.
-- **Supported models**: Not all models support tuning (commonly tuned base models include `gemini-3.1-flash-lite` and `gemini-3.5-flash-lite`). Check [Supervised Tuning documentation](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/supervised-tuning.md.txt) for current model and region support.
+- **Supported models**: Not all models support tuning (commonly tuned base models include `gemini-3.1-flash-lite` and `gemini-3.5-flash-lite`). Check [Supervised Tuning documentation](https://docs.cloud.google.com/gemini/platform/models/capabilities/tuning/supervised-tuning.md) for current model and region support.
 - **Key `types.CreateTuningJobConfig` options**: `tuned_model_display_name`, `epoch_count`, `learning_rate_multiplier`, `adapter_size`, `validation_dataset` (`types.TuningValidationDataset(gcs_uri=...)`), and `method` (`SUPERVISED_FINE_TUNING` or `PREFERENCE_TUNING`).
 
 ```python

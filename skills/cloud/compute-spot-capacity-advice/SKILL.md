@@ -1,7 +1,7 @@
 ---
 name: compute-spot-capacity-advice
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
   category: Compute
 description: >-
@@ -42,9 +42,9 @@ Before querying Spot capacity advice, ensure the environment meets these require
    ```bash
    gcloud services enable compute.googleapis.com --project={project_id}
    ```
-3. **Cloud SDK & Authentication**: Ensure the [Google Cloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt) is installed (never execute unprompted host installation or component mutation commands such as `apt-get`, piped shell installer scripts, or `gcloud components install beta` without explicit user approval; direct the user to the installation guide instead), then authenticate via `gcloud auth login` (for interactive CLI), `gcloud auth application-default login` (for SDKs), or `GOOGLE_APPLICATION_CREDENTIALS` (for service accounts).
+3. **Google Cloud CLI & Authentication**: Ensure the [Google Cloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md) is installed (never execute unprompted host installation or component mutation commands such as `apt-get`, piped shell installer scripts, or `gcloud components install beta` without explicit user approval; direct the user to the installation guide instead), then authenticate via `gcloud auth login` (for interactive CLI), `gcloud auth application-default login` (for SDKs), or `GOOGLE_APPLICATION_CREDENTIALS` (for service accounts).
 4. **IAM Permissions**: Grant `roles/compute.viewer` (or a custom role containing the `compute.advice.capacity` permission) following the principle of least privilege.
-5. **Pricing & Locations**: Querying capacity advice is free, but provisioned Spot VMs incur charges at dynamic Spot rates. Review [Compute Engine Pricing](https://cloud.google.com/compute/pricing), [Available Regions and Zones](https://docs.cloud.google.com/compute/docs/regions-zones.md.txt), and [Google Cloud Locations](https://cloud.google.com/about/locations) (strip `.md.txt` suffixes when presenting documentation URLs to human users).
+5. **Pricing & Locations**: Querying capacity advice is free, but provisioned Spot VMs incur charges at dynamic Spot rates. Review [Compute Engine Pricing](https://cloud.google.com/compute/pricing), [Available Regions and Zones](https://docs.cloud.google.com/compute/docs/regions-zones.md), and [Google Cloud Locations](https://cloud.google.com/about/locations) (strip `.md` suffixes when presenting documentation URLs to human users).
 
 ---
 
@@ -93,7 +93,7 @@ recommendations:
 
 ### Score Evaluation Rubric
 
-Refer to [View the availability of Spot VMs](https://docs.cloud.google.com/compute/docs/instances/view-vm-availability.md.txt) for full definitions of `scores.obtainability` (`0.0` to `1.0`, emitted in discrete buckets such as `0.9`, `0.5`, and `0.1`) and `scores.estimatedUptime` (`3600s`, `600s`, or `60s`). Treat `obtainability >= 0.7` as strongly obtainable, `0.4`–`0.69` as moderately obtainable (use flexible machine types or multi-zone placement), and `< 0.4` as high stockout risk (do not advise immediate full-batch deployment; apply the architectural mitigations below). Interpret `scores.estimatedUptime` as the minimum expected runtime before preemption: `3600s` (60 minutes, suitable for fault-tolerant batch workloads), `600s` (10 minutes, suitable only for short tasks or frequent checkpointing), and `60s` (1 minute, high preemption risk—check another location, machine type, or provisioning model).
+Refer to [View the availability of Spot VMs](https://docs.cloud.google.com/compute/docs/instances/view-vm-availability.md) for full definitions of `scores.obtainability` (`0.0` to `1.0`, emitted in discrete buckets such as `0.9`, `0.5`, and `0.1`) and `scores.estimatedUptime` (`3600s`, `600s`, or `60s`). Treat `obtainability >= 0.7` as strongly obtainable, `0.4`–`0.69` as moderately obtainable (use flexible machine types or multi-zone placement), and `< 0.4` as high stockout risk (do not advise immediate full-batch deployment; apply the architectural mitigations below). Interpret `scores.estimatedUptime` as the minimum expected runtime before preemption: `3600s` (60 minutes, suitable for fault-tolerant batch workloads), `600s` (10 minutes, suitable only for short tasks or frequent checkpointing), and `60s` (1 minute, high preemption risk—check another location, machine type, or provisioning model).
 
 ---
 
@@ -104,7 +104,7 @@ When capacity is constrained (`obtainability` `< 0.4` or empty `{}` returned whe
 1. **Broaden Distribution Shape**:
    * Switch from `--target-distribution-shape=any-single-zone` to `--target-distribution-shape=any` (or `balanced`) so Compute Engine can distribute instances across all available zones in the region.
 2. **Inject Instance Flexibility**:
-   * Add alternative machine shapes within the same generation (e.g., `n2-standard-32`, `n2-standard-48`) or across families (e.g., `c2-standard-30`, `c3-standard-44`) using `--instance-selection` or `--instance-selection-machine-types` (note that Gen 4+ families such as `c4*`, `n4*`, `m4*`, `h4d*`, `a4*`, and `a3-ultragpu-8g` require Hyperdisk boot volumes rather than `pd-*` disks when creating instances or templates; for newly released machine series, verify supported disk types via `gcloud compute machine-types describe` or the official [machine family documentation](https://docs.cloud.google.com/compute/docs/machine-resource.md.txt)).
+   * Add alternative machine shapes within the same generation (e.g., `n2-standard-32`, `n2-standard-48`) or across families (e.g., `c2-standard-30`, `c3-standard-44`) using `--instance-selection` or `--instance-selection-machine-types` (note that Gen 4+ families such as `c4*`, `n4*`, `m4*`, `h4d*`, `a4*`, and `a3-ultragpu-8g` require Hyperdisk boot volumes rather than `pd-*` disks when creating instances or templates; for newly released machine series, verify supported disk types via `gcloud compute machine-types describe` or the official [machine family documentation](https://docs.cloud.google.com/compute/docs/machine-resource.md)).
 3. **Regional Fallbacks**:
    * Evaluate adjacent regions with similar network latency or billing characteristics (e.g., fallback from `us-central1` to `us-east4`, `us-west1`, or `us-east1`).
 4. **Accelerator, SKU & Zone Limitations**:

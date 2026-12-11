@@ -45,11 +45,11 @@ left on device"` via `gcloud compute instances get-serial-port-output {vm_name}
 
 Request explicit user approval before running snapshot, resize, or partition
 expansion commands. See
-[Troubleshoot full disks and disk resizing](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-disk-full-resize.md.txt),
-[Modify Persistent Disk size](https://docs.cloud.google.com/compute/docs/disks/resize-persistent-disk.md.txt),
-[Modify Hyperdisk size and performance](https://docs.cloud.google.com/compute/docs/disks/modify-hyperdisks.md.txt),
+[Troubleshoot full disks and disk resizing](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-disk-full-resize.md),
+[Modify Persistent Disk size](https://docs.cloud.google.com/compute/docs/disks/resize-persistent-disk.md),
+[Modify Hyperdisk size and performance](https://docs.cloud.google.com/compute/docs/disks/modify-hyperdisks.md),
 and
-[Create snapshots](https://docs.cloud.google.com/compute/docs/disks/create-snapshots.md.txt):
+[Create snapshots](https://docs.cloud.google.com/compute/docs/disks/create-snapshots.md):
 
 1. **Back up the disk with a snapshot first, then resize online**:
    - Use `--source-disk-region={region}` and `--region={region}` instead of

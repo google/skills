@@ -1,7 +1,7 @@
 ---
 name: google-cloud-filestore-auditing
 metadata:
-  version: "1.0.5"
+  version: "1.0.6"
   publisher: google
   category: Storage
 description: >-
@@ -83,7 +83,7 @@ Authenticate the runtime environment using the appropriate method for your execu
 ## Quick Start
 
 1.  Ensure `gcloud` is installed. See
-    [gcloud installation guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt) if
+    [gcloud installation guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md) if
     needed.
 2.  Authenticate your environment:
 

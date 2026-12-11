@@ -16,7 +16,7 @@
   `gcloud compute instances delete` snippets intentionally omit `--quiet` so
   interactive `[Y/n]` confirmation prompts protect manual runs against
   accidental resource creation or permanent disk deletion (see
-  [Delete a VM](https://docs.cloud.google.com/compute/docs/instances/deleting-instance.md.txt)).
+  [Delete a VM](https://docs.cloud.google.com/compute/docs/instances/deleting-instance.md)).
 - **Enterprise VPC Subnets (`--subnet={subnet}`)**: Replace `{subnet}` with the
   target custom VPC subnet name, a Shared VPC subnet URI
   (`projects/{host_project_id}/regions/{region}/subnetworks/{subnet}`), or
@@ -44,7 +44,7 @@ a `30` GB `pd-balanced` boot disk (matching the Standard Tier Golden Path; scale
 down to `e2-medium` for light websites/apps or up to `e2-standard-4` with a
 `50` GB `pd-balanced` disk for higher-concurrency production services),
 private-only networking (`--no-address` paired with Cloud NAT and
-[IAP TCP forwarding](https://docs.cloud.google.com/iap/docs/using-tcp-forwarding.md.txt)),
+[IAP TCP forwarding](https://docs.cloud.google.com/iap/docs/using-tcp-forwarding.md)),
 IAM-governed SSH (`enable-oslogin`), Shielded VM protections, and a custom
 service account. Default OS image family is `debian-12` (or `debian-13`).
 
@@ -96,7 +96,7 @@ provisioning (`--provisioning-model=SPOT`) with valid termination flags
 (`--instance-termination-action=DELETE` [or `STOP` if preserving the stopped VM
 and boot disk on preemption], `--maintenance-policy=TERMINATE`, and
 `--no-restart-on-failure`; see
-[Create and use Spot VMs](https://docs.cloud.google.com/compute/docs/instances/create-use-spot.md.txt)),
+[Create and use Spot VMs](https://docs.cloud.google.com/compute/docs/instances/create-use-spot.md)),
 private-by-default networking (`--no-address`), OS Login, a custom service
 account, and Shielded VM protections.
 
@@ -156,10 +156,10 @@ pipelines, or batch processing.
   `hyperdisk-throughput`—neither supports `hyperdisk-extreme`, and `N4A` does
   not support Local SSD; see *"Machine series support for Hyperdisk"*
   in
-  [About Google Cloud Hyperdisk](https://docs.cloud.google.com/compute/docs/disks/hyperdisks.md.txt)),
+  [About Google Cloud Hyperdisk](https://docs.cloud.google.com/compute/docs/disks/hyperdisks.md)),
   `nic-type=GVNIC`, and `debian-13` (or `debian-13-arm64` / `debian-12-arm64` on
   Google Axion Arm64 `N4A` and `C4A`; see
-  [Arm instances on Compute](https://docs.cloud.google.com/compute/docs/instances/arm-on-compute.md.txt)).
+  [Arm instances on Compute](https://docs.cloud.google.com/compute/docs/instances/arm-on-compute.md)).
   Choose `N4A` for general-purpose Arm64 price-performance and custom machine
   types (up to 64 vCPUs, 512 GB DDR5, up to 50 Gbps standard networking); choose
   `C4A` when you need up to 72 vCPUs (576 GB DDR5), 100 Gbps `Tier_1`
@@ -246,8 +246,8 @@ gcloud compute instances create {vm_name} \
 > `gcloud compute instances network-interfaces update` (only NIC count `nic1+`
 > is fixed at creation) and can be renamed in-place via `gcloud compute
 > instances set-name {vm_name} --new-name={new_name} --zone={zone}` (see
-> [Rename a VM](https://docs.cloud.google.com/compute/docs/instances/rename-instance.md.txt)
-> and [Update instance properties](https://docs.cloud.google.com/compute/docs/instances/update-instance-properties.md.txt)).
+> [Rename a VM](https://docs.cloud.google.com/compute/docs/instances/rename-instance.md)
+> and [Update instance properties](https://docs.cloud.google.com/compute/docs/instances/update-instance-properties.md)).
 > Properties that genuinely require **recreating the VM** are **zone**, **CPU
 > architecture** (`x86_64` vs. `ARM64`), and **Encrypted-Memory VM (AMD SEV-SNP
 > or Intel TDX)** enablement.
@@ -258,7 +258,7 @@ gcloud compute instances create {vm_name} \
 > about **high GPU hourly compute costs**, required **project/regional GPU quota
 > verification**, and that **GPU VMs do not support live migration**
 > (`--maintenance-policy=TERMINATE` is mandatory; never set `MIGRATE`—see
-> [Handle GPU host maintenance events](https://docs.cloud.google.com/compute/docs/gpus/gpu-host-maintenance.md.txt)).
+> [Handle GPU host maintenance events](https://docs.cloud.google.com/compute/docs/gpus/gpu-host-maintenance.md)).
 
 Tailored for LLM inference, deep learning, or graphics workloads on the `G2`
 series with an NVIDIA L4 GPU, using a current Ubuntu Deep Learning VM image
@@ -319,9 +319,9 @@ gcloud compute instances create {vm_name} \
 Designed for workloads requiring direct physical CPU/PMU access, third-party
 hypervisors, or specialized licensing (`c3-standard-192-metal`,
 `c4-standard-288-metal`, `x4-megamem-1440-metal`). See
-[Bare metal instances](https://docs.cloud.google.com/compute/docs/instances/bare-metal-instances.md.txt)
+[Bare metal instances](https://docs.cloud.google.com/compute/docs/instances/bare-metal-instances.md)
 and
-[Operating system details](https://docs.cloud.google.com/compute/docs/images/os-details.md.txt)
+[Operating system details](https://docs.cloud.google.com/compute/docs/images/os-details.md)
 for non-default SKUs:
 
 - **Hyperdisk Only**: Must use `hyperdisk-balanced` (or supported Hyperdisk

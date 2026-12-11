@@ -6,7 +6,7 @@ open-source repository (`main` branch):
 [https://github.com/GoogleCloudPlatform/cluster-autoscaler](https://github.com/GoogleCloudPlatform/cluster-autoscaler).
 
 When verifying behavior or investigating edge cases, default to fetching
-read-only raw source files directly from GitHub (or official `.md.txt` GKE
+read-only raw source files directly from GitHub (or official `.md` GKE
 documentation). Ask for explicit user confirmation before running `git clone`
 onto the local host.
 

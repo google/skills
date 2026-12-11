@@ -1,7 +1,7 @@
 ---
 name: gemini-api
 metadata:
-  version: "1.0.6"
+  version: "1.0.7"
   publisher: google
   category: AiAndMachineLearning
 description: >-
@@ -35,13 +35,13 @@ MUST read and follow the instructions in
 ## Core Directives & Prerequisites
 
 - **Unified Gen AI SDK ONLY**: Python `google-genai` (`pip install "google-genai>=3.8.0,<4"`), TS/JS `@google/genai` (`npm install @google/genai`), Go `google.golang.org/genai` (`go get google.golang.org/genai`), Java `com.google.genai:google-genai:2.6.0`, C# `Google.GenAI` (`dotnet add package Google.GenAI`).
-- **NEVER use deprecated SDKs**: `google-cloud-aiplatform` (`vertexai`), `@google-cloud/vertexai`, `cloud.google.com/go/vertexai`, `google-cloud-vertexai`, or `google-generativeai` ([Migration Guide](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/deprecations/genai-vertexai-sdk.md.txt)).
+- **NEVER use deprecated SDKs**: `google-cloud-aiplatform` (`vertexai`), `@google-cloud/vertexai`, `cloud.google.com/go/vertexai`, `google-cloud-vertexai`, or `google-generativeai` ([Migration Guide](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/deprecations/genai-vertexai-sdk.md)).
 - **Prerequisites**: Active billing ([Pricing](https://cloud.google.com/pricing)), `roles/aiplatform.user`, API enabled (`gcloud config set project {project_id}`, `gcloud services enable aiplatform.googleapis.com`), ADC (`gcloud auth application-default login`).
 - **Efficiency**: Model IDs and SDK signatures here and in `references/` are verified against the current SDK. Respond directly if answered below; otherwise read **only** the matching line range in [Reference Routing](#reference-routing) without reading unrelated references or running speculative repo/web searches unless inspecting user files or unlisted APIs.
 
 ## Authentication & Python Quick Start
 
-Prefer environment variables ([GCP Auth](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/gcp-auth.md.txt), [Locations](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations.md.txt), [Express Mode](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/api-keys.md.txt)):
+Prefer environment variables ([Google Cloud authentication](https://docs.cloud.google.com/gemini/platform/models/start/gcp-auth.md), [Locations](https://docs.cloud.google.com/gemini/platform/resources/locations.md), [Express Mode](https://docs.cloud.google.com/gemini/platform/models/start/api-keys.md)):
 
 ```bash
 # ADC ('global' default; conversational Live API (gemini-3.8-live) and Tuning require regional/multi-region, e.g. 'us-central1'; gemini-4-live-translate uses 'global')
@@ -110,5 +110,5 @@ print(response.text)
 
 ## Official Docs & Endpoints
 
-- [Gemini platform Overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview.md.txt) | [REST Reference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest.md.txt) (global: `https://aiplatform.googleapis.com/v1beta1/projects/{PROJECT}/locations/global/publishers/google/models/{MODEL}:generateContent`; regional: `https://{LOCATION}-aiplatform.googleapis.com/...`) | [Python Samples](https://github.com/GoogleCloudPlatform/python-docs-samples/tree/main/genai)
+- [Gemini platform Overview](https://docs.cloud.google.com/gemini/platform/overview.md) | [REST Reference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest.md) (global: `https://aiplatform.googleapis.com/v1beta1/projects/{PROJECT}/locations/global/publishers/google/models/{MODEL}:generateContent`; regional: `https://{LOCATION}-aiplatform.googleapis.com/...`) | [Python Samples](https://github.com/GoogleCloudPlatform/python-docs-samples/tree/main/genai)
 - If `search_documents` / `get_document` (Developer Knowledge MCP) are available, query them when unlisted API details are needed.

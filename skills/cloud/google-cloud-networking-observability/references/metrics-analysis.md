@@ -136,5 +136,5 @@ when investigating a metric not listed above:
 
 ## 4. Reference Documentation
 
--   [Google Cloud metrics list](https://docs.cloud.google.com/monitoring/api/metrics_gcp.md.txt)
--   [Query time-series data](https://docs.cloud.google.com/monitoring/custom-metrics/reading-metrics.md.txt)
+-   [Google Cloud metrics list](https://docs.cloud.google.com/monitoring/api/metrics_gcp.md)
+-   [Query time-series data](https://docs.cloud.google.com/monitoring/custom-metrics/reading-metrics.md)

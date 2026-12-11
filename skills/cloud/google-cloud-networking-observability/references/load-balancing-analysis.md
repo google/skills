@@ -275,8 +275,8 @@ gcloud logging read 'logName="projects/{project_id}/logs/compute.googleapis.com%
 
 ## Reference Documentation
 
-- [Global External ALB Logging & Monitoring](https://docs.cloud.google.com/load-balancing/docs/https/https-logging-monitoring.md.txt)
-- [Regional External ALB Logging & Monitoring](https://docs.cloud.google.com/load-balancing/docs/https/https-reg-logging-monitoring.md.txt)
-- [Internal ALB Logging & Monitoring](https://docs.cloud.google.com/load-balancing/docs/l7-internal/monitoring.md.txt)
-- [External Passthrough NLB Logging & Monitoring](https://docs.cloud.google.com/load-balancing/docs/network/reg-ext-netlb-logging-monitoring.md.txt) & [Internal Passthrough NLB Logging & Monitoring](https://docs.cloud.google.com/load-balancing/docs/internal/internal-logging-monitoring.md.txt)
-- [Health Checks Overview](https://docs.cloud.google.com/load-balancing/docs/health-check-concepts.md.txt) & [Health Check Logging](https://docs.cloud.google.com/load-balancing/docs/health-check-logging.md.txt)
+- [Global External Application Load Balancer Logging & Monitoring](https://docs.cloud.google.com/load-balancing/docs/https/https-logging-monitoring.md)
+- [Regional External Application Load Balancer Logging & Monitoring](https://docs.cloud.google.com/load-balancing/docs/https/https-reg-logging-monitoring.md)
+- [Internal Application Load Balancer Logging & Monitoring](https://docs.cloud.google.com/load-balancing/docs/l7-internal/monitoring.md)
+- [External Passthrough Network Load Balancer Logging & Monitoring](https://docs.cloud.google.com/load-balancing/docs/network/reg-ext-netlb-logging-monitoring.md) & [Internal Passthrough Network Load Balancer Logging & Monitoring](https://docs.cloud.google.com/load-balancing/docs/internal/internal-logging-monitoring.md)
+- [Health Checks Overview](https://docs.cloud.google.com/load-balancing/docs/health-check-concepts.md) & [Health Check Logging](https://docs.cloud.google.com/load-balancing/docs/health-check-logging.md)

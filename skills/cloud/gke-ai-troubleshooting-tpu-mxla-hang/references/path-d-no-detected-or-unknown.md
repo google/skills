@@ -16,10 +16,10 @@ hang was detected but a potential cause is not determined"):
    `connection-operator` are configured, suggest capturing a profile as in item
    2 of
    [Path B: Host program queueing or data input stall](path-b-program-queueing-input-stall.md)
-   ([Get started with the ML Diagnostics CLI](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md.txt));
+   ([Get started with the ML Diagnostics CLI](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md));
    if not yet set up, link
-   [Configure GKE for ML Diagnostics](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/gke.md.txt).
+   [Configure GKE for ML Diagnostics](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/gke.md).
    Otherwise, follow
-   [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md.txt)
+   [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md)
    to open a support case with the `MonitoredEvent` resource name, the
    `HANG_DETECTED` log timestamps, and the Step 2 metric findings.

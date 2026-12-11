@@ -75,5 +75,5 @@ a custom service account (`cloud_build_trigger.service_account`), assign these
 roles (plus `roles/logging.logWriter` with
 `options: { logging: CLOUD_LOGGING_ONLY }`) to the custom Cloud Build service
 account. See
-https://docs.cloud.google.com/build/docs/cloud-build-service-account.md.txt for
+https://docs.cloud.google.com/build/docs/cloud-build-service-account.md for
 more information.

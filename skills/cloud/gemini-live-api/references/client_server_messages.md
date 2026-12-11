@@ -6,13 +6,13 @@ Gemini Enterprise Agent Platform Live API
 
 Canonical reference docs:
 
-- [Live API reference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/live-api.md.txt)
+- [Live API reference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/live-api.md)
 - [RPC reference (`google.cloud.aiplatform.v1`)](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1)
-- [Start and manage live sessions](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session.md.txt)
-- [Migrate from Gemini 2.5 to Gemini 3.8 Live](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/migrate-from-gemini-2-5-to-gemini-3-8-live.md.txt)
-- [Asynchronous function calling](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/asynchronous-function-calling.md.txt)
-- [Configure language and voice](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/configure-language-voice.md.txt)
-- [Live API best practices](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/best-practices.md.txt)
+- [Start and manage live sessions](https://docs.cloud.google.com/gemini/platform/models/live-api/start-manage-session.md)
+- [Migrate from Gemini 2.5 to Gemini 3.8 Live](https://docs.cloud.google.com/gemini/platform/models/live-api/migrate-from-gemini-2-5-to-gemini-3-8-live.md)
+- [Asynchronous function calling](https://docs.cloud.google.com/gemini/platform/models/live-api/asynchronous-function-calling.md)
+- [Configure language and voice](https://docs.cloud.google.com/gemini/platform/models/live-api/configure-language-voice.md)
+- [Live API best practices](https://docs.cloud.google.com/gemini/platform/models/live-api/best-practices.md)
 
 ## Table of Contents
 
@@ -173,7 +173,7 @@ Client                                                Server
 | `voiceConfig.prebuiltVoiceConfig.voiceName` | `string` | Case-sensitive name from the 30 prebuilt voices below (e.g., `"Aoede"`, `"Puck"`, `"Charon"`). |
 | `languageCode` | `string` | Optional BCP-47 output language/accent code (e.g., `"en-US"`, `"en-IN"`, `"ja-JP"`). Native-audio models auto-detect and switch languages dynamically when omitted; set explicitly to pin a specific regional accent or default session language so setup does not fall back to `"en-US"`. |
 
-**30 Prebuilt Voices** (case-sensitive; see [Configure language and voice](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/configure-language-voice.md.txt)):
+**30 Prebuilt Voices** (case-sensitive; see [Configure language and voice](https://docs.cloud.google.com/gemini/platform/models/live-api/configure-language-voice.md)):
 `Zephyr`, `Puck`, `Charon`, `Kore`, `Fenrir`, `Leda`, `Orus`, `Aoede`,
 `Callirrhoe`, `Autonoe`, `Enceladus`, `Iapetus`, `Umbriel`, `Algieba`,
 `Despina`, `Erinome`, `Algenib`, `Rasalgethi`, `Laomedeia`, `Achernar`,

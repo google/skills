@@ -1,7 +1,7 @@
 ---
 name: google-cloud-networking-observability
 metadata:
-  version: "1.0.19"
+  version: "1.0.20"
   publisher: google
   category: Compute
 description: >-
@@ -68,7 +68,7 @@ MUST read and follow the instructions in
   `GOOGLE_APPLICATION_CREDENTIALS`, `gcloud config set project {project_id}`,
   default region such as `us-central1` via
   `gcloud config set compute/region {region}`; see
-  [Google Cloud CLI installation](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)
+  [Google Cloud CLI installation](https://docs.cloud.google.com/sdk/docs/install-sdk.md)
   and [locations](https://docs.cloud.google.com/about/locations) — never install
   tools without explicit user approval), enabled APIs (`compute.googleapis.com`,
   `logging.googleapis.com`, `monitoring.googleapis.com`,
@@ -99,7 +99,7 @@ MUST read and follow the instructions in
   aggregations. Never manually aggregate time-series points via the Monitoring
   API for Top-N tasks.
 - **Schema and Sample Check**: Inspect a sample log record (`LIMIT 1` /
-  `--limit=1 --format=json`) or fetch the guide's official `.md.txt`
+  `--limit=1 --format=json`) or fetch the guide's official `.md`
   documentation URL before writing complex filters or aggregations to verify
   exact payload field paths; if `bq query` fails with schema errors, run
   `bq show --schema --format=json {project_id}:{dataset_id}.{table_id}` and

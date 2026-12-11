@@ -5,7 +5,7 @@ Requires **`@google/genai`** `>= 3.3.0, < 4`
 Decode continuation and `>= 3.3.0` for Gemini 4 and `xhigh` types). Legacy SDKs
 (`@google-cloud/vertexai`, `@google/generative-ai`) are strictly unsupported.
 For full TypeScript walkthroughs, see the
-[Interactions Developer Guide](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions/developer-guide.md.txt).
+[Interactions Developer Guide](https://docs.cloud.google.com/gemini/platform/models/capabilities/interactions/developer-guide.md).
 
 ## Contents
 

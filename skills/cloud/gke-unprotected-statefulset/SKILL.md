@@ -1,7 +1,7 @@
 ---
 name: gke-unprotected-statefulset
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   publisher: google
   category: Containers
 description: >-
@@ -27,7 +27,7 @@ workloads lacking a matching `PodDisruptionBudget` (PDB), subtype
 `PDB_UNPROTECTED_STATEFULSET`. Without a matching PDB, voluntary node drains can
 take down all Pods at once or drop a stateful app below quorum; a zero-budget
 PDB triggers `PDB_UNPERMISSIVE`, which GKE violates after one hour (see
-[When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt)
+[When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md)
 and "Dealing with disruptions" and "Pod disruption budgets" in
 [Disruptions](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)).
 
@@ -45,21 +45,21 @@ follow [Usage Attribution](references/attribution.md).
 
 1.  **Google Cloud CLI, APIs, and billing**: If `gcloud` is missing or
     uninitialized or `container.googleapis.com` is disabled, point the user to
-    [Before you begin](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/optimize-with-recommenders.md.txt)
+    [Before you begin](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/optimize-with-recommenders.md)
     (never enable APIs or install software yourself). If
     `recommender.googleapis.com` is disabled, point the user to "gcloud" in
-    [Enable the API](https://docs.cloud.google.com/recommender/docs/enable-api.md.txt).
+    [Enable the API](https://docs.cloud.google.com/recommender/docs/enable-api.md).
     The project needs an active Cloud Billing account.
 2.  **`kubectl` and cluster credentials**: If `kubectl` or required auth plugins
     are missing, point the user to "Install kubectl" and "Install required
     plugins" in
-    [Install kubectl and configure cluster access](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md.txt),
+    [Install kubectl and configure cluster access](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md),
     and use "Store cluster information for kubectl" on that page to configure
     cluster credentials for `kubectl`.
 3.  **IAM roles**: Under
-    [Google Kubernetes Engine roles](https://docs.cloud.google.com/iam/docs/roles-permissions/container.md.txt)
+    [Google Kubernetes Engine roles](https://docs.cloud.google.com/iam/docs/roles-permissions/container.md)
     and
-    [Required roles](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/optimize-with-recommenders.md.txt):
+    [Required roles](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/optimize-with-recommenders.md):
     *   Kubernetes Engine Viewer (`roles/container.viewer`) to configure
         credentials and read clusters, StatefulSets, PDBs, insights, and
         recommendations.
@@ -70,50 +70,50 @@ follow [Usage Attribution](references/attribution.md).
         for the user to configure cluster maintenance windows/exclusions or
         Standard node-pool maintenance exclusions.
 4.  **Documentation**:
-    *   [Ensure workloads are disruption-ready](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt)
+    *   [Ensure workloads are disruption-ready](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md)
         (Sections: "Identify workloads with vulnerability to disruption", "When
         GKE identifies workloads with vulnerability to disruption", "Implement
         the guidance to improve disruption readiness")
-    *   [Optimize your usage of GKE with insights and recommendations](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/optimize-with-recommenders.md.txt)
+    *   [Optimize your usage of GKE with insights and recommendations](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/optimize-with-recommenders.md)
         (Sections: "Before you begin", "Required roles", "View insights and
         recommendations", "Dismiss or restore recommendations", "Dismiss
         recommendations using the Google Cloud CLI")
-    *   [Enable the API](https://docs.cloud.google.com/recommender/docs/enable-api.md.txt)
+    *   [Enable the API](https://docs.cloud.google.com/recommender/docs/enable-api.md)
         (Sections: "gcloud")
-    *   [Insights](https://docs.cloud.google.com/recommender/docs/insights/using-insights.md.txt)
+    *   [Insights](https://docs.cloud.google.com/recommender/docs/insights/using-insights.md)
         (Sections: "Description", "Content", "Target Resources", "State Info",
         "Severity", "Last Refresh Time")
-    *   [Google Kubernetes Engine roles and permissions](https://docs.cloud.google.com/iam/docs/roles-permissions/container.md.txt)
+    *   [Google Kubernetes Engine roles and permissions](https://docs.cloud.google.com/iam/docs/roles-permissions/container.md)
         (Sections: "Google Kubernetes Engine roles")
-    *   [Install kubectl and configure cluster access](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md.txt)
+    *   [Install kubectl and configure cluster access](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md)
         (Sections: "Install kubectl", "Install required plugins", "Store cluster
         information for kubectl")
-    *   [Manage clusters](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/managing-clusters.md.txt)
+    *   [Manage clusters](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/managing-clusters.md)
         (Sections: "View your clusters")
-    *   [Deploying a stateful application](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/stateful-apps.md.txt)
+    *   [Deploying a stateful application](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/stateful-apps.md)
         (Sections: "Creating a StatefulSet", "Inspecting a StatefulSet",
         "Updating a StatefulSet", "Scaling a StatefulSet")
-    *   [Node upgrade strategies](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies.md.txt)
+    *   [Node upgrade strategies](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies.md)
         (Sections: "maxSurge: GKE creates a new surge node before removing an
         existing one", "maxUnavailable: GKE makes an existing node unavailable
         to recreate it", "Phase 3: Drain blue pool", "Phase 5: Delete blue
         pool")
-    *   [Autopilot cluster upgrades](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades-autopilot.md.txt)
+    *   [Autopilot cluster upgrades](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades-autopilot.md)
         (Sections: "Automatic node upgrades")
-    *   [Troubleshoot cluster upgrades](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/upgrades.md.txt)
+    *   [Troubleshoot cluster upgrades](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/upgrades.md)
         (Sections: "Troubleshoot node pool upgrades taking longer than usual")
-    *   [Maintenance windows and exclusions](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/maintenance-windows-and-exclusions.md.txt)
+    *   [Maintenance windows and exclusions](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/maintenance-windows-and-exclusions.md)
         (Sections: "Automatic maintenance that doesn't respect GKE maintenance
         policies", "Maintenance windows", "Maintenance exclusions", "Node pool
         maintenance exclusions", "Limitations on configuring maintenance
         exclusions", "Example: Company's legacy database not resilient to node
         pool upgrades")
-    *   [Configure maintenance windows and exclusions](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/maintenance-windows-and-exclusions.md.txt)
+    *   [Configure maintenance windows and exclusions](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/maintenance-windows-and-exclusions.md)
         (Sections: "Configure a maintenance window", "Configure a maintenance
         exclusion")
-    *   [Environment architecture](https://docs.cloud.google.com/composer/docs/composer-2/environment-architecture.md.txt)
+    *   [Environment architecture](https://docs.cloud.google.com/composer/docs/composer-2/environment-architecture.md)
         (Sections: "Environment's cluster")
-    *   [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md.txt)
+    *   [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md)
         (Sections: "Before you contact support", "Recommendations for efficient
         support")
     *   [Disruptions](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)
@@ -135,7 +135,7 @@ This skill creates no billable resources, so no teardown is required.
 
 > **Scope and Managed Airflow check**:
 > *   **Managed Service for Apache Airflow (formerly Cloud Composer)**: Under
->     [Environment's cluster](https://docs.cloud.google.com/composer/docs/composer-2/environment-architecture.md.txt),
+>     [Environment's cluster](https://docs.cloud.google.com/composer/docs/composer-2/environment-architecture.md),
 >     clusters for Managed Airflow and workloads deployed into them are managed
 >     by Google: do not introduce changes in the environment's cluster (doing so
 >     might break the environment). When the user says the cluster belongs to a
@@ -145,9 +145,9 @@ This skill creates no billable resources, so no teardown is required.
 >     `PDB_UNPERMISSIVE` or drains blocked by
 >     `"Cannot evict pod as it would violate the pod's disruption budget."` on a
 >     matching PDB, stop and point the user to
->     [When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt)
+>     [When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md)
 >     and
->     [Troubleshoot node pool upgrades taking longer than usual](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/upgrades.md.txt)
+>     [Troubleshoot node pool upgrades taking longer than usual](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/upgrades.md)
 >     to adjust `minAvailable` or `maxUnavailable` themselves. In an audit,
 >     handle matching unpermissive PDBs via "When a matching PDB already
 >     exists".
@@ -167,18 +167,18 @@ This skill creates no billable resources, so no teardown is required.
 Obtain `{project_id}`, `{cluster_name}`, and `{location}` (control plane region
 or zone) from the prompt. If `{project_id}` is unknown, ask the user; if
 `{cluster_name}` or `{location}` is unknown, ask the user or follow
-[View your clusters](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/managing-clusters.md.txt)
+[View your clusters](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/managing-clusters.md)
 for `{project_id}`. Ask when it isn't clear whether `{cluster_name}` belongs to
 a Managed Airflow environment.
 
 ### Step 2: Check for `PDB_UNPROTECTED_STATEFULSET` insights and recommendations
 
 1.  **Query insights**: Under
-    [Identify workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt),
+    [Identify workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md),
     disruption-readiness insights are available only via `gcloud` or the
     Recommender API (not the Google Cloud console). Follow `gcloud` or API
     instructions in
-    [View insights and recommendations](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/optimize-with-recommenders.md.txt)
+    [View insights and recommendations](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/optimize-with-recommenders.md)
     for `{project_id}` and `{location}`, filtering for
     `PDB_UNPROTECTED_STATEFULSET`.
 2.  **Filter active insights and check recommendation state**: Keep `ACTIVE`
@@ -186,25 +186,25 @@ a Managed Airflow environment.
     record "Severity" and "Last Refresh Time", and read `{statefulset_name}`
     (`{namespace}` if shown), suggested selector labels ("Description" and
     "Content"), and `associatedRecommendations.recommendation` via
-    [Insights](https://docs.cloud.google.com/recommender/docs/insights/using-insights.md.txt),
+    [Insights](https://docs.cloud.google.com/recommender/docs/insights/using-insights.md),
     "View insights and recommendations" and "Dismiss recommendations using the
     Google Cloud CLI" in
-    [Optimize your usage of GKE with insights and recommendations](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/optimize-with-recommenders.md.txt),
+    [Optimize your usage of GKE with insights and recommendations](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/optimize-with-recommenders.md),
     and "When GKE identifies workloads with vulnerability to disruption" and
     "Implement the guidance to improve disruption readiness" in
-    [Ensure workloads are disruption-ready](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt).
+    [Ensure workloads are disruption-ready](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md).
     Check the recommendation's state using only the read-only list (`ACTIVE`
     filter hides dismissed recommendations) or describe step in "Dismiss
     recommendations using the Google Cloud CLI"—never run `mark-dismissed`. If
     `{namespace}` or `{statefulset_name}` is unknown, ask or point to
-    [Inspecting a StatefulSet](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/stateful-apps.md.txt).
-3.  **Branch on results** (include the `.md.txt` links from items 1–2 when
+    [Inspecting a StatefulSet](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/stateful-apps.md).
+3.  **Branch on results** (include the `.md` links from items 1–2 when
     pointing the user to those sections):
     *   **Active insights**: For each active insight, if its associated
         recommendation was dismissed, report that the user dismissed it instead
         of recommending a PDB again (dismissing only hides it in the console
         while it remains discoverable via `gcloud` and the Recommender API; see
-        [Dismiss or restore recommendations](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/optimize-with-recommenders.md.txt)).
+        [Dismiss or restore recommendations](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/optimize-with-recommenders.md)).
         Otherwise continue to Step 3 for `{statefulset_name}` in `{namespace}`.
     *   **No active insight for `{cluster_name}`**: Recommendations are assessed
         once daily ("Implement the guidance to improve disruption readiness" in
@@ -214,7 +214,7 @@ a Managed Airflow environment.
         item 2).
     *   **API disabled or unreachable**: If `recommender.googleapis.com` is
         disabled, point to "gcloud" in
-        [Enable the API](https://docs.cloud.google.com/recommender/docs/enable-api.md.txt)
+        [Enable the API](https://docs.cloud.google.com/recommender/docs/enable-api.md)
         (and continue to Step 3 if `{statefulset_name}` and `{namespace}` are
         known). If unreachable, point to "View insights and recommendations"
         (item 1), "Inspecting a StatefulSet" (item 2), and
@@ -224,12 +224,12 @@ a Managed Airflow environment.
 ### Step 3: Inspect the StatefulSet selector and existing PDBs
 
 Configure `kubectl` credentials for `{cluster_name}` in `{location}` via
-[Store cluster information for kubectl](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md.txt),
+[Store cluster information for kubectl](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md),
 and evaluate every StatefulSet in scope (never stop after the first):
 
 1.  **Inspect the StatefulSet**: Follow "Inspecting a StatefulSet" (and see
     "Creating a StatefulSet" for `spec.template.metadata.labels`) in
-    [Deploying a stateful application](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/stateful-apps.md.txt)
+    [Deploying a stateful application](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/stateful-apps.md)
     for `{statefulset_name}` in `{namespace}` to read `{replicas}`
     (`spec.replicas`), `{statefulset_selector}` (`.spec.selector`), and
     `spec.template.metadata.labels`, plus container `readinessProbe` (see
@@ -240,13 +240,13 @@ and evaluate every StatefulSet in scope (never stop after the first):
     `{statefulset_name}` is not found, ask whether it was deleted:
     *   If the user confirms it was deleted, tell them no PDB is needed and the
         recommendation can take up to 24 hours to resolve (see
-        [Implement the guidance to improve disruption readiness](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt)).
+        [Implement the guidance to improve disruption readiness](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md)).
     *   Otherwise, re-check `{namespace}` and any Step 2 insight's
-        [Target Resources](https://docs.cloud.google.com/recommender/docs/insights/using-insights.md.txt)
+        [Target Resources](https://docs.cloud.google.com/recommender/docs/insights/using-insights.md)
         (it might target another cluster); if still not found, direct the user
         to Cloud Customer Care ("Before you contact support" and
         "Recommendations for efficient support" in
-        [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md.txt)).
+        [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md)).
 2.  **Inspect PDBs and selector overlap in `{namespace}`**: Follow "Check the
     status of the PDB", "Specifying a PodDisruptionBudget", "Identify an
     Application to Protect", and "Arbitrary workloads and arbitrary selectors"
@@ -256,7 +256,7 @@ and evaluate every StatefulSet in scope (never stop after the first):
     `{namespace}`), `minAvailable`, `maxUnavailable`, `status.expectedPods`, and
     `status.disruptionsAllowed`. `PDB_UNPROTECTED_STATEFULSET` alerts when no
     existing PDB labels match `{statefulset_selector}` (see
-    [When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt)).
+    [When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md)).
     Count only a PDB whose `.spec.selector` equals `{statefulset_selector}` as a
     match; record any matching `{existing_pdb_name}`, and record any
     `{existing_pdb_name}` selecting the Pods without matching (`{}`, subset
@@ -266,7 +266,7 @@ and evaluate every StatefulSet in scope (never stop after the first):
 ### Step 4: Classify each evaluated StatefulSet from live state
 
 Classify each workload into one category from Step 3, reporting any Step 2
-[Severity](https://docs.cloud.google.com/recommender/docs/insights/using-insights.md.txt):
+[Severity](https://docs.cloud.google.com/recommender/docs/insights/using-insights.md):
 
 1.  **`StatefulSet Protected`**: `{existing_pdb_name}` in `{namespace}` equals
     `{statefulset_selector}` (any `{replicas}`). Record
@@ -292,7 +292,7 @@ Give the user fixes to apply themselves (never modify resources or state).
 1.  **Specify `.spec.selector` and disruption budget**: Point to "When GKE
     identifies workloads with vulnerability to disruption" and "Implement the
     guidance to improve disruption readiness" in
-    [Ensure workloads are disruption-ready](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt),
+    [Ensure workloads are disruption-ready](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md),
     [Pod disruption budgets](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/),
     and "Identify an Application to Protect", "Think about how your application
     reacts to disruptions", "Rounding logic when specifying percentages", and
@@ -301,7 +301,7 @@ Give the user fixes to apply themselves (never modify resources or state).
     *   **Selector**: Copy `{statefulset_selector}` (`.spec.selector`, matching
         Step 2's recommendation when current) into the PDB's `.spec.selector`,
         without adding Pod-template-only `spec.template.metadata.labels` (see
-        [Creating a StatefulSet](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/stateful-apps.md.txt)).
+        [Creating a StatefulSet](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/stateful-apps.md)).
     *   **Budget**: Set only one of `maxUnavailable` (`1` adapts to scale;
         requires one shared controller) or `minAvailable` (quorum, such as `2`
         of `3` or `3` of `5`). Never set `maxUnavailable` to `0`/`0%` or
@@ -332,16 +332,16 @@ Give the user fixes to apply themselves (never modify resources or state).
     a Pod counts as healthy when it has a `.status.conditions` item with
     `type="Ready"` and `status="True"`. If missing, point to
     [Healthiness of a Pod](https://kubernetes.io/docs/tasks/run-application/configure-pdb/),
-    [When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt),
+    [When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md),
     [Define readiness probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/),
     and
-    [Updating a StatefulSet](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/stateful-apps.md.txt).
+    [Updating a StatefulSet](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/stateful-apps.md).
 4.  **Resolution window and dismissal**: Recommendations are assessed once daily
     and take up to 24 hours to resolve after changes (see
-    [Implement the guidance to improve disruption readiness](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt)).
+    [Implement the guidance to improve disruption readiness](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md)).
     Only if the user decides not to add a PDB, point to "Dismiss or restore
     recommendations" and "Dismiss recommendations using the Google Cloud CLI" in
-    [Optimize your usage of GKE with insights and recommendations](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/optimize-with-recommenders.md.txt):
+    [Optimize your usage of GKE with insights and recommendations](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/optimize-with-recommenders.md):
     dismissing only hides a recommendation for all users in the console (where
     it doesn't appear again even if GKE detects the same behavior), while it
     remains discoverable via the Google Cloud CLI and Recommender API.
@@ -354,7 +354,7 @@ Give the user fixes to apply themselves (never modify resources or state).
     run to disrupt (for dismissal, see item 4 of "Unprotected StatefulSet (add
     or update a PDB)" above); if scaling to `1`, follow items 2–3; if scaling
     above `1` (see
-    [Scaling a StatefulSet](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/stateful-apps.md.txt)),
+    [Scaling a StatefulSet](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/stateful-apps.md)),
     follow "Unprotected StatefulSet (add or update a PDB)" for that target.
 2.  **Explain 1-replica PDB trade-offs**: PDBs target replicated apps ("Dealing
     with disruptions" and "Pod disruption budgets" in
@@ -375,7 +375,7 @@ Give the user fixes to apply themselves (never modify resources or state).
         If an active recommendation exists and the user decides against a PDB,
         share item 4 of "Unprotected StatefulSet (add or update a PDB)" above.
     *   Scale above `1` replica before adding a PDB via
-        [Scaling a StatefulSet](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/stateful-apps.md.txt).
+        [Scaling a StatefulSet](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/stateful-apps.md).
     *   Control maintenance timing via a cluster maintenance window/exclusion or
         (Standard only) a node-pool maintenance exclusion—noting maintenance
         policies don't block all automatic maintenance and on Autopilot GKE
@@ -384,11 +384,11 @@ Give the user fixes to apply themselves (never modify resources or state).
         "Maintenance exclusions", "Node pool maintenance exclusions",
         "Limitations on configuring maintenance exclusions", and "Example:
         Company's legacy database not resilient to node pool upgrades" in
-        [Maintenance windows and exclusions](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/maintenance-windows-and-exclusions.md.txt),
-        [Automatic node upgrades](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades-autopilot.md.txt),
+        [Maintenance windows and exclusions](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/maintenance-windows-and-exclusions.md),
+        [Automatic node upgrades](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades-autopilot.md),
         and "Configure a maintenance window" and "Configure a maintenance
         exclusion" in
-        [Configure maintenance windows and exclusions](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/maintenance-windows-and-exclusions.md.txt).
+        [Configure maintenance windows and exclusions](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/maintenance-windows-and-exclusions.md).
 
 ### When a matching PDB already exists
 
@@ -396,19 +396,19 @@ Give the user fixes to apply themselves (never modify resources or state).
     still appears for `{other_statefulset_name}`, ask when `{existing_pdb_name}`
     was created or updated and check "Target Resources" and "Last Refresh Time"
     in
-    [Insights](https://docs.cloud.google.com/recommender/docs/insights/using-insights.md.txt).
+    [Insights](https://docs.cloud.google.com/recommender/docs/insights/using-insights.md).
     If "Last Refresh Time" is earlier than the PDB change, explain the daily
     24-hour assessment window (see
-    [Implement the guidance to improve disruption readiness](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt))
+    [Implement the guidance to improve disruption readiness](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md))
     and advise **not** dismissing just to clear normal lag: under
-    [Dismiss or restore recommendations](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/optimize-with-recommenders.md.txt),
+    [Dismiss or restore recommendations](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/optimize-with-recommenders.md),
     dismissing only hides a recommendation for all users in the console (where
     it doesn't appear again even if GKE detects the same behavior), while it
     remains discoverable via `gcloud` and the Recommender API. If "Last Refresh
     Time" is later than the PDB change and the insight is still active, direct
     the user to Cloud Customer Care via "Before you contact support" and
     "Recommendations for efficient support" in
-    [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md.txt).
+    [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md).
 *   **Single or zero replicas**: If `{replicas} <= 1`, on `1` replica even a
     permissive PDB allows `100%` unavailability (`0` matches zero Pods); follow
     "Single-replica and scaled-to-zero StatefulSets".
@@ -423,9 +423,9 @@ Check—or point the user to check:
     (`status.disruptionsAllowed`) is non-zero (`minAvailable`, rounded up for
     percentages, is less than `{replicas}`, or `maxUnavailable > 0`); otherwise
     point to
-    [When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt)
+    [When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md)
     and
-    [Troubleshoot node pool upgrades taking longer than usual](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/upgrades.md.txt).
+    [Troubleshoot node pool upgrades taking longer than usual](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/upgrades.md).
 2.  **Readiness probes (`PDB_STATEFULSET_WITHOUT_PROBES`)**: Check container
     `readinessProbe`; if missing, point to item 3 of "Unprotected StatefulSet
     (add or update a PDB)" above.
@@ -435,11 +435,11 @@ Check—or point the user to check:
         existing node unavailable to recreate it") and **Standard blue-green
         pool deletion** bypassing PDBs ("Phase 3: Drain blue pool" and "Phase 5:
         Delete blue pool") in
-        [Node upgrade strategies](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies.md.txt),
+        [Node upgrade strategies](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies.md),
         plus the 1-hour PDB limit in
-        [Automatic node upgrades](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades-autopilot.md.txt)
+        [Automatic node upgrades](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades-autopilot.md)
         and
-        [When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt).
+        [When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md).
     *   **`unhealthyPodEvictionPolicy: AlwaysAllow`** evicting running non-Ready
         Pods regardless of budget (see
         [Unhealthy Pod Eviction Policy](https://kubernetes.io/docs/tasks/run-application/configure-pdb/)).
@@ -448,7 +448,7 @@ Check—or point the user to check:
         [Disruptions](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)).
     *   **Escalation**: Direct the user to Cloud Customer Care via "Before you
         contact support" and "Recommendations for efficient support" in
-        [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md.txt).
+        [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md).
 
 ## Output format
 
@@ -458,7 +458,7 @@ StatefulSets detected` and `Recommended remediation` when `{count}` is `0`; omit
 `Other evaluated StatefulSets` when none apply (`{other_statefulset_summary}`
 covers single-replica/scaled-to-zero options or `{existing_pdb_name}`
 permissiveness, readiness-probe, and 24-hour lag notes); and report Step 2's
-[Severity](https://docs.cloud.google.com/recommender/docs/insights/using-insights.md.txt)
+[Severity](https://docs.cloud.google.com/recommender/docs/insights/using-insights.md)
 when retrieved.
 
 ```markdown
@@ -495,5 +495,5 @@ Found {count} `StatefulSet` workload(s) without a matching
     and `status.expectedPods` matches `{replicas}`.
 *   Recommendations are assessed once daily and take up to 24 hours to resolve
     (see
-    [Implement the guidance to improve disruption readiness](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt)).
+    [Implement the guidance to improve disruption readiness](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md)).
 ```

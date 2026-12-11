@@ -92,7 +92,7 @@ good_config = types.LiveConnectConfig(
 
 1.  Set `speech_config.language_code` explicitly to a supported BCP-47 locale
     from the Live API language table (such as `"en-IN"` for Indian English; see
-    [Configure Language and Voice](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/configure-language-voice.md.txt)).
+    [Configure Language and Voice](https://docs.cloud.google.com/gemini/platform/models/live-api/configure-language-voice.md)).
 2.  Keep `system_instruction` concise, written in neutral goal-oriented English
     rather than multi-paragraph single-script scripts, and add explicit
     code-switching triggers.

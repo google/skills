@@ -12,7 +12,7 @@ description: >-
   for Workload Identity (use gke-workload-identity) or workload-level security
   (SecretProviderClass, PSS, NetPol, gVisor pod runtimeClassName; use gke-workload-security).
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
   publisher: google
   category: Security
 ---
@@ -99,7 +99,7 @@ gcloud container clusters describe <CLUSTER_NAME> --region <REGION> \
     clusterrolebindings,rolebindings --all-namespaces`).
 
 > See the `gke-multitenancy` skill for enterprise RBAC planning and
-> https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/rbac.md.txt
+> https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/rbac.md
 
 ## Binary Authorization
 

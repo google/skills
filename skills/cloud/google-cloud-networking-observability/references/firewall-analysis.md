@@ -282,11 +282,11 @@ paginate with `pageToken` if `nextPageToken` is returned.)*
 
 ## Reference Documentation
 
-- [VPC firewall rules overview](https://docs.cloud.google.com/firewall/docs/firewalls.md.txt)
-- [Using VPC firewall rules](https://docs.cloud.google.com/firewall/docs/using-firewalls.md.txt)
-- [Add network tags](https://docs.cloud.google.com/vpc/docs/add-remove-network-tags.md.txt)
-- [Secure tags for firewalls (comparison with network tags)](https://docs.cloud.google.com/firewall/docs/tags-firewalls-overview.md.txt)
-- [VPC Firewall Rules Logging overview](https://docs.cloud.google.com/firewall/docs/vpc-firewall-rules-logging-overview.md.txt)
-- [VPC Firewall Rules Logging format](https://docs.cloud.google.com/firewall/docs/vpc-log-format.md.txt)
-- [Firewall policy rules logging format](https://docs.cloud.google.com/firewall/docs/firewall-policy-log-format.md.txt)
-- [Use VPC Firewall Rules Logging](https://docs.cloud.google.com/firewall/docs/manage-vpc-firewall-rules-logging.md.txt)
+- [VPC firewall rules overview](https://docs.cloud.google.com/firewall/docs/firewalls.md)
+- [Using VPC firewall rules](https://docs.cloud.google.com/firewall/docs/using-firewalls.md)
+- [Add network tags](https://docs.cloud.google.com/vpc/docs/add-remove-network-tags.md)
+- [Secure tags for firewalls (comparison with network tags)](https://docs.cloud.google.com/firewall/docs/tags-firewalls-overview.md)
+- [VPC Firewall Rules Logging overview](https://docs.cloud.google.com/firewall/docs/vpc-firewall-rules-logging-overview.md)
+- [VPC Firewall Rules Logging format](https://docs.cloud.google.com/firewall/docs/vpc-log-format.md)
+- [Firewall policy rules logging format](https://docs.cloud.google.com/firewall/docs/firewall-policy-log-format.md)
+- [Use VPC Firewall Rules Logging](https://docs.cloud.google.com/firewall/docs/manage-vpc-firewall-rules-logging.md)

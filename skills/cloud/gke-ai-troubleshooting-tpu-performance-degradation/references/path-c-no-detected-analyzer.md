@@ -15,11 +15,11 @@ drop in TPU duty cycle, but every entry in `analyzerReports` has
    [Path A: Workload resource bottlenecks](path-a-workload-bottlenecks.md)
    (`gcloud alpha mldiagnostics profiler-target list` and `profiler-session
    capture` in
-   [Get started with the ML Diagnostics CLI](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md.txt))
+   [Get started with the ML Diagnostics CLI](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md))
    if on-demand XProf and the cluster's ML Diagnostics `connection-operator` are
    configured (or link
-   [Configure GKE for ML Diagnostics](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/gke.md.txt)
+   [Configure GKE for ML Diagnostics](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/gke.md)
    if not yet set up). If the drop persists without a clear workload cause, the
    user can open a support case
-   ([Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md.txt))
+   ([Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md))
    with the `MonitoredEvent` resource name and the Step 2 metric findings.

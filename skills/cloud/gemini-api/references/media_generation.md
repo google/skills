@@ -112,7 +112,7 @@ followup = chat.send_message("Now change the bowl color to cobalt blue")
 
 ## Video Generation and Editing with Gemini Omni
 
-`gemini-omni-1.2-flash` generates and edits video with synchronized audio at up to 4K via the **Interactions API** (`client.interactions.create` — **not** `generate_content` or `generate_videos`). Every output includes [C2PA metadata](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/content-credentials.md.txt) and a [SynthID watermark](https://deepmind.google/technologies/synthid/).
+`gemini-omni-1.2-flash` generates and edits video with synchronized audio at up to 4K via the **Interactions API** (`client.interactions.create` — **not** `generate_content` or `generate_videos`). Every output includes [C2PA metadata](https://docs.cloud.google.com/gemini/platform/models/safety/content-credentials.md) and a [SynthID watermark](https://deepmind.google/technologies/synthid/).
 
 - **Task (`interactions.VideoConfig.task`)**: `"text_to_video"`, `"image_to_video"` (first frame), `"reference_to_video"` (style/subject guide images, audio, or video), `"edit"` (source video <= 15s + optional ref images), `"upscale"`, or `"extend"`.
 - **Format (`interactions.VideoResponseFormat`)**: `aspect_ratio` (`"16:9"` or `"9:16"`), `duration` (`"3s"` to `"15s"`, e.g. `"10s"`), `resolution` (lowercase `"360p"`, `"720p"`, `"1080p"`, or `"4k"`), `delivery` (`"uri"` with `gcs_uri="gs://your-bucket/..."`, or omit for inline base64 bytes).

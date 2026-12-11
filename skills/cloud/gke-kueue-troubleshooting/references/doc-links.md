@@ -37,11 +37,11 @@ tell the user to follow the instructions in that section.
 - Creating or fixing `ResourceFlavor`, `ClusterQueue`, and `LocalQueue` wiring
   on GKE: "Create the ResourceFlavor", "Create the ClusterQueue", "Create the
   LocalQueue", and "Create Jobs and observe the admitted workloads" in
-  [Deploy a batch system using Kueue](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/kueue-intro.md.txt).
+  [Deploy a batch system using Kueue](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/kueue-intro.md).
 - Multislice TPU `JobSet` queue setup on GKE: "Create the Kueue resources",
   "Define your Multislice workloads with JobSets", and "Verify Kueue admitted
   the workloads" in
-  [Orchestrate Multislice workloads using JobSet and Kueue](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/tpu-multislice-kueue.md.txt).
+  [Orchestrate Multislice workloads using JobSet and Kueue](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/tpu-multislice-kueue.md).
 - Job TTL cleanup (`ttlSecondsAfterFinished`): "TTL mechanism for finished Jobs"
   in
   [Kubernetes Jobs](https://kubernetes.io/docs/concepts/workloads/controllers/job/).
@@ -56,14 +56,14 @@ tell the user to follow the instructions in that section.
 - Reconfiguring GKE cohort quotas or preemption policies:
   - "Create the ClusterQueue and LocalQueue" and "Borrow unused quota with
     cohorts" in
-    [Implement a Job queuing system with quota sharing between namespaces on GKE](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/kueue-cohort.md.txt).
+    [Implement a Job queuing system with quota sharing between namespaces on GKE](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/kueue-cohort.md).
   - "Enable Kueue workload priorities and preemption" in
-    [Orchestrate Multislice workloads using JobSet and Kueue](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/tpu-multislice-kueue.md.txt).
+    [Orchestrate Multislice workloads using JobSet and Kueue](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/tpu-multislice-kueue.md).
   - "Test Kueue preemption and dynamic allocation on your mixed workload" in
-    [Optimize GKE resource utilization for mixed AI/ML training and inference workloads](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/mixed-workloads.md.txt).
+    [Optimize GKE resource utilization for mixed AI/ML training and inference workloads](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/mixed-workloads.md).
 - Consuming reserved GPU or TPU capacity on GKE: "Consuming GPU reservations" or
   "Consuming TPU reservations" in
-  [Consuming reserved zonal resources](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/consuming-reservations.md.txt).
+  [Consuming reserved zonal resources](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/consuming-reservations.md).
 
 ## Stage 3: Flavor assignment, TAS, and transformations
 
@@ -73,10 +73,10 @@ tell the user to follow the instructions in that section.
   [Topology Aware Scheduling](https://kueue.sigs.k8s.io/docs/concepts/topology_aware_scheduling/).
 - GKE flavor and dynamic slice TAS setup:
   - "Create the ResourceFlavors" in
-    [Implement a Job queuing system with quota sharing between namespaces on GKE](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/kueue-cohort.md.txt).
+    [Implement a Job queuing system with quota sharing between namespaces on GKE](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/kueue-cohort.md).
   - "Create a dynamic slice with Kueue and TAS" and "Monitor the status of the
     slice" in
-    [Schedule dynamic slices with Kueue and TAS](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md.txt).
+    [Schedule dynamic slices with Kueue and TAS](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md).
 - Extended resource rewrites via `resources.transformations`
   (`ResourceTransformation` in `KueueConfiguration`):
   [KueueConfiguration v1beta2 reference](https://kueue.sigs.k8s.io/docs/reference/kueue-config.v1beta2/)
@@ -97,9 +97,10 @@ tell the user to follow the instructions in that section.
   Kueue resources for the Dynamic Workload Scheduler node pool only setup", and
   "Create the Kueue resources for Reservation and Dynamic Workload Scheduler
   node pool setup"):
-  [Run a large-scale workload with flex-start with queued provisioning](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/provisioningrequest.md.txt).
-- TPU DWS and Kueue configuration rules ("Define the configuration rules"):
-  [Optimize AI training on TPUs with DWS and Kueue](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/ray-kueue-dws.md.txt).
+  [Run a large-scale workload with flex-start with queued provisioning](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/provisioningrequest.md).
+- TPU Dynamic Workload Scheduler and Kueue configuration rules ("Define the
+  configuration rules"):
+  [Optimize AI training on TPUs with Dynamic Workload Scheduler and Kueue](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/ray-kueue-dws.md).
 
 ## Stage 5: Post-admission scheduling, autoscaling, TPUs, and nodes
 
@@ -120,22 +121,22 @@ tell the user to follow the instructions in that section.
 - Cluster Autoscaler `noScaleUp` and stockouts ("View errors in events",
   "ScaleUp errors", "Reasons for a noScaleUp event", "Pod doesn't fit on node",
   and "Unhealthy clusters prevent scale-up"):
-  [Troubleshoot cluster autoscaler not scaling up](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/cluster-autoscaler-scale-up.md.txt).
+  [Troubleshoot cluster autoscaler not scaling up](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/cluster-autoscaler-scale-up.md).
 - GKE TPU quota, capacity, and slice scheduling ("Insufficient quota to satisfy
   the TPU request", "Insufficient TPU resources to satisfy the TPU request",
   "GKE doesn't automatically provision TPU slice nodes", "Scheduling errors when
   deploying Pods that consume TPUs in GKE", and "Troubleshooting common issues
   with JobSets in GKE"):
-  [Troubleshoot TPUs in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/tpus.md.txt).
+  [Troubleshoot TPUs in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/tpus.md).
 - GKE `NotReady` nodes (`NetworkPluginNotReady` / CNI not initialized) and node
   auto-repair: "Check the node's status and conditions", "Troubleshoot network
   connectivity", "Troubleshoot core component failures", and "Verify that the
   node has recovered" in
-  [Troubleshoot nodes with the NotReady status in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/node-notready.md.txt),
+  [Troubleshoot nodes with the NotReady status in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/node-notready.md),
   plus "Settings for Autopilot and Standard", "Verify node auto-repair is
   enabled for a Standard node pool", and "Enable auto-repair for an existing
   Standard node pool" in
-  [Auto-repair nodes](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-auto-repair.md.txt)
+  [Auto-repair nodes](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-auto-repair.md)
   (Autopilot clusters always have node auto-repair enabled; the verification and
   enablement sections apply only to Standard node pools).
 
@@ -153,16 +154,16 @@ tell the user to follow the instructions in that section.
   configuration" in
   [Installation](https://kueue.sigs.k8s.io/docs/getting-started/installation/),
   "Configure Kueue" in
-  [Optimize GKE resource utilization for mixed AI/ML training and inference workloads](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/mixed-workloads.md.txt),
+  [Optimize GKE resource utilization for mixed AI/ML training and inference workloads](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/mixed-workloads.md),
   and "Enable Slice reuse" in
-  [Schedule dynamic slices with Kueue and TAS](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md.txt).
+  [Schedule dynamic slices with Kueue and TAS](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md).
 - Control plane metrics ("Traffic and error rate", "Saturation") and Cloud
   Logging ("Accessing your logs", "Understanding your logs", "Resource types",
   "System logs", "Kubernetes Event logs", "Application logs", "Control plane
   component logs"):
-  [Collect and view control plane metrics](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/control-plane-metrics.md.txt)
+  [Collect and view control plane metrics](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/control-plane-metrics.md)
   and
-  [View GKE logs](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/view-logs.md.txt).
+  [View GKE logs](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/view-logs.md).
 - Escalating Kueue defects or persistent GKE infrastructure issues: "Before you
   contact support" and "Recommendations for efficient support" in
-  [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md.txt).
+  [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md).

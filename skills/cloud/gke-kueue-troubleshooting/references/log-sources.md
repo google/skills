@@ -38,7 +38,7 @@ python3 scripts/trace_logs.py \
 Export commands run by the caller must be strictly read-only and scoped to the
 target cluster, the incident time window, `kueue-system`, Kubernetes Event logs,
 and Admin Activity audit logs as described below and in
-["Accessing your logs"](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/view-logs.md.txt).
+["Accessing your logs"](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/view-logs.md).
 
 ## Accepted file shapes (auto-detected, mixable in one directory)
 
@@ -49,7 +49,7 @@ and Admin Activity audit logs as described below and in
 - **Cloud Logging envelope** (`{timestamp, severity,
   jsonPayload|protoPayload|textPayload}`): produced by Cloud Logging JSON or
   JSONL exports (see
-  ["Accessing your logs"](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/view-logs.md.txt)).
+  ["Accessing your logs"](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/view-logs.md)).
   `protoPayload` Admin Activity audit entries
   (`projects/PROJECT_ID/logs/cloudaudit.googleapis.com%2Factivity`) are
   normalised like `audit.k8s.io/v1`.
@@ -82,7 +82,7 @@ Activity audit logs
 "Accessing your logs", "Understanding your logs", "Resource types", "System
 logs", "Kubernetes Event logs", "Application logs", and "Control plane component
 logs" in
-[View GKE logs](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/view-logs.md.txt).
+[View GKE logs](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/view-logs.md).
 
 Verbose per-transition lines from `kueue-controller-manager` may not be present
 at default log verbosity; the scripts report the absence of such lines as

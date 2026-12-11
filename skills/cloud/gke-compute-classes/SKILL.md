@@ -3,7 +3,7 @@ name: gke-compute-classes
 description: >-
   Configures, optimizes, and troubleshoots GKE ComputeClasses. Use when configuring Spot VMs with on-demand fallback, targeting specific accelerators (GPUs/TPUs) or machine families, configuring sandboxed AI agents (gVisor, microVMs, nested virtualization), restricting ComputeClass access, or debugging pending pods related to node pool auto-creation. Do not use for cluster-level Node Auto Provisioning configuration or general GKE cluster creation.
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
   publisher: google
   category: Containers
 ---
@@ -29,7 +29,7 @@ MUST read [Usage Attribution](references/attribution.md).
 --------------------------------------------------------------------------------
 
 ## Critical rules
-- **CODE-FIRST VERIFICATION (OPEN-SOURCE CODEBASE):** GKE Cluster Autoscaler and ComputeClasses are open-sourced at `https://github.com/GoogleCloudPlatform/cluster-autoscaler`. When user questions challenge or explore undocumented/subtle behaviors, or when guidance is not explicitly established in this skill, **VERIFY BEHAVIOR DIRECTLY IN CODE**. Default to read-only raw GitHub file fetches or official `.md.txt` GKE documentation links; **require explicit user confirmation before running `git clone` onto the local host**. When inspecting commit history (`git log -S`, `git blame`), communicate the exact commit/version/date range to the user. See `references/compute-class-code-index.md` for exact package and symbol mappings.
+- **CODE-FIRST VERIFICATION (OPEN-SOURCE CODEBASE):** GKE Cluster Autoscaler and ComputeClasses are open-sourced at `https://github.com/GoogleCloudPlatform/cluster-autoscaler`. When user questions challenge or explore undocumented/subtle behaviors, or when guidance is not explicitly established in this skill, **VERIFY BEHAVIOR DIRECTLY IN CODE**. Default to read-only raw GitHub file fetches or official `.md` GKE documentation links; **require explicit user confirmation before running `git clone` onto the local host**. When inspecting commit history (`git log -S`, `git blame`), communicate the exact commit/version/date range to the user. See `references/compute-class-code-index.md` for exact package and symbol mappings.
 
 ## Engagement rules: Generalized first, refine later
 
@@ -388,9 +388,9 @@ not block the user's initial request.** If asked for YAML/recommendations:
     (`c4a-highmem-96-metal`, GKE `1.35.3-gke.1389000+`), specify explicit
     `machineType`—setting `machineFamily: c4a` provisions VMs, not bare metal—and
     note no Local SSD or live migration. See
-    [Arm workloads on GKE](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/arm-on-gke.md.txt)
+    [Arm workloads on GKE](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/arm-on-gke.md)
     and
-    [Prepare an Arm workload for deployment](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/prepare-arm-workloads-for-deployment.md.txt);
+    [Prepare an Arm workload for deployment](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/prepare-arm-workloads-for-deployment.md);
     asset `axion-arm64-compute-class.yaml`.
 -   **Preinstalled ComputeClasses startup delay:** On newly created clusters,
     preinstalled ComputeClasses (like `autopilot`) are not immediately

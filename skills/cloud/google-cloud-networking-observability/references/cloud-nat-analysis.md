@@ -268,9 +268,9 @@ Cloud Monitoring metrics, and VPC routes/firewalls before proposing a fix:
 
 ## 6. Reference Documentation
 
--   [Cloud NAT logs and metrics](https://docs.cloud.google.com/nat/docs/monitoring.md.txt)
--   [Troubleshoot Cloud NAT](https://docs.cloud.google.com/nat/docs/troubleshooting.md.txt)
--   [Cloud NAT ports and IP addresses](https://docs.cloud.google.com/nat/docs/ports-and-addresses.md.txt)
--   [Tune Cloud NAT configuration](https://docs.cloud.google.com/nat/docs/tune-nat-configuration.md.txt)
--   [Cloud NAT rules overview](https://docs.cloud.google.com/nat/docs/nat-rules-overview.md.txt)
--   [Private NAT for Network Connectivity Center](https://docs.cloud.google.com/nat/docs/about-private-nat-for-ncc.md.txt)
+-   [Cloud NAT logs and metrics](https://docs.cloud.google.com/nat/docs/monitoring.md)
+-   [Troubleshoot Cloud NAT](https://docs.cloud.google.com/nat/docs/troubleshooting.md)
+-   [Cloud NAT ports and IP addresses](https://docs.cloud.google.com/nat/docs/ports-and-addresses.md)
+-   [Tune Cloud NAT configuration](https://docs.cloud.google.com/nat/docs/tune-nat-configuration.md)
+-   [Cloud NAT rules overview](https://docs.cloud.google.com/nat/docs/nat-rules-overview.md)
+-   [Private NAT for Network Connectivity Center](https://docs.cloud.google.com/nat/docs/about-private-nat-for-ncc.md)

@@ -7,7 +7,7 @@ is created for each device passed to `--device`.
 ## Flags
 
 For the full, current flag list see
-https://docs.cloud.google.com/developer-device-platform/device-run/android-executable.md.txt
+https://docs.cloud.google.com/developer-device-platform/device-run/android-executable.md
 and `gcloud beta device-run sessions submit android-executable --help`. The
 flags you need most often:
 

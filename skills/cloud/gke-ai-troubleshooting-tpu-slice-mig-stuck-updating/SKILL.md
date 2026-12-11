@@ -11,7 +11,7 @@ description: >-
   gke-ai-troubleshooting-tpu-dynamic-slices-monitoring) or general pod
   scheduling failures unrelated to TPU slices.
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
   category: Containers
 ---
@@ -25,7 +25,7 @@ back the TPU node pool aren't stable (`status.isStable: false`).
 A `SliceCreationFailed` status reason means that slice creation failed because
 prerequisites weren't met (for example, required Compute Engine resources are
 missing) or preflight checks failed (see
-[Use dynamic slicing with a custom scheduler](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt)).
+[Use dynamic slicing with a custom scheduler](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md)).
 A MIG that is still creating, updating, or repairing instances is one cause to
 check. This skill checks the slice status first, then the stability of the
 backing MIGs.
@@ -44,11 +44,11 @@ and append `agent-skills/1.0 (skill:gke-ai-troubleshooting-tpu-slice-mig-stuck-u
 - **Google Cloud SDK & Tools**:
   - For installing and initializing `gcloud` (project selection and
     authentication) and enabling the GKE API, follow
-    [Before you begin](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt).
+    [Before you begin](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md).
   - For installing `kubectl` and configuring cluster credentials, follow the
     "Install kubectl", "Install required plugins", and "Store cluster
     information for kubectl" sections of
-    [Install kubectl and configure cluster access](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md.txt).
+    [Install kubectl and configure cluster access](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md).
 - **API Enablement & Billing**:
   - Verify that the project has an active Cloud Billing account.
   - Enable APIs: `container.googleapis.com`, `compute.googleapis.com`, and
@@ -61,36 +61,36 @@ and append `agent-skills/1.0 (skill:gke-ai-troubleshooting-tpu-slice-mig-stuck-u
   - Kubernetes Engine Viewer (`roles/container.viewer`): Inspect Slice custom
     resources (`slices.accelerator.gke.io`), nodes, and cluster operations.
 - **Documentation**:
-  - [Use dynamic slicing with a custom scheduler](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt)
+  - [Use dynamic slicing with a custom scheduler](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md)
     (Sections: "Before you begin", "Create a Slice custom resource", "Monitor
     the status of the Slice custom resource", "Verify the status of the nodes
     and the partitions", "Upgrade your node pools")
-  - [Install kubectl and configure cluster access](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md.txt)
+  - [Install kubectl and configure cluster access](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md)
     (Sections: "Install kubectl", "Install required plugins", "Store cluster
     information for kubectl")
-  - [Add and manage node pools](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-pools.md.txt)
+  - [Add and manage node pools](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-pools.md)
     (Sections: "View node pools in a Standard cluster")
-  - [View information about MIGs and managed instances](https://docs.cloud.google.com/compute/docs/instance-groups/getting-info-about-migs.md.txt)
+  - [View information about MIGs and managed instances](https://docs.cloud.google.com/compute/docs/instance-groups/getting-info-about-migs.md)
     (Sections: "Check whether a MIG is stable", "Check the status of managed
     instances", "List instance errors")
-  - [Automatically apply VM configuration updates in a MIG](https://docs.cloud.google.com/compute/docs/instance-groups/rolling-out-updates-to-managed-instance-groups.md.txt)
+  - [Automatically apply VM configuration updates in a MIG](https://docs.cloud.google.com/compute/docs/instance-groups/rolling-out-updates-to-managed-instance-groups.md)
     (Sections: "Verify whether an update rollout is complete")
-  - [Manually upgrade a cluster's control plane or node pools](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/upgrading-a-cluster.md.txt)
+  - [Manually upgrade a cluster's control plane or node pools](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/upgrading-a-cluster.md)
     (Sections: "Check node pool upgrade status", "Cancel a node pool upgrade",
     "Resume a node pool upgrade", "Roll back a node pool upgrade")
-  - [Auto-repair nodes](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-auto-repair.md.txt)
+  - [Auto-repair nodes](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-auto-repair.md)
     (Sections: "Get information about recent automated repair events")
-  - [Troubleshoot GKE Standard node pools](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/node-pools.md.txt)
+  - [Troubleshoot GKE Standard node pools](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/node-pools.md)
     (Sections: "Issue: Node pool creation fails due to insufficient resources")
-  - [Troubleshoot TPUs in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/tpus.md.txt)
+  - [Troubleshoot TPUs in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/tpus.md)
     (Sections: "Insufficient quota to satisfy the TPU request", "Insufficient
     TPU resources to satisfy the TPU request")
-  - [REST Resource: projects.locations.clusters.nodePools](https://docs.cloud.google.com/kubernetes-engine/docs/reference/rest/v1/projects.locations.clusters.nodePools.md.txt)
+  - [REST Resource: projects.locations.clusters.nodePools](https://docs.cloud.google.com/kubernetes-engine/docs/reference/rest/v1/projects.locations.clusters.nodePools.md)
     (Sections: "Resource: NodePool")
-  - [Schedule dynamic slices with Kueue and TAS](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md.txt)
+  - [Schedule dynamic slices with Kueue and TAS](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md)
     (Sections: "Monitor the status of the slice")
-  - [About TPUs in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/tpus.md.txt)
-  - [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md.txt)
+  - [About TPUs in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/tpus.md)
+  - [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md)
     (Sections: "Before you contact support")
 
 > **Read-only rule**: Run read-only diagnostic commands only. Never drain,
@@ -110,12 +110,12 @@ Collect the necessary contextual parameters from the user prompt or environment:
   `{issue_time}`.
 - `{mig_name}` and `{zone}`: Name and zone of the managed instance group that
   backs `{nodepool_name}`, from the node pool's `instanceGroupUrls` field (see
-  [View node pools in a Standard cluster](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-pools.md.txt)
+  [View node pools in a Standard cluster](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-pools.md)
   and
-  [Resource: NodePool](https://docs.cloud.google.com/kubernetes-engine/docs/reference/rest/v1/projects.locations.clusters.nodePools.md.txt)).
+  [Resource: NodePool](https://docs.cloud.google.com/kubernetes-engine/docs/reference/rest/v1/projects.locations.clusters.nodePools.md)).
   If `{nodepool_name}` or `{mig_name}` isn't already known from a failing
   `Slice`, find the affected partition, nodes, and backing MIG by following
-  [Verify the status of the nodes and the partitions](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt).
+  [Verify the status of the nodes and the partitions](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md).
 - **Time window**: By default, query a 60-minute window `[{issue_time} - 30m,
   {issue_time} + 30m]` (`{start_time}` to `{end_time}`).
 
@@ -128,9 +128,9 @@ Collect the necessary contextual parameters from the user prompt or environment:
    identify the affected partitions, nodes, and `{mig_name}` by following the
    "Monitor the status of the Slice custom resource" and "Verify the status of
    the nodes and the partitions" sections of
-   [Use dynamic slicing with a custom scheduler](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt),
+   [Use dynamic slicing with a custom scheduler](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md),
    and
-   [Monitor the status of the slice](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md.txt).
+   [Monitor the status of the slice](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md).
 2. **Query Cloud Logging for MIG errors**: Once `{mig_name}` is identified (or
    by narrowing the results to `{mig_name}` once known), run this Cloud Logging
    query to detect errors on the backing instance group manager across
@@ -152,7 +152,7 @@ Collect the necessary contextual parameters from the user prompt or environment:
 ### Step 2: Check MIG stability (`status.isStable`) `[Low Risk]`
 
 Follow
-[Check whether a MIG is stable](https://docs.cloud.google.com/compute/docs/instance-groups/getting-info-about-migs.md.txt)
+[Check whether a MIG is stable](https://docs.cloud.google.com/compute/docs/instance-groups/getting-info-about-migs.md)
 to inspect the stability (`status.isStable`) and version target status
 (`status.versionTarget.isReached`) of `{mig_name}`:
 
@@ -161,7 +161,7 @@ to inspect the stability (`status.isStable`) and version target status
     is being modified. Proceed to Step 3.
   - `status.versionTarget.isReached: false`: At least one instance isn't running
     the target version yet (see
-    [Automatically apply VM configuration updates in a MIG](https://docs.cloud.google.com/compute/docs/instance-groups/rolling-out-updates-to-managed-instance-groups.md.txt)).
+    [Automatically apply VM configuration updates in a MIG](https://docs.cloud.google.com/compute/docs/instance-groups/rolling-out-updates-to-managed-instance-groups.md)).
     Proceed to Step 3.
   - `status.isStable: true` and `status.versionTarget.isReached: true`: No
     instances are undergoing or scheduled for changes (`currentAction` is `NONE`
@@ -170,7 +170,7 @@ to inspect the stability (`status.isStable`) and version target status
     to `gke-ai-troubleshooting-tpu-dynamic-slices-monitoring`, or follow the
     "Create a Slice custom resource" and "Verify the status of the nodes and the
     partitions" sections of
-    [Use dynamic slicing with a custom scheduler](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt).
+    [Use dynamic slicing with a custom scheduler](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md).
 
 ---
 
@@ -178,7 +178,7 @@ to inspect the stability (`status.isStable`) and version target status
 
 Direct the user to the "Check the status of managed instances" and "List
 instance errors" sections of
-[View information about MIGs and managed instances](https://docs.cloud.google.com/compute/docs/instance-groups/getting-info-about-migs.md.txt)
+[View information about MIGs and managed instances](https://docs.cloud.google.com/compute/docs/instance-groups/getting-info-about-migs.md)
 (include both section names and the document title) to inspect individual
 instance states (`currentAction` and `instanceStatus`) and list the most recent
 errors in `{mig_name}`:
@@ -197,17 +197,17 @@ A MIG that is still changing instances can be the result of a node pool upgrade
 or repair:
 
 1. **Check node pool upgrades**: Follow
-   [Check node pool upgrade status](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/upgrading-a-cluster.md.txt)
+   [Check node pool upgrade status](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/upgrading-a-cluster.md)
    to list the cluster operations and find upgrade operations targeting
    `{nodepool_name}` in `[{start_time}, {end_time}]`. Also review
-   [Upgrade your node pools](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt)
+   [Upgrade your node pools](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md)
    for dynamic slicing upgrade requirements (required surge settings and
    deleting active super-slices before upgrading).
    - If an upgrade operation is still running, go to Step 5, item 1 or item 3.
    - If an upgrade operation was cancelled, failed, or is incomplete, go to Step
      5, item 4.
 2. **Check automated node repairs**: Follow
-   [Get information about recent automated repair events](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-auto-repair.md.txt)
+   [Get information about recent automated repair events](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-auto-repair.md)
    to check for repair operations on `{nodepool_name}`.
    - If a node auto-repair operation is running, go to Step 5, item 1.
 3. **If no operation or error explains the unstable MIG**: Go to Step 5, item 5
@@ -223,40 +223,40 @@ or repair:
 1. **Wait for an ongoing update or auto-repair to finish**: If a node pool
    upgrade or automated repair is still making progress, the user can wait until
    the MIG is stable (`status.isStable: true`) by following
-   [Check whether a MIG is stable](https://docs.cloud.google.com/compute/docs/instance-groups/getting-info-about-migs.md.txt).
+   [Check whether a MIG is stable](https://docs.cloud.google.com/compute/docs/instance-groups/getting-info-about-migs.md).
 2. **Resolve capacity or quota errors**: When Step 3 shows
    `ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS` or `QUOTA_EXCEEDED`, rolling back
    an upgrade won't resolve the shortage. Follow
-   [Issue: Node pool creation fails due to insufficient resources](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/node-pools.md.txt)
+   [Issue: Node pool creation fails due to insufficient resources](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/node-pools.md)
    and the "Insufficient quota to satisfy the TPU request" and "Insufficient TPU
    resources to satisfy the TPU request" sections of
-   [Troubleshoot TPUs in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/tpus.md.txt).
+   [Troubleshoot TPUs in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/tpus.md).
 3. **Cancel an in-progress node pool upgrade**: If the user wants to stop an
    upgrade that is still running, follow
-   [Cancel a node pool upgrade](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/upgrading-a-cluster.md.txt).
+   [Cancel a node pool upgrade](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/upgrading-a-cluster.md).
    For dynamic slicing node pools, also check
-   [Upgrade your node pools](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt)
+   [Upgrade your node pools](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md)
    for the required surge settings and deleting active super-slices before
    upgrading.
 4. **Resume or roll back a cancelled, failed, or incomplete node pool upgrade**:
    - Follow the "Resume a node pool upgrade" or "Roll back a node pool upgrade"
      sections of
-     [Manually upgrade a cluster's control plane or node pools](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/upgrading-a-cluster.md.txt).
+     [Manually upgrade a cluster's control plane or node pools](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/upgrading-a-cluster.md).
      As documented there, rollback applies if an in-progress upgrade was
      cancelled, the upgrade failed, or the upgrade is incomplete due to a
      maintenance window timing out (you can't roll back node pools once they
      have been successfully upgraded); alternatively, a cancelled or failed,
      partially completed upgrade can be resumed.
    - Afterwards, verify that the MIG is stable by following
-     [Check whether a MIG is stable](https://docs.cloud.google.com/compute/docs/instance-groups/getting-info-about-migs.md.txt).
+     [Check whether a MIG is stable](https://docs.cloud.google.com/compute/docs/instance-groups/getting-info-about-migs.md).
 5. **Escalate unexplained MIG instability**: If no node pool upgrade, repair
    operation, or capacity/quota error explains why `{mig_name}` remains
    unstable, direct the user to Cloud Customer Care by following
-   [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md.txt).
+   [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md).
 6. **Verify node pool and slice recovery**: After the instance group is stable
    (`status.isStable: true`), follow the "Monitor the status of the Slice custom
    resource" and "Create a Slice custom resource" sections of
-   [Use dynamic slicing with a custom scheduler](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt)
+   [Use dynamic slicing with a custom scheduler](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md)
    to verify that the `Slice` reaches the `ACTIVE` state. If the `Slice` stays
    in `SliceCreationFailed` after the MIG stabilizes, check whether the retry
    annotation documented in "Create a Slice custom resource" is set on the

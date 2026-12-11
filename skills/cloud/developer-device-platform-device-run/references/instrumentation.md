@@ -4,7 +4,7 @@
 runs an instrumentation test APK on one or more devices (one job per device).
 
 For the full, current flag list (sharding, orchestrator, retries, helper apps)
-see https://docs.cloud.google.com/developer-device-platform/device-run.md.txt,
+see https://docs.cloud.google.com/developer-device-platform/device-run.md,
 https://docs.cloud.google.com/sdk/gcloud/reference/beta/device-run and
 `gcloud beta device-run sessions submit instrumentation --help`.
 
