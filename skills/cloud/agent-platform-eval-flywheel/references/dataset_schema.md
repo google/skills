@@ -274,7 +274,9 @@ scenarios = client.evals.generate_conversation_scenarios(
         user_scenario_count=10,
         simulation_instruction="Simulate a customer asking about order status.",
         environment_data="Orders can be: pending, shipped, delivered, cancelled.",
-        model_name="gemini-2.5-flash",
+        # gemini-4-* requires client location in {"global", "us", "eu"} (or a
+        # full locations/global path with allow_cross_region_model=True).
+        model_name="gemini-4-hydrogen",
     ),
 )
 ```
@@ -287,7 +289,7 @@ dataset_with_responses = client.evals.run_inference(
     src=scenarios,
     config={
         "user_simulator_config": {
-            "model_name": "gemini-2.5-flash",
+            "model_name": "gemini-4-hydrogen",
             "max_turn": 5,
         }
     },

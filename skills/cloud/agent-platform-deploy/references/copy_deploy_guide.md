@@ -59,9 +59,7 @@ If user is copying model in different region, skip the P4SA setup section.
 
 To copy a model from source project ${SOURCE_PROJECT} to the destination project
 ${PROJECT_ID}, and ${REGION}, follow
-
 https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/model-registry/copy-model, add the
-
 P4SA of the destination project as a new principal to the source project and
 assign the Vertex AI Service Agent role to it.
 

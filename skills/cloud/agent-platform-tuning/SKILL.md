@@ -1,7 +1,8 @@
 ---
 name: agent-platform-tuning
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: AiAndMachineLearning
 description: >-
   Agent Platform Model Tuning. Use when you need to fine-tune open models
@@ -93,9 +94,11 @@ configuration, monitoring, and deployment.
         — only recommend supported models such as Gemma 3
         (`google/gemma3@gemma-3-12b-it`), Qwen 3 (`qwen/qwen3@qwen3-8b`), or
         Llama 3.1 (`meta/llama3_1@llama-3.1-8b`). For Gemini models, ONLY
-        recommend `gemini-2.5-flash` (recommended for general/coding/chat) or
-        `gemini-2.5-pro`. Never recommend `gemini-1.5-flash-002`,
-        `gemini-1.5-pro-002`, or `gemini-1.5-flash`, which are deprecated and
+        recommend `gemini-3.8-flash`, `gemini-3.5-flash` (recommended for
+        general/coding/chat), `gemini-3.5-flash-lite`, or
+        `gemini-3.1-flash-lite`. Never recommend `gemini-2.5-flash`,
+        `gemini-2.5-pro`, `gemini-2.5-flash-lite`, `gemini-1.5-flash-002`,
+        `gemini-1.5-pro-002`, or `gemini-1.5-flash`, which are retired and
         unsupported by the tuning service. If the user names a model that is not
         in the catalog, follow the fallback rule in that catalog. Do not proceed
         with model configuration until the category is confirmed.
@@ -292,7 +295,6 @@ documentation and read its **"Supported endpoint for model tuning"**
 row:
 [supervised tuning](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/supervised-tuning)
 
-
 -   **The user asked which regions are supported** → look up that specific model
     and tell them what the docs say. Do not answer from memory or from the open
     model list, and do not answer for a different Gemini model.
@@ -420,7 +422,7 @@ environment: they would downgrade packages other tools may share.
     rejects it, for the reason given in
     the
     [Data Preparation Guide](references/data_prep.md#sizing-the-validation-split).
- Do NOT proceed to upload the dataset or
+    Do NOT proceed to upload the dataset or
     submit the tuning job before asking the user about the 90/10 validation
     split!
 -   **Distillation training data**: Convert with `--prompt_only` and no
@@ -437,13 +439,13 @@ environment: they would downgrade packages other tools may share.
 ```bash
 python3 scripts/prepare_dataset.py \
     --input my_data.jsonl \
-    --format <messages|messages_gemini> \
+    --format <contents|messages|prompt> \
     --validate_only
 ```
 
-*(Use `--format messages` for open models and `--format messages_gemini` for
-Gemini models.)* - Refer to [Data Preparation Guide](references/data_prep.md)
-for required schemas.
+*(Use `--format contents` for Gemini models, or `--format messages` /
+`--format prompt` for open models.)* - Refer to
+[Data Preparation Guide](references/data_prep.md) for required schemas.
 
 ### 1.2 Upload
 
@@ -500,12 +502,12 @@ python3 scripts/list_models.py --project YOUR_PROJECT --filter gemini
 Output: `{"models": [...], "total_count": N, "truncated": bool}`.
 
 -   For Gemini, strip `google/` and `@default` (e.g.
-    `google/gemini-2.5-flash@default` → `gemini-2.5-flash`); for open models,
+    `google/gemini-3.5-flash@default` -> `gemini-3.5-flash`); for open models,
     pass `publisher/family@version` as-is.
 -   Skip Gemini variants ending in `-embedding`, `-tts`, `-image`,
     `-computer-use`, or `-native-audio`; they are not tunable.
 -   If `truncated` is `true`, re-run with a tighter `--filter` (e.g.
-    `gemini-2.5`) before deciding the target version is unavailable.
+    `gemini-3.5`) before deciding the target version is unavailable.
 -   If `models` is empty, stop and ask the user.
 
 ### 2.2 Calculating Cost (Open Models Only)
@@ -579,8 +581,8 @@ ls $DATASET_URI` (or `gsutil ls`).
 
 ### For Gemini Models
 
-Submit the Gemini supervised fine-tuning job using the Python SDK
-(`google.genai` or `vertexai.tuning.sft`):
+Submit the Gemini supervised fine-tuning job using the Google Gen AI Python SDK
+(`google.genai`):
 
 ```python
 from google import genai
@@ -588,7 +590,7 @@ from google.genai import types
 
 client = genai.Client(enterprise=True, project=PROJECT, location=LOCATION)
 tuning_job = client.tunings.tune(
-    base_model=BASE_MODEL,  # e.g. "gemini-2.5-flash"
+    base_model=BASE_MODEL,  # e.g. "gemini-3.5-flash"
     training_dataset=types.TuningDataset(gcs_uri=TRAIN_DATASET_URI),
     config=types.CreateTuningJobConfig(
         epoch_count=EPOCHS,  # e.g. 3
@@ -603,23 +605,6 @@ tuning_job = client.tunings.tune(
 print("Tuning Job Resource Name:", tuning_job.name)
 ```
 
-Alternatively using `vertexai.tuning.sft`:
-
-```python
-import vertexai
-from vertexai.tuning import sft
-
-vertexai.init(project=PROJECT, location=LOCATION)
-job = sft.train(
-    source_model=BASE_MODEL,
-    train_dataset=TRAIN_DATASET_URI,
-    validation_dataset=VAL_DATASET_URI,
-    epochs=EPOCHS,
-    learning_rate_multiplier=LEARNING_RATE_MULTIPLIER,
-)
-print("Tuning Job Resource Name:", job.resource_name)
-```
-
 Execute the Python script via `python3` (inline or written to
 `/tmp/submit_gemini_tuning.py`). Report the returned operation name or trackable
 resource identifier, and do NOT wait for the terminal state.
@@ -629,8 +614,7 @@ resource identifier, and do NOT wait for the terminal state.
 Submit the open model tuning job using `scripts/tune_open_model.py` or the
 Python SDK. Identify the model id using available models documentation
 at
-[documentation](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/open-model-tuning#supported-models).
-
+[documentation](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/open-model-tuning#supported-models).
 
 `--base_model` takes a publisher model **resource name**
 (`{publisher}/{model_id}@{version_id}`), not the display name shown in the

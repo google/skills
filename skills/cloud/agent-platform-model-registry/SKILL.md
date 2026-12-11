@@ -1,7 +1,8 @@
 ---
 name: agent-platform-model-registry
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: AiAndMachineLearning
 description: >-
   Agent Platform Model Registry Management. Use when you need to upload, list,

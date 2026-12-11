@@ -1,7 +1,8 @@
 ---
 name: agent-platform-eval-flywheel
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
+  publisher: google
   category: AiAndMachineLearning
 description: >-
   Measures and improves the quality of AI models and agents on Google Cloud
@@ -268,7 +269,7 @@ already complete (e.g., production logs or replay).
 client.evals.run_inference(model=agent_callable, src=dataset)
 
 # Model eval — pass a model ID directly.
-client.evals.run_inference(model="gemini-2.5-flash", src=dataset)
+client.evals.run_inference(model="gemini-4-hydrogen", src=dataset)
 
 # Synthesized scenarios — let the simulator drive.
 client.evals.run_inference(
@@ -278,7 +279,7 @@ client.evals.run_inference(
 )
 
 # DataFrame also works as src= — no EvalCase wrapping needed.
-client.evals.run_inference(model="gemini-2.5-flash", src=df)
+client.evals.run_inference(model="gemini-4-hydrogen", src=df)
 
 # Managed Agent — pass an agent resource name.
 AGENT_RESOURCE = f"projects/{PROJECT_ID}/locations/global/agents/{AGENT_ID}"
@@ -289,10 +290,27 @@ client.evals.run_inference(
 )
 ```
 
+> **Regional availability for `gemini-4-*` inference & simulation:**
+> `gemini-4-hydrogen` and `gemini-4-argon` are only served in `global`, `us`,
+> and `eu` (plus `europe-west2`/`asia-southeast1` for `gemini-4-argon`), not
+> `us-central1`. When the user's `location` is regional, ask the user before
+> running inference or simulation in `global`: if they agree, pass
+> `location="global"` on that one `run_inference` call only (leaving the client
+> on the user's location); if they decline, use a model served in their region.
+> Note that `allow_cross_region_model` has no effect on `run_inference` or
+> `user_simulator_config` — it works only on `evaluate()` and as a top-level
+> keyword argument to `generate_conversation_scenarios`.
+
 ### 3. Grade (always run)
 
 ```python
-result = client.evals.evaluate(dataset=dataset, metrics=[...])
+result = client.evals.evaluate(
+    dataset=dataset,
+    metrics=[...],
+    # Required when client location is regional (e.g. us-central1) and a
+    # custom judge_model uses locations/global:
+    config={"allow_cross_region_model": True},
+)
 result.show()  # Interactive HTML report with scores, rubrics, and traces.
 ```
 
@@ -313,12 +331,18 @@ scaffold a custom `LLMMetric` for a name that appears here, and do not reach for
 *   **Full resource name required for `judge_model`**: Both `LLMMetric` and
     `RubricMetric` send `judge_model` as `autorater_config.autorater_model` to
     the backend (even though `agentplatform` logs a client-side "ignored"
-    warning on `RubricMetric`). Short names like `"gemini-2.5-flash"` or
-    `"gemini-2.5-pro"` fail with `400 INVALID_ARGUMENT ("Invalid autorater model
-    resource name")`. Always pass the full publisher model resource name:
-    `f"projects/{PROJECT_ID}/locations/{LOCATION}/publishers/google/models/{MODEL_NAME}"`
-    (prefer `gemini-2.5-flash` as autorater; `gemini-2.5-pro` can intermittently
-    fail server-side with `"Rubric results could not be reliably computed"`).
+    warning on `RubricMetric`). Short names like `"gemini-4-hydrogen"` or
+    `"gemini-4-argon"` fail with
+    `400 INVALID_ARGUMENT ("Invalid autorater model resource name")`. Always
+    pass the full publisher model resource name using `locations/global` (or
+    `{LOCATION}` when already in `{"global", "us", "eu"}`):
+    `f"projects/{PROJECT_ID}/locations/global/publishers/google/models/{MODEL_NAME}"`
+    (prefer `gemini-4-hydrogen` as autorater; `gemini-4-argon` can
+    intermittently fail server-side with
+    `"Rubric results could not be reliably computed"`). When the client's
+    `location` is regional (e.g., `us-central1`), also pass
+    `config={"allow_cross_region_model": True}` to `client.evals.evaluate(...)`
+    so the evaluation service routes the judge call to `global`.
 *   **Datasets without vs. with responses**:
     *   If the dataset contains **prompts only** (no `response` column), call
         `run_inference(model="<the named model>", src=dataset)` to generate the
@@ -369,11 +393,13 @@ Safety policy compliance                          | `safety`
     `judge_model`; it defaults to `None` and every case then fails with `400
     INVALID_ARGUMENT: Error parsing JSON`.
     *   **Judge Model Selection**: If the user specifies a judge model (e.g.
-        `gemini-2.5-pro`), use it. If the user omits the judge model or states
+        `gemini-4-argon`), use it. If the user omits the judge model or states
         they do not have information / preference for one, default to
-        `gemini-2.5-flash` as the judge model in the dry-run preview card and
-        ask for confirmation to run the evaluation. Do NOT halt or refuse to
-        evaluate when the user does not specify a judge model.
+        `gemini-4-hydrogen` (as a `locations/global` resource name, with
+        `config={"allow_cross_region_model": True}` on `evaluate()` when the
+        client uses a regional location) in the dry-run preview card and ask for
+        confirmation to run the evaluation. Do NOT halt or refuse to evaluate
+        when the user does not specify a judge model.
 -   **Custom code:** `types.CodeExecutionMetric` with a `custom_function` string
     containing `def evaluate(instance: dict)` for remote sandboxed execution; or
     `types.Metric` with `custom_function=<callable>` for local execution. The

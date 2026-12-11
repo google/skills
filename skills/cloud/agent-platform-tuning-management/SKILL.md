@@ -1,7 +1,8 @@
 ---
 name: agent-platform-tuning-management
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
+  publisher: google
   category: AiAndMachineLearning
 description: >-
   Manages GenAI tuning jobs in Agent Platform. Use this to list, get, or cancel
@@ -81,7 +82,7 @@ the environment is correctly initialized by following these steps:
     install only what is missing:
 
     ```bash
-    python3 -c "import vertexai" || pip install google-cloud-aiplatform
+    python3 -c "from google.cloud import aiplatform_v1" || pip install google-cloud-aiplatform
     ```
 
 3.  **Execution**: Run Python snippets with a plain `python3`. There is no
@@ -139,9 +140,18 @@ from google.cloud import aiplatform_v1
 project_id = "YOUR_PROJECT_ID"  # If the user gave a project ID/number, use it explicitly
 region = "YOUR_REGION"
 parent = f"projects/{project_id}/locations/{region}"
+api_endpoint = (
+    "aiplatform.googleapis.com"
+    if region == "global"
+    else (
+        f"aiplatform.{region}.rep.googleapis.com"
+        if region in ("us", "eu")
+        else f"{region}-aiplatform.googleapis.com"
+    )
+)
 
 client = aiplatform_v1.GenAiTuningServiceClient(
-    client_options={"api_endpoint": f"{region}-aiplatform.googleapis.com"}
+    client_options={"api_endpoint": api_endpoint}
 )
 
 request = {
@@ -174,9 +184,18 @@ project_id = "YOUR_PROJECT_ID"  # If the user gave a project ID/number, use it e
 region = "YOUR_REGION"
 job_id = "YOUR_JOB_ID"  # 19-digit ID
 name = f"projects/{project_id}/locations/{region}/tuningJobs/{job_id}"
+api_endpoint = (
+    "aiplatform.googleapis.com"
+    if region == "global"
+    else (
+        f"aiplatform.{region}.rep.googleapis.com"
+        if region in ("us", "eu")
+        else f"{region}-aiplatform.googleapis.com"
+    )
+)
 
 client = aiplatform_v1.GenAiTuningServiceClient(
-    client_options={"api_endpoint": f"{region}-aiplatform.googleapis.com"}
+    client_options={"api_endpoint": api_endpoint}
 )
 
 job = client.get_tuning_job(name=name)
@@ -213,9 +232,18 @@ project_id = "YOUR_PROJECT_ID"  # Use the EXACT project ID/number the user gave
 region = "YOUR_REGION"
 job_id = "YOUR_JOB_ID"  # 19-digit ID
 name = f"projects/{project_id}/locations/{region}/tuningJobs/{job_id}"
+api_endpoint = (
+    "aiplatform.googleapis.com"
+    if region == "global"
+    else (
+        f"aiplatform.{region}.rep.googleapis.com"
+        if region in ("us", "eu")
+        else f"{region}-aiplatform.googleapis.com"
+    )
+)
 
 client = aiplatform_v1.GenAiTuningServiceClient(
-    client_options={"api_endpoint": f"{region}-aiplatform.googleapis.com"}
+    client_options={"api_endpoint": api_endpoint}
 )
 
 client.cancel_tuning_job(name=name)

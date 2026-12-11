@@ -7,15 +7,16 @@ Source of truth: `agentplatform/_genai/_evals_metric_loaders.py` and
 Metric IDs in this file are the **unversioned** form (e.g.,
 `multi_turn_task_success`, not `multi_turn_task_success_v1`). The SDK resolves
 unversioned names to the latest version; pin to a specific version only when
-required for reproducibility (e.g., `RubricMetric.GENERAL_QUALITY(version="v2")`).
+required for reproducibility (e.g.,
+`RubricMetric.GENERAL_QUALITY(version="v2")`).
 
 ## Metric Type Hierarchy
 
 ```
 Metric (base)
-├── LLMMetric           — LLM-as-a-judge with prompt_template
-├── CodeExecutionMetric — Sandboxed remote Python function
-└── (base Metric)       — Local callable or predefined name
+├── LLMMetric           - LLM-as-a-judge with prompt_template
+├── CodeExecutionMetric - Sandboxed remote Python function
+└── (base Metric)       - Local callable or predefined name
 ```
 
 Access predefined metrics via `types.RubricMetric.<NAME>` (preferred).
@@ -68,10 +69,10 @@ adaptive generation.
 ```python
 from agentplatform import types
 
-# Via RubricMetric (preferred) — uppercase enum, unversioned
+# Via RubricMetric (preferred) - uppercase enum, unversioned
 metric = types.RubricMetric.MULTI_TURN_TRAJECTORY_QUALITY
 
-# Via PrebuiltMetric (alias — identical behavior)
+# Via PrebuiltMetric (alias - identical behavior)
 metric = types.PrebuiltMetric.MULTI_TURN_TRAJECTORY_QUALITY
 
 # Pin to a specific version (only when needed for reproducibility)
@@ -252,8 +253,8 @@ def evaluate(instance: dict) -> float:
 Uses a judge model to evaluate with a custom prompt template. **Important:**
 `judge_model` must be a full publisher model resource name
 (`projects/<project>/locations/<location>/publishers/google/models/<model>`);
-short names like `"gemini-2.5-flash"` fail with `400 INVALID_ARGUMENT: Invalid
-autorater model resource name`.
+short names like `"gemini-4-hydrogen"` fail with
+`400 INVALID_ARGUMENT: Invalid autorater model resource name`.
 
 ```python
 metric = types.LLMMetric(
@@ -266,9 +267,11 @@ Response: {response}
 
 Score 1 if helpful, 0 if not. Explain your reasoning.
 """,
-    judge_model=f"projects/{PROJECT_ID}/locations/{LOCATION}/publishers/google/models/gemini-2.5-flash",
+    judge_model=f"projects/{PROJECT_ID}/locations/global/publishers/google/models/gemini-4-hydrogen",
     judge_model_sampling_count=3,
 )
+# When client uses a regional location (e.g. us-central1), pass
+# config={"allow_cross_region_model": True} to client.evals.evaluate(...).
 
 # Load from YAML/JSON file
 metric = types.LLMMetric.load("path/to/metric_config.yaml")
@@ -292,13 +295,15 @@ metric = types.LLMMetric(
             "Completeness": "Response addresses all aspects of the query",
         },
         rating_scores={
-            "1": "Poor — fails on both criteria",
-            "3": "Acceptable — meets one criterion",
-            "5": "Excellent — meets both criteria",
+            "1": "Poor - fails on both criteria",
+            "3": "Acceptable - meets one criterion",
+            "5": "Excellent - meets both criteria",
         },
     ),
-    judge_model="gemini-2.5-flash",
+    judge_model=f"projects/{PROJECT_ID}/locations/global/publishers/google/models/gemini-4-hydrogen",
 )
+# When client uses a regional location (e.g. us-central1), pass
+# config={"allow_cross_region_model": True} to client.evals.evaluate(...).
 ```
 
 ### Registered Metric (Server-Side Resource)
