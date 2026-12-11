@@ -1,7 +1,7 @@
 ---
 name: cloud-operator-setup
 metadata:
-  version: "1.10.0"
+  version: "1.10.1"
   publisher: google
   category: CloudInfrastructureAndServices
 description: >-
@@ -93,10 +93,11 @@ is optional: use one only to find its organization.
 2. **Check or create the agent:**
    - Unless the user said they have no agent in that organization, check first:
      call `ask_cloud_operator` with `organization` set to
-     `organizations/{org_id}` and "In one line, what can you help me with in
-     project {project_id}? Don't create anything." (leave out the project if
-     there's none). Tell the user first that it's one read-only check that
-     creates nothing, and that it can take 1–3 minutes.
+     `organizations/{org_id}` and "In one line, what can you help me with?
+     Don't create anything." — never name a project in this check prompt, since
+     the agent works per organization and this call only checks that the agent
+     responds, not project access. Tell the user first that it's one read-only
+     check that creates nothing, and that it can take 1–3 minutes.
    - If it fails with "personal operator agent … has not been initialized yet",
      or with `agent "…/agents/{id}" not found` on a call without an `agentId`
      (or the user said they have none), there's no agent there, or Google Cloud
@@ -158,8 +159,14 @@ is optional: use one only to find its organization.
      [Troubleshooting](#troubleshooting).
 3. **Remember and offer to share context:** once the check call works, remember
    the organization, with the project if there is one (and `agentId` if not
-   their own), and tell the user the operator works, with the organization, the
-   project if any, and the agent. In that same reply, if the
+   their own), and tell the user their operator agent in organization
+   `{org_id}` responds, naming the organization, the agent, and the project if
+   they named one. When they named a project, make clear that this check only
+   confirmed the organization-level agent responds and did not verify access to
+   `{project_id}` — and if the project lookup in step 1 failed with a
+   permission error, also note that `gcloud` couldn't read `{project_id}`, so
+   the operator will only be able to inspect resources there once their account
+   has project read permissions. In that same reply, if the
    `cloud-operator-share-context` skill is available and you don't remember a
    "Google Cloud operator context: shared on", "declined on" or "memory off on"
    note, ask in one line whether to scan agent instruction files, local memory,
