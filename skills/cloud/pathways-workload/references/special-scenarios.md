@@ -6,21 +6,22 @@ directory, as in SKILL.md.
 
 ## Contents
 
--   [1. Elastic training and checkpoint restore](#1-elastic-training-and-checkpoint-restore): lines 27-62
--   [2. Host OOM kills and memory-pressure evictions](#2-host-oom-kills-and-memory-pressure-evictions): lines 63-117
--   [3. Backend proxy is not in the list of known backends](#3-backend-proxy-is-not-in-the-list-of-known-backends): lines 118-126
--   [4. SIGTERM received by PID 1](#4-sigterm-received-by-pid-1): lines 127-187
--   [5. Newly added instance does not match the expected instances](#5-newly-added-instance-does-not-match-the-expected-instances): lines 188-202
--   [6. Connection to the IFRT proxy server was terminated](#6-connection-to-the-ifrt-proxy-server-was-terminated): lines 203-213
--   [7. Persistent compilation cache errors](#7-persistent-compilation-cache-errors): lines 214-248
--   [8. Lost connection to peer](#8-lost-connection-to-peer): lines 249-265
--   [9. ALTS handshake error from a client outside Google Cloud](#9-alts-handshake-error-from-a-client-outside-google-cloud): lines 266-281
--   [10. Cloud Storage lifecycle prefix limit](#10-cloud-storage-lifecycle-prefix-limit): lines 282-293
--   [11. JAX and Pathways version mismatch](#11-jax-and-pathways-version-mismatch): lines 294-311
--   [12. Pods stuck in ImagePullBackOff or ErrImagePull](#12-pods-stuck-in-imagepullbackoff-or-errimagepull): lines 312-328
--   [13. Port collisions with hostNetwork](#13-port-collisions-with-hostnetwork): lines 329-337
--   [14. The job hangs without failing](#14-the-job-hangs-without-failing): lines 338-351
--   [15. Proxy-to-worker transfers stall](#15-proxy-to-worker-transfers-stall): lines 352-370
+-   [1. Elastic training and checkpoint restore](#1-elastic-training-and-checkpoint-restore)
+-   [2. Host OOM kills and memory-pressure evictions](#2-host-oom-kills-and-memory-pressure-evictions)
+-   [3. Backend proxy is not in the list of known backends](#3-backend-proxy-is-not-in-the-list-of-known-backends)
+-   [4. SIGTERM received by PID 1](#4-sigterm-received-by-pid-1)
+-   [5. Newly added instance does not match the expected instances](#5-newly-added-instance-does-not-match-the-expected-instances)
+-   [6. Connection to the IFRT proxy server was terminated](#6-connection-to-the-ifrt-proxy-server-was-terminated)
+-   [7. Persistent compilation cache errors](#7-persistent-compilation-cache-errors)
+-   [8. Lost connection to peer](#8-lost-connection-to-peer)
+-   [9. ALTS handshake error from a non-GCP client or GKE Workload Identity pod](#9-alts-handshake-error-from-a-non-gcp-client-or-gke-workload-identity-pod)
+-   [10. Cloud Storage lifecycle prefix limit or missing scratch bucket](#10-cloud-storage-lifecycle-prefix-limit-or-missing-scratch-bucket)
+-   [11. JAX and Pathways version mismatch](#11-jax-and-pathways-version-mismatch)
+-   [12. Pods stuck in ImagePullBackOff or ErrImagePull](#12-pods-stuck-in-imagepullbackoff-or-errimagepull)
+-   [13. Port collisions with hostNetwork](#13-port-collisions-with-hostnetwork)
+-   [14. The job hangs without failing](#14-the-job-hangs-without-failing)
+-   [15. Proxy-to-worker transfers stall](#15-proxy-to-worker-transfers-stall)
+-   [16. Benign warning: GetTopologyForDevices is not supported](#16-benign-warning-gettopologyfordevices-is-not-supported)
 
 --------------------------------------------------------------------------------
 
@@ -58,7 +59,41 @@ Then answer, in order:
 5.  Did the JobSet restart or tear down the job before the elastic wait
     finished? Compare JobSet and pod events (`--action=summary`,
     `--action=pod-events`) with the wait timeout.
-6.  Was the proxy started in elastic mode?
+6.  Was the proxy started in elastic mode
+    (`--num_elastic_instances=<NUM_SLICES>` on `pathways-proxy`, matching the
+    replicated job `replicas` count)?
+
+### Common Elastic Recovery & Suspend-Resume Failure Causes
+
+-   **Mesh built from `jax.devices()` instead of
+    `elastic_manager.active_devices`**: After a slice fails, `jax.devices()`
+    still returns all initial devices (including failed or inactive slices),
+    causing resharding or restore to fail. Verify the workload builds its JAX
+    mesh from `elastic_manager.active_devices`
+    (`elastic_manager = pathwaysutils.elastic.manager.Manager()`) and uses
+    `grain.experimental.ElasticIterator` over its unbatched, unsharded Grain
+    dataset.
+-   **In-memory snapshot failures (`ocp.v1.training.pathways.Snapshotter`)**:
+    Available in `orbax-checkpoint >= 0.12.6`. Verify `replica_axis_index`
+    matches the mesh axis that spans slices (default `0`) and that arrays are
+    replicated across at least 2 slices along that axis. If snapshotting or
+    restore stalls or hits step timeouts, check whether repeated layers use a
+    Python `for` loop instead of `jax.lax.scan`: large un-scanned PyTrees add
+    per-leaf host-buffer pinning and Python controller dispatch overhead.
+-   **Job never scales back up after replacement slices recover**: The
+    background monitor on `pathwaysutils.elastic.manager.Manager` populates
+    `available_inactive_slices`, but nothing updates `active_slice_indices`
+    automatically. Verify that user code checks `available_inactive_slices` at
+    step boundaries and raises `ScaleUpSignalError` so
+    `@elastic_manager.elastic_retry` calls `wait_for_slices` again with the
+    expanded slice set.
+-   **Suspend-Resume loses colocated Python state**: Kubernetes Suspend-Resume
+    cannot transparently restore uncheckpointed in-memory state held via the JAX
+    colocated Python API (`jax/experimental/colocated_python/api.py`), because
+    sidecar container restarts lose Python state. Check
+    `--action=colocated-python-sidecar` and `--action=pod-events` (or
+    `--action=interruptions`) to confirm the sidecar restart; these workloads
+    must recover from a persistent checkpoint or elastic training instead.
 
 ## 2. Host OOM kills and memory-pressure evictions
 
@@ -211,12 +246,37 @@ client was connected to has terminated or restarted since the original
 connection was established. Try restarting your workload to see if the issue
 goes away.
 
+Related IFRT proxy connection failures:
+
+-   **Second client rejected (`Only one client can connect via the proxy server
+    at a time`)**:
+
+    ```
+    RESOURCE_EXHAUSTED: Only one client can connect via the proxy server at a time.
+    ```
+
+    `pathways-proxy` serves one JAX client at a time; a second process or
+    interactive notebook gets `RESOURCE_EXHAUSTED` until the first client
+    disconnects (the first session keeps running). Disconnect or stop the active
+    client before connecting another.
+-   **Headless service or proxy DNS failure (`DNS resolution failed`)**:
+
+    ```
+    UNAVAILABLE: Unable to establish connection to ifrt_proxy server: DNS resolution failed for <jobset>-pathways-head-0-0.<jobset>:29000
+    ```
+
+    The JobSet or headless service is not running in the target namespace, has a
+    mismatched name, or its head pod has not been scheduled yet. Verify the
+    JobSet and headless service with
+    `kubectl get jobsets,svc,pods -n {namespace}`.
+
 ## 7. Persistent compilation cache errors
 
 Errors about the compilation cache in Cloud Storage (often the
-`--gcs_scratch_location` bucket) are common, but most of them are not fatal.
-Before you report one as the root cause, check whether the job kept running
-after it and whether the time of the error lines up with the failure.
+`--scratch_location` or deprecated `--gcs_scratch_location` bucket) are common,
+but most of them are not fatal. Before you report one as the root cause, check
+whether the job kept running after it and whether the time of the error lines up
+with the failure.
 
 **Cached executable metadata was edited during the operation:**
 
@@ -263,33 +323,80 @@ determining the root cause. Check `--action=interruptions` and
 or host OOM there is the root cause (see the cascade in
 [4](#4-sigterm-received-by-pid-1) and [2](#2-host-oom-kills-and-memory-pressure-evictions)).
 
-## 9. ALTS handshake error from a client outside Google Cloud
+## 9. ALTS handshake error from a non-GCP client or GKE Workload Identity pod
+
+One of these errors at initial connection time:
 
 ```
 Status 11 from handshaker service: Input frame length is out of range
+E0000 ... alts_tsi_handshaker.cc:...] Alts handshake failed: TSI_INTERNAL_ERROR
+UNAVAILABLE: Unable to establish connection to ifrt_proxy server ... Socket closed
 ```
 
-This indicates an auth mismatch between the IFRT proxy client and the server.
-IFRT Proxy uses ALTS for authentication by default. ALTS handshaker is running
-on GCP VMs by default, so if your JAX client is running on a non GCP VM, this
-error is expected. To fix, disable authentication on both the proxy client and
-server by adding this environment variable to the JAX process and IFRT proxy
-container: IFRT\_PROXY\_USE\_INSECURE\_GRPC\_CREDENTIALS="true".
-This turns off authentication and encryption of the proxy traffic, so use it
-only on a trusted network. To keep ALTS, run the JAX client on Google Cloud
-instead, for example in the same GKE pod as the proxy.
+This indicates an ALTS authentication mismatch between the IFRT proxy client and
+server (`IFRT` Proxy uses ALTS by default, which requires direct access to the
+Compute Engine VM metadata server):
 
-## 10. Cloud Storage lifecycle prefix limit
+-   **Client outside Google Cloud (`Status 11`)**: The ALTS handshaker runs on
+    Google Cloud VMs, so a JAX client running on an external machine fails the
+    handshake.
+-   **GKE Workload Identity pod without `hostNetwork: true` (`Alts handshake
+    failed` / `TSI_INTERNAL_ERROR` or initial-connection `Socket closed`)**: On
+    a GKE node pool with Workload Identity (`GKE_METADATA`) enabled, pods
+    running without `hostNetwork: true` reach the GKE metadata proxy instead of
+    the underlying Compute Engine VM metadata server required by the ALTS
+    handshaker.
+-   **Fix Option A (keep ALTS without `hostNetwork: true`)**: Run the JAX
+    client container in the same GKE pod as `pathways-proxy`, or run the client
+    pod on a GKE node pool without Workload Identity (`GKE_METADATA`) so it can
+    reach the Compute Engine VM metadata server directly. Note that a
+    non-`GKE_METADATA` node pool removes Workload Identity pod isolation and
+    exposes the node's Compute Engine VM metadata server and IAM credentials to
+    every pod on that pool (host only trusted workloads on it), and colocating
+    avoids `hostNetwork: true` only when `pathways-proxy` itself can reach the
+    VM metadata server without `hostNetwork: true`.
+-   **Fix Option B (keep ALTS via `hostNetwork: true`)**: Set
+    `hostNetwork: true` and `dnsPolicy: ClusterFirstWithHostNet` on the pod
+    spec. Because `hostNetwork: true` bypasses Workload Identity
+    (`GKE_METADATA`) isolation and exposes the node's Compute Engine VM metadata
+    server and host network namespace, enable it only on trusted workload pods.
+-   **Fix Option C (disable ALTS on a trusted network)**: Set the environment
+    variable `IFRT_PROXY_USE_INSECURE_GRPC_CREDENTIALS="true"` on **both** the
+    JAX client process and the `pathways-proxy` container. This turns off
+    authentication and encryption of the proxy traffic, so use it only on a
+    trusted network.
+-   **Disambiguating initial vs. mid-run `Socket closed`**: An
+    initial-connection `Socket closed` before any training step runs points to
+    an ALTS handshake or proxy startup failure, whereas a mid-run
+    `IFRT proxy server was terminated: UNAVAILABLE: Socket closed` after steps
+    have started is a downstream symptom of a `pathways-worker` or
+    `pathways-rm` crash (see Step 3 in SKILL.md).
+
+## 10. Cloud Storage lifecycle prefix limit or missing scratch bucket
+
+One of these errors when initializing persistent cache or scratch storage:
 
 ```
 INVALID_ARGUMENT : Permanent error, with a last message of Lifecycle matches_prefix cannot specify more than 50 prefixes per config.; Error while initializing persistent cache storage Cloud Storage
+INVALID_ARGUMENT: Permanent error, with a last message of The specified bucket does not exist.; Error while initializing persistent cache storage gcs
 ```
 
-This error occurs if the Cloud Storage bucket passed in to the
-\--gcs\_scratch\_location flag has reached the maximum lifecycle policy limit.
-If this occurs, clean up Cloud Storage lifecycle policies that are no longer
-being used. To avoid hitting this issue repeatedly, consider using a common
-prefix across all your workloads.
+-   **`Lifecycle matches_prefix cannot specify more than 50 prefixes per
+    config`**: The Cloud Storage bucket passed to `--scratch_location` (or the
+    deprecated `--gcs_scratch_location`) has reached the maximum lifecycle
+    policy limit. Clean up unused Cloud Storage lifecycle rules on the bucket,
+    and use a common prefix across workloads to avoid hitting the 50-rule limit
+    repeatedly.
+-   **`The specified bucket does not exist`**: The bucket passed to
+    `--scratch_location` (or the deprecated `--gcs_scratch_location`) on
+    `pathways-rm`, `pathways-proxy`, or `pathways-worker` does not exist or has
+    a typo. Verify the bucket exists (`gcloud storage buckets describe
+    gs://<bucket>`) and that the workload's service account has
+    `roles/storage.objectUser` plus `storage.buckets.get` and
+    `storage.buckets.update` on the bucket (via a bucket-scoped or custom role
+    rather than `roles/storage.admin`) for persistent compilation cache
+    initialization (see [7](#7-persistent-compilation-cache-errors) for cache
+    permission errors).
 
 ## 11. JAX and Pathways version mismatch
 
@@ -349,6 +456,19 @@ When nothing reports an error, go through these steps in order:
     (`--action=pod-events`).
 4.  Check the Megascale stall detectors (`HANG_DETECTED`, `--action=workers`).
 
+### Multi-slice slowdowns: Megascale XLA (MXLA) Cloud Monitoring metrics
+
+When a multi-slice workload runs slowly or stalls without an immediate crash,
+inspect the Kubernetes Container (`k8s_container`) metrics in Cloud Monitoring
+filtered by `pod_name`:
+
+Metric | Diagnosis
+:----- | :--------
+`kubernetes.io/container/multislice/network/dcn_transfer_latencies` | High 95th+ percentile latency across slices indicates a Data Center Network (DCN) inter-slice bottleneck.
+`kubernetes.io/container/multislice/network/collective_end_to_end_latencies` | High collective latency while `dcn_transfer_latencies`, `host_to_device_transfer_latencies`, and `device_to_host_transfer_latencies` are normal rules out DCN fabric and multislice H2D/D2H DMA bottlenecks and points to a compute/host straggler or stalled slice arriving late at the collective barrier (the straggler itself often shows lower collective wait latency than peer slices). Check `pathways-worker` leader logs (`--action=workers` or `job-completion-index="0"`) for `"The host that have no TPU program running:"` or `HANG_DETECTED`.
+`kubernetes.io/container/multislice/accelerator/host_to_device_transfer_latencies` | Spike indicates a host-to-device (H2D) DMA/PCIe chunk transfer bottleneck for multislice collective traffic (moving received DCN buffers from host RAM to the TPU chip).
+`kubernetes.io/container/multislice/accelerator/device_to_host_transfer_latencies` | Spike indicates a device-to-host (D2H) DMA/PCIe chunk transfer bottleneck for multislice collective traffic (moving collective buffers from the TPU chip to host RAM).
+
 ## 15. Proxy-to-worker transfers stall
 
 The proxy repeats `Still waiting to acquire semaphore for destination ... to
@@ -368,3 +488,13 @@ Pathways runtime issue, not Orbax, Cloud Storage or user code. The `proxy` and
     `pathwaysutils.initialize()` before creating the Orbax checkpoint manager,
     so restores use the Pathways checkpoint handler
     (`CloudPathwaysArrayHandler`) and the workers read Cloud Storage directly.
+
+## 16. Benign warning: GetTopologyForDevices is not supported
+
+```
+UNIMPLEMENTED: GetTopologyForDevices is not supported for the IFRT proxy client
+```
+
+Logged at `WARNING` when the JAX IFRT proxy client initializes and falls back
+to the topology reported by the server. This warning is **benign** and does not
+affect correctness or performance; ignore it and continue chasing real errors.

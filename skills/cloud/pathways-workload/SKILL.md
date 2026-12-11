@@ -1,19 +1,18 @@
 ---
 name: pathways-workload
 description: >-
-  Debugs failed, crashing or hung Pathways on Cloud workloads (JAX training or
-  inference on Cloud TPU in GKE, run as a JobSet, PathwaysJob or
-  LeaderWorkerSet). Reads Cloud Logging for every Pathways container (user
-  workload, IFRT proxy, pathways-rm, pathways-worker, colocated Python
-  sidecar), node kernel logs and GKE events, then reports the earliest real
-  error, the root cause and a fix. Use when a Pathways workload fails to start,
-  crashes, restarts or stops making progress, or shows errors such as IFRT
-  proxy connection failures, DEADLINE_EXCEEDED lost connection to peer, host
-  OOM kills, ImagePullBackOff, or JAX and Pathways version mismatches. Don't
-  use for GKE workloads that don't use Pathways, or for creating clusters or
-  deploying new Pathways workloads.
+  Debugs failed, crashing, slow, or hung Pathways on Cloud workloads (JAX
+  training or inference on Cloud TPU in GKE, run as a JobSet, PathwaysJob, or
+  LeaderWorkerSet). Use when a Pathways workload fails to start, crashes,
+  restarts, slows down, or hangs; when elastic training recovery, in-memory
+  Snapshotter restores, or Suspend-Resume with colocated Python fail; or when
+  troubleshooting IFRT proxy or ALTS handshake errors, multi-slice MXLA latency
+  spikes, DEADLINE_EXCEEDED lost connection to peer, host OOM kills, persistent
+  compilation cache errors, ImagePullBackOff, or JAX and Pathways version
+  mismatches. Don't use for GKE workloads that don't use Pathways, or for
+  creating clusters or deploying new Pathways workloads.
 metadata:
-  version: "1.1.1"
+  version: "1.2.0"
   publisher: google
   category: AiAndMachineLearning
 ---
@@ -143,6 +142,7 @@ its pods. Use the matching flag (the examples in this skill use
 Workload kind                                 | Flag                     | Find it with
 :-------------------------------------------- | :----------------------- | :-----------
 JobSet (most training workloads, XPK)         | `--jobset_name=<name>`   | `kubectl get jobsets -n {namespace}`
+Cluster Toolkit (`gcluster`) JobSet           | `--jobset_name=<name>`   | `kubectl get pods -n {namespace} -l gcluster.google.com/workload=<name>` (or `gcluster job list --status Failed`)
 LeaderWorkerSet (e.g. Pathways inference)     | `--lws_name=<name>`      | `kubectl get leaderworkersets -n {namespace}`
 Plain Job (not created by a JobSet)           | `--job_name=<name>`      | `kubectl get jobs -n {namespace} -l '!jobset.sigs.k8s.io/jobset-name'`
 Anything else (bare pods, custom controllers) | `--pod_prefix=<prefix>`  | `kubectl get pods -n {namespace}`
@@ -207,7 +207,9 @@ First run the preflight check. It verifies that you can read the project's logs
 and that the workload logged in the time window. An empty result from any
 other action is not a clean result until preflight passes. If you cannot run
 commands yourself (for example no log access) and give the user a plan or a
-list of commands instead, start that plan with the preflight command:
+list of commands instead, start that plan with the preflight command and fill
+in the user's supplied project, cluster, location, namespace, workload, and time
+window values directly rather than replacing them with generic placeholders:
 
 ```bash
 python3 scripts/debug_workload.py \
@@ -395,6 +397,9 @@ Rules that apply to every container:
     container ([F](references/container-playbooks.md#f-all-logs-of-a-container)),
     then ask for more verbose proxy logs or XProfs
     ([G](references/container-playbooks.md#g-when-the-error-is-still-not-clear)).
+-   For multi-slice slowdowns without an immediate crash, check the Megascale
+    XLA (MXLA) Cloud Monitoring latency metrics in
+    [scenario 14](references/special-scenarios.md#multi-slice-slowdowns-megascale-xla-mxla-cloud-monitoring-metrics).
 
 --------------------------------------------------------------------------------
 
@@ -406,21 +411,22 @@ symptom matches a row, read that scenario in
 
 Error or symptom | Scenario
 :--------------- | :-------
-`JaxRuntimeError` with `DATA_LOSS` during scale changes; elastic recovery or checkpoint restore fails | [1. Elastic training and checkpoint restore](references/special-scenarios.md#1-elastic-training-and-checkpoint-restore)
+`JaxRuntimeError` with `DATA_LOSS` during scale changes; elastic recovery, `Snapshotter`, or Suspend-Resume with colocated Python fails | [1. Elastic training and checkpoint restore](references/special-scenarios.md#1-elastic-training-and-checkpoint-restore)
 Container restarts or exit code 137 without `OOMKilled`; `Memory cgroup out of memory`, `oom-kill`, `OOMKilling`; `Evicted` with `The node was low on resource: memory`, `NodeHasInsufficientMemory` | [2. Host OOM kills and memory-pressure evictions](references/special-scenarios.md#2-host-oom-kills-and-memory-pressure-evictions)
 `Unable to initialize backend 'proxy': Backend 'proxy' is not in the list of known backends` | [3. Backend proxy is not in the list of known backends](references/special-scenarios.md#3-backend-proxy-is-not-in-the-list-of-known-backends)
 `SIGTERM received by PID 1`; containers stop without a clear error; a preemption or maintenance event followed by `DATA_LOSS`, proxy restarts or a client crash | [4. SIGTERM received by PID 1](references/special-scenarios.md#4-sigterm-received-by-pid-1)
 `FAILED_PRECONDITION: The newly added instance does not match with the expected instances` | [5. Newly added instance does not match the expected instances](references/special-scenarios.md#5-newly-added-instance-does-not-match-the-expected-instances)
-`Connection to IFRT proxy server was terminated: FAILED_PRECONDITION: GrpcClientSession: writes no longer allowed` | [6. Connection to the IFRT proxy server was terminated](references/special-scenarios.md#6-connection-to-the-ifrt-proxy-server-was-terminated)
+`Connection to IFRT proxy server was terminated: FAILED_PRECONDITION: GrpcClientSession: writes no longer allowed`, `RESOURCE_EXHAUSTED: Only one client can connect via the proxy server at a time.`, or `DNS resolution failed` | [6. Connection to the IFRT proxy server was terminated](references/special-scenarios.md#6-connection-to-the-ifrt-proxy-server-was-terminated)
 `XlaRuntimeError: ABORTED: ... The metadata for object was edited during the operation`; `PERMISSION_DENIED` or `FAILED_PRECONDITION` from the persistent compilation cache | [7. Persistent compilation cache errors](references/special-scenarios.md#7-persistent-compilation-cache-errors)
 `DEADLINE_EXCEEDED: lost connection to peer` or `DATA_LOSS: Pipe from scheduler to aggregator` | [8. Lost connection to peer](references/special-scenarios.md#8-lost-connection-to-peer)
-`Status 11 from handshaker service: Input frame length is out of range` | [9. ALTS handshake error from a client outside Google Cloud](references/special-scenarios.md#9-alts-handshake-error-from-a-client-outside-google-cloud)
-`Lifecycle matches_prefix cannot specify more than 50 prefixes per config` | [10. Cloud Storage lifecycle prefix limit](references/special-scenarios.md#10-cloud-storage-lifecycle-prefix-limit)
+`Status 11 from handshaker service: Input frame length is out of range`, `Alts handshake failed (TSI_INTERNAL_ERROR)`, or initial `Socket closed` on a GKE Workload Identity pod | [9. ALTS handshake error from a non-GCP client or GKE Workload Identity pod](references/special-scenarios.md#9-alts-handshake-error-from-a-non-gcp-client-or-gke-workload-identity-pod)
+`Lifecycle matches_prefix cannot specify more than 50 prefixes per config`, or `The specified bucket does not exist` during persistent cache initialization | [10. Cloud Storage lifecycle prefix limit or missing scratch bucket](references/special-scenarios.md#10-cloud-storage-lifecycle-prefix-limit-or-missing-scratch-bucket)
 `IFRT Proxy client and server failed to agree on the protocol version`, or `Failed to deserialize the Mosaic module: ... Unsupported version` | [11. JAX and Pathways version mismatch](references/special-scenarios.md#11-jax-and-pathways-version-mismatch): compare the client's JAX, jaxlib and pathwaysutils versions with the Pathways image tags and `Build label`s
 Pods in `ImagePullBackOff` or `ErrImagePull` | [12. Pods stuck in ImagePullBackOff or ErrImagePull](references/special-scenarios.md#12-pods-stuck-in-imagepullbackoff-or-errimagepull): read the pull error in the pod events, then list the registry's tags (`gcloud artifacts docker tags list`)
 `Address already in use`, `Init:Error`, or `didn't have free ports` | [13. Port collisions with hostNetwork](references/special-scenarios.md#13-port-collisions-with-hostnetwork)
-No error anywhere, but the job stops making progress | [14. The job hangs without failing](references/special-scenarios.md#14-the-job-hangs-without-failing)
+No error anywhere, but the job runs slowly or stops making progress (including MXLA latency spikes) | [14. The job hangs without failing](references/special-scenarios.md#14-the-job-hangs-without-failing)
 `Still waiting to acquire semaphore`, `Recv completion error`, `GOAWAY` | [15. Proxy-to-worker transfers stall](references/special-scenarios.md#15-proxy-to-worker-transfers-stall)
+Benign startup warning `UNIMPLEMENTED: GetTopologyForDevices is not supported for the IFRT proxy client` | [16. Benign warning: GetTopologyForDevices is not supported](references/special-scenarios.md#16-benign-warning-gettopologyfordevices-is-not-supported)
 
 --------------------------------------------------------------------------------
 
