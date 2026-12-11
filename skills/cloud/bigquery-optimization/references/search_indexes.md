@@ -26,7 +26,7 @@ Propose a search index when all of the following are true:
 *   The lookups use the `SEARCH` function, or can be rewritten to use `SEARCH`.
     Because `SEARCH` matches tokens rather than substrings, its results can
     differ from `REGEXP_CONTAINS` or `LIKE '%term%'` (wrap exact tokens
-    containing delimiters in backticks, such as ``'`req-7f3a9c`'``, and confirm
+    containing delimiters in backticks, such as ``'`req-12345`'``, and confirm
     with the user). For `REGEXP_CONTAINS` or `LIKE '%term%'` filters, propose
     the index together with the `SEARCH` rewrite from the rule "Use SEARCH on
     columns with a search index" in [sql_optimization.md](sql_optimization.md),
@@ -95,5 +95,5 @@ region-qualified `INFORMATION_SCHEMA.JOBS` view.
 *   **Index Usage:** See the `bigquery-observability` skill
     (`references/job_performance_queries.md`, section "Search Index Usage") for
     `search_statistics.index_usage_mode` and `index_unused_reasons`. For a
-    single job, `bq show --format=prettyjson --location={location} -j
-    {project_id}:{job_id}` returns `statistics.query.searchStatistics`.
+    single job, `bq show --format=prettyjson --location='{location}' -j --
+    '{project_id}:{job_id}'` returns `statistics.query.searchStatistics`.

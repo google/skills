@@ -107,5 +107,5 @@ view.
 *   **Rewrite Usage:** See the `bigquery-observability` skill
     (`references/job_performance_queries.md`, section "Materialized View Rewrite
     Usage"). For a single job, `bq show --format=prettyjson
-    --location={location} -j {project_id}:{job_id}` returns
+    --location='{location}' -j -- '{project_id}:{job_id}'` returns
     `statistics.query.materializedViewStatistics`.

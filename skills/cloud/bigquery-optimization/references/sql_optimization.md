@@ -269,7 +269,7 @@ SELECT
 FROM
   my_dataset.Logs
 WHERE
-  Message LIKE '%94.60.64.181%';
+  Message LIKE '%192.0.2.1%';
 ```
 
 Here is the rewritten query with `SEARCH`:
@@ -282,7 +282,7 @@ SELECT
 FROM
   my_dataset.Logs
 WHERE
-  SEARCH(Message, '`94.60.64.181`');
+  SEARCH(Message, '`192.0.2.1`');
 ```
 
 ### In a WHERE clause, use a BETWEEN expression instead of the EXTRACT function
@@ -808,27 +808,27 @@ Use the following shell command to fetch the table schema from BigQuery:
 -   If the query specifies the project ID:
 
     ```bash
-    bq show --format=prettyjson PROJECT_ID:DATASET.TABLE
+    bq show --format=prettyjson -- '{project_id}:{dataset_id}.{table_id}'
     ```
 
-    For example, given this table reference: `my_project:my_dataset.orders`, run
+    For example, given this table reference: `my-project:my_dataset.orders`, run
     the command:
 
     ```bash
-    bq show --format=prettyjson my_project:my_dataset.orders
+    bq show --format=prettyjson -- 'my-project:my_dataset.orders'
     ```
 
 -   If the query does not specify the project ID:
 
     ```bash
-    bq show --format=prettyjson DATASET.TABLE
+    bq show --format=prettyjson -- '{dataset_id}.{table_id}'
     ```
 
     For example, given this table reference: `my_dataset.orders`, run the
     command:
 
     ```bash
-    bq show --format=prettyjson my_dataset.orders
+    bq show --format=prettyjson -- 'my_dataset.orders'
     ```
 
 #### Validating a rewrite with a dry run

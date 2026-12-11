@@ -17,19 +17,19 @@ query pruning optimization, and storage efficiency.
     80-100)
     -   [Clustering Rules & Mechanics](#clustering-rules-mechanics) (Lines
         82-100)
--   [4. Production DDL Templates](#4-production-ddl-templates) (Lines 102-190)
+-   [4. Production DDL Templates](#4-production-ddl-templates) (Lines 102-197)
     -   [Recommended Hybrid Pattern (Partition + Cluster)](#recommended-hybrid-pattern-partition-cluster)
-        (Lines 104-124)
+        (Lines 110-130)
     -   [Migrating an Existing Unpartitioned Table to Partitioned](#migrating-an-existing-unpartitioned-table-to-partitioned)
-        (Lines 126-147)
+        (Lines 132-153)
     -   [Modifying the Clustering Specification](#modifying-the-clustering-specification)
-        (Lines 149-190)
+        (Lines 155-197)
 -   [5. Table Design & Recommendation Workflow (Given a Table or Schema)](#5-table-design-recommendation-workflow-given-a-table-or-schema)
-    (Lines 192-247)
+    (Lines 199-258)
 -   [6. Table Design Anti-Patterns & Architecture Constraints](#6-table-design-anti-patterns-architecture-constraints)
-    (Lines 249-275)
+    (Lines 260-287)
 -   [7. Telemetry & Data Retrieval Reference](#7-telemetry-data-retrieval-reference)
-    (Lines 277-299)
+    (Lines 289-311)
 
 ## 1. Decision Matrix: Partitioning vs. Clustering vs. Hybrid
 
@@ -101,10 +101,16 @@ query pruning optimization, and storage efficiency.
 
 ## 4. Production DDL Templates
 
+Propose all DDL, DML, and `bq update` commands in this section to the user and
+require explicit confirmation before executing them; explain operational impacts
+such as irreversible partition expiration (`partition_expiration_days`), queries
+failing without partition filters (`require_partition_filter = true`), or
+long-term storage reverting to active pricing on re-clustering.
+
 ### Recommended Hybrid Pattern (Partition + Cluster)
 
 ```sql
-CREATE OR REPLACE TABLE `{project_id}.{dataset_id}.events`
+CREATE TABLE IF NOT EXISTS `{project_id}.{dataset_id}.events`
 (
   event_id STRING,
   customer_id STRING,
@@ -149,20 +155,20 @@ SELECT * FROM `{project_id}.{dataset_id}.events_unpartitioned`;
 ### Modifying the Clustering Specification
 
 Apply a new clustering specification to unpartitioned or partitioned tables in
-two steps. First, update the clustering specification of the table to match the
-new clustering:
+two steps. First, validate `{project_id}`, `{dataset_id}`, `{table_id}`, and the
+clustering column names, then update the clustering specification of the table
+to match the new clustering:
 
 ```bash
-bq update --clustering_fields=customer_id,status \
-  {project_id}:{dataset_id}.{table_id}
+bq update --clustering_fields=customer_id,status -- \
+  '{project_id}:{dataset_id}.{table_id}'
 ```
 
 The `--clustering_fields` value is a comma-separated list of column names to use
 for clustering.
 
-Then, to cluster all rows according to the new clustering specification, run the
-following `UPDATE` statement. Propose this statement to the user rather than
-running it directly:
+Then, to cluster all rows according to the new clustering specification, propose
+the following `UPDATE` statement:
 
 ```sql
 UPDATE `{project_id}.{dataset_id}.{table_id}`
@@ -173,13 +179,14 @@ WHERE true;
 The `UPDATE` must supply a partition filter if the table has
 `require_partition_filter = true`, and a single job cannot modify more than
 4,000 partitions (the per-job modification limit). For partitioned tables,
-re-cluster in bounded batches:
+re-cluster in bounded batches using named query parameters (`@range_start` and
+`@range_end` bound via `--parameter` or API `queryParameters`):
 
 ```sql
 UPDATE `{project_id}.{dataset_id}.{table_id}`
 SET customer_id = customer_id
-WHERE {partition_column} >= '{range_start}'
-  AND {partition_column} < '{range_end}';
+WHERE `{partition_column}` >= @range_start
+  AND `{partition_column}` < @range_end;
 ```
 
 Repeat over consecutive ranges of fewer than 4,000 partitions until the whole
@@ -199,9 +206,10 @@ table or schema:
     *   *Audit Existing Table Configuration:* Before proposing changes, check
         `INFORMATION_SCHEMA.COLUMNS` (`is_partitioning_column = 'YES'`,
         `data_type`, `clustering_ordinal_position`) and
-        `INFORMATION_SCHEMA.TABLE_OPTIONS` (`option_name =
-        'require_partition_filter'`) for the target dataset, or run `bq show
-        --format=prettyjson {project_id}:{dataset_id}.{table_id}`
+        `INFORMATION_SCHEMA.TABLE_OPTIONS`
+        (`option_name = 'require_partition_filter'`) for the target dataset, or
+        run
+        `bq show --format=prettyjson -- '{project_id}:{dataset_id}.{table_id}'`
         (`timePartitioning`, `rangePartitioning`, `clustering`,
         `requirePartitionFilter`) to confirm whether the table already has
         `DATE`, `TIMESTAMP`, `DATETIME`, or `INT64` integer-range partitioning,
@@ -239,12 +247,15 @@ table or schema:
     *   Generate complete `CREATE TABLE` DDL, including CTAS migrations. To
         modify a table's clustering specification, use the two-step sequence in
         Section 4.
-    *   Add `require_partition_filter = true` (`ALTER TABLE
-        {dataset_id}.{table_id} SET OPTIONS (require_partition_filter = true)`)
-        for high-volume production tables to prevent accidental unpruned
-        full-table scans.
-    *   Add `partition_expiration_days = N` for staging, ETL, or rolling log
-        tables to automate data cleanup.
+    *   Propose `require_partition_filter = true` (``ALTER TABLE
+        `{project_id}.{dataset_id}.{table_id}` SET OPTIONS
+        (require_partition_filter = true)``) for high-volume production tables
+        to prevent accidental unpruned full-table scans (confirm with the user
+        before executing, because existing unpruned queries will fail).
+    *   Propose `partition_expiration_days = N` for staging, ETL, or rolling log
+        tables to automate data cleanup (confirm with the user before executing,
+        because expired partitions are permanently deleted after Time Travel and
+        Fail-Safe windows elapse).
 
 ## 6. Table Design Anti-Patterns & Architecture Constraints
 
@@ -271,8 +282,9 @@ table or schema:
     partitions by BigQuery's background compaction.
 -   **Query Filter Optimization:** To leverage partition and clustering pruning
     effectively in query execution, predicates must use compile-time constants.
-    For query-level `WHERE`-clause rewrites and function anti-patterns, refer to
-    the `bigquery-optimization` skill.
+    For query-level `WHERE`-clause rewrites and function anti-patterns, see the
+    [SQL Optimization guide](sql_optimization.md) (section "Check the query
+    filters on the partitioned column").
 
 ## 7. Telemetry & Data Retrieval Reference
 
