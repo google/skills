@@ -123,7 +123,9 @@ scenarios = client.evals.generate_conversation_scenarios(
         user_scenario_count=10,
         simulation_instruction="Simulate customers with flight booking issues.",
         environment_data="Flights available: NYC-LAX, NYC-SFO. Cancellation policy: free within 24h.",
-        model_name="gemini-2.5-flash",
+        # gemini-4-* requires client location in {"global", "us", "eu"} (or a
+        # full locations/global path with allow_cross_region_model=True).
+        model_name="gemini-4-hydrogen",
     ),
 )
 
@@ -133,7 +135,7 @@ dataset_with_responses = client.evals.run_inference(
     src=scenarios,
     config={
         "user_simulator_config": {
-            "model_name": "gemini-2.5-flash",
+            "model_name": "gemini-4-hydrogen",
             "max_turn": 5,
         },
     },
@@ -168,9 +170,11 @@ metric = types.LLMMetric(
             "5": "Expert-level accuracy, depth, and actionability",
         },
     ),
-    judge_model=f"projects/{PROJECT_ID}/locations/{LOCATION}/publishers/google/models/gemini-2.5-flash",
+    judge_model=f"projects/{PROJECT_ID}/locations/global/publishers/google/models/gemini-4-hydrogen",
     judge_model_sampling_count=3,
 )
+# Pass config={"allow_cross_region_model": True} to client.evals.evaluate(...)
+# when the client uses a regional location (e.g. us-central1).
 ```
 
 ## Pattern 5: CodeExecutionMetric for Structured Validation

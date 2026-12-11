@@ -13,10 +13,45 @@ from typing import Any
 # margin -- see references/data_prep.md, "Sizing the validation split".
 MAX_VALIDATION_RATIO = 0.25
 DEFAULT_VALIDATION_SPLIT = 0.1
+_NON_TEXT_PART_KEYS = (
+    "fileData",
+    "file_data",
+    "inlineData",
+    "inline_data",
+    "functionCall",
+    "function_call",
+    "functionResponse",
+    "function_response",
+)
 
 
 def _validate_example(example: dict[str, Any], format_type: str) -> bool:
   """Validates a single example against the expected format."""
+  if format_type == "contents":
+    contents = example.get("contents")
+    if not isinstance(contents, list) or not contents:
+      return False
+    for item in contents:
+      if not isinstance(item, dict):
+        return False
+      if item.get("role") not in ("user", "model"):
+        return False
+      parts = item.get("parts")
+      if not isinstance(parts, list) or not parts:
+        return False
+      for part in parts:
+        if not isinstance(part, dict) or not part:
+          return False
+        if "text" in part:
+          text = part.get("text")
+          if not text or str(text).strip().lower() == "nan":
+            return False
+        elif not any(
+            isinstance(part.get(k), dict) and part.get(k)
+            for k in _NON_TEXT_PART_KEYS
+        ):
+          return False
+    return True
   if format_type == "messages":
     if "messages" not in example or not isinstance(example["messages"], list):
       return False
@@ -41,6 +76,13 @@ def _format_row(
   prompt_text = str(row[prompt_col])
   completion_text = str(row[completion_col])
 
+  if format_type == "contents":
+    return {
+        "contents": [
+            {"role": "user", "parts": [{"text": prompt_text}]},
+            {"role": "model", "parts": [{"text": completion_text}]},
+        ]
+    }
   if format_type == "messages":
     return {
         "messages": [
@@ -120,7 +162,7 @@ def convert_to_jsonl(
   Args:
     input_file: Path to the input CSV, JSON, or Parquet file.
     output_file: Path where the formatted JSONL file will be saved.
-    format_type: Target format ("messages" or "prompt").
+    format_type: Target format ("messages", "prompt", or "contents").
     prompt_col: Name of the column containing the prompt/user message.
     completion_col: Name of the column containing the completion/response.
     validation_split: Optional fraction of data to split for validation.
@@ -210,22 +252,12 @@ def convert_to_jsonl(
     )
 
   def format_example(example):
-    prompt_text = str(example[prompt_col])
     if prompt_only:
-      return {"messages": [{"role": "user", "content": prompt_text}]}
-    completion_text = str(example[completion_col])
-    if format_type == "messages":
       return {
-          "messages": [
-              {"role": "user", "content": prompt_text},
-              {"role": "assistant", "content": completion_text},
-          ]
+          "messages": [{"role": "user", "content": str(example[prompt_col])}]
       }
-    else:
-      return {
-          "prompt": prompt_text,
-          "completion": completion_text,
-      }
+    assert completion_col is not None
+    return _format_row(example, format_type, prompt_col, completion_col)
 
   formatted_dataset = dataset.map(
       format_example, remove_columns=dataset.column_names
@@ -294,9 +326,12 @@ if __name__ == "__main__":
   )
   parser.add_argument(
       "--format",
-      choices=["messages", "prompt"],
+      choices=["messages", "prompt", "contents"],
       default="messages",
-      help="Target format (messages or prompt/completion)",
+      help=(
+          "Target format (contents for Gemini; messages or prompt for open"
+          " models)"
+      ),
   )
   parser.add_argument(
       "--prompt_col",
@@ -344,8 +379,7 @@ if __name__ == "__main__":
     if args.prompt_only:
       if not all([args.input, args.prompt_col]):
         logging.error(
-            "--input and --prompt_col are required for --prompt_only"
-            " conversion"
+            "--input and --prompt_col are required for --prompt_only conversion"
         )
         sys.exit(1)
     elif not all([args.input, args.prompt_col, args.completion_col]):

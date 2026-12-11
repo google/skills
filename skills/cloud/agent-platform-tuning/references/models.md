@@ -1,7 +1,5 @@
 # Agent Platform Supported Models and Recommendations
 
-
-
 This reference catalog provides technical specifications, tuning
 recommendations, and deployment hardware requirements for supported models in
 Agent Platform.
@@ -20,10 +18,10 @@ Agent Platform.
 > than the tuning service supports, so the previous release of that same family
 > is normally the right suggestion.
 
-Available open models can be found in Google Cloud [documentation](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/open-model-tuning.md.txt).
+Available open models can be found in Google Cloud [documentation](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/open-model-tuning.md).
 This is the list of open models that are available for tuning; do not suggest
 any other open models besides the one listed here.
-Each model has some [limitations](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/open-model-tuning.md.txt) for tuning.
+Each model has some [limitations](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/open-model-tuning.md) for tuning.
 
 ## Model Resource Name Format
 
@@ -57,7 +55,7 @@ The family segment cannot be derived from the display name:
 
 This format applies to `--base_model`, including the student in distillation.
 Distillation teacher models use a different, unversioned form, such as
-`qwen/qwen3-next-80b-a3b-thinking-maas`. See [Distillation](#distillation).
+`zai-org/glm-5.2-maas`. See [Distillation](#distillation).
 
 ## Model Selection Guidelines
 
@@ -149,13 +147,24 @@ it is not supported for distillation and offer the closest listed model.
 
 ## Supported Gemini Models for Supervised Fine-Tuning
 
-| Model Display Name | Base Model Identifier for `base_model` / `source_model` | Recommended Use Case |
-| :--- | :--- | :--- |
-| Gemini 2.5 Flash | `gemini-2.5-flash` | **Default / Recommended** for fast turnaround, coding, math reasoning, and chat tasks. |
-| Gemini 2.5 Flash Lite | `gemini-2.5-flash-lite` | Ultra-lightweight and fastest turnaround. |
-| Gemini 2.5 Pro | `gemini-2.5-pro` | Complex multi-turn coding and advanced algorithmic reasoning. |
+| Model Display Name    | Base Model Identifier   | Recommended Use Case       |
+:                       : for `base_model`        :                            :
+| :-------------------- | :---------------------- | :------------------------- |
+| Gemini 3.8 Flash      | `gemini-3.8-flash`      | Latest GA Gemini Flash     |
+:                       :                         : model for supervised       :
+:                       :                         : fine-tuning.               :
+| Gemini 3.5 Flash      | `gemini-3.5-flash`      | **Default / Recommended**  |
+:                       :                         : for fast turnaround,       :
+:                       :                         : coding, math reasoning,    :
+:                       :                         : and chat tasks.            :
+| Gemini 3.5 Flash-Lite | `gemini-3.5-flash-lite` | Ultra-lightweight and      |
+:                       :                         : fastest turnaround.        :
+| Gemini 3.1 Flash-Lite | `gemini-3.1-flash-lite` | Cost-efficient lightweight |
+:                       :                         : tasks.                     :
 
-> [!CAUTION] **UNSUPPORTED / DEPRECATED GEMINI MODELS** Do NOT use or recommend
+> [!CAUTION] **UNSUPPORTED / RETIRED GEMINI MODELS** Do NOT use or recommend
+> `gemini-2.5-flash`, `gemini-2.5-flash-lite`, `gemini-2.5-pro`,
 > `gemini-1.5-flash-002`, `gemini-1.5-pro-002`, or `gemini-1.5-flash` for
-> tuning. The tuning service rejects them with `INVALID_ARGUMENT: Base model ...
-> is not supported`. Always propose `gemini-2.5-flash` instead.
+> tuning. Gemini 2.5 models reached their retirement date on October 20, 2026,
+> and Gemini 1.5 models were retired in 2025. Always propose `gemini-3.5-flash`
+> or `gemini-3.5-flash-lite` instead.

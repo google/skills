@@ -1,7 +1,5 @@
 # Huggingface Dataset References
 
-
-
 This document provides references for various datasets used in Agent Platform
 Tuning.
 

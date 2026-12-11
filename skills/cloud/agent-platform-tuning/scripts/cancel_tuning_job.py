@@ -5,16 +5,16 @@ on Agent Platform given the project, location, and job ID.
 """
 
 import argparse
-import vertexai  # pyrefly: ignore[missing-import]
-from vertexai.tuning import sft  # pyrefly: ignore[missing-import]
+from google import genai
 
 
-def cancel_job(project, location, job_id):
-  vertexai.init(project=project, location=location)
+def cancel_job(project: str, location: str, job_id: str) -> None:
   job_resource = f"projects/{project}/locations/{location}/tuningJobs/{job_id}"
-  job = sft.SupervisedTuningJob(job_resource)
-  print(f"Cancelling job: {job_resource}")
-  job.cancel()
+  with genai.Client(
+      enterprise=True, project=project, location=location
+  ) as client:
+    print(f"Cancelling job: {job_resource}")
+    client.tunings.cancel(name=job_resource)
   print("Cancellation request sent.")
 
 

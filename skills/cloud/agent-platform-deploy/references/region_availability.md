@@ -41,13 +41,11 @@ For first-party publisher models (`google/*`), probe with a real
 agent-executed in the sandbox — do not ask the user to run it manually:
 
 ```bash
-
 curl -sS -o /dev/null -w "%{http_code}\n" \
     -H "Authorization: Bearer $(gcloud auth print-access-token)" \
     -H "Content-Type: application/json" \
     "https://${LOCATION_ID}-aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/${LOCATION_ID}/publishers/google/${MODEL_ID}:generateContent" \
     -d "{\"contents\":{\"role\":\"user\",\"parts\":{\"text\":\"${PROBE_TEXT:-hi}\"}}}"
-
 ```
 
 For LoRA adapters deployed on top of a first-party Gemini base model, probe the

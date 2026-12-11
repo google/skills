@@ -1,7 +1,8 @@
 ---
 name: agent-platform-rag-engine-management
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
+  publisher: google
   category: AiAndMachineLearning
 description: >-
   Manage and query Agent Platform RAG Engine Corpora and retrieve grounded

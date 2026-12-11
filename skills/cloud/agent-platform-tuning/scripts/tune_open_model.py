@@ -125,10 +125,7 @@ if __name__ == "__main__":
   )
   parser.add_argument(
       "--teacher_model",
-      help=(
-          "Teacher model for DISTILLATION, e.g."
-          " moonshotai/kimi-k2-thinking-maas"
-      ),
+      help="Teacher model for DISTILLATION, e.g. zai-org/glm-5.2-maas",
   )
 
   args = parser.parse_args()

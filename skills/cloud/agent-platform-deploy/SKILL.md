@@ -1,7 +1,8 @@
 ---
 name: agent-platform-deploy
 metadata:
-  version: "1.0.6"
+  version: "1.0.7"
+  publisher: google
   category: AiAndMachineLearning
 description: >-
   Deploy open models or custom weights from Model Garden to Agent Platform
@@ -208,7 +209,7 @@ gcloud ai model-garden models list-deployment-config \
 >
 >     -   Fall back to
 >         [Agent Platform prediction pricing](https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing?hl=en#prediction-and-explanation)
-> if no source above produced a
+>         if no source above produced a
 >         number. Read the accelerator + hourly rate directly off that page and
 >         cite the URL in the estimate you present to the user.
 >
@@ -408,7 +409,6 @@ if [ -z "$ENDPOINT_URL" ]; then
 fi
 
 echo "Sending prediction request to $ENDPOINT_URL..."
-
 curl -X POST \
   -H "Authorization: Bearer $(gcloud auth print-access-token)" \
   -H "Content-Type: application/json" \
@@ -422,7 +422,6 @@ curl -X POST \
       }
     ]
   }'
-
 ```
 
 ## 5. Undeploying and Cleaning Up
