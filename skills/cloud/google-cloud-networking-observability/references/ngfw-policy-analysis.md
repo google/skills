@@ -237,10 +237,10 @@ entire field rather than appending.
 
 ## 5. Official Documentation
 
--   [Cloud NGFW firewall policies rule evaluation order](https://docs.cloud.google.com/firewall/docs/firewall-policies-rule-eval-order.md.txt)
--   [VPC Firewall Rules Logging format](https://docs.cloud.google.com/firewall/docs/vpc-log-format.md.txt)
--   [Firewall policy rules logging format](https://docs.cloud.google.com/firewall/docs/firewall-policy-log-format.md.txt)
--   [Troubleshoot Firewall Policies logs](https://docs.cloud.google.com/firewall/docs/troubleshoot/firewall-policies-logs.md.txt)
--   [Troubleshoot Layer 7 inspection setup](https://docs.cloud.google.com/firewall/docs/troubleshoot/layer-7-inspection-setup.md.txt)
--   [Address Groups for firewall policies](https://docs.cloud.google.com/firewall/docs/address-groups-firewall-policies.md.txt)
--   [Cloud NGFW Threat Intelligence overview](https://docs.cloud.google.com/firewall/docs/threat-intelligence-overview.md.txt)
+-   [Cloud NGFW firewall policies rule evaluation order](https://docs.cloud.google.com/firewall/docs/firewall-policies-rule-eval-order.md)
+-   [VPC Firewall Rules Logging format](https://docs.cloud.google.com/firewall/docs/vpc-log-format.md)
+-   [Firewall policy rules logging format](https://docs.cloud.google.com/firewall/docs/firewall-policy-log-format.md)
+-   [Troubleshoot Firewall Policies logs](https://docs.cloud.google.com/firewall/docs/troubleshoot/firewall-policies-logs.md)
+-   [Troubleshoot Layer 7 inspection setup](https://docs.cloud.google.com/firewall/docs/troubleshoot/layer-7-inspection-setup.md)
+-   [Address Groups for firewall policies](https://docs.cloud.google.com/firewall/docs/address-groups-firewall-policies.md)
+-   [Cloud NGFW Threat Intelligence overview](https://docs.cloud.google.com/firewall/docs/threat-intelligence-overview.md)

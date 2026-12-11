@@ -1,7 +1,7 @@
 ---
 name: google-cicd-deploy
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
   category: DevOps
 description: >-
@@ -28,7 +28,7 @@ Ensure the following prerequisites are satisfied before executing live commands
 (auto-populated values from `deployment-config.json` take precedence):
 
 *   **CLI & Billing**: Install the
-    [Google Cloud SDK](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)
+    [Google Cloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md)
     (`gcloud`, plus `kubectl` for GKE) and attach an active **billing account**
     to the target project.
 *   **Authentication & Project**: Authenticate via `gcloud auth login` and

@@ -1,7 +1,7 @@
 ---
 name: google-cicd-release-orchestration
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
   category: DevOps
 description: >-
@@ -31,7 +31,7 @@ Ensure the following prerequisites are satisfied before executing live commands
 (auto-populated values from `deployment-config.json` take precedence):
 
 *   **CLI & Billing**: Install the
-    [Google Cloud SDK](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)
+    [Google Cloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md)
     (`gcloud`, `skaffold`, plus `kubectl` for GKE) and attach an active
     **billing account** to the target project.
 *   **Authentication & Project**: Authenticate via `gcloud auth login` and
@@ -124,7 +124,7 @@ user strictly for any information still missing:
 ### Step 4: Validate the clouddeploy.yaml file
 
 Ensure that the `clouddeploy.yaml` file is valid. See
-https://docs.cloud.google.com/deploy/docs/config-files.md.txt for the schema.
+https://docs.cloud.google.com/deploy/docs/config-files.md for the schema.
 
 ### Step 5: Create the delivery pipeline
 
@@ -207,7 +207,7 @@ defined before they can be referenced in the `DeliveryPipeline`.
 ### Step 2: Validate the clouddeploy.yaml file
 
 Ensure that the `clouddeploy.yaml` file is valid. See
-https://docs.cloud.google.com/deploy/docs/config-files.md.txt for the schema.
+https://docs.cloud.google.com/deploy/docs/config-files.md for the schema.
 
 ### Step 3: Apply the pipeline changes
 

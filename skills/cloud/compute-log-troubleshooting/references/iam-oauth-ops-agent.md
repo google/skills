@@ -13,9 +13,9 @@ BigQuery, or the Ops Agent stops ingesting logs and metrics.
    `agent.googleapis.com/agent/uptime` metrics or inspecting
    `/var/log/google-cloud-ops-agent/subagents/logging-module.log`
    (`sudo journalctl -u google-cloud-ops-agent*`) inside the VM (see
-   [Troubleshoot Ops Agent credentials](https://docs.cloud.google.com/logging/docs/agent/ops-agent/troubleshoot-credentials.md.txt)
+   [Troubleshoot Ops Agent credentials](https://docs.cloud.google.com/logging/docs/agent/ops-agent/troubleshoot-credentials.md)
    and
-   [Troubleshoot Ops Agent data ingestion](https://docs.cloud.google.com/logging/docs/agent/ops-agent/troubleshoot-run-ingest.md.txt)).
+   [Troubleshoot Ops Agent data ingestion](https://docs.cloud.google.com/logging/docs/agent/ops-agent/troubleshoot-run-ingest.md)).
 2. **Legacy VM OAuth access scopes**: VMs created with legacy default OAuth
    scopes (`devstorage.read_only`, `logging.write`, `monitoring.write`) fail
    with `403 ACCESS_TOKEN_SCOPE_INSUFFICIENT` (`Insufficient Permission`) **even

@@ -11,7 +11,7 @@ description: >-
   general pod scheduling without a TPU reservation or workload-level container
   crashes.
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
   category: Containers
 ---
@@ -27,14 +27,14 @@ If node auto-repair is disabled on an existing TPU node pool, GKE doesn't repair
 its nodes when they become `NotReady`. While their VMs are still running, they
 keep consuming slots in the reservation (`inUseCount` is the number of running
 instances that consume the reservation). Per
-[Ensure reservation availability](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/tpus.md.txt),
+[Ensure reservation availability](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/tpus.md),
 the reservation must have sufficient available TPU chips at the time of node
 pool creation, and per
-[Multi-host TPU slice node pools](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/tpus.md.txt),
+[Multi-host TPU slice node pools](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/tpus.md),
 if GKE is unable to deploy one node in a slice, no nodes in the TPU slice node
 pool are deployed. When the free slots in the reservation
 (`specificReservation.count - specificReservation.inUseCount`; see
-[Consumable instances in a reservation](https://docs.cloud.google.com/compute/docs/instances/reservations-view.md.txt))
+[Consumable instances in a reservation](https://docs.cloud.google.com/compute/docs/instances/reservations-view.md))
 are fewer than the number of nodes that the new TPU node pool needs, creation
 fails with `GCE_STOCKOUT` or `ZONE_RESOURCE_POOL_EXHAUSTED` (or queues due to
 lack of capacity).
@@ -73,36 +73,36 @@ and append `agent-skills/1.0 (skill:gke-ai-troubleshooting-tpu-reservation-stock
     https://cloud.google.com/sdk/docs/install.
 - **Cluster mode**: This skill applies to Standard clusters. Autopilot clusters
   always auto-repair nodes, and you can't turn this off (see
-  [Settings for Autopilot and Standard](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-auto-repair.md.txt)).
+  [Settings for Autopilot and Standard](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-auto-repair.md)).
 - **Reference Documentation**:
-  - [Auto-repair nodes](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-auto-repair.md.txt)
+  - [Auto-repair nodes](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-auto-repair.md)
     (Sections: "Settings for Autopilot and Standard", "Repair criteria", "Node
     repair process", "Verify node auto-repair is enabled for a Standard node
     pool", "Node auto repair in TPU slice nodes", "Enable auto-repair for an
     existing Standard node pool", "Get information about recent automated repair
     events")
-  - [Troubleshoot GKE Standard node pools](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/node-pools.md.txt)
+  - [Troubleshoot GKE Standard node pools](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/node-pools.md)
     (Sections: "Issue: Node pool creation fails due to insufficient resources")
-  - [Troubleshoot TPUs in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/tpus.md.txt)
+  - [Troubleshoot TPUs in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/tpus.md)
     (Sections: "How GKE handles capacity issues", "Insufficient TPU resources to
     satisfy the TPU request")
-  - [About TPUs in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/tpus.md.txt)
+  - [About TPUs in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/tpus.md)
     (Sections: "Multi-host TPU slice node pools")
-  - [Consuming reserved zonal resources](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/consuming-reservations.md.txt)
+  - [Consuming reserved zonal resources](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/consuming-reservations.md)
     (Sections: "Consuming a specific shared reservation")
-  - [About reservations](https://docs.cloud.google.com/compute/docs/instances/reservations-overview.md.txt)
+  - [About reservations](https://docs.cloud.google.com/compute/docs/instances/reservations-overview.md)
     (Sections: "How reservations work")
-  - [View reservations or future reservation requests](https://docs.cloud.google.com/compute/docs/instances/reservations-view.md.txt)
+  - [View reservations or future reservation requests](https://docs.cloud.google.com/compute/docs/instances/reservations-view.md)
     (Sections: "Limitations", "View reservations", "Consumable instances in a
     reservation", "View a list of instances that are consuming a reservation")
-  - [Organize resources using labels](https://docs.cloud.google.com/compute/docs/labeling-resources.md.txt)
+  - [Organize resources using labels](https://docs.cloud.google.com/compute/docs/labeling-resources.md)
     (Sections: "View labels")
-  - [Create and manage cluster and node pool labels](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/creating-managing-labels.md.txt)
+  - [Create and manage cluster and node pool labels](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/creating-managing-labels.md)
     (Sections: "Automatically applied labels")
-  - [Deploy TPU workloads in GKE Standard](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/tpus.md.txt)
+  - [Deploy TPU workloads in GKE Standard](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/tpus.md)
     (Sections: "Ensure reservation availability", "Monitor health metrics for
     TPU nodes and node pools", "Configure auto repair for TPU slice nodes")
-  - [Add and manage node pools](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-pools.md.txt)
+  - [Add and manage node pools](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-pools.md)
     (Sections: "Delete a node pool")
 
 > **Read-only rule**: Run read-only diagnostic commands only. Never drain,
@@ -123,7 +123,7 @@ context:
   `{reservation_name}`, `{reservation_project_id}` (the project that owns
   `{reservation_name}`, which defaults to `{project_id}` for a single-project
   reservation or is the owner project for a shared reservation; see
-  [Consuming a specific shared reservation](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/consuming-reservations.md.txt)),
+  [Consuming a specific shared reservation](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/consuming-reservations.md)),
   `{zone}` (the zone of the reservation), and `{issue_time}`.
 - **Time window**: By default, query a 60-minute window `[{issue_time} - 30m,
   {issue_time} + 30m]` (`{start_time}` to `{end_time}`).
@@ -135,15 +135,15 @@ context:
 1. **Check Cloud Audit Logs and GKE operations for stockout or capacity
    errors**:
    - Run the query in
-     [Issue: Node pool creation fails due to insufficient resources](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/node-pools.md.txt)
+     [Issue: Node pool creation fails due to insufficient resources](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/node-pools.md)
      across `[{start_time}, {end_time}]` and look for the documented error
      messages, such as `ZONE_RESOURCE_POOL_EXHAUSTED` or
      `ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS`.
    - Per
-     [Insufficient TPU resources to satisfy the TPU request](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/tpus.md.txt),
+     [Insufficient TPU resources to satisfy the TPU request](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/tpus.md),
      TPU errors can also contain `GCE_STOCKOUT`.
    - Per
-     [How GKE handles capacity issues](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/tpus.md.txt),
+     [How GKE handles capacity issues](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/tpus.md),
      GKE sometimes queues a TPU node pool creation request instead of failing it
      immediately, surfacing a `... cannot be created ... due to lack of
      capacity` message instead of `GCE_STOCKOUT`. List the node pool creation
@@ -151,11 +151,11 @@ context:
      (`--filter="operationType=CREATE_NODE_POOL"`).
 2. **Check Compute Engine reservation utilization**:
    - Per
-     [Limitations](https://docs.cloud.google.com/compute/docs/instances/reservations-view.md.txt),
+     [Limitations](https://docs.cloud.google.com/compute/docs/instances/reservations-view.md),
      query shared reservations in the owner project where they were created
      (`{reservation_project_id}`).
    - Follow the
-     [View reservations](https://docs.cloud.google.com/compute/docs/instances/reservations-view.md.txt)
+     [View reservations](https://docs.cloud.google.com/compute/docs/instances/reservations-view.md)
      section to run `gcloud compute reservations describe {reservation_name}
      --zone={zone} --project={reservation_project_id}` or `gcloud compute
      reservations list --project={reservation_project_id}`, and compare
@@ -165,13 +165,13 @@ context:
 - Don't suggest deleting any node pool until you have identified which existing
   VMs and node pools hold the reserved capacity (Step 2).
 - **Stockout confirmed**: Per
-  [Ensure reservation availability](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/tpus.md.txt)
+  [Ensure reservation availability](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/tpus.md)
   and
-  [Multi-host TPU slice node pools](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/tpus.md.txt),
+  [Multi-host TPU slice node pools](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/tpus.md),
   if GKE can't deploy one node in a multi-host slice, no nodes in the slice are
   deployed. If a stockout or lack-of-capacity message is present and the free
   slots (`specificReservation.count - specificReservation.inUseCount`; see
-  [Consumable instances in a reservation](https://docs.cloud.google.com/compute/docs/instances/reservations-view.md.txt))
+  [Consumable instances in a reservation](https://docs.cloud.google.com/compute/docs/instances/reservations-view.md))
   are fewer than the number of nodes that `{failing_nodepool_name}` needs,
   proceed to Step 2.
 
@@ -181,24 +181,24 @@ context:
 
 1. **Check which VMs are consuming `{reservation_name}`**:
    - Per
-     [How reservations work](https://docs.cloud.google.com/compute/docs/instances/reservations-overview.md.txt),
+     [How reservations work](https://docs.cloud.google.com/compute/docs/instances/reservations-overview.md),
      a specifically targeted reservation can be used by VMs in the reservation's
      project (`{reservation_project_id}`) or, for a shared reservation, in any
      project that it's shared with.
    - Follow
-     [View a list of instances that are consuming a reservation](https://docs.cloud.google.com/compute/docs/instances/reservations-view.md.txt)
+     [View a list of instances that are consuming a reservation](https://docs.cloud.google.com/compute/docs/instances/reservations-view.md)
      to list the VMs that use `{reservation_name}`.
    - Follow
-     [View labels](https://docs.cloud.google.com/compute/docs/labeling-resources.md.txt)
+     [View labels](https://docs.cloud.google.com/compute/docs/labeling-resources.md)
      to view each VM's labels, and check the GKE labels in
-     [Automatically applied labels](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/creating-managing-labels.md.txt)
+     [Automatically applied labels](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/creating-managing-labels.md)
      (`goog-k8s-cluster-name`, `goog-k8s-cluster-location`, and
      `goog-k8s-node-pool-name`) to find each VM's cluster and node pool.
 2. **Check node readiness in `{cluster_name}`**:
    - Query the Cloud Monitoring metric `kubernetes_io:node_status_condition`
      (`monitored_resource="k8s_node"`, `cluster_name="{cluster_name}"`,
      `condition="Ready"`) described in
-     [Monitor health metrics for TPU nodes and node pools](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/tpus.md.txt).
+     [Monitor health metrics for TPU nodes and node pools](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/tpus.md).
      The `status` label value is `True`, `False`, or `Unknown` (capitalized);
      use `status!="True"` to find nodes whose `Ready` condition is `False` or
      `Unknown`.
@@ -215,7 +215,7 @@ context:
   labels), tell the user which VMs or other clusters hold those reservation
   slots.
 - **Fewer listed VMs than `specificReservation.inUseCount`**: Per
-  [View a list of instances that are consuming a reservation](https://docs.cloud.google.com/compute/docs/instances/reservations-view.md.txt),
+  [View a list of instances that are consuming a reservation](https://docs.cloud.google.com/compute/docs/instances/reservations-view.md),
   the list only includes VMs in one project. If the list has fewer VMs than
   `specificReservation.inUseCount`, tell the user that VMs in other projects
   that share `{reservation_name}` are consuming the remaining slots.
@@ -227,14 +227,14 @@ context:
   hold the reserved slots, so too few slots are free for
   `{failing_nodepool_name}`. Tell the user not to delete or restart those
   healthy node pools, and point the user to the consumption options in
-  [Insufficient TPU resources to satisfy the TPU request](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/tpus.md.txt).
+  [Insufficient TPU resources to satisfy the TPU request](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/tpus.md).
 
 ---
 
 ### Step 3: Verify node auto-repair on the leaking node pool `[Low Risk]`
 
 Follow
-[Verify node auto-repair is enabled for a Standard node pool](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-auto-repair.md.txt)
+[Verify node auto-repair is enabled for a Standard node pool](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-auto-repair.md)
 for `{leaking_nodepool_name}`:
 - **Auto-repair is disabled (`management.autoRepair: false`)**: GKE doesn't
   repair the `NotReady` nodes in `{leaking_nodepool_name}`. Their running VMs
@@ -244,11 +244,11 @@ for `{leaking_nodepool_name}`:
   `NotReady`**:
   - Check whether the nodes have been `NotReady` for less than the repair time
     threshold (approximately 10 minutes), per
-    [Repair criteria](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-auto-repair.md.txt).
+    [Repair criteria](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-auto-repair.md).
   - Check the repair status and the failure reason in the operation history, per
-    [Configure auto repair for TPU slice nodes](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/tpus.md.txt)
+    [Configure auto repair for TPU slice nodes](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/tpus.md)
     and
-    [Get information about recent automated repair events](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-auto-repair.md.txt).
+    [Get information about recent automated repair events](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-auto-repair.md).
 
 ---
 
@@ -261,28 +261,28 @@ for `{leaking_nodepool_name}`:
 1. **If the user wants to repair `{leaking_nodepool_name}` in place, enable node
    auto-repair (doesn't free slots for `{failing_nodepool_name}`)**:
    - Per
-     [Node repair process](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-auto-repair.md.txt),
+     [Node repair process](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-auto-repair.md),
      GKE drains and re-creates an unhealthy node.
    - Per
-     [Node auto repair in TPU slice nodes](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-auto-repair.md.txt)
+     [Node auto repair in TPU slice nodes](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-auto-repair.md)
      and
-     [Configure auto repair for TPU slice nodes](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/tpus.md.txt),
+     [Configure auto repair for TPU slice nodes](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/tpus.md),
      GKE re-creates the entire multi-host TPU slice node pool when a node in it
      needs repair. The re-created VMs still consume `{reservation_name}`, so
      `specificReservation.inUseCount` doesn't drop: enabling auto-repair makes
      the nodes in `{leaking_nodepool_name}` healthy again, **but
      `{failing_nodepool_name}` still can't get their slots**.
    - Link the user to
-     [Enable auto-repair for an existing Standard node pool](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-auto-repair.md.txt)
+     [Enable auto-repair for an existing Standard node pool](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-auto-repair.md)
      to turn on auto-repair for `{leaking_nodepool_name}`.
 2. **If `{leaking_nodepool_name}` is stale or the user wants to free its slots
    for `{failing_nodepool_name}`, delete it through GKE**: Link the user to
-   [Delete a node pool](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-pools.md.txt)
+   [Delete a node pool](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-pools.md)
    to delete `{leaking_nodepool_name}`, which frees the reserved slots its VMs
    use.
 3. **After the user deletes `{leaking_nodepool_name}`, verify that enough
    reservation slots are free**: Follow
-   [View reservations](https://docs.cloud.google.com/compute/docs/instances/reservations-view.md.txt)
+   [View reservations](https://docs.cloud.google.com/compute/docs/instances/reservations-view.md)
    to run `gcloud compute reservations describe {reservation_name} --zone={zone}
    --project={reservation_project_id}` and confirm that
    `specificReservation.inUseCount` drops so the free slots

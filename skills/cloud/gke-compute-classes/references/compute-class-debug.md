@@ -56,7 +56,7 @@ describe ComputeClass <NAME>`.
 
 ## Symptom 2: Scale-up failure (pods pending)
 
-Check `status.priorityStatuses[]` (`assets/monitor-hard-stockouts.sh --ccc <name>`) and **Autoscaler Visibility logs** ([docs](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-autoscaler-visibility.md.txt)):
+Check `status.priorityStatuses[]` (`assets/monitor-hard-stockouts.sh --ccc <name>`) and **Autoscaler Visibility logs** ([docs](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-autoscaler-visibility.md)):
 
 - **Log filter:** `log_id("container.googleapis.com/cluster-autoscaler-visibility")`
 - **Asset:** `assets/log-autoscaler-events.sh <cluster-name>` (Live tail).

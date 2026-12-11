@@ -1,7 +1,7 @@
 ---
 name: gke-basics
 metadata:
-  version: "1.1.4"
+  version: "1.1.5"
   publisher: google
   category: Containers
 description: >-

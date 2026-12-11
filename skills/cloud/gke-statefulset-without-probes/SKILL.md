@@ -1,7 +1,7 @@
 ---
 name: gke-statefulset-without-probes
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   publisher: google
   category: Containers
 description: >-
@@ -29,7 +29,7 @@ container readiness probes (`readinessProbe`), corresponding to the
 `PDB_STATEFULSET_WITHOUT_PROBES` insight subtype.
 
 As explained in the section
-[When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt),
+[When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md),
 PDBs respect readiness probes when they look at which Pods can be counted as
 healthy. Therefore, if a Pod covered by a PDB does not have a readiness probe
 configured, the PDB has limited visibility into whether the Pod is healthy or is
@@ -61,13 +61,13 @@ read and follow the instructions in
     -   To install and initialize `gcloud` (project selection and
         authentication) and enable the Kubernetes Engine API
         (`container.googleapis.com`), follow the instructions in the section
-        [Before you begin](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/optimize-with-recommenders.md.txt).
+        [Before you begin](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/optimize-with-recommenders.md).
         Also ensure that the Recommender API (`recommender.googleapis.com`) is
         enabled to view insights and recommendations.
     -   To install `kubectl` and configure cluster credentials, follow the
         "Install kubectl", "Install required plugins", and "Store cluster
         information for kubectl" sections of
-        [Install kubectl and configure cluster access](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md.txt).
+        [Install kubectl and configure cluster access](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md).
 -   **Billing**: Verify that the Google Cloud project has an active Cloud
     Billing account attached.
 -   **IAM roles**:
@@ -75,33 +75,33 @@ read and follow the instructions in
         and GKE diagnosis insights and recommendations.
     -   `roles/container.developer` only if the user later applies the fix.
 -   **Documentation**:
-    -   [Ensure workloads are disruption-ready](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt)
+    -   [Ensure workloads are disruption-ready](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md)
         (Sections: "Identify workloads with vulnerability to disruption", "When
         GKE identifies workloads with vulnerability to disruption", "Implement
         the guidance to improve disruption readiness")
-    -   [Optimize your usage of GKE with insights and recommendations](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/optimize-with-recommenders.md.txt)
+    -   [Optimize your usage of GKE with insights and recommendations](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/optimize-with-recommenders.md)
         (Sections: "Before you begin", "View insights and recommendations")
-    -   [Deploying a stateful application](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/stateful-apps.md.txt)
+    -   [Deploying a stateful application](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/stateful-apps.md)
         (Sections: "Inspecting a StatefulSet", "Updating a StatefulSet",
         "Inspecting update rollout", "Update strategies")
-    -   [Install kubectl and configure cluster access](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md.txt)
+    -   [Install kubectl and configure cluster access](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md)
         (Sections: "Install kubectl", "Install required plugins", "Store cluster
         information for kubectl")
-    -   [Manage clusters](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/managing-clusters.md.txt)
+    -   [Manage clusters](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/managing-clusters.md)
         (Sections: "View your clusters")
-    -   [Deploy a Redis cluster on GKE](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/upgrading-stateful-workload.md.txt)
+    -   [Deploy a Redis cluster on GKE](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/upgrading-stateful-workload.md)
         (Sections: "Create a Redis Cluster on GKE")
-    -   [Node upgrade strategies](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies.md.txt)
+    -   [Node upgrade strategies](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies.md)
         (Sections: "maxSurge: GKE creates a new surge node before removing an
         existing one", "maxUnavailable: GKE makes an existing node unavailable
         to recreate it", "Phase 3: Drain blue pool")
-    -   [Autopilot cluster upgrades](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades-autopilot.md.txt)
+    -   [Autopilot cluster upgrades](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades-autopilot.md)
         (Sections: "Automatic node upgrades")
-    -   [Troubleshoot cluster upgrades](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/upgrades.md.txt)
+    -   [Troubleshoot cluster upgrades](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/upgrades.md)
         (Sections: "Troubleshoot node pool upgrades taking longer than usual")
-    -   [Environment architecture](https://docs.cloud.google.com/composer/docs/composer-2/environment-architecture.md.txt)
+    -   [Environment architecture](https://docs.cloud.google.com/composer/docs/composer-2/environment-architecture.md)
         (Sections: "Environment's cluster")
-    -   [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md.txt)
+    -   [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md)
         (Sections: "Before you contact support", "Recommendations for efficient
         support")
     -   [Configure Liveness, Readiness and Startup Probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)
@@ -125,7 +125,7 @@ resources, so no teardown is required.
 > propose changes to its workloads, because clusters for Managed Airflow and
 > workloads deployed into them are managed by Google, and introducing changes in
 > the environment's cluster might break the environment (see the section
-> [Environment's cluster](https://docs.cloud.google.com/composer/docs/composer-2/environment-architecture.md.txt)).
+> [Environment's cluster](https://docs.cloud.google.com/composer/docs/composer-2/environment-architecture.md)).
 > If you aren't sure whether the cluster belongs to a Managed Airflow
 > environment, ask the user. If the problem is a StatefulSet that has no
 > matching PDB at all (`PDB_UNPROTECTED_STATEFULSET`), or an existing PDB is
@@ -134,10 +134,10 @@ resources, so no teardown is required.
 > (`PDB_UNPERMISSIVE`, or node pool upgrades stall with
 > `"Cannot evict pod as it would violate the pod's disruption budget."` as
 > described in the section
-> [Troubleshoot node pool upgrades taking longer than usual](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/upgrades.md.txt)),
+> [Troubleshoot node pool upgrades taking longer than usual](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/upgrades.md)),
 > stop using this skill and point the user to the `PDB_UNPROTECTED_STATEFULSET`
 > or `PDB_UNPERMISSIVE` action in the section
-> [When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt).
+> [When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md).
 > Note that `disruptionsAllowed: 0` on a PDB can also occur temporarily while a
 > replacement Pod is not `Ready` yet (see the "Check the status of the PDB" and
 > "Healthiness of a Pod" sections of
@@ -156,27 +156,27 @@ resources, so no teardown is required.
 Obtain `{project_id}`, `{cluster_name}`, and `{location}` from the user prompt.
 If the cluster is unknown, ask the user, or follow the instructions in the
 section
-[View your clusters](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/managing-clusters.md.txt)
+[View your clusters](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/managing-clusters.md)
 to list clusters in `{project_id}`. If you aren't sure whether `{cluster_name}`
 belongs to a Managed Airflow environment, ask the user (see the Scope check
 above and the section
-[Environment's cluster](https://docs.cloud.google.com/composer/docs/composer-2/environment-architecture.md.txt)).
+[Environment's cluster](https://docs.cloud.google.com/composer/docs/composer-2/environment-architecture.md)).
 
 ### Step 2: Get the insight and inspect live resources
 
 1.  **Get the insight and recommendation**: As documented in the section
-    [Identify workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt),
+    [Identify workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md),
     disruption readiness insights are viewed using the Google Cloud CLI or the
     Recommender API and are not available in the Google Cloud console. To find
     StatefulSets with this insight in `{project_id}` and `{location}`, follow
     the `gcloud` or API instructions in the section
-    [View insights and recommendations](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/optimize-with-recommenders.md.txt),
+    [View insights and recommendations](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/optimize-with-recommenders.md),
     filter for the `PDB_STATEFULSET_WITHOUT_PROBES` subtype, and read the
     associated recommendation.
     -   **No insight**: If the insight list is empty, tell the user that no
         StatefulSet has the `PDB_STATEFULSET_WITHOUT_PROBES` insight, and note
         that recommendations are assessed once daily (see the section
-        [Implement the guidance to improve disruption readiness](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt)).
+        [Implement the guidance to improve disruption readiness](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md)).
         If the user named or pasted a StatefulSet, still check its live state in
         items 2–3 below because a recent change might not have an insight yet.
         If no insight was found and the user reported early replica evictions
@@ -185,14 +185,14 @@ above and the section
     -   **Cannot get the insight**: If you cannot retrieve the insight (for
         example, because the Recommender API `recommender.googleapis.com` is not
         enabled or permissions are missing), point the user to the section
-        [View insights and recommendations](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/optimize-with-recommenders.md.txt)
+        [View insights and recommendations](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/optimize-with-recommenders.md)
         and the Recommender API prerequisite in Prerequisites, and if the user
         named a StatefulSet, continue to items 2–3 below.
 2.  **Configure `kubectl` access and check PDBs**: For each StatefulSet that the
     insight flags, and for any StatefulSet that the user names, configure
     `kubectl` to communicate with `{cluster_name}` in `{location}` by following
     the section
-    [Store cluster information for kubectl](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md.txt).
+    [Store cluster information for kubectl](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md).
     Then list and inspect the `PodDisruptionBudget` objects in the namespace by
     following the section
     [Check the status of the PDB](https://kubernetes.io/docs/tasks/run-application/configure-pdb/),
@@ -201,7 +201,7 @@ above and the section
 3.  **Inspect `StatefulSet` configurations and probes**: Check the live state of
     each StatefulSet that the insight flags, and of any StatefulSet that the
     user names, by following the section
-    [Inspecting a StatefulSet](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/stateful-apps.md.txt).
+    [Inspecting a StatefulSet](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/stateful-apps.md).
     Check its Pod selector (`spec.selector.matchLabels`) and whether any
     container in `spec.template.spec.containers` defines `readinessProbe` (and
     whether `livenessProbe` is configured).
@@ -224,7 +224,7 @@ Evaluate every StatefulSet in scope:
         matches the StatefulSet's Pod selector labels, classify it as
         **`StatefulSet Not Protected by PDB`**. Per the
         `PDB_UNPROTECTED_STATEFULSET` entry in the section
-        [When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt),
+        [When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md),
         all Pods in the StatefulSet can be taken down during an event such as a
         node upgrade. List each such StatefulSet in one line and point the user
         to the `PDB_UNPROTECTED_STATEFULSET` action in that section.
@@ -236,7 +236,7 @@ Evaluate every StatefulSet in scope:
         **`StatefulSet Protected by PDB Without Readiness Probe`**. A
         `livenessProbe` or `startupProbe` alone does not satisfy this check,
         which the section
-        [When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt)
+        [When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md)
         defines as "without readiness probes": liveness probes determine when to
         restart a container (see the section
         [Liveness probe](https://kubernetes.io/docs/concepts/workloads/pods/probes/)),
@@ -275,14 +275,14 @@ Propose these changes for the user to review and apply.
 ### StatefulSet protected by PDB without readiness probe
 
 1.  **Add readiness and liveness probes**: Follow the action in the section
-    [When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt):
+    [When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md):
     add readiness probes to Pods in StatefulSets for the covering PDB, and also
     recommend adding liveness probes. Point the user to the "Define readiness
     probes" and "Define a liveness command" sections of
     [Configure Liveness, Readiness and Startup Probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
     As an example of a StatefulSet with readiness and liveness probes on GKE,
     point the user to the section
-    [Create a Redis Cluster on GKE](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/upgrading-stateful-workload.md.txt).
+    [Create a Redis Cluster on GKE](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/upgrading-stateful-workload.md).
 2.  **Ask the user which check shows application readiness**: Ask the user which
     check (`httpGet`, `exec`, `grpc`, or `tcpSocket`) indicates that their
     application is ready to serve traffic, rather than picking a probe for them.
@@ -293,7 +293,7 @@ Propose these changes for the user to review and apply.
 3.  **Apply and verify the update (user action only)**: Point the user to the
     "Updating a StatefulSet" (to apply the change), "Update strategies", and
     "Inspecting update rollout" (to check the rollout) sections of
-    [Deploying a stateful application](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/stateful-apps.md.txt).
+    [Deploying a stateful application](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/stateful-apps.md).
     Note that changing the Pod template in a StatefulSet can trigger a rolling
     update of its replicas, depending on the StatefulSet's `updateStrategy`, and
     do not run the commands in those sections yourself because they modify the
@@ -303,7 +303,7 @@ Propose these changes for the user to review and apply.
     the recommendation to resolve after a change is implemented, and that they
     can dismiss the recommendation if they decide not to add a probe (see the
     section
-    [Implement the guidance to improve disruption readiness](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt)).
+    [Implement the guidance to improve disruption readiness](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md)).
     Never dismiss a recommendation yourself.
 
 ### StatefulSet has readiness probe
@@ -314,12 +314,12 @@ Propose these changes for the user to review and apply.
     recommendation is still visible, tell the user that recommendations are
     assessed once daily, so it may take up to 24 hours for the recommendation to
     resolve after a change is implemented (see the section
-    [Implement the guidance to improve disruption readiness](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt)).
+    [Implement the guidance to improve disruption readiness](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md)).
     Never dismiss a recommendation yourself.
 2.  **Check liveness probe configuration**: If the StatefulSet already defines a
     `readinessProbe` but has no `livenessProbe`, mention the recommendation in
     the section
-    [When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt)
+    [When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md)
     to also add liveness probes (see the section
     [Define a liveness command](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)).
 3.  **When replicas were still evicted before replacement Pods were ready**: If
@@ -332,13 +332,13 @@ Propose these changes for the user to review and apply.
         proceed (see the "maxSurge: GKE creates a new surge node before removing
         an existing one" and "maxUnavailable: GKE makes an existing node
         unavailable to recreate it" sections of
-        [Node upgrade strategies](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies.md.txt));
+        [Node upgrade strategies](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies.md));
         on Autopilot clusters, `PodDisruptionBudget` is also respected for 1
         hour during node upgrades (see the section
-        [Automatic node upgrades](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades-autopilot.md.txt)).
+        [Automatic node upgrades](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades-autopilot.md)).
         In blue-green upgrades, Pods with PDB violations are deleted when the
         blue pool is deleted (see the section
-        [Phase 3: Drain blue pool](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies.md.txt)).
+        [Phase 3: Drain blue pool](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies.md)).
     -   **PDB `unhealthyPodEvictionPolicy: AlwaysAllow`**: With
         `unhealthyPodEvictionPolicy: AlwaysAllow` on the PDB, running Pods that
         are not healthy yet can be evicted regardless of whether the criteria in
@@ -353,7 +353,7 @@ Propose these changes for the user to review and apply.
         early eviction, direct the user to Cloud Customer Care by following the
         "Before you contact support" and "Recommendations for efficient support"
         sections of
-        [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md.txt).
+        [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md).
 
 --------------------------------------------------------------------------------
 
@@ -364,7 +364,7 @@ Report the audit in this structure. Include all workloads classified as
 per-workload remediation sections. If any evaluated StatefulSet has no matching
 PDB (`StatefulSet Not Protected by PDB`), list it in one line and point the user
 to the `PDB_UNPROTECTED_STATEFULSET` action in the section
-[When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt).
+[When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md).
 Do not include healthy (`StatefulSet Has Readiness Probe`) StatefulSets in the
 summary table unless zero unhealthy StatefulSets exist or the user asked about a
 specific workload by name.
@@ -402,7 +402,7 @@ Found {actionable_count} PDB-protected StatefulSet(s) lacking a container
     Because `{name}` has no `readinessProbe`, `{pdb_name}` has limited
     visibility into whether a Pod is healthy or is just up and running (see the
     section
-    [When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt)).
+    [When GKE identifies workloads with vulnerability to disruption](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md)).
 
 **Actionable remediation:**
 
@@ -414,25 +414,25 @@ Found {actionable_count} PDB-protected StatefulSet(s) lacking a container
     "Define readiness probes" and "Define a liveness command" sections of
     [Configure Liveness, Readiness and Startup Probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)
     (see the section
-    [Create a Redis Cluster on GKE](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/upgrading-stateful-workload.md.txt)
+    [Create a Redis Cluster on GKE](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/upgrading-stateful-workload.md)
     for an example).
 *   To apply the Pod template change (which can trigger a rolling update of the
     StatefulSet's replicas, depending on the StatefulSet's `updateStrategy`),
     follow the "Updating a StatefulSet" and "Update strategies" sections of
-    [Deploying a stateful application](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/stateful-apps.md.txt).
+    [Deploying a stateful application](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/stateful-apps.md).
 
 ### Verification
 
 *   To monitor and verify the StatefulSet rollout after applying the change,
     follow the section
-    [Inspecting update rollout](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/stateful-apps.md.txt).
+    [Inspecting update rollout](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/stateful-apps.md).
 *   Recommendations are assessed once daily, so it may take up to 24 hours for
     the recommendation to resolve after a change is implemented (or you can
     dismiss the recommendation if you decide not to add a probe; see the section
-    [Implement the guidance to improve disruption readiness](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt)).
+    [Implement the guidance to improve disruption readiness](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md)).
 
 Learn more:
-[Ensure workloads are disruption-ready](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md.txt)
+[Ensure workloads are disruption-ready](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-disruption-readiness.md)
 (Sections: "When GKE identifies workloads with vulnerability to disruption",
 "Implement the guidance to improve disruption readiness") and
 [Configure Liveness, Readiness and Startup Probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)

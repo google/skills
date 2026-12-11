@@ -340,12 +340,12 @@ gcloud compute backend-services update {backend_service} --global --edge-securit
 
 ## 6. Official Documentation
 
--   [Cloud Armor troubleshooting](https://docs.cloud.google.com/armor/docs/troubleshooting.md.txt)
--   [Cloud Armor hierarchical security policies](https://docs.cloud.google.com/armor/docs/hierarchical-policies-overview.md.txt)
--   [Cloud Armor rule tuning and WAF exclusions](https://docs.cloud.google.com/armor/docs/rule-tuning.md.txt)
--   [Cloud Armor content parsing (JSON and request body limits)](https://docs.cloud.google.com/armor/docs/content-parsing.md.txt)
--   [Cloud Armor rate limiting overview](https://docs.cloud.google.com/armor/docs/rate-limiting-overview.md.txt)
--   [Create Cloud Armor security policy rules (CEL expressions)](https://docs.cloud.google.com/armor/docs/create-security-policy-rules.md.txt)
--   [Cloud Armor monitoring metrics and dashboards](https://docs.cloud.google.com/armor/docs/monitoring.md.txt)
--   [Cloud Armor request logging](https://docs.cloud.google.com/armor/docs/request-logging.md.txt)
--   [Cloud Armor verbose logging](https://docs.cloud.google.com/armor/docs/verbose-logging.md.txt)
+-   [Cloud Armor troubleshooting](https://docs.cloud.google.com/armor/docs/troubleshooting.md)
+-   [Cloud Armor hierarchical security policies](https://docs.cloud.google.com/armor/docs/hierarchical-policies-overview.md)
+-   [Cloud Armor rule tuning and WAF exclusions](https://docs.cloud.google.com/armor/docs/rule-tuning.md)
+-   [Cloud Armor content parsing (JSON and request body limits)](https://docs.cloud.google.com/armor/docs/content-parsing.md)
+-   [Cloud Armor rate limiting overview](https://docs.cloud.google.com/armor/docs/rate-limiting-overview.md)
+-   [Create Cloud Armor security policy rules (CEL expressions)](https://docs.cloud.google.com/armor/docs/create-security-policy-rules.md)
+-   [Cloud Armor monitoring metrics and dashboards](https://docs.cloud.google.com/armor/docs/monitoring.md)
+-   [Cloud Armor request logging](https://docs.cloud.google.com/armor/docs/request-logging.md)
+-   [Cloud Armor verbose logging](https://docs.cloud.google.com/armor/docs/verbose-logging.md)

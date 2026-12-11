@@ -206,5 +206,5 @@ bq query --use_legacy_sql=false --format=json --project_id={project_id} '<SQL fr
 
 ## 5. Official Documentation
 
--   [Cloud NGFW Enterprise threat logs](https://docs.cloud.google.com/firewall/docs/threat_logs.md.txt)
--   [Cloud IDS logging information](https://docs.cloud.google.com/intrusion-detection-system/docs/logging.md.txt)
+-   [Cloud NGFW Enterprise threat logs](https://docs.cloud.google.com/firewall/docs/threat_logs.md)
+-   [Cloud IDS logging information](https://docs.cloud.google.com/intrusion-detection-system/docs/logging.md)

@@ -10,7 +10,7 @@ description: >-
   gke-ai-troubleshooting-tpu-dynamic-slices-monitoring), quota exhaustion, or
   unresponsive TPU nodes.
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
   category: Containers
 ---
@@ -36,46 +36,46 @@ and append `agent-skills/1.0 (skill:gke-ai-troubleshooting-tpu-partition-overlap
 - **Tools**:
   - For installing and initializing `gcloud` (which covers authentication and
     project selection), follow
-    [Before you begin](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt).
+    [Before you begin](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md).
   - For installing `kubectl` and required plugins, follow
-    [Install kubectl](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md.txt)
+    [Install kubectl](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md)
     and
-    [Install required plugins](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md.txt).
+    [Install required plugins](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md).
 - **Cloud Billing & Project Configuration**: Ensure the project has an active
   Cloud Billing account. Follow
-  [Before you begin](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt)
+  [Before you begin](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md)
   to initialize `gcloud` and enable the Google Kubernetes Engine API
   (`container.googleapis.com`), ensure the Cloud Monitoring API
   (`monitoring.googleapis.com`) is enabled, and follow
-  [Store cluster information for kubectl](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md.txt)
+  [Store cluster information for kubectl](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md)
   to configure `kubectl` cluster credentials.
 - **Required IAM Roles**:
   - Kubernetes Engine Viewer (`roles/container.viewer`)
   - Monitoring Viewer (`roles/monitoring.viewer`)
 - **Documentation**:
-  - [Use dynamic slicing with a custom scheduler](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt)
+  - [Use dynamic slicing with a custom scheduler](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md)
     (Sections: "Before you begin", "Target your node pool to belong to a block
     or a sub-block", "Verify the status of the nodes and the partitions",
     "Create a Slice custom resource", "Monitor the status of the Slice custom
     resource", "Delete the slice")
-  - [Configure cluster access for kubectl](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md.txt)
+  - [Configure cluster access for kubectl](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md)
     (Sections: "Install kubectl", "Install required plugins", "Store cluster
     information for kubectl")
-  - [Slice](https://docs.cloud.google.com/kubernetes-engine/docs/reference/crds/slice.md.txt)
+  - [Slice](https://docs.cloud.google.com/kubernetes-engine/docs/reference/crds/slice.md)
     (Sections: "Slice status", "Slice specification")
-  - [Schedule dynamic slices with Kueue and TAS](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md.txt)
+  - [Schedule dynamic slices with Kueue and TAS](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md)
     (Sections: "Target your node pool to belong to a block or a sub-block",
     "Create a dynamic slice with Kueue and TAS", "Define the partition health
     selection", "Optimize workload scheduling with slice reuse", "Enable Slice
     reuse", "Enforce slice deletion per workload", "Monitor the status of the
     slice", "Monitor the metrics of the slice", "Clean up")
-  - [GKE system metrics](https://docs.cloud.google.com/monitoring/api/metrics_kubernetes.md.txt)
+  - [GKE system metrics](https://docs.cloud.google.com/monitoring/api/metrics_kubernetes.md)
     (Sections: "Kubernetes metrics")
-  - [Monitored resource types](https://docs.cloud.google.com/monitoring/api/resources.md.txt)
+  - [Monitored resource types](https://docs.cloud.google.com/monitoring/api/resources.md)
     (Sections: "k8s_node_pool")
-  - [About GKE dynamic slicing](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/dynamic-slicing.md.txt)
+  - [About GKE dynamic slicing](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/dynamic-slicing.md)
     (Sections: "Dynamic slicing configurations")
-  - [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md.txt)
+  - [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md)
     (Sections: "Before you contact support", "Recommendations for efficient
     support")
 
@@ -102,12 +102,12 @@ Collect the target parameters:
   `{node_pool_name}`, after Step 1 run the Cloud Monitoring query in Step 3
   for the partition IDs in `{partition_ids}` and read the `node_pool_name`
   label on the
-  [k8s_node_pool](https://docs.cloud.google.com/monitoring/api/resources.md.txt)
+  [k8s_node_pool](https://docs.cloud.google.com/monitoring/api/resources.md)
   monitored resource.
 - `{issue_time}`: Incident timestamp in RFC3339 UTC, if known. If the user
   doesn't know `{issue_time}`, use the `Last Transition Time`
   (`lastTransitionTime`, "A timestamp of the most recent status change" in
-  [Slice status](https://docs.cloud.google.com/kubernetes-engine/docs/reference/crds/slice.md.txt))
+  [Slice status](https://docs.cloud.google.com/kubernetes-engine/docs/reference/crds/slice.md))
   of the `Ready` condition from Step 1. By default, query Cloud Monitoring over
   a 60-minute window around `{issue_time}`.
 
@@ -116,7 +116,7 @@ Collect the target parameters:
 ### Step 1: Confirm the `SliceCreationFailed` status `[Low Risk]`
 
 To describe `{slice_name}`, follow the instructions in the section
-[Monitor the status of the Slice custom resource](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt).
+[Monitor the status of the Slice custom resource](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md).
 
 - In `Status` > `Conditions`, check that the `Reason` of the `Ready` condition
   is `SliceCreationFailed`, and record its `Last Transition Time` (to use as
@@ -125,7 +125,7 @@ To describe `{slice_name}`, follow the instructions in the section
   `Topology`, and any `Labels` and `Annotations` on `{slice_name}`.
 - If the `Ready` reason isn't `SliceCreationFailed`, this skill doesn't apply.
   See
-  [Slice status](https://docs.cloud.google.com/kubernetes-engine/docs/reference/crds/slice.md.txt)
+  [Slice status](https://docs.cloud.google.com/kubernetes-engine/docs/reference/crds/slice.md)
   for what each reason means, and hand off to
   `gke-ai-troubleshooting-tpu-dynamic-slices-monitoring`.
 
@@ -134,7 +134,7 @@ To describe `{slice_name}`, follow the instructions in the section
 ### Step 2: Rule out the other documented causes `[Low Risk]`
 
 Per
-[Create a Slice custom resource](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt),
+[Create a Slice custom resource](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md),
 slice creation also fails with `SliceCreationFailed` when:
 
 - The selected nodes don't exist.
@@ -146,21 +146,21 @@ If either of those causes applies, hand off to
 `gke-ai-troubleshooting-tpu-dynamic-slices-monitoring`.
 
 Otherwise, follow
-[Verify the status of the nodes and the partitions](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt)
+[Verify the status of the nodes and the partitions](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md)
 on `{node_pool_name}`:
 
 - Verify that the nodes exist and carry each ID in `{partition_ids}`.
 - On the nodes that carry `{partition_ids}`, record **every** partition ID of
   **every** shape (`4x4x4`, `2x4x4`, `2x2x4`, `2x2x2`, and `2x2x1`) from the
   `cloud.google.com/gke-tpu-partition-.*-id` labels. Per
-  [Dynamic slicing configurations](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/dynamic-slicing.md.txt),
+  [Dynamic slicing configurations](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/dynamic-slicing.md),
   dynamic sub-slicing partitions a `4x4x4` sub-block into smaller topologies on
   the same physical node pool, so partitions of different shapes share the same
   nodes.
 - Read each partition's `cloud.google.com/gke-tpu-partition-.*-state` label. Per
-  [Verify the status of the nodes and the partitions](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt)
+  [Verify the status of the nodes and the partitions](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md)
   and
-  [Define the partition health selection](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md.txt),
+  [Define the partition health selection](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md),
   count `HEALTHY` partitions and `DEGRADED` `4x4x4` partitions ("still usable
   for dynamic slice formation"; "Smaller topologies don't have a degraded
   state") as available. Partitions in `UNHEALTHY` ("can't be used to form a
@@ -175,18 +175,18 @@ on `{node_pool_name}`:
 ### Step 3: Find the slice that uses the same nodes `[Low Risk]`
 
 Per
-[Create a Slice custom resource](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt),
+[Create a Slice custom resource](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md),
 slice creation fails with `SliceCreationFailed` when any nodes on the custom
 resource are used by another slice. Because partitions of different shapes on
 the same sub-block share nodes (see
-[Dynamic slicing configurations](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/dynamic-slicing.md.txt)),
+[Dynamic slicing configurations](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/dynamic-slicing.md)),
 another slice conflicts with `{slice_name}` if it lists **any** of the partition
 IDs (of any shape) recorded on `{slice_name}`'s nodes in Step 2.
 
 1. List the `Slice` custom resources in the cluster (as shown in
-   [Delete the slice](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt))
+   [Delete the slice](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md))
    and describe each one following
-   [Monitor the status of the Slice custom resource](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt)
+   [Monitor the status of the Slice custom resource](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md)
    to read `Spec` > `Partition Ids`, `Metadata` > `Labels`, and `Status` >
    `Conditions` (`Ready` reason):
    - Treat any slice other than `{slice_name}` whose `Spec` > `Partition Ids`
@@ -197,9 +197,9 @@ IDs (of any shape) recorded on `{slice_name}`'s nodes in Step 2.
 2. To check partition-to-slice associations in Cloud Monitoring (including
    around `{issue_time}`), query the `kubernetes.io/accelerator/partition/state`
    metric listed in
-   [Monitor the metrics of the slice](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md.txt).
+   [Monitor the metrics of the slice](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md).
    Per
-   [Kubernetes metrics](https://docs.cloud.google.com/monitoring/api/metrics_kubernetes.md.txt),
+   [Kubernetes metrics](https://docs.cloud.google.com/monitoring/api/metrics_kubernetes.md),
    this metric "is 1 if the partition state is detected, 0 otherwise", and its
    labels include `partition_id`, `slice_id` ("ID of the associated slice"),
    and `state` ("Health of the partition (e.g., HEALTHY, UNHEALTHY)"). Run the
@@ -215,15 +215,15 @@ kubernetes_io:accelerator_partition_state{
 
    - Read only time series whose value is `1` (where `state="HEALTHY"` means the
      partition is healthy and functional, per
-     [Verify the status of the nodes and the partitions](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt)).
+     [Verify the status of the nodes and the partitions](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md)).
    - Because
-     [Kubernetes metrics](https://docs.cloud.google.com/monitoring/api/metrics_kubernetes.md.txt)
+     [Kubernetes metrics](https://docs.cloud.google.com/monitoring/api/metrics_kubernetes.md)
      defines `slice_id` only as "ID of the associated slice", always confirm the
      conflicting slice from the `Slice` custom resources in the cluster rather
      than from `slice_id` alone: list the `Slice` custom resources as shown in
-     [Delete the slice](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt),
+     [Delete the slice](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md),
      describe each one following
-     [Monitor the status of the Slice custom resource](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt),
+     [Monitor the status of the Slice custom resource](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md),
      and check which slice's `Spec` > `Partition Ids` includes the partition ID
      (or any other partition ID of any shape on the same nodes from Step 2).
 3. **Next steps based on Step 3 results**:
@@ -245,11 +245,11 @@ kubernetes_io:accelerator_partition_state{
 > - **Never** delete or change the other slice, or stop its workload, to free
 >   the nodes. Deleting a `Slice` custom resource starts dismantling that slice
 >   (`DEACTIVATING`, see
->   [Monitor the status of the Slice custom resource](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt)).
+>   [Monitor the status of the Slice custom resource](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md)).
 >   The owner of that slice decides when to release it.
 > - **Never** manually modify or delete `Slice` custom resources created by
 >   Kueue. Per
->   [Target your node pool to belong to a block or a sub-block](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt),
+>   [Target your node pool to belong to a block or a sub-block](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md),
 >   "Avoid manually modifying Slice custom resources created by Kueue."
 > - **Never** change GKE-managed instance groups or VMs directly through Compute
 >   Engine, and never delete node pools to free a partition. Manage node pools
@@ -258,14 +258,14 @@ kubernetes_io:accelerator_partition_state{
 First, check whether Kueue manages `{slice_name}` or the conflicting slice:
 
 - Per
-  [Monitor the status of the slice](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md.txt),
+  [Monitor the status of the slice](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md),
   when a slice is created or actively used by a workload, the slice controller
   attaches the `kueue.gke.io/tpu-slice-used-by-namespace` and
   `kueue.gke.io/tpu-slice-used-by-workload` labels.
 - Per
-  [Optimize workload scheduling with slice reuse](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md.txt)
+  [Optimize workload scheduling with slice reuse](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md)
   and
-  [Enable Slice reuse](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md.txt),
+  [Enable Slice reuse](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md),
   when slice reuse is enabled, "Kueue marks the slice as idle at the end of a
   job instead of deleting it", and "Reusable slices are named dynamically with
   an `s-<topology>` prefix, decoupling them from specific workload names."
@@ -276,18 +276,18 @@ Then apply the matching option:
    - **If Kueue manages the conflicting slice** (it has the `kueue.gke.io/...`
      labels or an `s-<topology>` name prefix): Do not suggest deleting the
      `Slice` custom resource directly. Point the workload owner to
-     [Clean up](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md.txt)
+     [Clean up](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md)
      (deleting the `JobSet` triggers Kueue to delete the associated `Slice`
      custom resources) and, if slice reuse keeps an idle `s-<topology>` slice
      allocated after a job ends, to
-     [Enforce slice deletion per workload](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md.txt)
+     [Enforce slice deletion per workload](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md)
      (`kueue.gke.io/tpu-enforce-slice-deletion: "true"`).
    - **If a custom scheduler or user created the conflicting slice directly**:
      Its owner can delete it when finished, as described in
-     [Delete the slice](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt).
+     [Delete the slice](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md).
    - **How `{slice_name}` retries**: Check whether `{slice_name}` already has
      `slice.gke.io/retry-on-failure: "true"` in `Metadata` > `Annotations`. Per
-     [Create a Slice custom resource](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt),
+     [Create a Slice custom resource](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md),
      when a `Slice` custom resource is created with this annotation, "If the
      slice isn't created because of the `SliceCreationFailed` status reason, the
      controller will retry until the slice is successfully formed." Because the
@@ -297,31 +297,31 @@ Then apply the matching option:
      annotation to an existing slice already in `SliceCreationFailed` starts a
      retry), if `{slice_name}` wasn't created by Kueue and lacks the annotation,
      tell the user to delete `{slice_name}` following
-     [Delete the slice](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt)
+     [Delete the slice](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md)
      and re-create it with `slice.gke.io/retry-on-failure: "true"` in its
      manifest following
-     [Create a Slice custom resource](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt).
+     [Create a Slice custom resource](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md).
 2. **Use available partitions whose nodes no other slice uses**: If the user
    manages `Slice` custom resources directly (not through Kueue) and can't wait,
    direct them to
-   [Verify the status of the nodes and the partitions](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt)
+   [Verify the status of the nodes and the partitions](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md)
    and
-   [Create a Slice custom resource](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt)
+   [Create a Slice custom resource](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md)
    so they can pick available partitions (`HEALTHY` partitions, or `DEGRADED`
    `4x4x4` partitions) whose nodes aren't used by any other slice (across all
    partition shapes on those nodes) and create the `Slice` custom resource with
    them.
 3. **Schedule dynamic slices with Kueue and TAS instead of creating `Slice`
    custom resources directly**: Per
-   [Target your node pool to belong to a block or a sub-block](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md.txt)
+   [Target your node pool to belong to a block or a sub-block](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md)
    and
-   [Create a dynamic slice with Kueue and TAS](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md.txt),
+   [Create a dynamic slice with Kueue and TAS](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing.md),
    instead of creating `Slice` custom resources directly, teams can schedule
    GKE workloads with Kueue and Topology Aware Scheduling (TAS), where "Kueue
    automatically handles the creation and deletion of Slice custom resources"
    and admits a workload after its slice becomes active.
 4. **Verify or escalate**: Repeat Step 1 following
-   [Monitor the status of the Slice custom resource](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md.txt):
+   [Monitor the status of the Slice custom resource](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/create-dynamic-slices.md):
    - **`ACTIVE`**: The slice is fully formed, healthy, and ready to execute
      workloads.
    - **`ACTIVE_DEGRADED`**: The slice is formed, and workloads can run, but
@@ -330,6 +330,6 @@ Then apply the matching option:
      `FAILED`**: Hand off to
      `gke-ai-troubleshooting-tpu-dynamic-slices-monitoring`, or advise the user
      to contact Cloud Customer Care following
-     [Before you contact support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md.txt)
+     [Before you contact support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md)
      and
-     [Recommendations for efficient support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md.txt).
+     [Recommendations for efficient support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md).

@@ -11,7 +11,7 @@ description: >-
   stockouts, general greenfield VM creation, or unexpected host reboots on
   already-running VMs.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   publisher: google
   category: Compute
 ---
@@ -44,12 +44,12 @@ Any host, project, IAM, or Compute Engine resource modifications (installing
 or reservations, updating MIGs, or deleting resources) must be explicitly
 approved by the user before execution.
 
-1. **Google Cloud SDK**: Verify `gcloud` is installed (`gcloud --version`). If
+1. **Google Cloud CLI**: Verify `gcloud` is installed (`gcloud --version`). If
    missing or outdated, ask the user for approval before installing via
-   [Install the Google Cloud SDK](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt).
+   [Install the Google Cloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md).
 2. **Compute Engine MCP Server & Capability Boundary**: When the Compute Engine
    MCP server is configured (see
-   [Use the Compute Engine MCP server](https://docs.cloud.google.com/compute/docs/use-compute-engine-mcp.md.txt);
+   [Use the Compute Engine MCP server](https://docs.cloud.google.com/compute/docs/use-compute-engine-mcp.md);
    requires `roles/mcp.toolUser`), prefer its read-only discovery tools before
    falling back to `gcloud`:
    - `list_machine_types` and `list_accelerator_types` to check whether a
@@ -116,7 +116,7 @@ approved by the user before execution.
 
 Before taking action, clarify these three foundational Compute Engine behaviors
 (see
-[Troubleshooting resource availability errors](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-resource-availability.md.txt)):
+[Troubleshooting resource availability errors](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-resource-availability.md)):
 
 1. **Stockout != Quota**: `ZONE_RESOURCE_POOL_EXHAUSTED` (and
    `ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS`) means physical hardware
@@ -184,7 +184,7 @@ Because failed `cloudaudit.googleapis.com/activity` entries have severity
 Event logs.
 
 - **Prerequisite**: Upgrade `_Default` to Log Analytics (see
-  [Query and view logs in Log Analytics](https://docs.cloud.google.com/logging/docs/analyze/query-and-view.md.txt)):
+  [Query and view logs in Log Analytics](https://docs.cloud.google.com/logging/docs/analyze/query-and-view.md)):
   ```sh
   gcloud logging buckets update _Default \
       --project={project_id} --location=global --enable-analytics
@@ -247,7 +247,7 @@ instances bulk create` with `--region={region}` and
 `--target-distribution-shape=ANY_SINGLE_ZONE` (for colocated VMs or `--count=1`)
 or `--target-distribution-shape=BALANCED` (to spread across available zones).
 Compute Engine automatically selects zone(s) in `{region}` with capacity (see
-[Create VMs in bulk](https://docs.cloud.google.com/compute/docs/instances/multiple/create-in-bulk.md.txt)):
+[Create VMs in bulk](https://docs.cloud.google.com/compute/docs/instances/multiple/create-in-bulk.md)):
 
 ```sh
 # On instances bulk create, --target-distribution-shape is UPPERCASE (ANY, ANY_SINGLE_ZONE, BALANCED):
@@ -266,7 +266,7 @@ estimated uptime (`estimatedUptime`) across zones and machine types in
 `{region}` before creating instances (use
 `gcloud beta compute advice capacity-history` for 30-day historical preemption
 rates; see
-[View the availability of Spot VMs](https://docs.cloud.google.com/compute/docs/instances/view-vm-availability.md.txt)):
+[View the availability of Spot VMs](https://docs.cloud.google.com/compute/docs/instances/view-vm-availability.md)):
 
 - **Critical Scope & Flag Rules**:
   1. `gcloud beta compute advice capacity` supports **only Spot VMs**
@@ -303,9 +303,9 @@ When scarce GPU shapes (`a4-highgpu-8g`, `a3-highgpu-8g`, `a2-highgpu-1g`, or
 `g2-standard-4`) fail immediate creation with `ZONE_RESOURCE_POOL_EXHAUSTED`,
 use **Dynamic Workload Scheduler (DWS) Flex-Start** to queue and automatically
 provision capacity when hardware frees up (see
-[About Dynamic Workload Scheduler](https://docs.cloud.google.com/compute/docs/instances/provisioning-models.md.txt)
+[About Dynamic Workload Scheduler](https://docs.cloud.google.com/compute/docs/instances/provisioning-models.md)
 and
-[Create a standalone Flex-start VM](https://docs.cloud.google.com/compute/docs/instances/create-flex-start-vm.md.txt)):
+[Create a standalone Flex-start VM](https://docs.cloud.google.com/compute/docs/instances/create-flex-start-vm.md)):
 
 - **Mandatory CLI Rules for DWS Flex-Start Standalone VMs**:
   1. **Machine Family Accelerator & Maintenance Rule**: For `G2` (`nvidia-l4`),
@@ -318,7 +318,7 @@ and
      (`90s` to `2h` to queue in a zone, or `0s` for immediate-only allocation).
   2. For multi-instance GPU jobs or longer/multi-zone queueing, use a **MIG
      with a Flex-Start instance template and resize requests** (see
-     [Create resize requests in a MIG](https://docs.cloud.google.com/compute/docs/instance-groups/create-resize-requests-mig.md.txt)).
+     [Create resize requests in a MIG](https://docs.cloud.google.com/compute/docs/instance-groups/create-resize-requests-mig.md)).
      The MIG requires autoscaling disabled,
      `--default-action-on-vm-failure=do-nothing`, and (on a Regional MIG)
      `--target-distribution-shape=any-single-zone` with
@@ -360,7 +360,7 @@ implement one or more of the following patterns:
 
 A Regional MIG spreads instances across zones in a region. Configure its Target
 Distribution Shape (see
-[Regional MIG distribution shape documentation](https://docs.cloud.google.com/compute/docs/instance-groups/regional-mig-distribution-shape.md.txt)):
+[Regional MIG distribution shape documentation](https://docs.cloud.google.com/compute/docs/instance-groups/regional-mig-distribution-shape.md)):
 
 - **`balanced` (`BALANCED`)**: Prioritizes even zonal distribution, but
   automatically spills over to healthy sibling zones during a stockout.
@@ -378,7 +378,7 @@ Distribution Shape (see
   (`ANY_SINGLE_ZONE`) **all require** `--instance-redistribution-type=none`.
   Compute Engine supports `proactive` redistribution **only** with `even` and
   rejects `proactive` with `balanced`, `any`, or `any-single-zone` (see
-  [Set a target distribution shape](https://docs.cloud.google.com/compute/docs/instance-groups/regional-mig-set-target-distribution-shape.md.txt)).
+  [Set a target distribution shape](https://docs.cloud.google.com/compute/docs/instance-groups/regional-mig-set-target-distribution-shape.md)).
 - **Calliope Flag Case Rule**: Unlike `instances bulk create` (uppercase),
   `gcloud compute instance-groups managed update` requires **lowercase** values
   for `--target-distribution-shape` (`any`, `any-single-zone`, `balanced`,
@@ -401,9 +401,9 @@ Configure the MIG with **Instance Flexibility** (`instanceFlexibilityPolicy`)
 so it can fall back across equivalent machine families (for example, rank 1
 `c3-standard-8`, rank 2 `n2-standard-8` or `n2d-standard-8`) when the primary
 family is exhausted (see
-[About instance flexibility](https://docs.cloud.google.com/compute/docs/instance-groups/about-instance-flexibility.md.txt)
+[About instance flexibility](https://docs.cloud.google.com/compute/docs/instance-groups/about-instance-flexibility.md)
 and
-[Add instance flexibility](https://docs.cloud.google.com/compute/docs/instance-groups/configure-instance-flexibility.md.txt)):
+[Add instance flexibility](https://docs.cloud.google.com/compute/docs/instance-groups/configure-instance-flexibility.md)):
 
 - **Constraints & Disk/Repair Rules**:
   - Supported **only on Regional MIGs** (not Zonal MIGs) with
@@ -433,9 +433,9 @@ gcloud beta compute instance-groups managed update {mig_name} \
 
 For mission-critical production workloads requiring 100% guaranteed zonal
 capacity assurance, create an On-Demand Zonal Reservation (see
-[About reservations of zonal resources](https://docs.cloud.google.com/compute/docs/instances/reservations-overview.md.txt)
+[About reservations of zonal resources](https://docs.cloud.google.com/compute/docs/instances/reservations-overview.md)
 and
-[Create a reservation for a single project](https://docs.cloud.google.com/compute/docs/instances/reservations-single-project.md.txt)):
+[Create a reservation for a single project](https://docs.cloud.google.com/compute/docs/instances/reservations-single-project.md)):
 
 - **Operational & IAM Rules**:
   1. Requires `roles/compute.admin` (or custom `compute.reservations.*`) and
@@ -459,7 +459,7 @@ gcloud compute reservations create {reservation_name} \
    opportunistic zonal balance (`balanced` requires
    `--instance-redistribution-type=none` and converges on resizes), or to
    return a stateless MIG to strict `even` + `proactive` distribution (after
-   [manually rebalancing](https://docs.cloud.google.com/compute/docs/instance-groups/regional-mig-rebalance-manually.md.txt)
+   [manually rebalancing](https://docs.cloud.google.com/compute/docs/instance-groups/regional-mig-rebalance-manually.md)
    if zone counts differ by more than 1 VM):
    ```sh
    # Option A: Converge opportunistically on resizes without deleting VMs:

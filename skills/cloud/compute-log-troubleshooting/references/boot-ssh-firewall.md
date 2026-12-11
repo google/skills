@@ -4,7 +4,7 @@
 
 On Linux public images, startup scripts execute under
 `google-startup-scripts.service` (`google_metadata_script_runner`; see
-[Linux startup scripts](https://docs.cloud.google.com/compute/docs/instances/startup-scripts/linux.md.txt)).
+[Linux startup scripts](https://docs.cloud.google.com/compute/docs/instances/startup-scripts/linux.md)).
 Inspect `get-serial-port-output` or `log_id("syslog")` for
 `google_metadata_script_runner` errors, or run
 `sudo journalctl -u google-startup-scripts.service` inside the VM.
@@ -12,9 +12,9 @@ Inspect `get-serial-port-output` or `log_id("syslog")` for
 ## 2. Unreachable SSH and serial port modes
 
 See
-[Viewing serial port output](https://docs.cloud.google.com/compute/docs/troubleshooting/viewing-serial-port-output.md.txt)
+[Viewing serial port output](https://docs.cloud.google.com/compute/docs/troubleshooting/viewing-serial-port-output.md)
 and
-[Troubleshooting SSH errors](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-ssh-errors.md.txt):
+[Troubleshooting SSH errors](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-ssh-errors.md):
 
 - **Read-only output (`get-serial-port-output`)**: Enabled by default on all
   running VMs—no metadata changes needed:

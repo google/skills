@@ -13,7 +13,7 @@ description: >-
   or scale-in failures, Google Kubernetes Engine (GKE) clusters, application OOM
   debugging, or VPC firewall issues.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   publisher: google
   category: Compute
 ---
@@ -50,10 +50,10 @@ explicitly approved by the user before execution.
 
 1. **Google Cloud SDK**: Verify `gcloud` is installed (`gcloud --version`). If
    missing or outdated, ask the user for approval before installing via
-   [Install the gcloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt).
+   [Install the gcloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md).
 2. **Compute Engine MCP Server & Capability Boundary**:
    - The Compute Engine MCP server
-     ([Use the Compute Engine MCP server](https://docs.cloud.google.com/compute/docs/use-compute-engine-mcp.md.txt))
+     ([Use the Compute Engine MCP server](https://docs.cloud.google.com/compute/docs/use-compute-engine-mcp.md))
      exposes zonal VM discovery and lifecycle tools (`get_instance_basic_info`,
      `list_instances`, `list_instance_attached_disks`, `start_instance`,
      `stop_instance`, `reset_instance`, `delete_instance`,
@@ -111,7 +111,7 @@ infrastructure events) and `cloudaudit.googleapis.com/activity`
 covering the incident timestamp) because `gcloud logging read` defaults
 `--freshness` to `1d` and silently returns zero rows for incidents older than 24
 hours. See
-[Troubleshooting VM shutdowns and reboots](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-reboots.md.txt).
+[Troubleshooting VM shutdowns and reboots](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-reboots.md).
 
 ### Key Distinction: `hostError` vs. Planned Maintenance vs. `preempted`
 
@@ -235,9 +235,9 @@ For instances that emit advance maintenance notifications (such as `A4X Max`,
 instances, `H4D` / Cloud RDMA instances, `X4` instances, storage-optimized `Z3`
 / `Z4D` / `Z4M` Local SSD instances, or Cloud TPU nodes), inspect upcoming
 maintenance via `gcloud` or the in-guest metadata server. See
-[Monitor and plan for a host maintenance event](https://docs.cloud.google.com/compute/docs/instances/monitor-plan-host-maintenance-event.md.txt)
+[Monitor and plan for a host maintenance event](https://docs.cloud.google.com/compute/docs/instances/monitor-plan-host-maintenance-event.md)
 and
-[Get live migration notices from the metadata server](https://docs.cloud.google.com/compute/docs/metadata/getting-live-migration-notice.md.txt):
+[Get live migration notices from the metadata server](https://docs.cloud.google.com/compute/docs/metadata/getting-live-migration-notice.md):
 
 ```sh
 # 1. Check a single instance for scheduling policy and upcoming maintenance (Compute Engine API):
@@ -273,7 +273,7 @@ curl -s "http://metadata.google.internal/computeMetadata/v1/instance/upcoming-ma
   - **Immediate Impact**: Confirm with the user before running —
     `perform-maintenance` starts host maintenance **immediately** (terminating
     and optionally restarting `TERMINATE`-policy instances right away). See
-    [Simulate or trigger a host maintenance event](https://docs.cloud.google.com/compute/docs/instances/trigger-host-maintenance-event.md.txt):
+    [Simulate or trigger a host maintenance event](https://docs.cloud.google.com/compute/docs/instances/trigger-host-maintenance-event.md):
 
 ```sh
 gcloud compute instances perform-maintenance {vm_name} --project={project_id} --zone={zone}
@@ -300,7 +300,7 @@ its `scheduling.onHostMaintenance` policy was set to `TERMINATE` instead of
   Restart (`--restart-on-failure`, which sets REST
   `scheduling.automaticRestart: true`; use `--no-restart-on-failure` to
   disable). Per
-  [Set VM host maintenance policy](https://docs.cloud.google.com/compute/docs/instances/setting-vm-host-options.md.txt),
+  [Set VM host maintenance policy](https://docs.cloud.google.com/compute/docs/instances/setting-vm-host-options.md),
   `gcloud compute instances set-scheduling` updates `onHostMaintenance`,
   `automaticRestart` (except on running CSEK-encrypted VMs),
   `hostErrorTimeoutSeconds`, and `localSsdRecoveryTimeout` **in-place on a
@@ -347,7 +347,7 @@ default host watchdog declares a `hostError`, shorten the detection timeout via
   **`90` to `300` seconds in `gcloud`** (`90` to `330` seconds via Compute
   Engine REST `instances.setScheduling`). Unsupported on **Sole-Tenant** VMs and
   **Spot / Preemptible** VMs. Updates dynamically on a running VM (see
-  [Set VM host maintenance policy](https://docs.cloud.google.com/compute/docs/instances/setting-vm-host-options.md.txt)):
+  [Set VM host maintenance policy](https://docs.cloud.google.com/compute/docs/instances/setting-vm-host-options.md)):
 
 ```sh
 gcloud compute instances set-scheduling {vm_name} --project={project_id} --zone={zone} --host-error-timeout-seconds=90
@@ -363,7 +363,7 @@ reaches `scheduling.localSsdRecoveryTimeout`.
 
 - **Valid Range, Defaults & Trade-off**: Valid values are **`0` to `168` hours
   (up to 7 days)** in **1-hour increments** (see
-  [About host maintenance](https://docs.cloud.google.com/compute/docs/instances/host-maintenance-overview.md.txt)):
+  [About host maintenance](https://docs.cloud.google.com/compute/docs/instances/host-maintenance-overview.md)):
   - **Defaults by Machine Series**:
     - **`168` hours (7 days)**: `Z4M` bare metal and `Z3` bare metal
       (`z3-highmem-192-highlssd-metal`) instances
@@ -391,7 +391,7 @@ signal.
    30 seconds on a best-effort basis** (not guaranteed under severe physical
    capacity emergencies), so keep checkpointing scripts fast and idempotent and
    persist critical state continuously. See
-   [Spot VMs](https://docs.cloud.google.com/compute/docs/instances/create-use-spot.md.txt).
+   [Spot VMs](https://docs.cloud.google.com/compute/docs/instances/create-use-spot.md).
 2. **Attach a `shutdown-script` & Check the Metadata Server**: Query
    `http://metadata.google.internal/computeMetadata/v1/instance/preempted` with
    header `Metadata-Flavor: Google` (`TRUE` during preemption vs. `FALSE` on

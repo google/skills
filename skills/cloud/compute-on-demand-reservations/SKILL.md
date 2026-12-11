@@ -1,7 +1,7 @@
 ---
 name: compute-on-demand-reservations
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
   category: Compute
 description: >-
@@ -37,13 +37,27 @@ Before querying or managing On-Demand reservations, ensure the environment meets
    ```bash
    gcloud services enable compute.googleapis.com --project={project_id}
    ```
-3. **Cloud SDK & Authentication**: Ensure the [Google Cloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt) is installed (never execute unprompted host installation commands such as `apt-get` or `curl | bash` without explicit user approval; direct the user to the installation guide instead), then authenticate via `gcloud auth login` (for interactive CLI), `gcloud auth application-default login` (for SDKs), or `GOOGLE_APPLICATION_CREDENTIALS` (for service accounts).
+3. **Google Cloud CLI & Authentication**: Ensure the
+   [Google Cloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md) is
+   installed (never execute unprompted host installation commands such as
+   `apt-get` or piped shell installer scripts without explicit user approval;
+   direct the user to the installation guide instead), then authenticate via
+   `gcloud auth login` (for interactive CLI), `gcloud auth application-default
+   login` (for SDKs), or `GOOGLE_APPLICATION_CREDENTIALS` (for service
+   accounts).
 4. **IAM Permissions**:
    * **Read-Only Inspection (`list`, `describe`)**: Grant `roles/compute.viewer` (or custom role with `compute.reservations.list` and `compute.reservations.get`).
    * **Reservation Lifecycle (`create`, `update`, `delete`)**: Grant `roles/compute.admin` (or custom role with `compute.reservations.create`, `compute.reservations.resize`, `compute.reservations.update`, and `compute.reservations.delete`).
    * **Consuming Reservations (`instances create`)**: Grant `roles/compute.instanceAdmin.v1` on the project launching VMs (and on **both** the host/owner project and the consumer project when consuming a shared reservation).
 5. **Quota & Organization Policy**: Creating an On-Demand reservation immediately consumes regional CPU, GPU, or Local SSD quota. For **shared reservations**, Compute Engine deducts regional quota in **both** the host project (at reservation creation) and the consumer project (when VMs launch), and requires the host project to be allowlisted in organization policy `constraints/compute.sharedReservationsOwnerProjects`.
-6. **Billing & Pricing Warning**: On-Demand reservations are billed immediately upon creation at the full On-Demand VM rate whether or not VMs are running and consuming the reservation. Review [Compute Engine Pricing](https://cloud.google.com/compute/pricing), [Available Regions and Zones](https://docs.cloud.google.com/compute/docs/regions-zones.md.txt), and [Google Cloud Locations](https://cloud.google.com/about/locations) (strip `.md.txt` suffixes when presenting documentation URLs to human users) before provisioning.
+6. **Billing & Pricing Warning**: On-Demand reservations are billed immediately
+   upon creation at the full On-Demand VM rate whether or not VMs are running
+   and consuming the reservation. Review
+   [Compute Engine Pricing](https://cloud.google.com/compute/pricing),
+   [Available Regions and Zones](https://docs.cloud.google.com/compute/docs/regions-zones.md),
+   and [Google Cloud Locations](https://cloud.google.com/about/locations)
+   (strip `.md` suffixes when presenting documentation URLs to human users)
+   before provisioning.
 
 ---
 

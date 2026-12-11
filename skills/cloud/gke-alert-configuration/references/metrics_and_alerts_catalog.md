@@ -2,9 +2,9 @@
 
 This catalog compiles public Google Kubernetes Engine (GKE) telemetry metrics
 from the
-[Google Cloud Managed Service for Prometheus Documentation](https://docs.cloud.google.com/stackdriver/docs/managed-prometheus.md.txt),
+[Google Cloud Managed Service for Prometheus Documentation](https://docs.cloud.google.com/stackdriver/docs/managed-prometheus.md),
 the
-[GKE Observability Documentation](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/observability.md.txt),
+[GKE Observability Documentation](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/observability.md),
 and the
 [Google Cloud Monitoring Pricing Documentation](https://cloud.google.com/products/observability/pricing),
 along with critical alerting rules from the open-source

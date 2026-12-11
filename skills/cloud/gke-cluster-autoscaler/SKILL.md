@@ -1,7 +1,7 @@
 ---
 name: gke-cluster-autoscaler
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   publisher: google
   category: Containers
 description: >-
@@ -22,7 +22,7 @@ MUST read and follow the instructions in
   open-sourced at `https://github.com/GoogleCloudPlatform/cluster-autoscaler`.
   When investigating subtle autoscaler behaviors or edge cases, **VERIFY
   BEHAVIOR DIRECTLY IN CODE** by defaulting to read-only raw GitHub fetches or
-  official `.md.txt` GKE documentation links. Require **explicit user
+  official `.md` GKE documentation links. Require **explicit user
   confirmation before running `git clone`** onto the local host. When a local
   clone is confirmed, use `git log -S` / `git blame` to trace commit/date
   ranges. See [ca-code-index.md](./references/ca-code-index.md) for package and

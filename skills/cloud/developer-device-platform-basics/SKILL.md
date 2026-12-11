@@ -5,7 +5,7 @@ description: >-
   Use when reserving remote Android devices, establishing connection tunnels, checking session status, or extending/cancelling leases.
   Don't use for iOS or local device/hardware inquiries.
 metadata:
-  version: "0.5.2"
+  version: "0.5.3"
   publisher: google
   category: CloudInfrastructureAndServices
 ---
@@ -38,7 +38,7 @@ correctly initialized by following these steps:
 
 Before running any requests, verify if the `gcloud` executable is present. If
 missing, refer to the official
-[Google Cloud CLI Installation Guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)
+[Google Cloud CLI Installation Guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md)
 to install it on the current platform (Linux, macOS, Windows, etc.).
 
 1.  **Google Cloud Authentication**: Authenticate with your Google Cloud
@@ -252,7 +252,7 @@ instructions provided in [list_sessions.md].
 *   [list_sessions.md]
 
 [gcloud device-run CLI]: https://docs.cloud.google.com/sdk/gcloud/reference/beta/device-run
-[Device Streaming API]: https://docs.cloud.google.com/device-streaming/docs/reference/rest.md.txt
+[Device Streaming API]: https://docs.cloud.google.com/device-streaming/docs/reference/rest.md
 [describe_device.md]: references/describe_device.md
 [reserve_device.md]: references/reserve_device.md
 [session_status.md]: references/session_status.md

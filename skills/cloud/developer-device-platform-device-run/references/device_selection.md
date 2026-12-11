@@ -14,7 +14,7 @@ Android API level. Users usually ask for a device by the name it is sold under
 the catalog changes, so never rely on a remembered mapping.
 
 For what the catalog contains and its columns, see
-https://docs.cloud.google.com/developer-device-platform/device-catalog.md.txt
+https://docs.cloud.google.com/developer-device-platform/device-catalog.md
 and `gcloud beta device-run devices list --help`. This page covers choosing.
 
 ## List the catalog

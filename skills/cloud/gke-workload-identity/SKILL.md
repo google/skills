@@ -1,7 +1,7 @@
 ---
 name: gke-workload-identity
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
   publisher: google
   category: Security
 description: >-
@@ -363,22 +363,22 @@ Do **not** fabricate a diagnosis when evidence is missing.
 
 This skill is derived from public Google Cloud documentation:
 
--   [Troubleshoot GKE authentication issues](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/authentication.md.txt)
+-   [Troubleshoot GKE authentication issues](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/authentication.md)
     — the Workload Identity Federation section: WI-enabled check, KSA
     annotation, `roles/iam.workloadIdentityUser`,
     `iam.serviceAccounts.getAccessToken` 403,
     `iam.gke.io/return-principal-id-as-email`, metadata-server DNS and the
-    [`gke-metadata-server` Pod is crashing](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/authentication.md.txt#metadata-server-crashes)
+    [`gke-metadata-server` Pod is crashing](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/authentication.md#metadata-server-crashes)
     guidance.
--   [About Workload Identity Federation for GKE](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity.md.txt)
+-   [About Workload Identity Federation for GKE](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity.md)
     — identities, the GKE metadata server, and why Pods don't inherit the node
     identity.
--   [Configure applications to use Workload Identity Federation for GKE](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-identity.md.txt)
+-   [Configure applications to use Workload Identity Federation for GKE](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-identity.md)
     — node-pool `--workload-metadata=GKE_METADATA`, the direct-binding
     `principal://...` identifier, and the legacy
     `serviceAccount:PROJECT_ID.svc.id.goog[NAMESPACE/KSA_NAME]` member format.
 -   [Search IAM policies (Cloud Asset Inventory)](https://docs.cloud.google.com/asset-inventory/docs/search-allow-policies)
     — `gcloud asset search-all-iam-policies` for auditing a principal's
     bindings.
--   [View GKE logs](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/view-logs.md.txt)
+-   [View GKE logs](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/view-logs.md)
     — Cloud Logging queries for workload and system logs.

@@ -2,7 +2,7 @@
 name: gke-kueue-troubleshooting
 description: Diagnose a GKE batch or AI workload (Job, JobSet, LeaderWorkerSet, RayJob, Kubeflow training jobs, or plain Pods) that is pending, suspended, stuck, evicted or misconfigured when Kueue manages it - from a live GKE cluster, a support bundle or exported controller/audit logs. Load it as soon as the investigation shows a Kueue footprint, even if the user never said "Kueue" - anything under kueue.x-k8s.io (labels, Pod scheduling gates, Workload/LocalQueue/ClusterQueue objects and their conditions), kueue-controller-manager events or logs, or a Job with spec.suspend=true together with a Workload object in its namespace. Scripts compact cluster state and logs into verifiable facts and validate the report, while the agent classifies the cause as Kueue configuration, Kueue defect, or outside Kueue. Don't use for workloads with no Kueue footprint (use gke-node-notready, gke-workload-scaling-troubleshooting, gke-ai-troubleshooting-tpu-reservation-stockout, or gke-ai-troubleshooting-jobset-interruption).
 metadata:
-  version: "1.1.2"
+  version: "1.1.3"
   publisher: google
   category: Containers
 ---
@@ -16,7 +16,7 @@ metadata:
 > `kueue-system`, Kubernetes Event logs, Admin Activity audit logs, and the
 > incident time window as described in
 > [Log sources](references/log-sources.md) and
-> [View GKE logs](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/view-logs.md.txt).
+> [View GKE logs](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/view-logs.md).
 > Give the user any fix (remediation YAML, commands, or linked documentation
 > steps) to apply themselves in the final `### Diagnostic Summary`.
 
@@ -34,9 +34,9 @@ MUST read and follow the instructions in
   `python3 -m pip install "PyYAML>=6,<7"`, and if the user declines or `pip`
   fails, stop and tell the user that the scripts require `PyYAML`. In `live`
   mode, follow "Before you begin" in
-  [Deploy a batch system using Kueue](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/kueue-intro.md.txt)
+  [Deploy a batch system using Kueue](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/kueue-intro.md)
   to initialize `gcloud` and select the target project, and follow
-  [Install kubectl and configure cluster access](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md.txt)
+  [Install kubectl and configure cluster access](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md)
   to configure cluster credentials (`offline_data` and `logs_archive` read local
   files only).
 - **Cloud Billing and APIs**: For `live` cluster inspection or Cloud Logging
@@ -44,7 +44,7 @@ MUST read and follow the instructions in
   Kubernetes Engine API (`container.googleapis.com`) and Cloud Logging API
   (`logging.googleapis.com`) are enabled.
 - **Required IAM roles**: Per
-  [Google Kubernetes Engine roles and permissions](https://docs.cloud.google.com/iam/docs/roles-permissions/container.md.txt),
+  [Google Kubernetes Engine roles and permissions](https://docs.cloud.google.com/iam/docs/roles-permissions/container.md),
   `live` cluster resource reads require Kubernetes Engine Viewer
   (`roles/container.viewer`), and reading controller pod logs via `kubectl logs`
   (`container.pods.getLogs`) or applying Kueue/cluster fixes requires Kubernetes
@@ -195,7 +195,7 @@ files (at most **twice**). Never read the skill's own Python scripts.
         reservation/DWS fallback, and external controllers (see
         [ProvisioningRequest AdmissionCheck](https://kueue.sigs.k8s.io/docs/concepts/admission_check/provisioning_request/)
         and
-        [Run a large-scale workload with flex-start with queued provisioning](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/provisioningrequest.md.txt)).
+        [Run a large-scale workload with flex-start with queued provisioning](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/provisioningrequest.md)).
      5. **After admission**: scheduling gates (`kueue.x-k8s.io/topology` or
         external gates; see
         [Troubleshooting Pods](https://kueue.sigs.k8s.io/docs/tasks/troubleshooting/troubleshooting_pods/)),
@@ -205,7 +205,7 @@ files (at most **twice**). Never read the skill's own Python scripts.
         Autoscaler `noScaleUp` / stockouts, TPU slice provisioning, and GKE node
         `NotReady` (`NetworkPluginNotReady` / CNI not initialized — follow
         "Troubleshoot network connectivity" in
-        [Troubleshoot nodes with the NotReady status in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/node-notready.md.txt)
+        [Troubleshoot nodes with the NotReady status in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/node-notready.md)
         or hand off to `gke-node-notready`).
      6. **Controller health and configuration**: `KueueConfiguration`
         (`kueue-manager-config` ConfigMap) fields (`integrations.frameworks`,
@@ -312,7 +312,7 @@ files (at most **twice**). Never read the skill's own Python scripts.
           facts tagged `source side: apiserver` (HTTP 429/503, API Priority and
           Fairness, webhook/etcd timeouts) belong to
           **`Outside Kueue: control plane`** (see
-          [Collect and view control plane metrics](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/control-plane-metrics.md.txt)).
+          [Collect and view control plane metrics](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/control-plane-metrics.md)).
      2. **Independent layers → `Mixed`.** If both a Kueue-side blocker and an
         external-layer blocker independently affect the workload(s), set
         `#### Scope` to `Mixed: <layers>`, give each layer its own `RC<n>`, and
@@ -369,7 +369,7 @@ files (at most **twice**). Never read the skill's own Python scripts.
        controller log evidence, check or file an upstream issue at
        `https://github.com/kubernetes-sigs/kueue/issues` or contact Cloud
        Customer Care per
-       [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md.txt),
+       [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md),
        and state the confirmation signal (`Confirm by checking that ...`).
      - For an **Outside Kueue** RC: **never** propose a `ClusterQueue`,
        `ResourceFlavor`, or `KueueConfiguration` patch to mask an external
@@ -382,7 +382,7 @@ files (at most **twice**). Never read the skill's own Python scripts.
        signal** (`Confirm by checking that <object condition> transitions to
        <expected state>`), and for persistent control-plane or hardware issues
        advise contacting Cloud Customer Care per
-       [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md.txt).
+       [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md).
    - In `#### Observations`, wrap a multi-word phrase in backticks **only** when
      it is a verbatim substring of tool output (synthesised summaries go in
      plain text).

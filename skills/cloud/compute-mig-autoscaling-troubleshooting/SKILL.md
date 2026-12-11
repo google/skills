@@ -11,7 +11,7 @@ description: >-
   (GKE) Horizontal Pod Autoscaler (HPA), GKE Cluster Autoscaler, standalone
   single-VM creation, or single-VM host maintenance reboots.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   publisher: google
   category: Compute
 ---
@@ -47,10 +47,10 @@ user before execution.
 
 1. **Google Cloud SDK**: Verify `gcloud` is installed (`gcloud --version`). If
    missing or outdated, seek user approval before installing via
-   [Install the gcloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt).
+   [Install the gcloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md).
 2. **Compute Engine MCP Server & Capability Boundary**:
    - The Compute Engine MCP server
-     ([Use the Compute Engine MCP server](https://docs.cloud.google.com/compute/docs/use-compute-engine-mcp.md.txt))
+     ([Use the Compute Engine MCP server](https://docs.cloud.google.com/compute/docs/use-compute-engine-mcp.md))
      exposes read-only **zonal** MIG and template discovery tools
      (`get_instance_group_manager_basic_info`, `list_instance_group_managers`,
      `list_managed_instances`, `list_instance_templates`,
@@ -129,7 +129,7 @@ gcloud compute instance-groups managed list-errors {mig_name} --project={project
 
 **Authoritative `autoscaler.statusDetails[]` (`type` & `message`) Values &
 Root Causes** (see
-[Understanding autoscaler decisions](https://docs.cloud.google.com/compute/docs/autoscaler/understanding-autoscaler-decisions.md.txt)):
+[Understanding autoscaler decisions](https://docs.cloud.google.com/compute/docs/autoscaler/understanding-autoscaler-decisions.md)):
 Each item in `autoscaler.statusDetails[]` on the REST `Autoscaler` resource
 contains a structured `type` enum and a human-readable `message` string:
 - **`CAPPED_AT_MAX_NUM_REPLICAS`** (`"The number of instances has reached the`
@@ -176,7 +176,7 @@ contains a structured `type` enum and a human-readable `message` string:
 Query Cloud Audit Logs across `autoscaler`, `gce_autoscaler`,
 `gce_instance_group_manager`, `gce_instance_group`, and `gce_instance` (passing
 `--freshness=7d` because `gcloud logging read` defaults to `1d`). See
-[Viewing autoscaler logs](https://docs.cloud.google.com/compute/docs/autoscaler/viewing-autoscaler-logs.md.txt):
+[Viewing autoscaler logs](https://docs.cloud.google.com/compute/docs/autoscaler/viewing-autoscaler-logs.md):
 
 - **Autoscaler `system_event` Audit Log Schemas (`protoPayload.metadata`)**:
   - **Resize decisions (`compute.autoscalers.resize`, `@type:`
@@ -394,7 +394,7 @@ scale in to `0` instances):
      whereas `gcloud` CLI `--mode` requires **lowercase** `--mode=on`,
      `--mode=only-scale-out`, or `--mode=off`.)*
 2. **Scaling In to Zero / Scaling Out from Zero (`minNumReplicas: 0`)**:
-   - Per [Understanding autoscaler decisions](https://docs.cloud.google.com/compute/docs/autoscaler/understanding-autoscaler-decisions.md.txt),
+   - Per [Understanding autoscaler decisions](https://docs.cloud.google.com/compute/docs/autoscaler/understanding-autoscaler-decisions.md),
      a MIG with `minNumReplicas: 0` **cannot scale in to `0` instances** if its
      autoscaling policy includes **any per-instance signal** (CPU utilization,
      HTTP load balancing serving capacity, or a per-instance Cloud Monitoring
@@ -449,7 +449,7 @@ scale in to `0` instances):
    - **Data Type, Kind & Frequency**: Export `INT64` or `DOUBLE` values with
      `GAUGE` or `DELTA` metric kind (**`CUMULATIVE` metrics are unsupported**)
      at least every **60 seconds**. See
-     [Scaling based on Cloud Monitoring metrics](https://docs.cloud.google.com/compute/docs/autoscaler/scaling-cloud-monitoring-metrics.md.txt).
+     [Scaling based on Cloud Monitoring metrics](https://docs.cloud.google.com/compute/docs/autoscaler/scaling-cloud-monitoring-metrics.md).
 
 ---
 
@@ -460,7 +460,7 @@ scale in to `0` instances):
    `update-autoscaling` accepts `--cpu-utilization-predictive-method` only when
    CPU utilization scaling is already configured; otherwise configure both via
    `set-autoscaling`). See
-   [Predictive autoscaling](https://docs.cloud.google.com/compute/docs/autoscaler/predictive-autoscaling.md.txt):
+   [Predictive autoscaling](https://docs.cloud.google.com/compute/docs/autoscaler/predictive-autoscaling.md):
    ```sh
    # On a MIG that already scales on CPU utilization:
    gcloud compute instance-groups managed update-autoscaling {mig_name} --project={project_id} --zone={zone} \

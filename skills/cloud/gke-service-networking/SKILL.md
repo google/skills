@@ -10,7 +10,7 @@ description: >-
   Don't use for core cluster IP planning, Dataplane V2 network policies, or
   node NAT egress (use gke-networking instead).
 metadata:
-  version: "1.1.2"
+  version: "1.1.3"
   publisher: google
   category: Networking
 ---
@@ -309,7 +309,7 @@ liveness/readiness probes — it runs from outside the cluster, so a Pod can be
 
 ## References
 
--   [Ingress features (BackendConfig / FrontendConfig)](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/ingress-configuration.md.txt)
--   [Container-native load balancing (NEGs)](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/load-balance-ingress.md.txt)
--   [Configure Gateway resources (GCPGatewayPolicy / HealthCheckPolicy / GCPBackendPolicy)](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/configure-gateway-resources.md.txt)
--   [Health check concepts](https://docs.cloud.google.com/load-balancing/docs/health-check-concepts.md.txt)
+-   [Ingress features (BackendConfig / FrontendConfig)](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/ingress-configuration.md)
+-   [Container-native load balancing (NEGs)](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/load-balance-ingress.md)
+-   [Configure Gateway resources (GCPGatewayPolicy / HealthCheckPolicy / GCPBackendPolicy)](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/configure-gateway-resources.md)
+-   [Health check concepts](https://docs.cloud.google.com/load-balancing/docs/health-check-concepts.md)

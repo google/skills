@@ -17,7 +17,7 @@ description: >-
   node (gke-workload-troubleshooting, gke-storage-troubleshooting), or
   non-GKE clusters.
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
   category: Containers
 ---
@@ -28,15 +28,15 @@ When Compute Engine can't create the machine shape that a ComputeClass
 priority rule asks for, or the project is at a quota limit, the cluster
 autoscaler immediately tries the next rule in the `priorities` list, as
 described in
-[Analyze autoscaler fallback behavior](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/custom-computeclass.md.txt).
+[Analyze autoscaler fallback behavior](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/custom-computeclass.md).
 That section states one exception: "There is no waiting period before GKE
 falls back to the next priority, except when using TPUs or the Flex Start
 provisioning model, which support a configurable delay." To check for a
 configured delay, see the `capacityCheckWaitTimeSeconds` field in the
 "priorities" section of
-[ComputeClass](https://docs.cloud.google.com/kubernetes-engine/docs/reference/crds/computeclass.md.txt).
+[ComputeClass](https://docs.cloud.google.com/kubernetes-engine/docs/reference/crds/computeclass.md).
 The node pool that failed is retried after the backoff described in
-[Backoff periods](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler.md.txt).
+[Backoff periods](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler.md).
 Pods stay `Pending` when no rule can be satisfied, when the Pod or its volume
 pins a zone that is out of the shape, or when the cause is not capacity. This
 skill orders the checks, separates quota from resource availability and from
@@ -52,55 +52,55 @@ MUST read and follow the instructions in
 
 - **Google Cloud SDK and tools**:
   - For installing and initializing `gcloud` and enabling the GKE API, follow
-    [Before you begin](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-attributes-compute-classes.md.txt).
+    [Before you begin](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-attributes-compute-classes.md).
   - For installing `kubectl` and getting cluster credentials, follow the
     "Install kubectl", "Install required plugins", and "Store cluster
     information for kubectl" sections of
-    [Install kubectl and configure cluster access](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md.txt).
+    [Install kubectl and configure cluster access](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md).
 - **Billing**: The project needs an active Cloud Billing account.
 - **Required IAM roles** (read-only triage): `roles/container.viewer` and
   `roles/logging.viewer` as listed in "Before you begin" of
-  [Troubleshoot custom ComputeClass issues](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/custom-computeclass.md.txt);
+  [Troubleshoot custom ComputeClass issues](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/custom-computeclass.md);
   Compute Viewer (`roles/compute.viewer`) for the Spot availability check, as
   listed in "Required roles" of
-  [View the availability of Spot VMs](https://docs.cloud.google.com/compute/docs/instances/view-vm-availability.md.txt);
+  [View the availability of Spot VMs](https://docs.cloud.google.com/compute/docs/instances/view-vm-availability.md);
   the `compute.reservations.list` and `compute.reservations.get` permissions
   to view reservations, as listed in "Required permissions" of
-  [View reservations or future reservation requests](https://docs.cloud.google.com/compute/docs/instances/reservations-view.md.txt);
+  [View reservations or future reservation requests](https://docs.cloud.google.com/compute/docs/instances/reservations-view.md);
   and the permissions in
-  [Permissions for viewing quota](https://docs.cloud.google.com/docs/quotas/permissions.md.txt)
+  [Permissions for viewing quota](https://docs.cloud.google.com/docs/quotas/permissions.md)
   for the quota check. The user who applies a ComputeClass change needs
   Kubernetes Engine Admin (`roles/container.admin`) or equivalent RBAC.
 - **Documentation**:
-  - [Control autoscaled node attributes with custom ComputeClasses](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-attributes-compute-classes.md.txt)
-  - [Install kubectl and configure cluster access](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md.txt)
-  - [Quota permissions](https://docs.cloud.google.com/docs/quotas/permissions.md.txt)
-  - [Troubleshoot custom ComputeClass issues](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/custom-computeclass.md.txt)
-  - [Troubleshoot cluster autoscaler not scaling up](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/cluster-autoscaler-scale-up.md.txt)
-  - [View cluster autoscaler events and metrics](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-autoscaler-visibility.md.txt)
-  - [About GKE cluster autoscaling](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler.md.txt)
-  - [Autoscaling a cluster](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-autoscaler.md.txt)
-  - [About custom ComputeClasses](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-custom-compute-classes.md.txt)
-  - [Best practices for ComputeClasses](https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/computeclasses.md.txt)
-  - [ComputeClass](https://docs.cloud.google.com/kubernetes-engine/docs/reference/crds/computeclass.md.txt)
-  - [Place GKE Pods in specific zones](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/gke-zonal-topology.md.txt)
-  - [Troubleshooting Autopilot clusters](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/autopilot-clusters.md.txt)
-  - [Troubleshoot IP address management in VPC clusters](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/vpc-clusters.md.txt)
-  - [Allocation quotas](https://docs.cloud.google.com/compute/resource-usage.md.txt)
-  - [Troubleshoot resource availability errors](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-resource-availability.md.txt)
-  - [View the availability of Spot VMs](https://docs.cloud.google.com/compute/docs/instances/view-vm-availability.md.txt)
-  - [View reservations or future reservation requests](https://docs.cloud.google.com/compute/docs/instances/reservations-view.md.txt)
-  - [Troubleshoot nodes with the NotReady status in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/node-notready.md.txt)
-  - [Spot VMs](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/spot-vms.md.txt)
-  - [About GPU, TPU, and H4D consumption with flex-start provisioning mode](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/dws.md.txt)
-  - [About Flex-start VMs](https://docs.cloud.google.com/compute/docs/instances/about-flex-start-vms.md.txt)
-  - [Run a large-scale workload with flex-start with queued provisioning](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/provisioningrequest.md.txt)
-  - [Consuming reserved zonal resources](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/consuming-reservations.md.txt)
-  - [About TPUs in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/tpus.md.txt)
-  - [Troubleshoot TPUs in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/tpus.md.txt)
-  - [Persistent Disk](https://docs.cloud.google.com/compute/docs/disks/persistent-disks.md.txt)
-  - [Google Cloud Hyperdisk overview](https://docs.cloud.google.com/compute/docs/disks/hyperdisks.md.txt)
-  - [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md.txt)
+  - [Control autoscaled node attributes with custom ComputeClasses](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-attributes-compute-classes.md)
+  - [Install kubectl and configure cluster access](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md)
+  - [Quota permissions](https://docs.cloud.google.com/docs/quotas/permissions.md)
+  - [Troubleshoot custom ComputeClass issues](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/custom-computeclass.md)
+  - [Troubleshoot cluster autoscaler not scaling up](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/cluster-autoscaler-scale-up.md)
+  - [View cluster autoscaler events and metrics](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-autoscaler-visibility.md)
+  - [About GKE cluster autoscaling](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler.md)
+  - [Autoscaling a cluster](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-autoscaler.md)
+  - [About custom ComputeClasses](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-custom-compute-classes.md)
+  - [Best practices for ComputeClasses](https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/computeclasses.md)
+  - [ComputeClass](https://docs.cloud.google.com/kubernetes-engine/docs/reference/crds/computeclass.md)
+  - [Place GKE Pods in specific zones](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/gke-zonal-topology.md)
+  - [Troubleshooting Autopilot clusters](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/autopilot-clusters.md)
+  - [Troubleshoot IP address management in VPC clusters](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/vpc-clusters.md)
+  - [Allocation quotas](https://docs.cloud.google.com/compute/resource-usage.md)
+  - [Troubleshoot resource availability errors](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-resource-availability.md)
+  - [View the availability of Spot VMs](https://docs.cloud.google.com/compute/docs/instances/view-vm-availability.md)
+  - [View reservations or future reservation requests](https://docs.cloud.google.com/compute/docs/instances/reservations-view.md)
+  - [Troubleshoot nodes with the NotReady status in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/node-notready.md)
+  - [Spot VMs](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/spot-vms.md)
+  - [About GPU, TPU, and H4D consumption with flex-start provisioning mode](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/dws.md)
+  - [About Flex-start VMs](https://docs.cloud.google.com/compute/docs/instances/about-flex-start-vms.md)
+  - [Run a large-scale workload with flex-start with queued provisioning](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/provisioningrequest.md)
+  - [Consuming reserved zonal resources](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/consuming-reservations.md)
+  - [About TPUs in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/tpus.md)
+  - [Troubleshoot TPUs in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/tpus.md)
+  - [Persistent Disk](https://docs.cloud.google.com/compute/docs/disks/persistent-disks.md)
+  - [Google Cloud Hyperdisk overview](https://docs.cloud.google.com/compute/docs/disks/hyperdisks.md)
+  - [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md)
 
 > **Read-only rule**: Run read-only diagnostic commands only. Never create,
 > change, or delete a ComputeClass, node pool, or workload, or run any other
@@ -118,14 +118,14 @@ When you recommend a fix, link the doc section that describes it.
   or query operators, don't use it, and ask the user for the name.
 - **Report quota and resource availability separately.** They are different
   problems with different fixes. Per
-  [Quotas and resource availability](https://docs.cloud.google.com/compute/resource-usage.md.txt)
+  [Quotas and resource availability](https://docs.cloud.google.com/compute/resource-usage.md)
   quotas don't guarantee that resources are always available.
 - **Name every provisioning path** (on-demand, Spot, reserved capacity, and
   flex-start), even if the answer for a path is "not suitable". Offer
   flex-start only for the machine types listed in
-  [Limitations for all Flex-start VMs](https://docs.cloud.google.com/compute/docs/instances/about-flex-start-vms.md.txt)
+  [Limitations for all Flex-start VMs](https://docs.cloud.google.com/compute/docs/instances/about-flex-start-vms.md)
   and, for TPUs, only the versions and zones in "Requirements" of
-  [About GPU, TPU, and H4D consumption with flex-start provisioning mode](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/dws.md.txt);
+  [About GPU, TPU, and H4D consumption with flex-start provisioning mode](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/dws.md);
   name the zone restriction. TPU v5e is listed only in "Requirements": cite
   both sections and say that they differ. Don't suggest Spot VMs for
   workloads that can't tolerate interruption; ask before adding `spot: true`.
@@ -140,12 +140,12 @@ When you recommend a fix, link the doc section that describes it.
   `eventResult` event, which lists event IDs and error messages but no Pods.
   Match each `eventResult` to the `scaleUp` event that has the same `eventId`
   and check that event's `triggeringPods`, as in steps 3–5 of
-  [Example: Troubleshoot an issue over 72 hours old](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/cluster-autoscaler-scale-up.md.txt).
+  [Example: Troubleshoot an issue over 72 hours old](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/cluster-autoscaler-scale-up.md).
   For a `noScaleUp` event, check `unhandledPodGroups`: the Pods are grouped by
   their immediate controller, and each group shows one example Pod
   (`samplePod`). The event fields are described in the "ScaleUp event",
   "EventResult event", and "NoScaleUp event" sections of
-  [View cluster autoscaler events and metrics](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-autoscaler-visibility.md.txt).
+  [View cluster autoscaler events and metrics](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-autoscaler-visibility.md).
   Per those sections, `triggeringPods` and `unhandledPodGroups` are each
   truncated to 50 entries: when `triggeringPodsTotalCount` or
   `unhandledPodGroupsTotalCount` is higher than the number of entries shown,
@@ -162,7 +162,7 @@ When you recommend a fix, link the doc section that describes it.
   one. The user runs the other skill and applies its fix.
 - **Don't suggest re-creating running nodes to get capacity.** Per the
   caution in
-  [Resolve resource availability errors](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-resource-availability.md.txt):
+  [Resolve resource availability errors](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-resource-availability.md):
   "Don't stop and restart, or delete and recreate, compute instances to
   resolve a resource availability error if you lack a reservation."
 
@@ -177,7 +177,7 @@ Collect `{project_id}`, `{cluster_name}`, `{location}`, `{namespace}`,
 Later steps branch on the cluster mode and the GKE version: ask the user
 whether the cluster is Autopilot or Standard, and get `{gke_version}` by
 following
-[Verify cluster version compatibility](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/custom-computeclass.md.txt).
+[Verify cluster version compatibility](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/custom-computeclass.md).
 
 If the cluster is not a GKE cluster, say so and stop. If the user's report
 matches the case that `gke-ai-troubleshooting-tpu-reservation-stockout`
@@ -192,9 +192,9 @@ that case.
 
 Before running `kubectl`, confirm that the current context is
 `{cluster_name}` in `{location}` by following
-[View the current context for kubectl](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md.txt).
+[View the current context for kubectl](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md).
 If it is not, ask the user to switch by following
-[Set a default cluster for kubectl commands](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md.txt).
+[Set a default cluster for kubectl commands](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl.md).
 
 Ask whether a fix for this workload is already in progress (link it and stop
 unless the user asks for a fresh look) and whether a GitOps tool manages the
@@ -206,13 +206,13 @@ ComputeClass (then the user applies any change through that workflow).
 
 1. To list the Pending Pods of `{workload_name}` in `{namespace}`, see which
    ComputeClass they select, and see whether they already have a node, follow
-   [Check if you have unschedulable Pods](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/cluster-autoscaler-scale-up.md.txt)
+   [Check if you have unschedulable Pods](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/cluster-autoscaler-scale-up.md)
    and
-   [Verify Pod status and selector](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/custom-computeclass.md.txt).
+   [Verify Pod status and selector](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/custom-computeclass.md).
    Record the ComputeClass that the Pods select as `{computeclass_name}`. If
    the Pods select none, ask the user whether a default ComputeClass applies
    to the namespace or the cluster, as described in
-   [Default ComputeClasses for clusters and namespaces](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-custom-compute-classes.md.txt).
+   [Default ComputeClasses for clusters and namespaces](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-custom-compute-classes.md).
    If the workload uses no custom ComputeClass, record that: Step 4 has a
    pattern for it.
 
@@ -224,10 +224,10 @@ ComputeClass (then the user applies any change through that workflow).
   (or `gke-storage-troubleshooting` when a volume fails to attach or mount).
 - **No Pod of this workload is Pending now**: the signal is resolved or came
   from another workload. To confirm the history, follow
-  [Check if you previously had unschedulable Pods](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/cluster-autoscaler-scale-up.md.txt).
+  [Check if you previously had unschedulable Pods](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/cluster-autoscaler-scale-up.md).
   If the workload runs on Spot VMs and its nodes were re-created recently,
   check for reclaims by following
-  [Confirm node preemption](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/node-notready.md.txt),
+  [Confirm node preemption](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/node-notready.md),
   and record the ComputeClass state as in Step 2 item 3. If every priority
   sets `spot: true`, continue with the "Spot-only priorities" pattern in
   Step 4; if the workload uses no custom ComputeClass, continue with the
@@ -244,13 +244,13 @@ ComputeClass (then the user applies any change through that workflow).
 1. **Pod events**: To read the Pod's `Warning` events (`FailedScheduling`,
    `FailedScaleUp` with `GCE out of resources`), follow the Pod events check
    in
-   [Node scale up failed: Compute Engine out of resources](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/autopilot-clusters.md.txt).
+   [Node scale up failed: Compute Engine out of resources](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/autopilot-clusters.md).
    To read the cluster autoscaler's own error entries, follow
-   [View errors in events](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/cluster-autoscaler-scale-up.md.txt).
+   [View errors in events](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/cluster-autoscaler-scale-up.md).
 2. **Autoscaler visibility events**: Follow
-   [Investigate errors in Logs Explorer](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/cluster-autoscaler-scale-up.md.txt).
+   [Investigate errors in Logs Explorer](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/cluster-autoscaler-scale-up.md).
    The event fields are described in
-   [Types of events](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-autoscaler-visibility.md.txt).
+   [Types of events](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-autoscaler-visibility.md).
    To see the scale-up attempts and the decisions not to scale up in one
    read-only query across `[{start_time}, {end_time}]`, run this query.
 
@@ -266,22 +266,22 @@ ComputeClass (then the user applies any change through that workflow).
    ```
 
    Interpret `messageId` values with
-   [ScaleUp errors](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/cluster-autoscaler-scale-up.md.txt)
+   [ScaleUp errors](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/cluster-autoscaler-scale-up.md)
    and
-   [Reasons for a noScaleUp event](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/cluster-autoscaler-scale-up.md.txt).
+   [Reasons for a noScaleUp event](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/cluster-autoscaler-scale-up.md).
    Before you classify an error, attribute it to the workload as described
    in Rules.
 3. **ComputeClass state**: If the workload uses no custom ComputeClass, skip
    this item. Otherwise, for `{computeclass_name}`, follow
-   [Check ComputeClass health and status](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/custom-computeclass.md.txt),
-   [Validate the unsatisfiable policy](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/custom-computeclass.md.txt),
+   [Check ComputeClass health and status](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/custom-computeclass.md),
+   [Validate the unsatisfiable policy](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/custom-computeclass.md),
    and
-   [Verify provisioned nodes for the custom ComputeClass](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/custom-computeclass.md.txt).
+   [Verify provisioned nodes for the custom ComputeClass](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/custom-computeclass.md).
    Record every priority rule (zones, machine series or type, `spot`,
    `flexStart`, `reservations`, `gpu`, `tpu`, `capacityCheckWaitTimeSeconds`)
    and `whenUnsatisfiable`. On GKE 1.37 and later, also follow the "Analyze
    node provisioning failures" and "Interpret failure reasons" sections of
-   [Troubleshoot custom ComputeClass issues](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/custom-computeclass.md.txt)
+   [Troubleshoot custom ComputeClass issues](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/custom-computeclass.md)
    to get the per-ComputeClass failure reason from Cloud Monitoring.
 4. **Workload constraints**: Record the Pod's `nodeSelector`, `nodeAffinity`,
    `topologySpreadConstraints`, tolerations, accelerator requests, the disk
@@ -289,7 +289,7 @@ ComputeClass (then the user applies any change through that workflow).
    can use (for a custom ComputeClass, work out the zones of each priority
    rule recorded in item 3 from the "location" and "priorityDefaults"
    sections of
-   [ComputeClass](https://docs.cloud.google.com/kubernetes-engine/docs/reference/crds/computeclass.md.txt);
+   [ComputeClass](https://docs.cloud.google.com/kubernetes-engine/docs/reference/crds/computeclass.md);
    otherwise the locations of the node pools that match the Pod's
    `nodeSelector` and tolerations).
 
@@ -357,15 +357,15 @@ instead of a diff.
    "Choose your fallback compute priorities", "Priority rule scores",
    "Top-level node properties for priority rules", and "Define scaling
    behavior when no priority rules apply" sections of
-   [About custom ComputeClasses](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-custom-compute-classes.md.txt),
+   [About custom ComputeClasses](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-custom-compute-classes.md),
    with the field reference in
-   [ComputeClass specification](https://docs.cloud.google.com/kubernetes-engine/docs/reference/crds/computeclass.md.txt)
+   [ComputeClass specification](https://docs.cloud.google.com/kubernetes-engine/docs/reference/crds/computeclass.md)
    for each field. Keep the user's preferred rule first and add fallbacks
    below it. Respect the restrictions that the "priorities", "location",
    "reservations", "specific", and "flexStart" sections of
-   [ComputeClass](https://docs.cloud.google.com/kubernetes-engine/docs/reference/crds/computeclass.md.txt)
+   [ComputeClass](https://docs.cloud.google.com/kubernetes-engine/docs/reference/crds/computeclass.md)
    state, and the "Limitations" of
-   [About GPU, TPU, and H4D consumption with flex-start provisioning mode](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/dws.md.txt)
+   [About GPU, TPU, and H4D consumption with flex-start provisioning mode](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/dws.md)
    (no Spot VMs, no reservations) and, for any `flexStart` priority, the
    machine-type restriction in Rules. For every field restriction or minimum
    GKE version you mention anywhere in your reply (including YAML comments
@@ -373,7 +373,7 @@ instead of a diff.
    another public doc page that states it; omit any restriction you cannot
    cite directly to a public doc section. Don't call GPU and TPU priorities
    in one class invalid: the example in
-   [Target AI zones](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-custom-compute-classes.md.txt)
+   [Target AI zones](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-custom-compute-classes.md)
    mixes them. Give the corrected draft for this incident here; hand off
    ComputeClass authoring beyond this fix to `gke-compute-classes`.
 2. Ask which machine series the user prefers for cost reasons (existing
@@ -394,19 +394,19 @@ instead of a diff.
 After the user applies a fix, repeat Step 1 and the Step 2 query to see
 whether the Pods scheduled. For a ComputeClass change, also confirm new
 nodes with
-[Verify provisioned nodes for the custom ComputeClass](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/custom-computeclass.md.txt)
+[Verify provisioned nodes for the custom ComputeClass](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/custom-computeclass.md)
 and check whether the next priority also fails. If it fails too, that is
 expected; repeat Step 4 for it rather than rolling back. Set expectations
 with documented timings only: the retry backoff in
-[Backoff periods](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler.md.txt)
+[Backoff periods](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler.md)
 and, for a new reservation, the one hour in
-[Don't consume new reservations for at least one hour](https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/computeclasses.md.txt)
+[Don't consume new reservations for at least one hour](https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/computeclasses.md)
 before judging the change. If the alert recurs, follow
-[Check if you previously had unschedulable Pods](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/cluster-autoscaler-scale-up.md.txt)
+[Check if you previously had unschedulable Pods](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/cluster-autoscaler-scale-up.md)
 to compare with the earlier incident. When no documented fix applies (for
 example an accelerator unavailable in every zone and no change of shape or
 location possible), direct the user to Cloud Customer Care by following
-[Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md.txt)
+[Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md)
 with a summary of what you checked.
 
 ## Report format

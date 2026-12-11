@@ -2,9 +2,9 @@
 
 Use raw HTTP/REST (`curl`) for shell scripts, debugging, or non-Python/JS
 environments. For full REST request/response schemas, see the
-[Interactions Developer Guide](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions/developer-guide.md.txt)
+[Interactions Developer Guide](https://docs.cloud.google.com/gemini/platform/models/capabilities/interactions/developer-guide.md)
 and
-[Interactions API Reference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/interactions-api.md.txt).
+[Interactions API Reference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/interactions-api.md).
 
 ## Table of Contents
 

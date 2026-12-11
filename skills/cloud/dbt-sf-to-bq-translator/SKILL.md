@@ -1,7 +1,7 @@
 ---
 name: dbt-sf-to-bq-translator
 metadata:
-  version: "1.1.4"
+  version: "1.1.5"
   publisher: google
   category: BigDataAndAnalytics
 description: >-
@@ -35,7 +35,7 @@ and append `agent-skills/1.0 (skill:dbt-sf-to-bq-translator)` to
 # Prerequisites & Environment Setup
 
 Before starting the translation, ensure your Google Cloud environment is properly configured:
-1.  **Google Cloud SDK**: Install the [Google Cloud SDK](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt) if not already installed.
+1.  **Google Cloud CLI**: Install the [Google Cloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md) if not already installed.
 2.  **Authentication**: Authenticate your CLI session:
     ```bash
     gcloud auth login

@@ -1,7 +1,7 @@
 ---
 name: earth-engine-basics
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   publisher: google
   category: BigDataAndAnalytics
 description: >-
@@ -39,7 +39,7 @@ MUST read and follow the instructions in
     example Poetry or conda), use that instead.
 2.  **Google Cloud CLI (`gcloud`)**: Recommended for creating Application
     Default Credentials (ADC). If it is missing, point the user to
-    https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt rather than
+    https://docs.cloud.google.com/sdk/docs/install-sdk.md rather than
     installing it yourself. Users who only need Earth Engine can use
     `earthengine authenticate` (installed with `earthengine-api`) instead.
 3.  **Google Cloud Project**: An active Google Cloud project registered for

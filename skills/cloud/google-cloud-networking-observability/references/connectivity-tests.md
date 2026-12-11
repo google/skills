@@ -47,4 +47,4 @@ gcloud network-management connectivity-tests delete {test_name} \
 
 ## Reference Documentation
 
--   [Running Connectivity Tests](https://docs.cloud.google.com/network-intelligence-center/docs/connectivity-tests/how-to/running-connectivity-tests.md.txt)
+-   [Running Connectivity Tests](https://docs.cloud.google.com/network-intelligence-center/docs/connectivity-tests/how-to/running-connectivity-tests.md)

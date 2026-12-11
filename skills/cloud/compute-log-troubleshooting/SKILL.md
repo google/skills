@@ -15,7 +15,7 @@ description: >-
   or multi-hop VPC packet-drop and NAT diagnostics
   (google-cloud-networking-observability).
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   publisher: google
   category: Compute
 ---
@@ -54,14 +54,14 @@ Management (IAM) bindings.
    copy-pasteable commands only). If `gcloud` is missing, notify the user that
    `gcloud` is required for CLI execution, provide copy-pasteable commands, and
    ask before installing via
-   [Install the gcloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt).
+   [Install the gcloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md).
 2. **Remote MCP servers and capability boundaries**: Check whether these MCP
    tools are already available in your active session before suggesting setup,
    and ask for user approval before modifying MCP client configuration:
    - **Compute Engine** (MCP server endpoint:
      `https://compute.googleapis.com/mcp`): Configure per
-     [Use the Compute Engine MCP server](https://docs.cloud.google.com/compute/docs/use-compute-engine-mcp.md.txt);
-     see [Compute Engine MCP reference](https://docs.cloud.google.com/compute/docs/reference/mcp.md.txt).
+     [Use the Compute Engine MCP server](https://docs.cloud.google.com/compute/docs/use-compute-engine-mcp.md);
+     see [Compute Engine MCP reference](https://docs.cloud.google.com/compute/docs/reference/mcp.md).
      For VM troubleshooting, the MCP server exposes tools such as
      `get_instance_basic_info` (resolves VM `name` to numeric `id`, `status`,
      `machineType`), `list_instances`, `list_instance_attached_disks`,
@@ -74,16 +74,16 @@ Management (IAM) bindings.
      to `gcloud` or REST.
    - **Cloud Logging** (MCP server endpoint:
      `https://logging.googleapis.com/mcp`): Configure per
-     [Use the Cloud Logging remote MCP server](https://docs.cloud.google.com/logging/docs/use-logging-mcp.md.txt);
-     see [Cloud Logging MCP reference](https://docs.cloud.google.com/logging/docs/reference/v2_mcp/mcp.md.txt).
+     [Use the Cloud Logging remote MCP server](https://docs.cloud.google.com/logging/docs/use-logging-mcp.md);
+     see [Cloud Logging MCP reference](https://docs.cloud.google.com/logging/docs/reference/v2_mcp/mcp.md).
      The server exposes tools such as `list_log_entries` and `list_log_names`
      (no `list_monitored_resource_descriptors` tool exists). `list_log_entries`
      requires `"resourceNames": ["projects/{project_id}"]` (never `"projects"`)
      and supports **only one project per call**.
    - **Cloud Monitoring** (MCP server endpoint:
      `https://monitoring.googleapis.com/mcp`): Configure per
-     [Use the Cloud Monitoring remote MCP server](https://docs.cloud.google.com/monitoring/docs/use-monitoring-mcp.md.txt);
-     see [Cloud Monitoring MCP reference](https://docs.cloud.google.com/monitoring/api/ref_v3_mcp/mcp.md.txt).
+     [Use the Cloud Monitoring remote MCP server](https://docs.cloud.google.com/monitoring/docs/use-monitoring-mcp.md);
+     see [Cloud Monitoring MCP reference](https://docs.cloud.google.com/monitoring/api/ref_v3_mcp/mcp.md).
      The server exposes tools such as `list_timeseries`, `query_range`, and
      `list_metric_descriptors` (plural—no singular `get_metric_descriptor`
      tool).
@@ -102,7 +102,7 @@ Management (IAM) bindings.
    gcloud services enable compute.googleapis.com logging.googleapis.com monitoring.googleapis.com telemetry.googleapis.com
    ```
    *Note: Target projects require an active billing account (even when using
-   [Google Cloud Free Tier](https://docs.cloud.google.com/free/docs/free-cloud-features.md.txt)
+   [Google Cloud Free Tier](https://docs.cloud.google.com/free/docs/free-cloud-features.md)
    resources). `logging.googleapis.com`, `monitoring.googleapis.com`, and
    `telemetry.googleapis.com` are typically enabled on new projects (verify
    `telemetry.googleapis.com` on existing projects when ingesting OpenTelemetry
@@ -183,7 +183,7 @@ to the live hypervisor serial buffer:
 ### 4. Apply explicit time bounds (`--freshness` vs. `timestamp>=`)
 
 Consult
-[Logging query language](https://docs.cloud.google.com/logging/docs/view/logging-query-language.md.txt)
+[Logging query language](https://docs.cloud.google.com/logging/docs/view/logging-query-language.md)
 for filter syntax details and apply explicit time bounds on every query:
 
 - **`gcloud logging read` default 24-hour window**: `gcloud logging read`
@@ -210,7 +210,7 @@ for filter syntax details and apply explicit time bounds on every query:
 - **Guest RAM, swap, and filesystem metrics (`agent.googleapis.com/*`)**:
   Required on non-`E2` VMs for guest RAM and swap—and on all VMs for filesystem
   utilization—via the **Ops Agent** (see
-  [Install the Ops Agent](https://docs.cloud.google.com/logging/docs/agent/ops-agent/installation.md.txt)).
+  [Install the Ops Agent](https://docs.cloud.google.com/logging/docs/agent/ops-agent/installation.md)).
   - `agent.googleapis.com/memory/percent_used` emits five separate `state`
     series (`buffered`, `cached`, `free`, `slab`, `used`): filter with
     `metric.labels.state = "used"` to isolate active non-cache process memory

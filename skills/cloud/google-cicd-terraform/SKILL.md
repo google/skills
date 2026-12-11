@@ -1,7 +1,7 @@
 ---
 name: google-cicd-terraform
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
   category: DevOps
 description: >-
@@ -25,7 +25,7 @@ managing GCP infrastructure using Terraform.
 Ensure the following prerequisites are satisfied before executing live commands:
 
 *   **CLI & Billing**: Install Terraform (`>= 1.6.0`), `tflint`, and the
-    [Google Cloud SDK](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)
+    [Google Cloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md)
     (`gcloud`), and attach an active **billing account** to the target project.
 *   **Authentication & Project**: Authenticate via `gcloud auth login` and
     `gcloud auth application-default login` (or set

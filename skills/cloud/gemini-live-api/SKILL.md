@@ -1,7 +1,7 @@
 ---
 name: gemini-live-api
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
   publisher: google
   category: AiAndMachineLearning
 description: >-
@@ -66,14 +66,14 @@ configurations or installing system tools):
     ```
 
 -   **Application Default Credentials (ADC)**: Configured on the host running
-    the generated client (see [Google Cloud authentication](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/gcp-auth.md.txt)):
+    the generated client (see [Google Cloud authentication](https://docs.cloud.google.com/gemini/platform/models/start/gcp-auth.md)):
 
     ```bash
     gcloud auth application-default login
     ```
 
 -   **Regional Location**: Default to `us-central1` unless the user specifies
-    another supported US or EU region (e.g., `europe-west4`; see [supported locations](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations.md.txt)).
+    another supported US or EU region (e.g., `europe-west4`; see [supported locations](https://docs.cloud.google.com/gemini/platform/resources/locations.md)).
     Live API models do **not** support the `global` endpoint.
 -   **Isolated Output Directory**: A destination folder supplied by the user
     (e.g., `/tmp/liveapi_out`) where generated code, virtual environments, and
@@ -247,7 +247,7 @@ the user must be able to:
 -   Play back 24 kHz model audio and view interleaved user and model
     transcriptions.
 
-Follow [Live API best practices](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/best-practices.md.txt)
+Follow [Live API best practices](https://docs.cloud.google.com/gemini/platform/models/live-api/best-practices.md)
 for audio capture, echo cancellation, and playback buffering.
 
 #### Handling the `interrupt` signal

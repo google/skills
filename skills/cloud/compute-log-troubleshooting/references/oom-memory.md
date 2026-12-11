@@ -48,7 +48,7 @@ gcloud compute instances get-serial-port-output {vm_name} --project={project_id}
    `--discard-local-ssd=true` (or Preview
    `gcloud beta compute instances stop ... --discard-local-ssd=false` on
    supported machine series to preserve Local SSD data; see
-   [Stop and start a VM](https://docs.cloud.google.com/compute/docs/instances/stop-start-instance.md.txt)):
+   [Stop and start a VM](https://docs.cloud.google.com/compute/docs/instances/stop-start-instance.md)):
 
 ```bash
 gcloud compute instances stop {vm_name} --project={project_id} --zone={zone}
