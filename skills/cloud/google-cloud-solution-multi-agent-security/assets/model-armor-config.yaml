@@ -1,14 +1,7 @@
-apiVersion: security.cnrm.cloud.google.com/v1beta1
-kind: ModelArmorConfig
-metadata:
-  name: model-armor-config
-spec:
+filterConfig:
   piAndJailbreakFilterSettings:
-    filterEnforcement: ENFORCE
-    confidenceLevel: MEDIUM
-  sdpFilterSettings:
-    filterEnforcement: ENFORCE
-    matchTypes:
-      - EMAIL_ADDRESS
-      - PHONE_NUMBER
-      - US_SOCIAL_SECURITY_NUMBER
+    filterEnforcement: ENABLED
+    confidenceLevel: MEDIUM_AND_ABOVE
+  sdpSettings:
+    basicConfig:
+      filterEnforcement: ENABLED

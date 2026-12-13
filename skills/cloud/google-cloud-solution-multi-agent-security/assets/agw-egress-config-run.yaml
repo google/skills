@@ -1,4 +1,6 @@
 name: projects/{project_number}/locations/us-east4/agentGateways/agw-tools-run
+protocols:
+  - MCP
 googleManaged:
   governedAccessPath: AGENT_TO_ANYWHERE
 registries:
@@ -8,6 +10,6 @@ networkConfig:
     networkAttachment: "projects/{project_number}/regions/us-east4/networkAttachments/agw-egress-run-attachment"
   dnsPeeringConfig:
     domains:
-      - "*.run.app"
+      - "run.app."
     targetProject: "{project_id}"
     targetNetwork: "projects/{project_id}/global/networks/agent-gateway-vpc"

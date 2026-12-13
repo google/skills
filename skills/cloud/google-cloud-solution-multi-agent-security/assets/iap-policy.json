@@ -7,7 +7,7 @@
       ],
       "condition": {
         "title": "Allow Tool Access with CEL",
-        "expression": "iap.googleapis.com/mcp.toolName == 'get_account_balance' && iap.googleapis.com/mcp.tool.isReadOnly == true"
+        "expression": "api.getAttribute('iap.googleapis.com/mcp.toolName', '') == 'get_account_balance' && api.getAttribute('iap.googleapis.com/mcp.tool.isReadOnly', false) == true"
       }
     }
   ]

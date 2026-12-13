@@ -9,4 +9,4 @@ URL="${ENDPOINT}/${RESOURCE}/reasoningEngines/${ENGINE_ID}:query"
 
 curl -v -X POST "${URL}" \
   -H "Content-Type: application/json" \
-  -d '{"input": {"prompt": "Hello"}}'
+  -d '{"class_method": "query", "input": {"prompt": "Hello"}}'
