@@ -5,3 +5,11 @@ googleManaged:
   governedAccessPath: AGENT_TO_ANYWHERE
 registries:
   - "//agentregistry.googleapis.com/projects/{project_number}/locations/{region}"
+networkConfig:
+  egress:
+    networkAttachment: "projects/{project_number}/regions/{region}/networkAttachments/agw-egress-network-attachment"
+  dnsPeeringConfig:
+    domains:
+      - "aws.internal."
+    targetProject: "{project_id}"
+    targetNetwork: "projects/{project_id}/global/networks/agent-gateway-vpc"

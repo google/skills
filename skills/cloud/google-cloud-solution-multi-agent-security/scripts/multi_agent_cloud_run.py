@@ -1,13 +1,13 @@
 """Example Python SDK configuration for multi-agent Cloud Run egress."""
 
+import agentplatform
+from agentplatform import frameworks
+from agentplatform import types
 from google.adk.agents import llm_agent
 from google.adk.integrations import agent_registry
-import vertexai
-from vertexai import agent_engines
-from vertexai import types
 
-# Initialize Vertex AI client with v1beta1 API for Agent Engine & Identity
-client = vertexai.Client(
+# Initialize Gemini platform client (v1beta1) for Agent Runtime & Identity.
+client = agentplatform.Client(
     project="{project_id}",
     location="us-east4",
     http_options=dict(api_version="v1beta1"),
@@ -25,12 +25,12 @@ marketing_toolset = registry.get_mcp_toolset(server_name)
 
 # 2. Define ADK Agent
 agent = llm_agent.LlmAgent(
-    model="gemini-2.5-flash",
+    model="gemini-3.8-flash",
     name="marketing_agent",
     instruction="You are a marketing assistant.",
     tools=[marketing_toolset],
 )
-agent_instance = agent_engines.AdkApp(agent=agent)
+agent_instance = frameworks.AdkApp(agent=agent)
 
 # 3. Configure Egress Gateway routing
 agent_gateway_config = {
@@ -42,8 +42,8 @@ agent_gateway_config = {
     }
 }
 
-# 4. Deploy Agent Engine via client.agent_engines.create
-remote_app = client.agent_engines.create(
+# 4. Deploy Agent Runtime via client.runtimes.create
+remote_app = client.runtimes.create(
     agent=agent_instance,
     config={
         "display_name": "MarketingAgent",
@@ -51,8 +51,8 @@ remote_app = client.agent_engines.create(
         "identity_type": types.IdentityType.AGENT_IDENTITY,
         "staging_bucket": "gs://{staging_bucket}",
         "requirements": [
-            "google-cloud-aiplatform[adk,agent_engines]",
-            "google-adk[mcp]==2.4.0",
+            "google-cloud-agentplatform[adk]",
+            "google-adk[a2a,mcp]",
         ],
     },
 )

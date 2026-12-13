@@ -1,11 +1,11 @@
 """Example Python SDK configuration for HybridAgent with Egress Gateway."""
 
-import vertexai
-from vertexai import agent_engines
-from vertexai import types
+import agentplatform
+from agentplatform import frameworks
+from agentplatform import types
 
-# Initialize Vertex AI client with v1beta1 API for Agent Engine & Identity
-client = vertexai.Client(
+# Initialize Gemini platform client (v1beta1) for Agent Runtime & Identity.
+client = agentplatform.Client(
     project="{project_id}",
     location="{region}",
     http_options=dict(api_version="v1beta1"),
@@ -20,14 +20,15 @@ agent_gateway_config = {
     }
 }
 
-# Deploy the agent using the client.agent_engines.create surface
-remote_app = client.agent_engines.create(
-    agent=agent_engines.LangchainAgent(model="gemini-2.5-flash", tools=[...]),
+# Deploy the agent using the client.runtimes.create surface
+remote_app = client.runtimes.create(
+    agent=frameworks.LangchainAgent(model="gemini-3.8-flash", tools=[...]),
     config={
         "display_name": "HybridAgent",
         "agent_gateway_config": agent_gateway_config,
         "identity_type": types.IdentityType.AGENT_IDENTITY,
         "staging_bucket": "gs://{staging_bucket}",
+        "requirements": ["google-cloud-agentplatform[langchain]"],
         "env_vars": {
             "GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY": "true",
             "OTEL_EXPORTER_OTLP_ENDPOINT": "https://telemetry.googleapis.com",

@@ -1,10 +1,6 @@
-apiVersion: networkservices.cnrm.cloud.google.com/v1beta1
-kind: AuthzExtension
+name: iap-authz-extension
+service: iap.googleapis.com
+failOpen: false
+timeout: 1s
 metadata:
-  name: iap-authz-extension
-  namespace: default
-spec:
-  loadBalancingScheme: INTERNAL_MANAGED
-  service: https://iap-authz.internal.domain.corp/validate
-  timeout: 15s
-  failOpen: true
+  iapPolicyVersion: "V1"

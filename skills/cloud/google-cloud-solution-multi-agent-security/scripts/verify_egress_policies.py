@@ -4,24 +4,24 @@ import subprocess
 import requests
 
 token = (
-    subprocess.check_output(["gcloud", "auth", "print-identity-token"])
+    subprocess.check_output(["gcloud", "auth", "print-access-token"])
     .decode("utf-8")
     .strip()
 )
 url = (
     "https://us-central1-aiplatform.googleapis.com/v1beta1"
     "/projects/{project_id}/locations/us-central1"
-    "/agentGateways/{egress_gateway_name}:query"
+    "/reasoningEngines/{reasoning_engine_id}:query"
 )
 headers = {
     "Authorization": f"Bearer {token}",
     "Content-Type": "application/json",
 }
 payload = {
-    "jsonrpc": "2.0",
-    "method": "tools/call",
-    "params": {"name": "get_account_balance", "arguments": {}},
-    "id": 1,
+    "class_method": "query",
+    "input": {
+        "message": "Call the get_account_balance tool to verify egress policy."
+    },
 }
 response = requests.post(url, headers=headers, json=payload)
 print("Status:", response.status_code)

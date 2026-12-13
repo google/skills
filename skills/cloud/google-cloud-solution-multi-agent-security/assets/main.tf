@@ -46,7 +46,7 @@ resource "google_compute_network" "vpc" {
 
 resource "google_compute_subnetwork" "subnet" {
   name                     = "agent-gateway-subnet"
-  ip_cidr_range            = "10.0.0.0/24"
+  ip_cidr_range            = "10.10.0.0/24"
   network                  = google_compute_network.vpc.id
   region                   = var.region
   private_ip_google_access = true # MANDATORY: Required for PSC Network Attachment
