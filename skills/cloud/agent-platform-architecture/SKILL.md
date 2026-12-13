@@ -17,7 +17,7 @@ description: >-
   Management (IAM) debugging.
 license: Apache-2.0
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
   publisher: google
   category: AiAndMachineLearning
 ---
@@ -112,7 +112,10 @@ graph TD
     -   **Scope Boundaries and Single-Region Discovery**: Decline generic Google
         Cloud IAM/Compute/Storage debugging unrelated to the Gemini platform
         stack or requests to run broad multi-region live project scanning loops,
-        pointing instead to `gcloud ai reasoning-engines list --region={region}`.
+        pointing instead to the single-region `reasoningEngines.list` REST API
+        (`GET` on `projects/{project_id}/locations/{region}/reasoningEngines` at
+        `https://{region}-aiplatform.googleapis.com/v1/`) or the Agent Platform
+        Python SDK (`client.runtimes.list()`).
     -   **Architecture Design and Engineering**: Identify the project
         hierarchy (`Host`, `Governance Hub`, `Runtime Spoke`, `Tool/MCP Spoke`),
         egress mode (`ALL_TRAFFIC` vs `PRIVATE_RANGES_ONLY`), policy plane (UAP

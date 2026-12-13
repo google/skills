@@ -59,7 +59,7 @@ graph TD
 | Agent Gateway (${GATEWAY_ID})                                                           |
 |   - Governed Access Path: AGENT_TO_ANYWHERE                                             |
 |   - Registries: //agentregistry.googleapis.com/projects/${PROJECT_NUMBER}/locations/... |
-|                 (Max 2: 1 global + 1 regional; never register in us/eu multi-regions)   |
+|                 (Max 2: 1 global + 1 regional; manual reg supports region/us/eu/global) |
 +---------------------+---------------------------------------------+---------------------+
                       |                                             |
                       v                                             v
@@ -196,8 +196,8 @@ registries:
 > **maximum of two registries**, and each entry must use the numeric
 > `PROJECT_NUMBER` (`uint64`). When two registries are configured, **exactly ONE
 > must be `global`** and the second must be **`regional`**
-> (`locations/${REGION}`; never register custom services manually in `us` or
-> `eu` multi-regions).
+> (`locations/${REGION}`). Agent Registry itself supports manual registration in
+> regions, `us`/`eu` multi-regions, and `global`.
 
 --------------------------------------------------------------------------------
 

@@ -60,11 +60,11 @@ Read these first when something is broken.
     `bigquery.googleapis.com`, the call is denied. See the "Hostname Matrix"
     section.
 
-4.  **Manual registration is not supported in `us` or `eu` multi-region
-    locations.** `us` and `eu` are read-only roll-up discovery locations for
-    automatically registered Gemini Enterprise components and standalone skills.
-    Always register `Service` entries and `Binding` resources in a specific
-    region (e.g., `us-central1`, `europe-west1`) or `global`.
+4.  **Manual registration is supported in regions, `us`/`eu` multi-regions, and
+    `global` locations.** `us` and `eu` are not read-only roll-up locations:
+    you can register `Service` and `Binding` entries in regions (e.g.,
+    `us-central1`, `europe-west1`), `us`/`eu` multi-regions, or `global`
+    (standalone skills support only `global`, `us`, and `eu`).
 
 5.  **Two predefined IAM roles control the registry itself**:
 
@@ -448,8 +448,8 @@ gcloud agent-registry services delete AGENT_NAME \
 
 -   **Agent in another project missing from central registry**: automatic
     registration only discovers workloads inside the governance project. Manually
-    register cross-project agents with `gcloud agent-registry services create` in
-    the governance project (never in `us` or `eu`).
+    register cross-project agents with `gcloud agent-registry services create`
+    in the governance project (supported region, `us`/`eu`, or `global`).
 -   **Agent appears in `services list` but not `agents list`**: wrong spec type at
     creation (`--agent-spec-type=a2a-agent-card` or `--agent-spec-type=no-spec`
     required).
@@ -550,7 +550,7 @@ gcloud agent-registry services delete SERVER_NAME --project=PROJECT_ID --locatio
     (see `references/policies.md` and BKI #39).
 -   **Tool spec rejected or stale**: re-run `services update
     --mcp-server-spec-content=toolspec.json` (`<= 10 KB`, no `@`) after tool
-    changes; never register manually in `us` or `eu`.
+    changes in your target region, `us`/`eu` multi-region, or `global`.
 
 Sources: `docs.cloud.google.com/agent-registry/register-mcp-servers`,
 `docs.cloud.google.com/agent-registry/manage-mcp-tools`,
@@ -847,8 +847,8 @@ Source: `docs.cloud.google.com/iam/docs/roles-permissions/iap`.
 
 | Symptom                            | Likely cause                     | Where to check                       |
 | ---------------------------------- | -------------------------------- | ------------------------------------ |
-| `services create` fails: "manual   | Used `--location=us` or          | Switch to a region (e.g.             |
-: registration not supported"        : `--location=eu` (multi-regions)  : `us-central1`) or `global`           :
+| `services create` fails:           | Unsupported region name          | Use a supported region (e.g.         |
+: unsupported location               : `--location` value               : `us-central1`), `us`/`eu`, `global`  :
 | `services create` succeeds but     | Wrong `*-spec-type`.             | Re-create with the correct           |
 : resource missing from `endpoints   : `--endpoint-spec-type=no-spec`   : spec-type, or check `services list`  :
 : list`                              : produces an `Endpoint`.          :                                      :
@@ -965,7 +965,7 @@ gcloud iap web get-iam-policy \
 Spec size cap: **10 KB** for `--mcp-server-spec-content` and
 `--agent-spec-content` (pass plain file path without `@`).
 
-Manual registration locations: any region or `global`. **Not** `us` or `eu`.
+Manual registration: supported regions, `us`/`eu` multi-regions, or `global`.
 
 --------------------------------------------------------------------------------
 

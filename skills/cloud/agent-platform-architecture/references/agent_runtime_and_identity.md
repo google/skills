@@ -63,13 +63,13 @@ Always verify the target model's supported regions in official documentation
         `us-aiplatform.googleapis.com`, `us-aiplatform.mtls.googleapis.com`, and
         `aiplatform.us.rep.googleapis.com` are registered in the `googleapis`
         Agent Registry service with `protocol_binding = "HTTP_JSON"`.
--   **Regional Models (such as `gemini-3.8-flash` in `us-central1`)**:
-    -   Set `location="us-central1"` in `client_kwargs` and
-        `deploymentSpec.env`, and include
-        `us-central1-aiplatform.googleapis.com`,
-        `us-central1-aiplatform.mtls.googleapis.com`, and
-        `aiplatform.us-central1.rep.googleapis.com` in `googleapis` when the
-        runtime is hosted in another region.
+-   **Regional Models (`gemini-3.8-flash` in `northamerica-northeast1`)**:
+    -   `gemini-3.8-flash` supports `global`, `us`, `eu`,
+        `northamerica-northeast1`, and `asia-northeast1` (not `us-central1`).
+        Set `location="northamerica-northeast1"` in `client_kwargs` and
+        `deploymentSpec.env`, and register the matching regional `aiplatform`
+        endpoints (`northamerica-northeast1-aiplatform.googleapis.com`, `.mtls`,
+        and `.rep`) in `googleapis` when the runtime runs in another region.
 
 ### 2.2 GCS Package Artifact Contract and Staging Bucket Integrity Hardening
 
@@ -82,7 +82,8 @@ The Agent Runtime reconstructs the agent from three Cloud Storage objects
 2.  **`dependencyFilesGcsUri` (`dependencies.tar.gz`)**: Gzipped tarball
     containing local Python source modules.
 3.  **`requirementsGcsUri` (`requirements.txt`)**: Pinned runtime dependencies
-    (`google-adk>=1.17.0,<2.0.0`, `google-cloud-aiplatform[agent_engines,adk]>=1.90.0,<2.0.0`,
+    (`google-adk>=1.17.0,<2.0.0`,
+    `google-cloud-agentplatform[adk,agent_engines]>=2.2.0,<3.0.0`,
     `cloudpickle>=3.0.0,<4.0.0`, `httpx>=0.27.0,<1.0.0`, `opentelemetry-api==1.37.0`,
     `opentelemetry-sdk==1.37.0`, `opentelemetry-exporter-gcp-trace==1.11.0`).
 4.  **Staging Bucket Integrity and Service Agent Read Access (`cloudpickle`
@@ -182,7 +183,7 @@ Submit via `POST
 https://${REGION}-aiplatform.googleapis.com/v1/projects/${PROJECT_NUMBER}/locations/${REGION}/reasoningEngines`
 and poll the returned operation URL until `.done == true`.
 
-### 4.2 Python SDK Deployment (`client.agent_engines.create`)
+### 4.2 Python SDK Deployment (`client.runtimes.create`)
 
 When binding a Runtime Spoke `ReasoningEngine` to a Governance Hub
 `AgentGateway`, both resources must reside in the **exact same region** and use
@@ -194,7 +195,7 @@ deployer and `gcp-sa-aiplatform`, and `roles/compute.networkUser` on
 `references/topologies_and_project_layouts.md` Section 3.1):
 
 ```python
-remote_agent = client.agent_engines.create(
+remote_agent = client.runtimes.create(
     agent=local_agent,
     config={
         "agent_gateway_config": {

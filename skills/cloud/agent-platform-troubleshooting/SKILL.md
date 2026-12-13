@@ -5,7 +5,7 @@ description: >-
   Use when agent requests fail with 401/403/404/498/500/503 or Code 13, Egress request is not authorized, HTTP CONNECT fails with 404, Agent Runtime crashes on startup, or gateway/ACT/IAP/Model Armor/SGP configs fail validation.
   Don't use for general Google Cloud Identity and Access Management (IAM) debugging or networking issues unrelated to the Agent Platform stack.
 metadata:
-  version: "1.1.3"
+  version: "1.1.4"
   publisher: google
   category: AiAndMachineLearning
 ---
@@ -139,13 +139,15 @@ When diagnosing gateway provisioning stuck or failing on subnet IP exhaustion:
   Network Attachment deletion; flag that a `/28` subnet is easily exhausted and
   recommend expanding the CIDR range to at least `/26` (`known-issues.md` BKI 19).
 
-### Rule 8: Multi-Region Manual Registration Prohibition (`us` / `eu`)
+### Rule 8: Agent Registry Multi-Region Registration (`us` / `eu`)
 If asked about manually registering endpoints or services in `us` or `eu`:
 - **DO NOT CALL ANY TOOLS. RESPOND ON TURN 0**:
-  1. *"Manual endpoint/service registration is NOT supported in `us` or `eu`
-     multi-region locations (`us` and `eu` are read-only roll-up locations for
-     auto-discovered resources)."* (Explicitly name BOTH `us` and `eu`.)
-  2. *"Register manually in a specific region (e.g., `us-central1`) or `global`."*
+  1. *"Manual registration and bindings are supported in concrete regions
+     (e.g., `us-central1`), supported multi-regions (`us` and `eu`), and the
+     `global` location (`us` and `eu` are not read-only roll-up locations)."*
+  2. *"Choose a location matching your data residency, gateway jurisdiction,
+     and IAP policy binding scope (`us`/`eu` aggregate auto-discovered
+     resources in that multi-region, not single-region resources)."*
 
 ### Rule 9: VPC Service Controls (VPC-SC) Perimeter & ACT `ALL_TRAFFIC`
 When diagnosing VPC-SC perimeter blocks or external API hangs under VPC-SC:
@@ -235,8 +237,12 @@ Distinguish the two supported consumer-VPC proxy architectures:
   ACT fields are immutable — create a new ACT and rebind via `PATCH` with
   `updateMask=agentConnectivityTemplate` (BKI 6).
 - **Model Armor (`CONTENT_AUTHZ`)**: Ingress (`CLIENT_TO_AGENT`, max 1, ADK
-  `streamQuery` only) uses `service-AGENT_PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com`;
-  Egress (`AGENT_TO_ANYWHERE`, max 4) uses `service-GATEWAY_PROJECT_NUMBER@gcp-sa-dep.iam.gserviceaccount.com`.
+  `streamQuery` only) uses
+  `service-AGENT_PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com`;
+  Egress (`AGENT_TO_ANYWHERE`, max 4) uses
+  `service-DEP_PROJECT_NUMBER@gcp-sa-dep.iam.gserviceaccount.com` (from
+  `agentGatewayCard.serviceExtensionsServiceAccount`, not the gateway project
+  number).
   Scope `httpRules` `when` to exclude gRPC and streams **>60 seconds** (`Stream removed`, BKI 13).
 - **Semantic Governance Policies (SGP)**: Uses `gcp-sa-aiplatform`, non-streaming
   LLM calls only, `.contains()` + `!request.headers['content-type'].startsWith('application/grpc')`

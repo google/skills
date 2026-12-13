@@ -105,9 +105,9 @@ mistake for it but are unrelated:
 | `roles/iap.httpsResourceAccessor`  | Access to          | No                 |
 :                                    : IAP-protected web  :                    :
 :                                    : apps (ingress)     :                    :
-| `roles/iap.tunnelDestGroupUser`    | Member of an IAP   | No                 |
-:                                    : tunnel destination :                    :
-:                                    : group              :                    :
+| `roles/iap.admin`                  | Manage IAP         | No                 |
+:                                    : settings and       :                    :
+:                                    : policies           :                    :
 
 Don't substitute. The IAP authz check explicitly looks for
 `iap.webServiceVersions.egressViaIAP`, which only `roles/iap.egressor` grants
@@ -210,7 +210,7 @@ Query native Agent Gateway and underlying Secure Web Proxy metrics:
 
 Query the Agent Runtime latency to identify performance degradation:
 
--   **Metric**: `aiplatform.googleapis.com/reasoning_engine/query_latency`
+-   **Metric**: `aiplatform.googleapis.com/reasoning_engine/request_latencies`
 -   **Breakby**: `reasoning_engine_id`, `location`
 
 ### 3. Visualizing with Mermaid
@@ -478,7 +478,15 @@ The gateway log entry shows the actual hostname the request targeted. Write it
 down — you will need it in Step 4.
 
 **Model Armor & SGP Special Cases (High-Confidence Indicators):**
--   **Model Armor `PERMISSION_DENIED` (BKI 13)**: If `serviceExtensionInfo` shows `grpcStatus: "PERMISSION_DENIED"` on `modelarmor.*`, check gateway direction — Client-to-Agent ingress uses `service-${AGENT_PROJECT_NUMBER}@gcp-sa-aiplatform-re.iam.gserviceaccount.com` whereas Agent-to-Anywhere egress uses `service-${GATEWAY_PROJECT_NUMBER}@gcp-sa-dep.iam.gserviceaccount.com` (see `references/known-issues.md` BKI #13).
+
+-   **Model Armor `PERMISSION_DENIED` (BKI 13)**: If `serviceExtensionInfo`
+    shows `grpcStatus: "PERMISSION_DENIED"` on `modelarmor.*`, check gateway
+    direction - Client-to-Agent ingress uses
+    `service-${AGENT_PROJECT_NUMBER}@gcp-sa-aiplatform-re.iam.gserviceaccount.com`
+    whereas Agent-to-Anywhere egress uses
+    `service-${DEP_PROJECT_NUMBER}@gcp-sa-dep.iam.gserviceaccount.com` from
+    `agentGatewayCard.serviceExtensionsServiceAccount` (see
+    `references/known-issues.md` BKI #13).
 -   **Model Armor 60s Stream Cutoff (BKI 13 / Step 14)**: If `grpcStatus` reports `UNKNOWN` / `DEADLINE_EXCEEDED` or `Stream removed` right at **60 seconds**, Envoy hit the non-configurable 60s `CONTENT_AUTHZ` stream deadline.
 -   **Semantic Governance Policy Denial (BKI 38 / Step 14)**: Query `logName="projects/PROJECT_ID/logs/semantic-governance-policy"` for SGP `jsonPayload.verdict` and `jsonPayload.evaluations[].rationale` (note: streamed model calls return no verdict or an error).
 
@@ -925,17 +933,17 @@ source side:
 -   `roles/browser` — needed for `resourcemanager.projects.get` during SDK init.
     Without it, the ReasoningEngine fails startup with `Failed to convert
     project number to project ID` (see known-issues §1).
--   `roles/iap.httpsGatewayUser` (IAP-secured Web App User) and
-    `roles/iap.egressor` (IAP-secured Egressor) — to ensure the agent is
-    authorized to egress through IAP. **You MUST recommend verifying both roles
-    and the AuthorizationPolicy binding in your report's fix/debugging
-    section**:
-    1.  `roles/iap.httpsGatewayUser` is typically required on the Gateway
-        resource.
-    2.  `roles/iap.egressor` is required on the target Registry/Endpoint.
-    3.  Verify that the `AuthorizationPolicy` is correctly bound to the Gateway
-        (ensure the policy targets the gateway resource). Do NOT omit these
-        recommendations even if you believe they are already correctly
+-   `roles/iap.egressor` (IAP-secured Egressor, IAM v1) or UAP permission
+    `iap.googleapis.com/resources.egressViaIAP` - authorizes the agent to
+    egress through IAP (`roles/iap.httpsResourceAccessor` is for web ingress,
+    not gateway egress). **You MUST recommend verifying egress IAM roles and
+    the AuthorizationPolicy binding in your report's fix/debugging section**:
+    1.  Verify `roles/iap.egressor` (or UAP `AccessPolicy` egress permission)
+        on the target Registry/Endpoint resource.
+    2.  Do not grant web-ingress roles on the Gateway resource.
+    3.  Verify that the `AuthorizationPolicy` (`AuthzPolicy`) is correctly
+        bound to the Gateway (ensure the policy targets the gateway resource).
+        Do NOT omit these recommendations even if you believe they are already
         configured, as they are essential verification steps for the user.
 
 ### Step 7b — Check Principal Access Boundary (PAB) policies
@@ -1009,10 +1017,10 @@ binds to an Agent Gateway in Centralized Governance Project B
     **MUST** be deployed in the exact same region (e.g. `us-central1`).
     Cross-region bindings fail control plane validation with `INVALID_ARGUMENT`.
 4.  **Verify Context-Aware Access (CAA) Token Sharing Opt-Out:** Verify that the
-    agent runtime was deployed with:
-    `"GOOGLE_API_PREVENT_AGENT_TOKEN_SHARING_FOR_GCP_SERVICES": False` Without
-    this, bound token enforcement drops credentials during cross-project egress,
-    returning `401 Context-Aware Access requirements are not met`.
+    agent runtime was deployed with
+    `"GOOGLE_API_PREVENT_AGENT_TOKEN_SHARING_FOR_GCP_SERVICES": "False"`.
+    Without this, bound token enforcement drops credentials during cross-project
+    egress, returning `401 Context-Aware Access requirements are not met`.
 5.  **Validate IAP Policy Target (Server-Generated Resource ID vs. Friendly
     Name):** Ensure IAP policies (`gcloud iap web add-iam-policy-binding --resource-type=agent-registry`)
     target the server-generated resource ID (`agentregistry-00000000-...`
@@ -1147,7 +1155,16 @@ When private HTTPS destinations or `*.googleapis.com` calls fail TLS verificatio
     -   If SGP unexpectedly began blocking in staging, inspect `gcloud service-extensions authz-extensions describe $EXT_NAME --location=$LOCATION --project=$PROJECT_ID --format="yaml(metadata)"` — updating `sgpUserIntentMatching` replaces the entire `metadata` map and wipes `sgpEnforcementMode: "DRY_RUN"` if omitted.
     -   If SGP policy/engine CLI commands return `SEMANTIC_GOVERNANCE_POLICY_AGENT_NOT_CONFIGURED` or `SEMANTIC_GOVERNANCE_POLICY_ENGINE_NOT_ENABLED_IN_REGION`, confirm the Reasoning Engine was created with `AGENT_IDENTITY` + `agent_gateway_config`, `service-${PROJECT_NUMBER}@gcp-sa-aiplatform.iam.gserviceaccount.com` has `roles/compute.networkAdmin` and `roles/dns.admin`, consumer VPC subnets avoid `10.0.0.0/24`–`10.0.2.0/24`, and the engine is `ACTIVE` (with ACT DNS peering resolving `dnsRecord`).
 2.  **Model Armor (`CONTENT_AUTHZ`) `PERMISSION_DENIED` vs. 60s `Stream removed`**:
-    -   **`PERMISSION_DENIED` (BKI 13)**: Check gateway direction! **Client-to-Agent (ingress)** requires `roles/modelarmor.calloutUser` (agent project) + `roles/modelarmor.user` (template project) on `service-${AGENT_PROJECT_NUMBER}@gcp-sa-aiplatform-re.iam.gserviceaccount.com` (and sanitizes **only** ADK `streamQuery`). **Agent-to-Anywhere (egress)** requires `roles/modelarmor.calloutUser` + `roles/serviceusage.serviceUsageConsumer` (gateway project) + `roles/modelarmor.user` (template project) on `service-${GATEWAY_PROJECT_NUMBER}@gcp-sa-dep.iam.gserviceaccount.com`.
+    -   **`PERMISSION_DENIED` (BKI 13)**: Check gateway direction!
+        **Client-to-Agent (ingress)** requires `roles/modelarmor.calloutUser`
+        (agent project) + `roles/modelarmor.user` (template project) on
+        `service-${AGENT_PROJECT_NUMBER}@gcp-sa-aiplatform-re.iam.gserviceaccount.com`
+        (and sanitizes **only** ADK `streamQuery`). **Agent-to-Anywhere
+        (egress)** requires `roles/modelarmor.calloutUser` +
+        `roles/serviceusage.serviceUsageConsumer` (gateway project) +
+        `roles/modelarmor.user` (template project) on
+        `service-${DEP_PROJECT_NUMBER}@gcp-sa-dep.iam.gserviceaccount.com`
+        (from `agentGatewayCard.serviceExtensionsServiceAccount`).
     -   **`500`/`504` or gRPC `UNKNOWN: Stream removed` at ~60s**: Envoy enforces a hard 60-second total stream deadline on `CONTENT_AUTHZ`. Narrow `AuthzPolicy.httpRules` to exclude long-running streams or gRPC channels.
 3.  **Native MCP `AuthzPolicy` Handshake `403`**:
     -   If `AuthzPolicy` uses `httpRules[].to.operations[].mcp` with `action: ALLOW` and MCP clients fail on `initialize` or `ping`, set `baseProtocolMethodsOption: MATCH_BASE_PROTOCOL_METHODS` (default is `SKIP_BASE_PROTOCOL_METHODS`).
@@ -1169,9 +1186,16 @@ When triaging a `403` or connection failure, walk these in order:
     -   IAM v1: Check `roles/iap.egressor` (`--resource-type=agent-registry`).
     -   UAP (Policy V2): Check CRM `PolicyBinding` (`search-target-policy-bindings`) and `AccessPolicy` across Project, Folder, and Org; check `constraints/iam.managed.disableAccessPolicyBinding` (~30–60s propagation).
 6.  Check `AuthzExtension` (`iapPolicyVersion: "V2"` vs. `"V1"`), `AuthzPolicy` targets (omit `loadBalancingScheme`), and multi-registry constraints (max 2: 1 `global` + 1 same-region or same-jurisdiction multi-regional).
-7.  Confirm least-privilege Agent Identity roles (no `expressUser` / `aiplatform.user`; use `agentInvoker` for A2A). 7b. Check PAB policies. 7c. Check Cloud Run egress auth (SA impersonation or `--iap --functional-type=mcp-server`).
+7.  Confirm least-privilege Agent Identity roles (no
+    `roles/aiplatform.expressUser` / `roles/aiplatform.user`; use a custom
+    `agentInvoker` role for A2A). 7b. Check PAB policies. 7c. Check Cloud Run
+    egress auth (SA impersonation or `--iap --functional-type=mcp-server`).
 8.  If behavior is flaky, test with a 1:1 `principal://` binding.
-9.  If cross-project runtime binding (Project A → Gateway in Project B), verify deployer and service agent viewer permissions on Project B, regional colocation, CAA opt-out (`GOOGLE_API_PREVENT_AGENT_TOKEN_SHARING_FOR_GCP_SERVICES: False`), and server-generated resource UUID in IAP bindings.
+9.  If cross-project runtime binding (Project A → Gateway in Project B), verify
+    deployer and service agent viewer permissions on Project B, regional
+    colocation, CAA opt-out
+    (`"GOOGLE_API_PREVENT_AGENT_TOKEN_SHARING_FOR_GCP_SERVICES": "False"`), and
+    server-generated resource UUID in IAP bindings.
 10. If routing egress through a transparent downstream Secure Web Proxy (SWP), verify `NEXT_HOP_ROUTING_MODE`, PBR priority 200 on PSC-I subnet to `--next-hop-ilb-ip`, Cloud NAT `ENDPOINT_TYPE_SWG`, and `GatewaySecurityPolicy` CEL allowlist.
 11. If routing egress through an explicit corporate proxy (`HTTPS_PROXY=https://...:443` returning `404`), verify `gcloud beta` L4 `AuthzPolicy` (`networkRules` matching `snis`), `NO_PROXY`, container Private CA trust, and L7 bypass trade-offs.
 12. If private DNS returns `NXDOMAIN` or Shared VPC setup fails, verify `dnsPeeringConfig` trailing dots, the **2-hop transitive DNS peering limit** (authoritative zone at Hop 2), root `"."` forwarding-only rule, and dual-principal Host Project IAM.
