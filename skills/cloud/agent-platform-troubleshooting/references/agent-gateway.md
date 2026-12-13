@@ -211,11 +211,11 @@ The Network Attachment bridges the Google-managed gateway fleet into the consume
     1.  **Deploying Caller**: Needs `compute.networkAttachments.use` (e.g.,
         `roles/compute.networkAdmin` or custom role) on the Network Attachment;
         otherwise ACT/gateway import fails preflight validation.
-    2.  **Gateway & Extension Service Agents on Subnet/Project**: Grant
-        `roles/compute.networkUser` on the PSC-I subnet to **both**:
+    2.  **Agent Gateway Service Agent on Subnet/Project**: Grant
+        `roles/compute.networkUser` on the PSC-I subnet to:
         -   `service-GATEWAY_PROJECT_NUMBER@gcp-sa-agentgateway.iam.gserviceaccount.com`
-            (also grant `roles/compute.networkViewer` on the VPC host project)
-        -   `service-GATEWAY_PROJECT_NUMBER@gcp-sa-dep.iam.gserviceaccount.com`
+            (also grant `roles/compute.networkViewer` on the VPC host project;
+            do not substitute `gcp-sa-dep.iam.gserviceaccount.com` here)
 
 ### 3.3 Cloud DNS Architecture, Peering Schemas, & 2-Hop Peering Limit
 
@@ -321,9 +321,9 @@ Agent Gateway control-plane validation enforces:
     **`multi-regional`** (`us` or `eu`).
 4.  **Jurisdiction Alignment**: A regional gateway in `us-*` cannot bind an `eu`
     multi-region registry, and an `europe-*` gateway cannot bind a `us`
-    multi-region registry (`us` and `eu` are read-only roll-up views for
-    auto-discovered resources; manual registration requires `global` or a
-    concrete region).
+    multi-region registry. Both `us` and `eu` support manual registration (not
+    read-only roll-up views) as well as auto-discovered resources within the
+    same multi-region jurisdiction.
 5.  **Disallowed Configurations**:
     -   Two regional registries (e.g., `us-central1` + `europe-west1`): Rejected (`HTTP 400`).
     -   Two multi-regional registries (e.g., `us` + `eu`): Rejected (`HTTP 400`).
@@ -715,10 +715,12 @@ the default (`SKIP_BASE_PROTOCOL_METHODS`) blocks MCP session handshakes
     **`service-AGENT_PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com`**
     (`roles/modelarmor.calloutUser` on agent project; `roles/modelarmor.user` on
     template project). Inspects ADK `reasoningEngines.streamQuery` payloads only.
--   **Egress (`AGENT_TO_ANYWHERE`)**: Executes as
-    **`service-GATEWAY_PROJECT_NUMBER@gcp-sa-dep.iam.gserviceaccount.com`**
-    (`roles/modelarmor.calloutUser` + `roles/serviceusage.serviceUsageConsumer`
-    on gateway project; `roles/modelarmor.user` on template project).
+-   **Egress (`AGENT_TO_ANYWHERE`)**: Executes as tenant project SA
+    **`service-DEP_PROJECT_NUMBER@gcp-sa-dep.iam.gserviceaccount.com`** (from
+    `agentGatewayCard.serviceExtensionsServiceAccount`, not the consumer gateway
+    project number; `roles/modelarmor.calloutUser` +
+    `roles/serviceusage.serviceUsageConsumer` on gateway project;
+    `roles/modelarmor.user` on template project).
 -   **60-Second Stream Deadline**: Envoy enforces a hard **60-second total stream
     deadline** on `CONTENT_AUTHZ` callouts. Scope `httpRules[].when` to exclude
     `application/grpc` and streams >60s to avoid `Stream removed` / HTTP `500`/`504`.
@@ -913,7 +915,8 @@ To separate policy authoring, network security, and runtime execution, enterpris
 To bind an Agent Runtime to an Agent Gateway in another project, permissions must be granted to both the deploying caller and the runtime project's service agent:
 
 1.  **Deploying Principal (Developer EUC, Cloud Build, or CI/CD Service Account):**
-    The caller invoking `client.agent_engines.create` or Vertex AI REST API must hold:
+    The caller invoking `client.runtimes.create` or the Agent Platform REST API
+    must hold:
     -   `networkservices.agentGateways.get`
     -   `networkservices.agentGateways.use`
     (or role `roles/networkservices.viewer`) on `projects/AGW_PROJECT_ID/locations/REGION/agentGateways/GATEWAY_NAME`.
@@ -946,7 +949,7 @@ To bind an Agent Runtime to an Agent Gateway in another project, permissions mus
 Deploy the agent runtime referencing the central gateway and disabling bound token sharing via CAA opt-out:
 
 ```python
-remote_agent = client.agent_engines.create(
+remote_agent = client.runtimes.create(
     agent=local_agent,
     config={
         "agent_gateway_config": {
@@ -960,7 +963,7 @@ remote_agent = client.agent_engines.create(
         "env_vars": {
             # Opt out of default Context-Aware Access (CAA) token binding to allow
             # token validation through cross-project gateway egress
-            "GOOGLE_API_PREVENT_AGENT_TOKEN_SHARING_FOR_GCP_SERVICES": False,
+            "GOOGLE_API_PREVENT_AGENT_TOKEN_SHARING_FOR_GCP_SERVICES": "False",
         },
     },
 )

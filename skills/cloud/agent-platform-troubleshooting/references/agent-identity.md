@@ -213,7 +213,7 @@ Important rules for UAP principal matching:
 Source:
 <https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md>
 Source:
-<https://docs.cloud.google.com/vertex-ai/generative-ai/docs/reference/rest/v1beta1/projects.locations.reasoningEngines.md>
+<https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.reasoningEngines.md>
 
 The `IdentityType` enum on `ReasoningEngineSpec`:
 
@@ -226,23 +226,23 @@ The `IdentityType` enum on `ReasoningEngineSpec`:
 ### Create with Agent Identity (Python SDK)
 
 ```python
-import vertexai
-from vertexai import types
-from vertexai.agent_engines import AdkApp
+import agentplatform
+from agentplatform import types
+from agentplatform.frameworks import AdkApp
 
 # v1beta1 is required for Agent Identity support
-client = vertexai.Client(
+client = agentplatform.Client(
     project=PROJECT_ID,
     location=LOCATION,
     http_options=dict(api_version="v1beta1"),
 )
 
-remote_app = client.agent_engines.create(
+remote_app = client.runtimes.create(
     agent=AdkApp(agent=agent),
     config={
         "display_name": "running-agent-with-identity",
         "identity_type": types.IdentityType.AGENT_IDENTITY,
-        "requirements": ["google-cloud-aiplatform[adk,agent_engines]"],
+        "requirements": ["google-cloud-agentplatform[adk,agent_engines]>=2.2.0,<3.0.0"],
         "staging_bucket": f"gs://{BUCKET_NAME}",
     },
 )
@@ -252,10 +252,10 @@ print(f"Effective Identity: {remote_app.api_resource.spec.effective_identity}")
 ### Create identity-only (no agent code yet) so you can pre-grant IAM
 
 ```python
-remote_app = client.agent_engines.create(
+remote_app = client.runtimes.create(
     config={"identity_type": types.IdentityType.AGENT_IDENTITY},
 )
-# Later: agent_engines.update(...) to add code.
+# Later: client.runtimes.update(...) to add code.
 ```
 
 ### Other ways
@@ -559,7 +559,7 @@ not a missing IAM role. Confirm:
 -   mTLS / DPoP path is intact (see CAA flow in section 4).
 -   If you must work around (NOT recommended in production), set
     `GOOGLE_API_PREVENT_AGENT_TOKEN_SHARING_FOR_GCP_SERVICES=False` via
-    `env_vars` on `agent_engines.create(...)`. This disables token binding.
+    `env_vars` on `client.runtimes.create(...)`. This disables token binding.
 
 ### `403 PERMISSION_DENIED` after switching to AGENT_IDENTITY
 
@@ -663,7 +663,7 @@ If you opt out of CAA (token sharing), set on deploy:
 ```python
 config={
   "env_vars": {
-    "GOOGLE_API_PREVENT_AGENT_TOKEN_SHARING_FOR_GCP_SERVICES": False,
+    "GOOGLE_API_PREVENT_AGENT_TOKEN_SHARING_FOR_GCP_SERVICES": "False",
   },
 }
 ```
@@ -685,7 +685,7 @@ config={
 -   Principal identifiers (table of all forms):
     <https://docs.cloud.google.com/iam/docs/principal-identifiers.md>
 -   ReasoningEngineSpec REST reference:
-    <https://docs.cloud.google.com/vertex-ai/generative-ai/docs/reference/rest/v1beta1/projects.locations.reasoningEngines.md>
+    <https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.reasoningEngines.md>
 -   Context-Aware Access for agents (mTLS / DPoP):
     <https://docs.cloud.google.com/access-context-manager/docs/caa-agent-security.md>
 -   Auth manager troubleshooting (401 / connectors role):

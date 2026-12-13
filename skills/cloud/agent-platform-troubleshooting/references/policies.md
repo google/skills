@@ -140,8 +140,10 @@ Agent Gateway enforces governance across five complementary policy layers:
 13. **Model Armor Distinct Service Agents & 60s Stream Deadline**: Ingress
     (`CLIENT_TO_AGENT`, ADK `streamQuery` only) runs as
     `service-${AGENT_PROJECT_NUMBER}@gcp-sa-aiplatform-re.iam.gserviceaccount.com`;
-    egress (`AGENT_TO_ANYWHERE`) runs as
-    `service-${GATEWAY_PROJECT_NUMBER}@gcp-sa-dep.iam.gserviceaccount.com`.
+    egress (`AGENT_TO_ANYWHERE`) runs as tenant SA
+    `service-${DEP_PROJECT_NUMBER}@gcp-sa-dep.iam.gserviceaccount.com` (from
+    `agentGatewayCard.serviceExtensionsServiceAccount`, not the consumer gateway
+    project number).
     Envoy enforces a hard 60-second total stream deadline on `CONTENT_AUTHZ`
     callouts — exclude `>60s` streams or gRPC channels via `httpRules` to avoid
     `Stream removed` errors.
@@ -1082,7 +1084,7 @@ Model Armor attaches to Agent Gateway via a `ServiceExtensions` `AuthzExtension`
 | Dimension | Client-to-Agent (Ingress) | Agent-to-Anywhere (Egress) |
 | :--- | :--- | :--- |
 | **Max `CONTENT_AUTHZ` Policies** | **1** per ingress gateway | **4** per egress gateway |
-| **Service Agent Executing Callout** | **AI Platform Reasoning Engine SA**:<br>`service-${AGENT_PROJECT_NUMBER}@gcp-sa-aiplatform-re.iam.gserviceaccount.com` | **Service Extensions SA**:<br>`service-${GATEWAY_PROJECT_NUMBER}@gcp-sa-dep.iam.gserviceaccount.com` |
+| **Service Agent Executing Callout** | **AI Platform Reasoning Engine SA**:<br>`service-${AGENT_PROJECT_NUMBER}@gcp-sa-aiplatform-re.iam.gserviceaccount.com` | **Service Extensions SA (tenant project, from `agentGatewayCard.serviceExtensionsServiceAccount`)**:<br>`service-${DEP_PROJECT_NUMBER}@gcp-sa-dep.iam.gserviceaccount.com` |
 | **Required IAM Roles** | • `roles/modelarmor.calloutUser` on **agent runtime project**<br>• `roles/modelarmor.user` on **Model Armor template project** | • `roles/modelarmor.calloutUser` + `roles/serviceusage.serviceUsageConsumer` on **gateway project**<br>• `roles/modelarmor.user` on **Model Armor template project** |
 | **Sanitized Payloads** | **Only ADK `reasoningEngines.streamQuery`** requests & responses on Agent Runtime | • **MCP**: `tools/call`, `prompts/get`, MCP tool execution errors<br>• **A2A v1**: `SendMessage`, `AgentCard`, `GetExtendedAgentCard` (JSON-RPC & HTTP+JSON/REST)<br>• **OpenAI-compatible LLM**: non-streaming Chat Completions, Get chat messages, non-streaming Responses, Embeddings, Legacy Assistants/Threads/Messages, API errors |
 | **Bypassed Without Sanitization** | Non-ADK payloads (e.g., LangChain), `query`, and `ReasoningEngine` error responses | • **MCP**: `tools/list`, `resources/*`, `notifications/*`, Streamable HTTP/SSE, protocol errors<br>• **A2A**: `<v1`, `SendStreamingMessage`, `GetTask`/`ListTasks`/`CancelTask`/`SubscribeToTask`, gRPC protobuf<br>• **OpenAI**: streaming SSE responses<br>• **Documents/PDFs**: unsupported in gateway integration (call Model Armor REST `sanitizeUserPrompt` directly) |

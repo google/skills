@@ -194,8 +194,8 @@ Section 2.4.
 
 ### 3.2 Cross-Project Agent Runtime Deployment (Python SDK)
 
-Deploy the `AgentEngine` instance in `AE_PROJECT_ID` using the canonical
-`client.agent_engines.create(...)` specification in
+Deploy the Agent Runtime instance in `AE_PROJECT_ID` using the canonical
+`client.runtimes.create(...)` specification in
 `references/agent_runtime_and_identity.md` Section 4.2, setting `agent_gateway`
 to
 `f"projects/{AGW_PROJECT_NUMBER}/locations/{REGION}/agentGateways/{AGENT_GATEWAY_NAME}"`
@@ -217,11 +217,11 @@ to
     `roles/compute.networkUser` to validate host networks, subnets, and private
     DNS zones and create the PSC-I attachment.
 
--   **Gateway and Network Google-Managed Service Agents (`gcp-sa-networkservices`,
-    `gcp-sa-agentgateway`, `gcp-sa-dep`) on Host Project**: Grant
-    `roles/compute.networkUser` on the PSC-I subnet and `roles/dns.peer` on the
-    Host Project so tenant proxy NICs attach and peer with private DNS zones
-    (preventing gateway provisioning failures).
+-   **Agent Gateway Google-Managed Service Agent (`gcp-sa-agentgateway`) on Host
+    Project**: Grant `roles/compute.networkUser` on the PSC-I subnet and
+    `roles/compute.networkViewer` + `roles/dns.reader` + `roles/dns.peer` on
+    the Host Project so tenant proxy NICs attach and validate/peer DNS (do not
+    substitute `gcp-sa-dep`).
 
 --------------------------------------------------------------------------------
 
@@ -232,17 +232,23 @@ export PROJECT_NUMBER=$(gcloud projects describe "${PROJECT_ID}" --format="value
 export ORG_ID=$(gcloud projects get-ancestors "${PROJECT_ID}" --format="value(id)" | tail -n 1)
 export AGENT_PRINCIPAL_SET="principalSet://agents.global.org-${ORG_ID}.system.id.goog/attribute.platformContainer/aiplatform/projects/${PROJECT_NUMBER}"
 
-# 5.1 Subnet NetworkUser & DNS Peer for NetworkServices, AgentGateway, and DEP Service Agents
-for SA_SUFFIX in "gcp-sa-networkservices" "gcp-sa-agentgateway" "gcp-sa-dep"; do
-  SA="serviceAccount:service-${PROJECT_NUMBER}@${SA_SUFFIX}.iam.gserviceaccount.com"
-  gcloud compute networks subnets add-iam-policy-binding "${PSCI_SUBNET_NAME}" \
-    --region="${REGION}" --member="${SA}" --role="roles/compute.networkUser" --project="${HOST_PROJECT_ID:-$PROJECT_ID}" --quiet
+# 5.1 Subnet NetworkUser & Host Project NetworkViewer + DNS Reader/Peer for AgentGateway Service Agent (not gcp-sa-dep)
+SA="serviceAccount:service-${PROJECT_NUMBER}@gcp-sa-agentgateway.iam.gserviceaccount.com"
+gcloud compute networks subnets add-iam-policy-binding "${PSCI_SUBNET_NAME}" \
+  --region="${REGION}" --member="${SA}" --role="roles/compute.networkUser" --project="${HOST_PROJECT_ID:-$PROJECT_ID}" --quiet
+for HOST_ROLE in "roles/compute.networkViewer" "roles/dns.reader" "roles/dns.peer"; do
   gcloud projects add-iam-policy-binding "${HOST_PROJECT_ID:-$PROJECT_ID}" \
-    --member="${SA}" --role="roles/dns.peer" --condition=None --quiet
+    --member="${SA}" --role="${HOST_ROLE}" --condition=None --quiet
 done
 
-# 5.2 Model Armor Callout Grants for Service Extensions Service Agent (gcp-sa-dep)
-DEP_SA="serviceAccount:service-${PROJECT_NUMBER}@gcp-sa-dep.iam.gserviceaccount.com"
+# 5.2 (Post-Gateway-Creation) Model Armor Egress Callout Grants for Gateway Tenant SA (service-DEP_PROJECT_NUMBER@gcp-sa-dep.iam.gserviceaccount.com)
+# Run only after the Agent Gateway is created and ACTIVE so agentGatewayCard.serviceExtensionsServiceAccount is populated.
+DEP_SA_EMAIL="$(gcloud network-services agent-gateways describe "${GATEWAY_ID}" --location="${REGION}" --project="${PROJECT_ID}" --format='value(agentGatewayCard.serviceExtensionsServiceAccount)')"
+if [[ -z "${DEP_SA_EMAIL}" ]]; then
+  echo "Error: agentGatewayCard.serviceExtensionsServiceAccount is empty (create the Agent Gateway first)." >&2
+  exit 1
+fi
+DEP_SA="serviceAccount:${DEP_SA_EMAIL}"
 for ROLE in "roles/modelarmor.user" "roles/modelarmor.calloutUser" "roles/serviceusage.serviceUsageConsumer"; do
   gcloud projects add-iam-policy-binding "${PROJECT_ID}" --member="${DEP_SA}" --role="${ROLE}" --condition=None --quiet
 done
@@ -306,20 +312,16 @@ ingress rules covering these principal categories:
     `HOST`, `GOV`, and `MCP` projects to attach PSC-I NICs, peer DNS, and reach
     Tool Spoke services.
 3.  **Category 3 —
-    `serviceAccount:service-${GOV_PROJECT_NUMBER}@gcp-sa-networkservices.iam.gserviceaccount.com`**:
-    Target `compute`, `dns`, `networksecurity` on `HOST` and `GOV` projects to
-    manage `act-*` address groups and attachments.
-4.  **Category 4 —
     `serviceAccount:service-${AGENT_PROJECT_NUMBER}@gcp-sa-aiplatform.iam.gserviceaccount.com`**:
     Target `networkservices`, `aiplatform`, `storage` on `GOV` and `AGENT`
     projects to validate cross-project `agentGateways.get`.
-5.  **Category 5 —
+4.  **Category 4 —
     `serviceAccount:service-${AGENT_PROJECT_NUMBER}@gcp-sa-aiplatform-re.iam.gserviceaccount.com`**:
     Target `networksecurity`, `aiplatform`, `agentregistry`, `iap`, `storage`,
     `run` on `GOV`, `AGENT`, and `MCP` projects to read `act-${TEMPLATE_ID}`
     addressGroup (`roles/compute.networkUser`), staging buckets, and Tool Spoke
     services.
-6.  **Category 6 —
+5.  **Category 5 —
     `principal://agents.global.org-${ORG_ID}.system.id.goog/resources/aiplatform/projects/${AGENT_PROJECT_NUMBER}/locations/${REGION}/reasoningEngines/${ENGINE_ID}`**
     (or `principalSet://...` plus the impersonated data-plane SA
     `serviceAccount:${DATA_PLANE_SA_EMAIL}`): Target `aiplatform`,
@@ -328,18 +330,17 @@ ingress rules covering these principal categories:
     `cloudtrace`, `logging`, `monitoring` across `GOV`, `AGENT`, and `MCP`
     (`MCP_PROJECT_NUMBER`) projects for attested `AGENT_IDENTITY` SPIFFE calls
     and SA-impersonated Spanner/Cloud Run calls.
-7.  **Category 7 —
-    `serviceAccount:service-${GOV_PROJECT_NUMBER}@gcp-sa-dep.iam.gserviceaccount.com`**:
+6.  **Category 6 —
+    `service-${DEP_PROJECT_NUMBER}@gcp-sa-dep.iam.gserviceaccount.com`**:
     Target `modelarmor.googleapis.com` and `serviceusage.googleapis.com` on
-    `GOV` project for inline Service Extensions (`ext_proc`) Model Armor
-    `SanitizeUserPrompt` / `SanitizeModelResponse` callouts.
+    `GOV` for inline Service Extensions (`ext_proc`) Model Armor callouts
+    using the tenant SA (`agentGatewayCard.serviceExtensionsServiceAccount`).
 
 ```yaml
 # Excerpt: Cross-Project Service Agents, SPIFFE Workload & Model Armor VPC-SC Ingress Rules
 - ingressFrom:
     identities:
       - "serviceAccount:service-${GOV_PROJECT_NUMBER}@gcp-sa-agentgateway.iam.gserviceaccount.com"
-      - "serviceAccount:service-${GOV_PROJECT_NUMBER}@gcp-sa-networkservices.iam.gserviceaccount.com"
   ingressTo:
     operations:
       - {serviceName: compute.googleapis.com, methodSelectors: [{method: "*"}]}
@@ -375,7 +376,7 @@ ingress rules covering these principal categories:
       - {serviceName: sqladmin.googleapis.com, methodSelectors: [{method: "*"}]}
     resources: ["projects/${GOV_PROJECT_NUMBER}", "projects/${MCP_PROJECT_NUMBER}"]
 - ingressFrom:
-    identities: ["serviceAccount:service-${GOV_PROJECT_NUMBER}@gcp-sa-dep.iam.gserviceaccount.com"]
+    identities: ["serviceAccount:service-${DEP_PROJECT_NUMBER}@gcp-sa-dep.iam.gserviceaccount.com"]
   ingressTo:
     operations:
       - {serviceName: modelarmor.googleapis.com, methodSelectors: [{method: "*"}]}

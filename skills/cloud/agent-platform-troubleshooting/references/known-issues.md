@@ -387,10 +387,10 @@ registry entries to dynamically build its routing table.
       --role="roles/dns.reader"
     ```
 
-3.  Verify `connectionPreference: ACCEPT_AUTOMATIC` (or explicit project
-    acceptance) on `projects/PROJECT_ID/regions/REGION/networkAttachments/NAME`,
-    and verify `service-GATEWAY_PROJECT_NUMBER@gcp-sa-dep.iam.gserviceaccount.com`
-    holds `roles/compute.networkUser` on the consumer PSC-I subnet.
+3.  Verify `connectionPreference: ACCEPT_AUTOMATIC` on networkAttachment
+    `projects/PROJECT_ID/regions/REGION/networkAttachments/NAME` and grant
+    `service-GATEWAY_PROJECT_NUMBER@gcp-sa-agentgateway.iam.gserviceaccount.com`
+    `roles/compute.networkUser` on the consumer PSC-I subnet.
 
 --------------------------------------------------------------------------------
 
@@ -398,11 +398,10 @@ registry entries to dynamically build its routing table.
 
 **Symptom:**
 
--   **Symptom A (Deployer PERMISSION_DENIED):** Calling Vertex AI
-    `client.agent_engines.create(...)` or REST API in Project 1
+-   **Symptom A (Deployer PERMISSION_DENIED):** Calling
+    `client.runtimes.create(...)` or the REST API in Project 1
     (`AE_PROJECT_ID`) referencing an Agent Gateway in Project 2
-    (`AGW_PROJECT_ID`) fails synchronously with: `ERROR:
-    (gcloud.ai.reasoning-engines.create) PERMISSION_DENIED: Permission
+    (`AGW_PROJECT_ID`) fails synchronously with: `PERMISSION_DENIED: Permission
     'networkservices.agentGateways.use' denied on resource
     '//networkservices.googleapis.com/projects/AGW_PROJECT_ID/locations/REGION/agentGateways/GATEWAY_NAME'`
 -   **Symptom B (Control-Plane INVALID_ARGUMENT):** Deployment fails with:
@@ -448,7 +447,7 @@ registry entries to dynamically build its routing table.
     SDKs and `google-auth` enforce bound token protection. In cross-project
     egress, bound token requirements reject requests unless the runtime
     explicitly sets the environment variable
-    `GOOGLE_API_PREVENT_AGENT_TOKEN_SHARING_FOR_GCP_SERVICES: False`.
+    `"GOOGLE_API_PREVENT_AGENT_TOKEN_SHARING_FOR_GCP_SERVICES": "False"`.
 4.  **Friendly Service Name vs. Server-Generated Resource ID Trap:** In Agent
     Registry, services, endpoints, and mcp-servers are written via `gcloud
     agent-registry services create`. However, IAP authorization (`gcloud iap web
@@ -496,7 +495,7 @@ registry entries to dynamically build its routing table.
     Engine runtime and the Agent Gateway are deployed in the same region.
 4.  **Inspect Runtime CAA Environment Variable:** Inspect the Reasoning Engine
     deployment spec or Python definition. Verify that `env_vars` contains
-    `"GOOGLE_API_PREVENT_AGENT_TOKEN_SHARING_FOR_GCP_SERVICES": False`.
+    `"GOOGLE_API_PREVENT_AGENT_TOKEN_SHARING_FOR_GCP_SERVICES": "False"`.
 5.  **Verify IAP Binding Target Resource ID:**
 
     ```bash
@@ -554,7 +553,7 @@ registry entries to dynamically build its routing table.
     configuration:
 
     ```python
-    remote_agent = client.agent_engines.create(
+    remote_agent = client.runtimes.create(
         agent=local_agent,
         config={
             "agent_gateway_config": {
@@ -567,7 +566,7 @@ registry entries to dynamically build its routing table.
             "identity_type": types.IdentityType.AGENT_IDENTITY,
             "env_vars": {
                 "GOOGLE_API_PREVENT_AGENT_TOKEN_SHARING_FOR_GCP_SERVICES": (
-                    False
+                    "False"
                 ),
             },
         },
@@ -674,9 +673,9 @@ jsonPayload.serviceExtensionInfo.backendTargetType="BACKEND_SERVICE"
 **Cause:**
 
 1.  **Distinct Ingress vs. Egress Service Agents**:
-    -   **Agent-to-Anywhere (Egress, max 4 `CONTENT_AUTHZ` policies)** executes
-        callouts under the **Service Extensions Service Agent**:
-        `service-GATEWAY_PROJECT_NUMBER@gcp-sa-dep.iam.gserviceaccount.com`.
+    -   **Agent-to-Anywhere (Egress, max 4 `CONTENT_AUTHZ` policies)** runs
+        under tenant SA (`agentGatewayCard.serviceExtensionsServiceAccount`):
+        `service-DEP_PROJECT_NUMBER@gcp-sa-dep.iam.gserviceaccount.com`.
     -   **Client-to-Agent (Ingress, max 1 `CONTENT_AUTHZ` policy, sanitizes ADK
         `streamQuery` only)** executes callouts under the **AI Platform Reasoning
         Engine Service Agent**:
@@ -691,20 +690,25 @@ jsonPayload.serviceExtensionInfo.backendTargetType="BACKEND_SERVICE"
 
 1.  **For Agent-to-Anywhere (Egress)**: Grant `roles/modelarmor.calloutUser` and
     `roles/serviceusage.serviceUsageConsumer` on the **gateway project**, plus
-    `roles/modelarmor.user` on the **Model Armor template project**, to
-    `service-GATEWAY_PROJECT_NUMBER@gcp-sa-dep.iam.gserviceaccount.com`:
+    `roles/modelarmor.user` on the **Model Armor template project**, to the
+    tenant SA (`service-DEP_PROJECT_NUMBER@gcp-sa-dep.iam.gserviceaccount.com`,
+    retrieved from `agentGatewayCard.serviceExtensionsServiceAccount`):
 
     ```bash
+    DEP_SA=$(gcloud network-services agent-gateways describe GATEWAY_ID \
+        --location=LOCATION --project=GATEWAY_PROJECT_ID \
+        --format="value(agentGatewayCard.serviceExtensionsServiceAccount)")
+
     gcloud projects add-iam-policy-binding GATEWAY_PROJECT_ID \
-        --member="serviceAccount:service-GATEWAY_PROJECT_NUMBER@gcp-sa-dep.iam.gserviceaccount.com" \
+        --member="serviceAccount:${DEP_SA}" \
         --role="roles/modelarmor.calloutUser"
 
     gcloud projects add-iam-policy-binding GATEWAY_PROJECT_ID \
-        --member="serviceAccount:service-GATEWAY_PROJECT_NUMBER@gcp-sa-dep.iam.gserviceaccount.com" \
+        --member="serviceAccount:${DEP_SA}" \
         --role="roles/serviceusage.serviceUsageConsumer"
 
     gcloud projects add-iam-policy-binding TEMPLATE_PROJECT_ID \
-        --member="serviceAccount:service-GATEWAY_PROJECT_NUMBER@gcp-sa-dep.iam.gserviceaccount.com" \
+        --member="serviceAccount:${DEP_SA}" \
         --role="roles/modelarmor.user"
     ```
 
@@ -1114,7 +1118,7 @@ cross-project discovery or `gcloud agent-registry boundary` CLI command).
 
 **Fix:** Manually register cross-project agents, MCP servers, and endpoints in
 the Central Governance Project's registry using `gcloud agent-registry services
-create` in a specific region or `global` (never `us` or `eu`):
+create` in a supported region, multi-region (`us` or `eu`), or `global`:
 
 ```bash
 # Example: Register a cross-project A2A agent (omit --interfaces with a2a-agent-card)

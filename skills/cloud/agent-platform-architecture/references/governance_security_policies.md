@@ -350,7 +350,17 @@ httpRules:
 
 Model Armor enforces a **Control-Plane vs. Regional Data-Plane Endpoint Split**:
 -   **Control-Plane Template Administration (`us-central1`)**: Administer (`create` / `update`) Model Armor templates via the **`us-central1` control-plane endpoint** (`projects/${PROJECT_ID}/locations/us-central1/templates/${MA_TEMPLATE_NAME}`), because regional template control planes outside `us-central1` may be unprovisioned.
--   **Inline `CONTENT_AUTHZ` Regional Data-Plane Callout (`modelarmor.${REGION}.rep.googleapis.com:443`)**: Bind an `AuthzPolicy` with **`policyProfile: CONTENT_AUTHZ`** and `action: CUSTOM` (using the gRPC-excluding `when` CEL rule from Section 6) to the `ma-content-authz-ext` `AuthzExtension` targeting the **regional data-plane endpoint `modelarmor.${REGION}.rep.googleapis.com:443`** (`failOpen: false`), and grant `roles/modelarmor.user`, `roles/modelarmor.calloutUser`, and `roles/serviceusage.serviceUsageConsumer` to `service-${PROJECT_NUMBER}@gcp-sa-dep.iam.gserviceaccount.com`:
+-   **Inline `CONTENT_AUTHZ` Regional Data-Plane Callout
+    (`modelarmor.${REGION}.rep.googleapis.com:443`)**: Bind an `AuthzPolicy`
+    with **`policyProfile: CONTENT_AUTHZ`** and `action: CUSTOM` (using the
+    gRPC-excluding `when` CEL rule from Section 6) to the `ma-content-authz-ext`
+    `AuthzExtension` targeting the **regional data-plane endpoint
+    `modelarmor.${REGION}.rep.googleapis.com:443`** (`failOpen: false`), and
+    grant `roles/modelarmor.user`, `roles/modelarmor.calloutUser`, and
+    `roles/serviceusage.serviceUsageConsumer` to
+    `service-${DEP_PROJECT_NUMBER}@gcp-sa-dep.iam.gserviceaccount.com` (from
+    `agentGatewayCard.serviceExtensionsServiceAccount`, not the consumer gateway
+    project number):
 
 ```yaml
 name: projects/${PROJECT_NUMBER}/locations/${REGION}/authzExtensions/ma-content-authz-ext

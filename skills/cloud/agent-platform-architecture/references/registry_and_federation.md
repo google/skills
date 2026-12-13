@@ -141,8 +141,8 @@ require this server-generated UUID and `roles/iap.egressor` (never the friendly
 service name or `roles/iap.tunnelResourceAccessor`):
 
 ```bash
-# 1. Extract Server-Generated Resource ID (via gcloud agent-registry mcp-servers describe or gcloud agent-registry services describe)
-REGISTRY_RESOURCE=$(gcloud agent-registry mcp-servers describe "${MCP_SERVICE_NAME}" \
+# 1. Extract Server-Generated Resource ID from the registered Service (via gcloud agent-registry services describe)
+REGISTRY_RESOURCE=$(gcloud agent-registry services describe "${MCP_SERVICE_NAME}" \
   --project="${AGW_PROJECT_ID}" --location="${REGION}" --format='value(registryResource)')
 RESOURCE_ID=$(basename "${REGISTRY_RESOURCE}")
 
@@ -240,14 +240,14 @@ base Google API FQDNs plus the 9th telemetry mTLS endpoint:
     (`${REGION}-aiplatform.mtls.googleapis.com`), Regional REP
     (`aiplatform.${REGION}.rep.googleapis.com`), and Private PSC REP
     (`aiplatform.${REGION}.p.rep.googleapis.com`).
--   **10 KB Spec Limit, Dual-Registry Cap and Multi-Region Registration
-    Prohibition**: `--mcp-server-spec-content` and `--agent-spec-content`
-    enforce a hard **10 KB** limit. An Agent Gateway supports a **maximum of 2
-    registries** (at most 1 `global` and 1 regional, referenced using numeric
-    `uint64` project numbers; see `references/agent_gateway_and_act.md` Section
-    3.4). Manual registration in multi-region locations (`--location=us` or
-    `--location=eu`) is **unsupported** and returns HTTP 400; always register in
-    a specific region (such as `us-central1` or `us-east4`) or `global`.
+-   **10 KB Spec Limit, Dual-Registry Cap, and Multi-Region Registration**:
+    `--mcp-server-spec-content` and `--agent-spec-content` enforce a hard
+    **10 KB** limit. An Agent Gateway supports a **maximum of 2 registries** (at
+    most 1 `global` and 1 regional, referenced using numeric `uint64` project
+    numbers; see `references/agent_gateway_and_act.md` Section 3.4). Agent
+    Registry supports manual registration and bindings in supported regions
+    (such as `us-central1` or `us-east4`), supported multi-regions (`us` and
+    `eu`), and `global` (standalone skills support only `global`, `us`, `eu`).
 
 ### 4.3 Canonical Consolidated `googleapis` Registration Command and Schema Rules
 
