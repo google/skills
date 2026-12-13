@@ -1,15 +1,17 @@
 ---
 name: google-cloud-networking-observability
 metadata:
-  version: "1.0.20"
+  version: "1.1.0"
   publisher: google
   category: Compute
 description: >-
   Investigates Google Cloud networking issues using Google Cloud logs, metrics,
   and control-plane diagnostics. Use when troubleshooting Cloud Load Balancing,
-  Google Cloud Armor, Cloud NGFW policies, Secure Web Proxy and TLS inspection,
-  VPC Flow Logs, Private Service Connect (PSC endpoints, service attachments,
-  NAT subnets, global access), VPC routing, Policy-Based Routes, Private Google
+  Cloud CDN (caching, Signed URLs, backend buckets), Certificate Manager and SSL
+  certificates, Cloud DNS (zones, policies, routing, DNSSEC, query logs), Google
+  Cloud Armor, Cloud NGFW policies, Secure Web Proxy and TLS inspection, VPC
+  Flow Logs, Private Service Connect (PSC endpoints, service attachments, NAT
+  subnets, global access), VPC routing, Policy-Based Routes, Private Google
   Access, VPC Network Peering, Shared VPC, Cloud NAT, Network Connectivity
   Center (NCC), VPC firewall rules and logging, Cloud IDS and threat logs, Cloud
   VPN, Cloud Router BGP, Path MTU blackholes, guest OS connectivity bisection,
@@ -47,6 +49,7 @@ MUST read and follow the instructions in
    verification is needed (deleted afterward), and the in-VM / guest OS
    inspections in
    [references/load-balancing-analysis.md](references/load-balancing-analysis.md),
+   [references/cloud-dns-analysis.md](references/cloud-dns-analysis.md),
    [references/vpn-and-router-analysis.md](references/vpn-and-router-analysis.md),
    [references/vpc-routing-and-peering-analysis.md](references/vpc-routing-and-peering-analysis.md),
    [references/psc-analysis.md](references/psc-analysis.md), and
@@ -74,18 +77,22 @@ MUST read and follow the instructions in
   `logging.googleapis.com`, `monitoring.googleapis.com`,
   `bigquery.googleapis.com`, `networkmanagement.googleapis.com`, plus optional
   `networkconnectivity.googleapis.com` for Network Connectivity Center and
-  Policy-Based Route checks, optional `dns.googleapis.com` for Private Google
-  Access and private DNS zone checks, optional `orgpolicy.googleapis.com` for
-  organization policy checks, and optional `vpcaccess.googleapis.com` for
-  Serverless VPC Access connector checks), and read roles
-  (`roles/compute.networkViewer`, `roles/compute.viewer` for Google Cloud Armor
-  and Cloud NGFW firewall policies, `roles/logging.viewer`,
+  Policy-Based Route checks, optional `dns.googleapis.com` for Cloud DNS,
+  Private Google Access, and private DNS zone checks, optional
+  `certificatemanager.googleapis.com` for Certificate Manager checks, optional
+  `storage.googleapis.com` for Cloud Storage backend bucket checks, optional
+  `orgpolicy.googleapis.com` for organization policy checks, and optional
+  `vpcaccess.googleapis.com` for Serverless VPC Access connector checks), and
+  read roles (`roles/compute.networkViewer`, `roles/compute.viewer` for Google
+  Cloud Armor and Cloud NGFW firewall policies, `roles/logging.viewer`,
   `roles/monitoring.viewer`, `roles/bigquery.jobUser`,
   `roles/bigquery.dataViewer`, plus optional
   `roles/networkconnectivity.hubViewer` for Network Connectivity Center,
-  `roles/dns.reader` for Private Google Access and private DNS zone checks,
-  `roles/orgpolicy.policyViewer` for organization policies,
-  `roles/vpcaccess.viewer` for Serverless VPC Access connector checks,
+  `roles/dns.reader` for Cloud DNS, Private Google Access, and private DNS zone
+  checks, `roles/certificatemanager.viewer` for Certificate Manager,
+  `roles/storage.bucketViewer` (Beta) and `roles/iam.securityReviewer` for Cloud
+  Storage backend buckets, `roles/orgpolicy.policyViewer` for organization
+  policies, `roles/vpcaccess.viewer` for Serverless VPC Access connector checks,
   `roles/compute.viewer` or `roles/iam.securityReviewer` on the Shared VPC host
   project for `subnets get-iam-policy`, `roles/run.viewer` for Cloud Run
   backends, `roles/networkmanagement.admin` for Connectivity Tests, and
@@ -114,21 +121,26 @@ MUST read and follow the instructions in
   command to read time series); use the Cloud Monitoring REST v3 `curl`
   templates in [references/metrics-analysis.md](references/metrics-analysis.md),
   [references/vpn-and-router-analysis.md](references/vpn-and-router-analysis.md),
-  or [references/psc-analysis.md](references/psc-analysis.md).
+  [references/psc-analysis.md](references/psc-analysis.md),
+  [references/cloud-dns-analysis.md](references/cloud-dns-analysis.md), or
+  [references/cloud-cdn-and-certificates-analysis.md](references/cloud-cdn-and-certificates-analysis.md).
 - **Non-Interactive Safety**: Pass `--quiet` on read/list `gcloud` commands when
   querying optional APIs (such as `networkconnectivity.googleapis.com`,
-  `dns.googleapis.com`, `orgpolicy.googleapis.com`, and
-  `vpcaccess.googleapis.com`) so a disabled API fails fast instead of waiting on
-  an enablement prompt; if an optional API is disabled, note that no resources
-  from that service are configured in that project and continue the remaining
-  checks (report the disabled API and ask the user before running
-  `gcloud services enable`).
+  `dns.googleapis.com`, `certificatemanager.googleapis.com`,
+  `storage.googleapis.com`, `orgpolicy.googleapis.com`, and
+  `vpcaccess.googleapis.com`) so a disabled API
+  fails fast instead of waiting on an enablement prompt; if an optional API is
+  disabled, note that no resources from that service are configured in that
+  project and continue the remaining checks (report the disabled API and ask the
+  user before running `gcloud services enable`).
 
 ### 2. Analysis Guides (Read the Matching Guide; Load One Follow-Up Only on Explicit Handoff)
 
 | Symptom or Task | Reference Guide |
 | :--- | :--- |
-| **Load Balancing**: 4xx/5xx errors, `statusDetails`, unhealthy backends, health checks, timeouts, latency, routing, or session affinity | [references/load-balancing-analysis.md](references/load-balancing-analysis.md) |
+| **Load Balancing**: 4xx/5xx backend or proxy errors, `statusDetails` / `proxyStatus`, unhealthy backends, health checks, timeouts, latency, routing, or session affinity | [references/load-balancing-analysis.md](references/load-balancing-analysis.md) |
+| **Cloud CDN and Certificates**: cache hit/miss or responses not cached, negative caching, Signed URLs and cookies, Cloud Storage backend buckets, URL map rewrites, CORS, or header actions, Certificate Manager, or Google-managed SSL certificates | [references/cloud-cdn-and-certificates-analysis.md](references/cloud-cdn-and-certificates-analysis.md) |
+| **Cloud DNS**: `NXDOMAIN` or `SERVFAIL`, private/forwarding/peering zones, server and response policies, WRR/geolocation/failover routing policies, DNSSEC, zone deletion errors, or `dns_query` logs and metrics | [references/cloud-dns-analysis.md](references/cloud-dns-analysis.md) |
 | **VPC Flow Logs**: traffic volume, top talkers, latency, packet drops and loss rates, Private Service Connect and Private Service Connect interface flow log annotations, serverless workloads | [references/vpc-flow-analysis.md](references/vpc-flow-analysis.md) |
 | **VPC Flow Logs Cost Estimation** | [references/vpc-flow-logs-cost-estimation.md](references/vpc-flow-logs-cost-estimation.md) |
 | **Private Service Connect (PSC)**: PSC endpoints (`PENDING` / `REJECTED` / `NEEDS_ATTENTION` / `ACCEPTED`), Service Attachments, consumer accept/reject lists, consumer egress and producer ingress firewalls, PSC NAT subnet capacity, `allowPscGlobalAccess`, VPC peering / hybrid / NCC reachability, `enableProxyProtocol`, PSC NEGs / interfaces, and PSC metrics | [references/psc-analysis.md](references/psc-analysis.md) |
