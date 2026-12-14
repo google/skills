@@ -6,16 +6,16 @@ drops for various Cloud products such as PSC, serverless workloads, and others.
 ## Table of Contents
 
 -   [1. Querying VPC Flow Logs (BigQuery and Cloud Logging)](#1-querying-vpc-flow-logs-bigquery-and-cloud-logging):
-    Lines 20-65
+    Lines 20-81
 -   [2. Core, Instance, Subnet, Latency and Drop Fields](#2-core-instance-subnet-latency-and-drop-fields):
-    Lines 67-88
--   [3. Packet Drops Analysis](#3-packet-drops-analysis): Lines 90-98
+    Lines 83-108
+-   [3. Packet Drops Analysis](#3-packet-drops-analysis): Lines 110-118
 -   [4. Private Service Connect (PSC) Analysis](#4-private-service-connect-psc-analysis):
-    Lines 100-110
+    Lines 120-130
 -   [5. Serverless Workloads (Direct VPC Egress)](#5-serverless-workloads-direct-vpc-egress):
-    Lines 112-121
+    Lines 132-141
 -   [6. Flow Analyzer and Reference Documentation](#6-flow-analyzer-and-reference-documentation):
-    Lines 123-132
+    Lines 143-154
 
 ## 1. Querying VPC Flow Logs (BigQuery and Cloud Logging)
 
@@ -30,8 +30,19 @@ small exploratory lookups.
 
 ### BigQuery (`execute_sql_readonly` MCP or `bq query`)
 
+Always include a tight `timestamp` filter, run `--dry_run` (or MCP
+`dryRun: true`) first to verify `totalBytesProcessed`, and pass
+`--maximum_bytes_billed` on `bq query`. Note that `reporter = "SRC"` measures
+VM egress only (use `"DEST"` for external-to-VM ingress and ingress packet
+drops, and `"SRC_GATEWAY"` / `"DEST_GATEWAY"` for Cloud VPN and Cloud
+Interconnect gateway logs). If both legacy subnet and Network Management flow
+log configurations cover the same subnet, `_AllLogs` does not deduplicate
+entries—check distinct `log_name` / `resource.labels.name` values before summing
+across both log names to avoid 2x overcounting:
+
 ```bash
-bq query --use_legacy_sql=false --format=json --project_id={project_id} '
+# Dry-run first with --dry_run; adjust --maximum_bytes_billed to the expected scan cap:
+bq query --use_legacy_sql=false --maximum_bytes_billed=10737418240 --format=json --project_id={project_id} '
 SELECT
   JSON_VALUE(json_payload.src_instance.vm_name) AS src_vm,
   JSON_VALUE(json_payload.connection.src_ip) AS src_ip,
@@ -53,14 +64,19 @@ LIMIT 10
 
 ### Cloud Logging (`list_log_entries` MCP or `gcloud logging read`)
 
+Include **both** `vpc_flow_logs_config` (used by Network Management
+`networkmanagement.googleapis.com/vpc_flows` configs) and `gce_subnetwork`
+(used by legacy `compute.googleapis.com/vpc_flows` configs), or Network
+Management flow logs will be silently excluded:
+
 ```text
 (logName="projects/{project_id}/logs/compute.googleapis.com%2Fvpc_flows" OR
  logName="projects/{project_id}/logs/networkmanagement.googleapis.com%2Fvpc_flows")
-resource.type="gce_subnetwork"
+resource.type=("vpc_flow_logs_config" OR "gce_subnetwork")
 ```
 
 ```bash
-gcloud logging read '(logName="projects/{project_id}/logs/compute.googleapis.com%2Fvpc_flows" OR logName="projects/{project_id}/logs/networkmanagement.googleapis.com%2Fvpc_flows") AND resource.type="gce_subnetwork" AND timestamp>="{start_time}"' \
+gcloud logging read '(logName="projects/{project_id}/logs/compute.googleapis.com%2Fvpc_flows" OR logName="projects/{project_id}/logs/networkmanagement.googleapis.com%2Fvpc_flows") AND resource.type=("vpc_flow_logs_config" OR "gce_subnetwork") AND timestamp>="{start_time}"' \
   --project={project_id} --limit=10 --format=json --quiet
 ```
 
@@ -70,15 +86,19 @@ gcloud logging read '(logName="projects/{project_id}/logs/compute.googleapis.com
     `protocol` (`6` = TCP, `17` = UDP, `1` = ICMP).
 -   **Volume & Direction**: `bytes_sent`, `packets_sent` (string-encoded `INT64`
     in JSON; `CAST(JSON_VALUE(...) AS INT64)`), `reporter` (`"SRC"` or `"DEST"`
-    — filter to one side when summing traffic between internal VMs to avoid
-    double-counting).
+    for VMs and serverless endpoints; `"SRC_GATEWAY"` or `"DEST_GATEWAY"` for
+    Cloud VPN tunnels and Cloud Interconnect VLAN attachments—filter to one side
+    when summing traffic between internal VMs to avoid double-counting; use
+    `"DEST"` for external-to-VM ingress and ingress drops).
 -   **VM Instance Metadata (`src_instance` / `dest_instance`)**: `vm_name`,
     `project_id`, `region`, `zone`. (`NULL` when subnet metadata is
     `EXCLUDE_ALL_METADATA`; fall back to `connection.src_ip` / `dest_ip`.)
 -   **VPC & Subnetwork Metadata**: `src_vpc` / `dest_vpc` (`vpc_name`,
     `subnetwork_name`, `subnetwork_region`, `project_id`), plus
     `resource.labels.{subnetwork_name, subnetwork_id, location}` on
-    `resource.type="gce_subnetwork"`.
+    `resource.type="gce_subnetwork"` (on `resource.type="vpc_flow_logs_config"`,
+    use `src_vpc` / `dest_vpc`, `resource.labels.name`, or
+    `labels.target_resource_name`).
 -   **Latency (RTT)**: Prefer `round_trip_time.median_msec` (`DOUBLE`,
     sub-millisecond precision across TCP and Falcon); `rtt_msec` (`INT64`, whole
     ms) is TCP-only.
@@ -127,6 +147,8 @@ destination.
     in VPC Flow Log responses for interactive flow visualization.
 -   **Record Schema Discovery**: For exact nested field paths (such as packet
     drops, PSC endpoints/interfaces, or serverless metadata), inspect a sample
-    log record (`LIMIT 1` / `--limit=1`) or search/fetch the official public
-    documentation (e.g., via `curl -sL`):
+    log record via Cloud Logging (`gcloud logging read ... --limit=1
+    --format=json --quiet`, never an unbounded BigQuery `LIMIT 1` on
+    `_AllLogs`) or fetch the official public documentation (e.g., via
+    `curl -sL`):
     [VPC Flow Logs record format](https://docs.cloud.google.com/vpc/docs/about-flow-logs-records.md)

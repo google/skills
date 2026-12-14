@@ -10,12 +10,12 @@ control-plane inspection and Cloud Logging.
 -   [1. Inspect Enforcement Order, Policies, Classic Rules and Logs](#1-inspect-enforcement-order-policies-classic-rules-and-logs):
     Lines 20-60
 -   [2. High-Frequency Cloud NGFW Root Causes and Fixes](#2-high-frequency-cloud-ngfw-root-causes-and-fixes):
-    Lines 62-198
+    Lines 62-216
 -   [3. Verified Remediation gcloud Syntax](#3-verified-remediation-gcloud-syntax):
-    Lines 200-210
+    Lines 218-228
 -   [4. Read-Only Boundaries and IAM Requirements](#4-read-only-boundaries-and-iam-requirements):
-    Lines 212-236
--   [5. Official Documentation](#5-official-documentation): Lines 238-246
+    Lines 230-254
+-   [5. Official Documentation](#5-official-documentation): Lines 256-264
 
 ## 1. Inspect Enforcement Order, Policies, Classic Rules and Logs
 
@@ -76,10 +76,18 @@ gcloud logging read \
     -   VPC firewalls track stateful return connections only for TCP, UDP, SCTP,
         and ICMP (non-stateful protocols such as GRE require explicit return
         rules), and Connectivity Tests do not simulate stateful return traffic.
-    -   **Fix**: Switch the VPC to `BEFORE_CLASSIC_FIREWALL`
-        (`gcloud compute networks update {vpc_name}
-        --network-firewall-policy-enforcement-order=BEFORE_CLASSIC_FIREWALL`)
-        or remove/narrow the conflicting classic deny rule.
+    -   **Fix**: Prefer removing or narrowing the single conflicting classic
+        deny rule when remediating one flow. Only switch the VPC to
+        `BEFORE_CLASSIC_FIREWALL`
+        (`gcloud compute networks update {vpc_name} --project={project_id}
+        --network-firewall-policy-enforcement-order=BEFORE_CLASSIC_FIREWALL`,
+        using the Shared VPC host project as `{project_id}`) after auditing
+        `get-effective-firewalls` across the entire VPC and obtaining explicit
+        user confirmation: this flag takes effect **immediately across the
+        entire VPC with no confirmation prompt**, so any network firewall policy
+        `DENY` rule (especially a catch-all `DENY 0.0.0.0/0`) will immediately
+        shadow classic VPC `ALLOW` rules such as load-balancer health checks,
+        IAP SSH, and application ingress.
 2.  **GeoIP (`srcRegionCodes` / `destRegionCodes`) on Private RFC 1918 VPC
     IPs**:
     -   Private RFC 1918 addresses (`10.0.0.0/8`, `172.16.0.0/12`,
@@ -174,9 +182,19 @@ gcloud logging read \
         entries, check all six common causes:
         1.  **Cloud Logging `_Default` sink exclusions**:
             `gcloud logging sinks describe _Default --project={project_id}
-            --quiet --format="yaml(name,filter,exclusions)"` (fix:
-            `gcloud logging sinks update _Default
-            --remove-exclusions={exclusion_name}`).
+            --quiet --format="yaml(name,filter,exclusions)"` (use the Shared VPC
+            host project as `{project_id}`). Before removing an exclusion, check
+            whether its `filter` also suppresses unrelated high-volume logs
+            (such as VPC Flow Logs or load balancer logs): narrow a
+            multi-purpose exclusion in place with
+            `gcloud logging sinks update _Default --project={project_id}` and
+            `'--update-exclusion=name={exclusion_name},filter={filter}'`
+            (normalize `{filter}` to double-quoted literals with no single
+            quotes or shell metacharacters, and use a `gcloud` custom delimiter
+            such as `^;^` if `{filter}` contains commas) instead of removing it
+            wholesale with `--remove-exclusions={exclusion_name}` (which can
+            cause an unexpected logging cost spike). Wait for explicit user
+            confirmation before updating the sink.
         2.  **`EXCLUDE_ALL_METADATA` (classic VPC firewall rules only)**:
             omits optional metadata fields (`vpc`, `instance`) and may omit
             subfields under `rule_details`, so rely on `connection`,

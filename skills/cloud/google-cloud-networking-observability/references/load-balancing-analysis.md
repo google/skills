@@ -7,12 +7,12 @@ unhealthy backends, timeouts, latency, and routing issues.
 
 ## Table of Contents
 
-- [1. Control-Plane Discovery](#1-control-plane-discovery): Lines 17-152
-- [2. Load Balancing Logs and BigQuery](#2-load-balancing-logs-and-bigquery): Lines 156-216
-- [3. Health Check Logs](#3-health-check-logs): Lines 220-236
-- [4. Cloud Monitoring Metrics](#4-cloud-monitoring-metrics): Lines 240-260
-- [5. Common Symptoms, Diagnostic Evidence, and Causes](#5-common-symptoms-diagnostic-evidence-and-causes): Lines 264-272
-- [Reference Documentation](#reference-documentation): Lines 276-282
+- [1. Control-Plane Discovery](#1-control-plane-discovery): Lines 17-156
+- [2. Load Balancing Logs and BigQuery](#2-load-balancing-logs-and-bigquery): Lines 160-221
+- [3. Health Check Logs](#3-health-check-logs): Lines 225-241
+- [4. Cloud Monitoring Metrics](#4-cloud-monitoring-metrics): Lines 245-265
+- [5. Common Symptoms, Diagnostic Evidence, and Causes](#5-common-symptoms-diagnostic-evidence-and-causes): Lines 269-277
+- [Reference Documentation](#reference-documentation): Lines 281-287
 
 ## 1. Control-Plane Discovery
 
@@ -48,13 +48,14 @@ gcloud compute backend-services get-health {backend_service} --global --project=
 gcloud compute health-checks describe {health_check} --global --project={project_id} \
   --format="yaml(name,type,checkIntervalSec,timeoutSec,logConfig,httpHealthCheck,httpsHealthCheck,http2HealthCheck,tcpHealthCheck,sslHealthCheck,grpcHealthCheck,grpcTlsHealthCheck)"
 
-# If backed by a zonal NEG or instance group:
-gcloud compute network-endpoint-groups list-network-endpoints {neg_name} --zone={zone} --project={project_id}
-# (or: gcloud compute instance-groups list-instances {ig_name} --zone={zone} --project={project_id})
+# If backed by a NEG or instance group (use --region={region} for regional MIGs/NEGs, or --global for global NEGs):
+gcloud compute network-endpoint-groups list-network-endpoints {neg_name} [--zone={zone} | --region={region} | --global] --project={project_id}
+# (or: gcloud compute instance-groups list-instances {ig_name} [--zone={zone} | --region={region}] --project={project_id})
 # On HTTPS / TLS errors or 403s, also inspect target-https-proxies (sslCertificates, sslPolicy, certificateMap) or security-policies describe.
 
-# LB request logs (omit AND httpRequest.status>=400 when inspecting 2xx/3xx routing, redirects, or session loss across serverIp):
-gcloud logging read 'resource.type=("http_load_balancer" OR "http_external_regional_lb_rule" OR "internal_http_lb_rule") AND resource.labels.forwarding_rule_name="{forwarding_rule}" AND httpRequest.status>=400' \
+# LB request logs (on Envoy-based regional/internal ALBs, failed TLS handshakes log status=0 with jsonPayload.proxyStatus populated;
+# omit AND (httpRequest.status>=400 OR jsonPayload.proxyStatus:*) when inspecting 2xx/3xx routing, redirects, or session loss across serverIp):
+gcloud logging read 'resource.type=("http_load_balancer" OR "http_external_regional_lb_rule" OR "internal_http_lb_rule") AND resource.labels.forwarding_rule_name="{forwarding_rule}" AND (httpRequest.status>=400 OR jsonPayload.proxyStatus:*)' \
   --project={project_id} --freshness=1h --limit=50 --format="table(timestamp,httpRequest.status,httpRequest.serverIp,httpRequest.requestUrl,httpRequest.latency,jsonPayload.statusDetails,jsonPayload.proxyStatus)" --quiet
 ```
 
@@ -146,10 +147,13 @@ fault and backend guest OS inspection is needed, follow these steps in order:
   (with `--max-time` above `timeoutSec`) rather than generating load bursts or
   guessing runtimes.
 - **Client-Side Path Verification**: When client failures produce no HTTP LB
-  log entries (such as connection timeouts to an internal VIP or pre-HTTP TLS
-  handshake rejections), verify the client's VPC/region against the forwarding
-  rule and inspect frontend TLS certificates/SSL policies or run a temporary
-  Connectivity Test.
+  log entries (such as connection timeouts to an internal VIP, or pre-HTTP TLS
+  handshake rejections on Global External or Classic ALBs—note that Envoy-based
+  Regional External and Internal ALBs do log failed TLS handshakes with
+  `httpRequest.status=0` and `jsonPayload.proxyStatus:*`), verify the client's
+  VPC/region against the forwarding rule and inspect frontend TLS
+  certificates/SSL policies, or request explicit user confirmation before
+  running a temporary Connectivity Test.
 
 ---
 
@@ -181,7 +185,8 @@ fault and backend guest OS inspection is needed, follow these steps in order:
 responses by `statusDetails` / `proxyStatus`:
 
 ```bash
-bq query --use_legacy_sql=false --format=json --project_id={project_id} '
+# Dry-run first with --dry_run; adjust --maximum_bytes_billed to the expected scan cap:
+bq query --use_legacy_sql=false --maximum_bytes_billed=10737418240 --format=json --project_id={project_id} '
 SELECT
   http_request.status AS status,
   COALESCE(JSON_VALUE(json_payload.statusDetails), JSON_VALUE(json_payload.proxyStatus)) AS status_details,
@@ -189,7 +194,7 @@ SELECT
 FROM `{project_id}.{dataset_id}._AllLogs`
 WHERE
   resource.type IN ("http_load_balancer", "http_external_regional_lb_rule", "internal_http_lb_rule")
-  AND http_request.status >= 400
+  AND (http_request.status >= 400 OR JSON_VALUE(json_payload.proxyStatus) IS NOT NULL)
   AND timestamp >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 HOUR)
 GROUP BY 1, 2
 ORDER BY request_count DESC
@@ -206,7 +211,7 @@ incidents, and `--format=json --limit=5` only when full payload fields are
 needed):
 
 ```bash
-gcloud logging read 'resource.type=("http_load_balancer" OR "http_external_regional_lb_rule" OR "internal_http_lb_rule") AND resource.labels.forwarding_rule_name="{forwarding_rule}" AND httpRequest.status>=400' \
+gcloud logging read 'resource.type=("http_load_balancer" OR "http_external_regional_lb_rule" OR "internal_http_lb_rule") AND resource.labels.forwarding_rule_name="{forwarding_rule}" AND (httpRequest.status>=400 OR jsonPayload.proxyStatus:*)' \
   --project={project_id} --freshness=1h --limit=50 --format="table(timestamp,httpRequest.status,httpRequest.serverIp,httpRequest.requestUrl,httpRequest.latency,jsonPayload.statusDetails,jsonPayload.proxyStatus)" --quiet
 ```
 *(Add `AND timestamp>="{start_time}"` when an incident start time is known.
@@ -266,10 +271,10 @@ gcloud logging read 'logName="projects/{project_id}/logs/compute.googleapis.com%
 | Symptom Class | Diagnostic Evidence to Check | Common Architectural Causes & Remediations |
 | :--- | :--- | :--- |
 | **Unhealthy Backends (`get-health` reports `UNHEALTHY`)** | 1. Compare `health-checks` protocol, port, and `requestPath` against NEG/instance-group ports and backend listener.<br>2. Check VPC ingress/egress firewall rules and instance `tags` for health-check ranges (`35.191.0.0/16`, `130.211.0.0/22`; plus `209.85.152.0/22`, `209.85.204.0/22` on Regional External Passthrough NLB).<br>3. If control plane and firewall match, inspect backend listener/service state (and on passthrough NLB, `google-guest-agent` and `ip route show table local`). | - **Firewall / Tag Mismatch**: Probe or return ranges blocked or `targetTags` missing on backend VM -> allow probe ranges or apply the required tag.<br>- **Probe Config Mismatch**: Health check port, protocol, or path does not match the backend listener (HTTP checks require `200 OK`; `301`/`302` redirects or `4xx`/`5xx` fail) -> align health-check settings or endpoint.<br>- **Backend Listener or Guest Environment Down**: Application process is not listening on the target port, or (on passthrough NLB) the VM guest agent (`google-guest-agent`) is inactive -> fix service config or start guest agent. |
-| **LB Proxy `403` / `502` / `503` / `504` (`statusDetails != response_sent_by_backend` or `proxyStatus` populated)** | 1. Group LB logs by `httpRequest.status` and `jsonPayload.statusDetails` / `jsonPayload.proxyStatus` over the affected window.<br>2. Check NEG/instance-group membership, `backend-services.protocol`, `timeoutSec`, `securityPolicy`, and `healthChecks.logConfig.enable`.<br>3. For regional ALBs (`INTERNAL_MANAGED` / `EXTERNAL_MANAGED`), check `REGIONAL_MANAGED_PROXY` subnet CIDR firewall rules. | - **`failed_to_pick_backend` (`502` on Classic ALB / `503` on Envoy-based ALBs, `proxyStatus` `destination_unavailable`)**: No healthy backends available during the window (check current or historical backend service disruptions and health-check transition logs in Section 3).<br>- **`failed_to_connect_to_backend` (`502`/`503`)**: Empty NEG/backend group, firewall blocking the `REGIONAL_MANAGED_PROXY` subnet CIDR to the backend port, or `backend-services.protocol` TLS/`HTTP2` ALPN mismatch (e.g., `HTTP2` against an HTTP/1.1-only TLS backend).<br>- **`backend_connection_closed_before_data_sent_to_client` (`502`/`503`)**: Backend keepalive timeout is shorter than the LB's `600s` backend keepalive -> set backend keepalive timeout above `600s`.<br>- **`backend_timeout` (`502` on Classic ALB / `504` on Envoy-based ALBs, `proxyStatus` `http_response_timeout`)**: Backend response exceeds `backend-services.timeoutSec` (default single retries on bodyless `GET` requests, when not disabled via `retryPolicy`, can double client-observed latency before returning `502`/`504`) -> measure actual backend execution time if unlogged, then increase `timeoutSec` above true runtime or optimize the slow endpoint.<br>- **Cloud Armor Deny (`403` / `503`, `enforcedSecurityPolicy`)**: Request blocked or rate-limited by Cloud Armor security policy -> inspect `gcloud compute security-policies describe` and adjust rule or rate limit. |
+| **LB Proxy `403` / `502` / `503` / `504` (`statusDetails != response_sent_by_backend` or `proxyStatus` populated)** | 1. Group LB logs by `httpRequest.status` and `jsonPayload.statusDetails` / `jsonPayload.proxyStatus` over the affected window.<br>2. Check NEG/instance-group membership, `backend-services.protocol`, `timeoutSec`, `securityPolicy`, and `healthChecks.logConfig.enable`.<br>3. For regional ALBs (`INTERNAL_MANAGED` / `EXTERNAL_MANAGED`), check `REGIONAL_MANAGED_PROXY` subnet CIDR firewall rules. | - **`failed_to_pick_backend` (`502` on Classic ALB / `503` on Envoy-based ALBs, `proxyStatus` `destination_unavailable`)**: No healthy backends available during the window (check current or historical backend service disruptions and health-check transition logs in Section 3).<br>- **`failed_to_connect_to_backend` (`502`/`503`)**: Empty NEG/backend group, firewall blocking the `REGIONAL_MANAGED_PROXY` subnet CIDR to the backend port, or `backend-services.protocol` TLS/`HTTP2` ALPN mismatch (e.g., `HTTP2` against an HTTP/1.1-only TLS backend).<br>- **`backend_connection_closed_before_data_sent_to_client` (`502`/`503`)**: Backend keepalive timeout is shorter than the LB's `600s` backend keepalive -> set backend keepalive timeout above `600s`.<br>- **`backend_timeout` (`502` on Classic ALB / `504` on Envoy-based ALBs, `proxyStatus` `http_response_timeout`)**: Backend response exceeds effective timeout (default single retries on bodyless `GET` requests, when not disabled via `retryPolicy`, can double client-observed latency before returning `502`/`504`). Check URL map `routeAction.timeout` first—when set on Regional External ALBs or Global External ALBs with a custom `retryPolicy`, it overrides `backend-services.timeoutSec`; for Serverless NEGs, `timeoutSec` is not configurable so adjust the serverless service request timeout instead. Measure actual backend execution time if unlogged, then raise the governing timeout or optimize the slow endpoint.<br>- **Cloud Armor Deny (`403` / `503`, `enforcedSecurityPolicy`)**: Request blocked or rate-limited by Cloud Armor security policy -> inspect `gcloud compute security-policies describe` and adjust rule or rate limit. |
 | **Backend-Returned `4xx` / `5xx` or High Latency (`response_sent_by_backend`)** | 1. Confirm `statusDetails="response_sent_by_backend"` (or `proxyStatus` absent with `serverIp` populated on regional ALBs) and compare `httpRequest.latency` vs. `backend_latencies`.<br>2. Inspect backend service/revision logs (`cloud_run_revision`, `gce_instance`) and scaling/concurrency settings. | - **Capacity or Concurrency Saturation (`429` / `503`)**: Traffic exceeds Cloud Run `maxScale` / `containerConcurrency` or VM worker capacity -> increase concurrency/instance limits or scale backends.<br>- **Backend Application Latency**: End-to-end latency is spent inside backend processing -> inspect backend application code/logs to optimize slow handlers or downstream queries. |
-| **Routing Errors (`404`, Partial Failures, or Lost Session State)** | Inspect `url-maps describe` (`pathMatchers`, `defaultService`), `backend-services describe` (`sessionAffinity`, `backends`), LB request logs, and per-backend health/application logs. | - **URL Map Misroute**: Path or host rule targets a wrong or unhealthy backend service -> update the URL map route.<br>- **Partial Backend Failure**: One instance in a multi-backend group is failing health checks or dropping traffic -> inspect the unhealthy instance.<br>- **Missing Session Affinity**: Stateful backend replicas lack shared state while `sessionAffinity` is `NONE` -> enable session affinity (`GENERATED_COOKIE` / `CLIENT_IP`) or externalize state. |
-| **Client Connection Timeout or TLS Handshake Failure to LB VIP (No LB Log Entry)** | Check `forwarding-rules describe` (`IPAddress`, `ports`, `portRange`, `allPorts`, `loadBalancingScheme`, `allowGlobalAccess`, `network`, `region`) and caller VPC/region. For HTTPS frontends, also inspect `target-https-proxies describe`, `ssl-certificates describe` (or Certificate Manager), and `ssl-policies describe`. | - **Cross-Region Client without Global Access**: Caller is in a different region from an `INTERNAL_MANAGED` / `INTERNAL` forwarding rule with `allowGlobalAccess` disabled -> enable `--allow-global-access` or call from the same region.<br>- **Frontend TLS Certificate or SSL Policy Mismatch**: Expired/unattached SSL certificate or `sslPolicy` `minTlsVersion`/cipher profile rejecting client TLS handshakes -> renew/attach valid cert or align `sslPolicy`.<br>- **Passthrough NLB with All Backends Down**: Passthrough NLB forwards packets directly to backends; if all backends are unhealthy or blocked by firewall, connections time out. |
+| **Routing Errors (`404`, Partial Failures, or Lost Session State)** | Inspect `url-maps describe` (`pathMatchers`, `defaultService`), `backend-services describe` (`sessionAffinity`, `backends`), LB request logs, and per-backend health/application logs. | - **URL Map Misroute**: Path or host rule targets a wrong or unhealthy backend service -> update the URL map route.<br>- **Partial Backend Failure**: One instance in a multi-backend group is failing health checks or dropping traffic -> inspect the unhealthy instance.<br>- **Missing Session Affinity**: Stateful backend replicas lack shared state while `sessionAffinity` is `NONE` -> externalize state or enable session affinity after checking preconditions (`GENERATED_COOKIE` applies only to HTTP(S) ALBs, requires `RATE` balancing mode on MIGs, is incompatible with backend subsetting, and is overridden by weighted traffic splitting; `CLIENT_IP` is incompatible with L7 ILB subsetting). |
+| **Client Connection Timeout or TLS Handshake Failure to LB VIP (No LB Log Entry on Global/Classic ALB, or `status=0` + `proxyStatus` on Envoy ALBs)** | Check `forwarding-rules describe` (`IPAddress`, `ports`, `portRange`, `allPorts`, `loadBalancingScheme`, `allowGlobalAccess`, `network`, `region`) and caller VPC/region. For HTTPS frontends, check `jsonPayload.proxyStatus:*` on Envoy-based ALBs and inspect `target-https-proxies describe`, `ssl-certificates describe` (or Certificate Manager), and `ssl-policies describe`. | - **Cross-Region Client without Global Access**: Caller is in a different region from an `INTERNAL_MANAGED` / `INTERNAL` forwarding rule with `allowGlobalAccess` disabled -> enable `--allow-global-access` (in-place patch is blocked on Service Directory-integrated rules and does not retroactively enable PSC global access on an existing Service Attachment targeting a regional internal proxy LB) or call from the same region.<br>- **Frontend TLS Certificate or SSL Policy Mismatch**: Expired/unattached SSL certificate or `sslPolicy` `minTlsVersion`/cipher profile rejecting client TLS handshakes -> renew/attach valid cert or align `sslPolicy`.<br>- **Passthrough NLB with All Backends Down**: Passthrough NLB forwards packets directly to backends; if all backends are unhealthy or blocked by firewall, connections time out. |
 
 ---
 

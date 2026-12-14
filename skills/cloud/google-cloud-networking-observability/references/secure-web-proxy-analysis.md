@@ -9,12 +9,12 @@ user-approved live VM probes).
 ## Table of Contents
 
 -   [1. Inspect Gateway, Policy Rules, TLS Inspection and Logs](#1-inspect-gateway-policy-rules-tls-inspection-and-logs):
-    Lines 19-56
+    Lines 19-60
 -   [2. High-Frequency Secure Web Proxy Root Causes and Fixes](#2-high-frequency-secure-web-proxy-root-causes-and-fixes):
-    Lines 58-215
+    Lines 62-233
 -   [3. Read-Only Boundaries and IAM Requirements](#3-read-only-boundaries-and-iam-requirements):
-    Lines 217-251
--   [4. Official Documentation](#4-official-documentation): Lines 253-259
+    Lines 235-269
+-   [4. Official Documentation](#4-official-documentation): Lines 271-277
 
 ## 1. Inspect Gateway, Policy Rules, TLS Inspection and Logs
 
@@ -50,10 +50,14 @@ gcloud logging read \
 > **Note:** `gcloud network-security gateway-security-policies rules` provides
 > only `list`, `export`, `import`, and `delete` (no `describe`, `create`, or
 > `update`). To modify or add a rule, export to YAML (`rules export`), edit the
-> file, and re-apply via
+> full exported file, and—after explicit user confirmation—re-apply via
 > `gcloud network-security gateway-security-policies rules import {rule}
 > --gateway-security-policy={policy_name} --location={region}
-> --source={rule_file_path}`.
+> --project={project_id} --source={rule_file_path}`. **Full-replacement
+> warning**: `rules import` sets `updateMask=*` and overwrites every field—never
+> import a partial YAML snippet; confirm `enabled: true`, `priority`,
+> `basicProfile`, `sessionMatcher`, `applicationMatcher`, and
+> `tlsInspectionEnabled` remain set so `ALLOW` rules are not silently disabled.
 
 ## 2. High-Frequency Secure Web Proxy Root Causes and Fixes
 
@@ -66,7 +70,8 @@ gcloud logging read \
         to the implicit default deny (`403`). Match both apex and subdomains:
         `host() == '{domain}' || host().endsWith('.{domain}')`.
     -   For `inUrlList(...)` rules, verify referenced entries via
-        `gcloud network-security url-lists list --location={region}`.
+        `gcloud network-security url-lists list --location={region}
+        --project={project_id} --quiet`.
     -   For identity-based `sessionMatcher` rules, check
         `jsonPayload.enforcedGatewaySecurityPolicy.clientServiceAccount`,
         `clientSecureTags`, and `matchedRules` in logs (allow ~2 minutes for
@@ -91,8 +96,10 @@ gcloud logging read \
         not trust that root CA fail verification. Export the root CA bundle via
         `gcloud privateca pools get-ca-certs {pool} --location={region}
         --project={project_id} --output-file={ca_bundle_path} --quiet` and
-        install it into the client trust store (for example,
-        `/usr/local/share/ca-certificates/` + `update-ca-certificates`).
+        install it into the client trust store (on Debian/Ubuntu, place the file
+        in `/usr/local/share/ca-certificates/` with a **`.crt`** extension—
+        `update-ca-certificates` silently ignores `.pem` files—and confirm the
+        reported `added` count is greater than `0`).
     -   **Origin trust failure**: Standard Secure Web Proxy does **not** honor
         `TlsInspectionPolicy.trustConfig`; upstream origin servers must present
         certificates trusted by the default Mozilla root CA bundle, or TLS
@@ -147,7 +154,15 @@ gcloud logging read \
         `DENY` rules.
     -   **Fix**: Place path-based `DENY` rules (with `tlsInspectionEnabled=true`
         and `applicationMatcher`) at a numerically lower priority than broad
-        host `ALLOW` rules.
+        host `ALLOW` rules, and **tightly scope `sessionMatcher` to the specific
+        target host(s)** — never leave `sessionMatcher: "true"` on a
+        `tlsInspectionEnabled=true` rule above unrelated rules. Whenever a flow
+        matches `sessionMatcher` on a `tlsInspectionEnabled=true` rule, Secure
+        Web Proxy intercepts TLS and parses traffic as HTTP even if
+        `applicationMatcher` does not match, which breaks lower-priority
+        non-HTTP TCP proxy rules, certificate-pinned HTTPS clients, and
+        private-CA origins; keep non-HTTP TCP proxy and TLS-bypass `ALLOW` rules
+        at higher priority (lower numbers).
 4.  **`NEXT_HOP_ROUTING_MODE` Static Route, Policy-Based Route, or VM Tag
     Mismatch**:
     -   When a gateway runs in `NEXT_HOP_ROUTING_MODE` and logs show zero
@@ -161,14 +176,17 @@ gcloud logging read \
 
         gcloud network-connectivity policy-based-routes list \
           --project={project_id} --quiet \
-          --format="table(name.basename(),network.basename(),priority,nextHopIlbIp,nextHopOtherRoutes,filter)"
+          --format="table(name.basename(),network.basename(),priority,nextHopIlbIp,nextHopOtherRoutes,virtualMachine.tags.list():label=VM_TAGS,filter)"
         ```
     -   Verify all three `NEXT_HOP_ROUTING_MODE` prerequisites:
         1.  **Tag and route match**: If a route carries a tag absent from the VM
             (or a lower-priority-number route overrides it), traffic bypasses
             the proxy directly via Cloud NAT or the internet gateway. Fix by
-            adding the tag (`gcloud compute instances add-tags`) or recreating
-            the static route (VPC routes are immutable in place).
+            adding the tag (`gcloud compute instances add-tags`) or replacing
+            the static route (VPC routes are immutable in place—create the
+            replacement route under a new name first, verify traffic, and then
+            delete the old route to avoid a traffic blackhole or proxy-bypass
+            window).
         2.  **VPC `0.0.0.0/0` default internet gateway route**: Required so
             Secure Web Proxy can forward egress traffic; omitting it causes
             `504`/`502` errors.

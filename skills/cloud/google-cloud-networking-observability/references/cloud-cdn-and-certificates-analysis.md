@@ -281,12 +281,12 @@ gcloud logging read 'resource.type="http_load_balancer" AND resource.labels.url_
   --format="table(timestamp,httpRequest.status,httpRequest.cacheLookup,httpRequest.cacheHit,httpRequest.cacheFillBytes,jsonPayload.statusDetails,jsonPayload.cacheId,httpRequest.requestUrl)" --quiet
 ```
 
-For cache hit ratio or status breakdowns across large traffic volumes, prefer
-BigQuery `_AllLogs` when linked (include `url_map_name` because
-`backend_service_name` is empty on Cloud Storage backend buckets):
+For cache hit ratio or status breakdowns across large traffic volumes, run a
+`--dry_run` check and query BigQuery `_AllLogs` when linked (include
+`url_map_name`; `backend_service_name` is empty on backend buckets):
 
 ```bash
-bq query --use_legacy_sql=false --format=json --project_id={project_id} '
+bq query --use_legacy_sql=false --maximum_bytes_billed=10737418240 --format=json --project_id={project_id} '
 SELECT
   JSON_VALUE(resource.labels.url_map_name) AS url_map_name,
   JSON_VALUE(resource.labels.backend_service_name) AS backend_name,

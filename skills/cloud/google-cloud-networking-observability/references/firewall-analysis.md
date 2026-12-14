@@ -10,12 +10,12 @@ substituting placeholders into shell commands or Logging filters.
 
 ## Contents
 
-- [1. Control-Plane Rule Evaluation Order (Step 1)](#1-control-plane-rule-evaluation-order-step-1) (lines 22-113)
-- [2. Aggregate Rule Activity and Denied Traffic in BigQuery (Step 2)](#2-aggregate-rule-activity-and-denied-traffic-in-bigquery-step-2) (lines 117-179)
-- [3. Exploratory Log Lookup in Cloud Logging (Step 3)](#3-exploratory-log-lookup-in-cloud-logging-step-3) (lines 183-211)
-- [4. Instance Firewall Drop Metric (Cloud Monitoring REST)](#4-instance-firewall-drop-metric-cloud-monitoring-rest) (lines 215-266)
-- [5. Common Root Causes and Remediations](#5-common-root-causes-and-remediations) (lines 270-279)
-- [Reference Documentation](#reference-documentation) (lines 283-292)
+- [1. Control-Plane Rule Evaluation Order (Step 1)](#1-control-plane-rule-evaluation-order-step-1) (lines 22-117)
+- [2. Aggregate Rule Activity and Denied Traffic in BigQuery (Step 2)](#2-aggregate-rule-activity-and-denied-traffic-in-bigquery-step-2) (lines 121-183)
+- [3. Exploratory Log Lookup in Cloud Logging (Step 3)](#3-exploratory-log-lookup-in-cloud-logging-step-3) (lines 187-215)
+- [4. Instance Firewall Drop Metric (Cloud Monitoring REST)](#4-instance-firewall-drop-metric-cloud-monitoring-rest) (lines 219-270)
+- [5. Common Root Causes and Remediations](#5-common-root-causes-and-remediations) (lines 274-283)
+- [Reference Documentation](#reference-documentation) (lines 287-296)
 
 ---
 
@@ -34,9 +34,13 @@ live in the destination network's project):
 ```bash
 gcloud compute firewall-rules list \
   --project={project_id} --filter="network~/{vpc_name}$" \
-  --sort-by=priority --limit=100 --quiet \
+  --sort-by=priority --quiet \
   --format="table(name,direction,priority,disabled,allowed[].map().firewall_rule().list():label=ALLOW,denied[].map().firewall_rule().list():label=DENY,sourceRanges.list():label=SRC_RANGES,destinationRanges.list():label=DST_RANGES,sourceTags.list():label=SRC_TAGS,sourceServiceAccounts.list():label=SRC_SA,targetTags.list():label=TGT_TAGS,targetServiceAccounts.list():label=TGT_SA,logConfig.enable:label=LOG)"
 ```
+
+*(In very large VPCs, narrow by direction with `AND direction=INGRESS` or
+`AND direction=EGRESS` rather than capping with `--limit=100`, which silently
+hides higher-priority-number rules such as default priority `1000`.)*
 
 Inspect both the source and destination VM instances (in each VM's owning
 project) to compare their attached `tags.items`, `serviceAccounts[].email`, and
@@ -142,11 +146,11 @@ gcloud compute instances network-interfaces get-effective-firewalls {vm_name} \
     field).
   - `instance`: `vm_name`, `project_id`, `region`, `zone` (optional metadata).
 
-Prefer BigQuery (`execute_sql_readonly` or `bq query`) for hit counts, top
-active rules, and firewall deny attribution:
+Prefer BigQuery (`execute_sql_readonly` or `bq query` after `--dry_run`) for
+hit counts, top active rules, and firewall deny attribution:
 
 ```bash
-bq query --use_legacy_sql=false --format=json --project_id={project_id} '
+bq query --use_legacy_sql=false --maximum_bytes_billed=10737418240 --format=json --project_id={project_id} '
 SELECT
   JSON_VALUE(json_payload.rule_details.reference) AS rule_reference,
   JSON_VALUE(json_payload.disposition) AS disposition,
@@ -271,9 +275,9 @@ paginate with `pageToken` if `nextPageToken` is returned.)*
 
 | Observed Signature | Root Cause | Recommended Fix (for the user to run after approval) |
 | :--- | :--- | :--- |
-| No `DENIED` log entry (for TCP/UDP); `ALLOW` rule exists for port, but `targetTags` differs from VM's `tags.items` | Implied ingress deny (`65535`) due to target tag mismatch | Add the matching network tag to the VM (`gcloud compute instances add-tags`) or update `--target-tags` on the firewall rule |
+| No `DENIED` log entry (for TCP/UDP); `ALLOW` rule exists for port, but `targetTags` differs from VM's `tags.items` | Implied ingress deny (`65535`) due to target tag mismatch | Add the matching network tag to the VM (`gcloud compute instances add-tags`, which is additive) or update `--target-tags` on the firewall rule (**warning**: `gcloud compute firewall-rules update` replaces the entire `targetTags` list—describe the rule first and pass all existing tags plus the new tag so existing VMs are not cut off) |
 | Destination VM has valid `INGRESS` `ALLOW`, but `DENIED` log shows `direction="EGRESS"` on client VM | Explicit `EGRESS` deny rule on the source VPC blocking outbound port | Delete or narrow the blocking `EGRESS` deny rule, or add a higher-priority (lower integer) `EGRESS` `ALLOW` rule |
-| `ALLOW` rule has `0` hits on the blocked port while `DENIED` log cites a higher-precedence VPC or policy rule | Higher-priority (lower integer) `DENY` rule or firewall policy rule shadows the `ALLOW` rule | Raise the `ALLOW` rule priority (`--priority={higher_priority}` below the blocking rule) or narrow `--source-ranges` / `--rules` on the `DENY` rule |
+| `ALLOW` rule has `0` hits on the blocked port while `DENIED` log cites a higher-precedence VPC or policy rule | Higher-priority (lower integer) `DENY` rule or firewall policy rule shadows the `ALLOW` rule | Raise the `ALLOW` rule priority (`--priority={higher_priority}` below the blocking rule) or narrow `--source-ranges` / `--rules` on the `DENY` rule (**warning**: `gcloud compute firewall-rules update` replaces the full `sourceRanges` and `rules` lists—describe the rule first and restate every remaining CIDR and protocol/port to keep blocked) |
 | Same-VPC client with tag `X` succeeds, peered-VPC client with tag `X` times out across `ACTIVE` peering | `sourceTags` do not propagate across VPC Network Peering | Create a dedicated ingress rule with narrow `--source-ranges` (the peered client VMs' `/32` internal IPs or a dedicated client subnet—a subnet-wide CIDR admits all workloads in that subnet, and combining `--source-tags` with `--source-ranges` on one VPC rule allows their union), or use IAM-governed secure tags in a network firewall policy |
 | Firewall Rules Logging shows `disposition="ALLOWED"` with `rule_details.direction="INGRESS"` reported by the server VM on the failing port | Traffic passed the VPC firewall; drop or rejection is in routing, guest OS (`nftables`/`iptables`), conntrack/listen backlog, or app HTTP layer | Do not modify VPC firewall rules; load the **VPC Routing, VPC Network Peering, Shared VPC, and Guest OS** guide in `SKILL.md` Section 2 to bisect VPC Flow Logs and guest-level causes |
 | Only an `EGRESS` `ALLOWED` record reported by the client VM exists; no `INGRESS` record from the server VM | Client egress is permitted; destination ingress is undetermined (unlogged allow, unlogged deny, or implied ingress deny) | Re-evaluate the destination VPC effective `INGRESS` rules and target tags (Step 1) before concluding the VPC firewall permitted the flow |
