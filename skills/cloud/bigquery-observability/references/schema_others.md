@@ -1,9 +1,9 @@
 # BigQuery Platform, Governance & Ingestion INFORMATION_SCHEMA Reference
 
 A comprehensive dictionary, column definition guide, and physical unit
-specification for all remaining BigQuery `INFORMATION_SCHEMA` views, covering BI
-Engine Acceleration, Security, Streaming Ingestion, Routines, Search/Vector
-Indexes, Configurations, and Recommendations.
+specification for all remaining BigQuery `INFORMATION_SCHEMA` views, covering
+BigQuery BI Engine Acceleration, Security, Streaming Ingestion, Routines,
+Search/Vector Indexes, Configurations, and Recommendations.
 
 ## Table of Contents
 
@@ -36,27 +36,27 @@ Indexes, Configurations, and Recommendations.
     -   [`INFORMATION_SCHEMA.BI_CAPACITIES` & `BI_CAPACITY_CHANGES`](#information_schemabi_capacities-bi_capacity_changes)
         (Lines 380-407)
 -   [8. Security, Access Control, Governance & Policy Views](#8-security-access-control-governance-policy-views)
-    (Lines 408-480)
+    (Lines 408-479)
     -   [`INFORMATION_SCHEMA.OBJECT_PRIVILEGES`](#information_schemaobject_privileges)
-        (Lines 410-443)
+        (Lines 410-442)
     -   [`INFORMATION_SCHEMA.ROW_ACCESS_POLICIES`](#information_schemarow_access_policies)
-        (Lines 444-480)
+        (Lines 443-479)
 -   [9. Recommendations & Insights Views](#9-recommendations-insights-views)
-    (Lines 481-567)
+    (Lines 480-566)
     -   [`INFORMATION_SCHEMA.RECOMMENDATIONS` (and `_BY_PROJECT`, `_BY_ORGANIZATION`)](#information_schemarecommendations-and-_by_project-_by_organization)
-        (Lines 483-525)
+        (Lines 482-524)
     -   [`INFORMATION_SCHEMA.INSIGHTS` (and `_BY_PROJECT`)](#information_schemainsights-and-_by_project)
-        (Lines 526-567)
+        (Lines 525-566)
 -   [10. Project & Organization Configuration Views](#10-project-organization-configuration-views)
-    (Lines 568-680)
+    (Lines 567-679)
     -   [`INFORMATION_SCHEMA.PROJECT_OPTIONS`](#information_schemaproject_options)
-        (Lines 570-597)
+        (Lines 569-596)
     -   [`INFORMATION_SCHEMA.EFFECTIVE_PROJECT_OPTIONS`](#information_schemaeffective_project_options)
-        (Lines 598-626)
+        (Lines 597-625)
     -   [`INFORMATION_SCHEMA.ORGANIZATION_OPTIONS`](#information_schemaorganization_options)
-        (Lines 627-653)
+        (Lines 626-652)
     -   [`INFORMATION_SCHEMA.ORGANIZATION_OPTIONS_CHANGES` (and `PROJECT_OPTIONS_CHANGES`)](#information_schemaorganization_options_changes-and-project_options_changes)
-        (Lines 654-680)
+        (Lines 653-679)
 
 ## View Scoping & Qualification Matrix
 
@@ -66,14 +66,14 @@ Platform, acceleration, and governance views fall into **Dual-Scoped**,
 <!-- mdformat off -->
 | View Family | INFORMATION_SCHEMA View(s) | Qualification Scope | Syntax Pattern & Scoping Rules |
 | :--- | :--- | :--- | :--- |
-| **BI Engine Acceleration** | `BI_CAPACITIES`, `BI_CAPACITY_CHANGES` | **Region-Only** | `` `{project_id}`.`region-{region}`.INFORMATION_SCHEMA.BI_CAPACITIES``<br>• In-memory RAM capacity and allocation modification logs (`BI_CAPACITY_CHANGES`). |
-| **Search Indexes** | `SEARCH_INDEXES`, `SEARCH_INDEX_COLUMNS`, `SEARCH_INDEX_OPTIONS`, `SEARCH_INDEX_COLUMN_OPTIONS`<br><br>`SEARCH_INDEXES_BY_ORGANIZATION` | **Dataset-Only**<br><br><br>**Region-Only** | • Dataset views require `{dataset_id}`.<br>• Org view requires `region-{region}`. |
-| **Vector Indexes** | `VECTOR_INDEXES`, `VECTOR_INDEX_COLUMNS`, `VECTOR_INDEX_OPTIONS` | **Dataset-Only** | `` `{project_id}`.`{dataset_id}`.INFORMATION_SCHEMA.{view_name}``<br>• Dataset-qualified vector index metadata, columns, and options. |
+| **BI Engine Acceleration** | `BI_CAPACITIES`, `BI_CAPACITY_CHANGES` | **Region-Only** | `` `{project_id}`.`region-{region}`.INFORMATION_SCHEMA.BI_CAPACITIES ``<br>• In-memory RAM capacity and allocation modification logs (`BI_CAPACITY_CHANGES`). |
+| **Search Indexes** | `SEARCH_INDEXES`, `SEARCH_INDEX_COLUMNS`, `SEARCH_INDEX_OPTIONS`, `SEARCH_INDEX_COLUMN_OPTIONS`<br><br>`SEARCH_INDEXES_BY_ORGANIZATION` | **Dataset-Only**<br><br><br>**Region-Only** | • Dataset views require `{dataset_id}`.<br>• Organization view requires `region-{region}`. |
+| **Vector Indexes** | `VECTOR_INDEXES`, `VECTOR_INDEX_COLUMNS`, `VECTOR_INDEX_OPTIONS` | **Dataset-Only** | `` `{project_id}`.`{dataset_id}`.INFORMATION_SCHEMA.{view_name} ``<br>• Dataset-qualified vector index metadata, columns, and options. |
 | **Access Control** | `OBJECT_PRIVILEGES`<br><br>`ROW_ACCESS_POLICIES` | **Region-Only**<br><br>**Dual-Scoped** | • `OBJECT_PRIVILEGES` requires `region-{region}` and `WHERE object_name = ...`.<br>• `ROW_ACCESS_POLICIES` accepts `region-{region}` or `{dataset_id}`. |
-| **Streaming Ingestion** | `STREAMING_TIMELINE*`, `WRITE_API_TIMELINE*` (`_BY_PROJECT`, `_BY_FOLDER`, `_BY_ORGANIZATION`) | **Region-Only** | `` `{project_id}`.`region-{region}`.INFORMATION_SCHEMA.{view_name}``<br>• Streaming buffer and Storage Write API append throughput. |
-| **Configurations** | `PROJECT_OPTIONS`, `PROJECT_OPTIONS_CHANGES`, `EFFECTIVE_PROJECT_OPTIONS`, `ORGANIZATION_OPTIONS`, `ORGANIZATION_OPTIONS_CHANGES` | **Region-Only** | `` `{project_id}`.`region-{region}`.INFORMATION_SCHEMA.{view_name}``<br>• Default option settings and audit history. |
-| **Insights & Recommendations** | `RECOMMENDATIONS*` (`_BY_PROJECT`, `_BY_ORGANIZATION`), `INSIGHTS*` (`_BY_PROJECT`) | **Region-Only** | `` `{project_id}`.`region-{region}`.INFORMATION_SCHEMA.{view_name}``<br>• Partitioning/clustering, materialized view, and dataset IAM role recommendations. |
-| **Routines & Parameters** | `ROUTINES`, `PARAMETERS`, `ROUTINE_OPTIONS` | **Dual-Scoped** | `` `{project_id}`.`region-{region}`.INFORMATION_SCHEMA.{view_name}``<br>OR<br>`` `{project_id}`.`{dataset_id}`.INFORMATION_SCHEMA.{view_name}`` |
+| **Streaming Ingestion** | `STREAMING_TIMELINE*`, `WRITE_API_TIMELINE*` (`_BY_PROJECT`, `_BY_FOLDER`, `_BY_ORGANIZATION`) | **Region-Only** | `` `{project_id}`.`region-{region}`.INFORMATION_SCHEMA.{view_name} ``<br>• Streaming buffer and BigQuery Storage Write API append throughput. |
+| **Configurations** | `PROJECT_OPTIONS`, `PROJECT_OPTIONS_CHANGES`, `EFFECTIVE_PROJECT_OPTIONS`, `ORGANIZATION_OPTIONS`, `ORGANIZATION_OPTIONS_CHANGES` | **Region-Only** | `` `{project_id}`.`region-{region}`.INFORMATION_SCHEMA.{view_name} ``<br>• Default option settings and audit history. |
+| **Insights & Recommendations** | `RECOMMENDATIONS*` (`_BY_PROJECT`, `_BY_ORGANIZATION`), `INSIGHTS*` (`_BY_PROJECT`) | **Region-Only** | `` `{project_id}`.`region-{region}`.INFORMATION_SCHEMA.{view_name} ``<br>• Partitioning/clustering, materialized view, and dataset Identity and Access Management (IAM) role recommendations. |
+| **Routines & Parameters** | `ROUTINES`, `PARAMETERS`, `ROUTINE_OPTIONS` | **Dual-Scoped** | `` `{project_id}`.`region-{region}`.INFORMATION_SCHEMA.{view_name} ``<br>OR<br>`` `{project_id}`.`{dataset_id}`.INFORMATION_SCHEMA.{view_name} `` |
 <!-- mdformat on -->
 
 ## 5. Routines, Functions, Stored Procedures & ML Views
@@ -84,7 +84,7 @@ Platform, acceleration, and governance views fall into **Dual-Scoped**,
 
 Defines user-defined functions (UDFs), stored procedures, remote functions,
 table functions (TVFs), parameter signatures, return types, determinism, and
-Cloud Function connection endpoints.
+Cloud Run functions connection endpoints.
 
 #### Required IAM Permissions & Predefined Roles
 
@@ -232,7 +232,7 @@ default stream modes.
 | Column Name | Data Type | Physical Unit | Description |
 | :--- | :--- | :--- | :--- |
 | `dataset_id` | `STRING` | Dataset ID | Target dataset ID. |
-| `error_code` | `STRING` | Error Code | Write API error code. |
+| `error_code` | `STRING` | Error Code | Storage Write API error code. |
 | `folder_numbers` | `ARRAY<INT64>` | Array | Folder hierarchy IDs containing the project (only in `_BY_FOLDER`). |
 | `project_id` | `STRING` | Project ID | Project containing the target tables. |
 | `project_number` | `INT64` | Numeric ID | Numeric project identifier. |
@@ -381,8 +381,8 @@ Defines columns participating in BigQuery Vector Indexes.
 
 #### High-Level Description
 
-Tracks BigQuery BI Engine in-memory acceleration reservations, configured RAM
-capacities, and capacity alteration events.
+Tracks BI Engine in-memory acceleration reservations, configured RAM capacities,
+and capacity alteration events.
 
 #### Required IAM Permissions & Predefined Roles
 
@@ -413,10 +413,9 @@ capacities, and capacity alteration events.
 
 Lists explicit IAM role bindings across datasets, tables, views, and external
 tables (excludes inherited bindings). Queries **must** include a `WHERE` clause
-filtering to a single resource (`WHERE object_name = '{dataset_id}'` for a
-dataset, or
-`WHERE object_schema = '{dataset_id}' AND object_name = '{table_id}'` for a
-table or view).
+filtering to a single resource (`WHERE object_name = @dataset_id` for a dataset,
+or `WHERE object_schema = @dataset_id AND object_name = @table_id` for a table
+or view, bound as `STRING` query parameters).
 
 #### Required IAM Permissions & Predefined Roles
 
@@ -448,10 +447,10 @@ table or view).
 Lists active row-level access policies and their SQL `filter_predicate`
 expressions across tables in a dataset (`{dataset_id}`) or across a project in a
 region (`region-{region}`). This view omits policy grantees and `ddl`, and
-returns zero rows without error for hidden, BigLake, or Analytics Hub linked
-datasets (for linked datasets, inspect the publisher source dataset instead). To
-inspect policy grantees, use
-`bq ls --row_access_policies {dataset_id}.{table_id}` (which calls
+returns zero rows without error for hidden, BigLake, or BigQuery sharing
+(formerly Analytics Hub) linked datasets (for linked datasets, inspect the
+publisher source dataset instead). To inspect policy grantees, use
+`bq ls --row_access_policies -- '{dataset_id}.{table_id}'` (which calls
 `rowAccessPolicies.getIamPolicy` for each listed policy) or call the
 `rowAccessPolicies.getIamPolicy` REST API method after listing policy IDs via
 `INFORMATION_SCHEMA.ROW_ACCESS_POLICIES` or `rowAccessPolicies.list` (requires
@@ -520,7 +519,7 @@ dataset IAM role recommendations.
 | `recommender` | `STRING` | String | Recommender type (e.g. `'google.bigquery.table.PartitionClusterRecommender'`). |
 | `state` | `STRING` | Enum | `'ACTIVE'`, `'CLAIMED'`, `'SUCCEEDED'`, `'DISMISSED'`. |
 | `subtype` | `STRING` | String | Subtype classification (e.g. `'PARTITION'`, `'CLUSTER'`). |
-| `target_resources` | `ARRAY<STRING>` | Resource Paths | Fully qualified GCP resources affected by recommendation. |
+| `target_resources` | `ARRAY<STRING>` | Resource Paths | Fully qualified Google Cloud resources affected by recommendation. |
 <!-- mdformat on -->
 
 ### `INFORMATION_SCHEMA.INSIGHTS` (and `_BY_PROJECT`)
@@ -560,7 +559,7 @@ patterns, and stats that trigger recommender actions.
 | `severity` | `STRING` | Enum | `'LOW'`, `'MEDIUM'`, `'HIGH'`, `'CRITICAL'`. |
 | `state` | `STRING` | Enum | `'ACTIVE'`, `'ACCEPTED'`, `'DISMISSED'`. |
 | `subtype` | `STRING` | String | Subtype classification (`'TABLE_STATS'`). |
-| `target_resources` | `ARRAY<STRING>` | Resource Paths | Targeted GCP resources. |
+| `target_resources` | `ARRAY<STRING>` | Resource Paths | Targeted Google Cloud resources. |
 <!-- mdformat on -->
 
 <a id="sec-config"></a>
@@ -572,8 +571,8 @@ patterns, and stats that trigger recommender actions.
 #### High-Level Description
 
 Lists configured project-level default options (e.g. default time travel
-duration, KMS keys, default query priority, and default reservation
-assignments).
+duration, Cloud Key Management Service (Cloud KMS) keys, default query priority,
+and default reservation assignments).
 
 #### Required IAM Permissions & Predefined Roles
 

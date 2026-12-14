@@ -8,11 +8,11 @@ job backlogs.
 ## Table of Contents
 
 -   [Per-Minute Project Slot Usage, Concurrency & Queue Timeline](#per-minute-project-slot-usage-concurrency-queue-timeline)
-    (Lines 17-48)
+    (Lines 17-52)
 -   [Reservation Maximum Utilization & Slot Saturation Timeline (1-Second Resolution)](#reservation-maximum-utilization-slot-saturation-timeline-1-second-resolution)
-    (Lines 49-250)
+    (Lines 53-260)
 -   [Slot Contention & Queue Latency Diagnosis](#slot-contention-queue-latency-diagnosis)
-    (Lines 251-280)
+    (Lines 261-290)
 
 ## Per-Minute Project Slot Usage, Concurrency & Queue Timeline
 
@@ -31,11 +31,11 @@ FROM
   `{project_id}`.`region-{region}`.INFORMATION_SCHEMA.JOBS_TIMELINE_BY_PROJECT
 WHERE
   job_creation_time
-    BETWEEN TIMESTAMP_SUB(TIMESTAMP('{target_start_timestamp}'), INTERVAL 2 DAY)
-    AND TIMESTAMP('{target_end_timestamp}')
+    BETWEEN TIMESTAMP_SUB(@target_start_timestamp, INTERVAL 2 DAY)
+    AND @target_end_timestamp
   AND period_start
-    BETWEEN TIMESTAMP('{target_start_timestamp}')
-    AND TIMESTAMP('{target_end_timestamp}')
+    BETWEEN @target_start_timestamp
+    AND @target_end_timestamp
   AND (statement_type != 'SCRIPT' OR statement_type IS NULL)
 GROUP BY
   window_minute,
@@ -45,6 +45,10 @@ ORDER BY
   window_minute DESC,
   slot_usage DESC;
 ```
+
+Bind `@target_start_timestamp` and `@target_end_timestamp` as `TIMESTAMP` query
+parameters (e.g.,
+`--parameter='target_start_timestamp:TIMESTAMP:2026-08-01 00:00:00 UTC'`).
 
 ## Reservation Maximum Utilization & Slot Saturation Timeline (1-Second Resolution)
 
@@ -73,8 +77,8 @@ WITH
       `{admin_project_id}`.`region-{region}`.INFORMATION_SCHEMA.RESERVATIONS_TIMELINE_BY_PROJECT
     WHERE
       period_start
-      BETWEEN TIMESTAMP('{target_start_timestamp}')
-      AND TIMESTAMP('{target_end_timestamp}')
+      BETWEEN @target_start_timestamp
+      AND @target_end_timestamp
   ),
   reservation_per_second AS (
     SELECT
@@ -147,11 +151,11 @@ WITH
       `{project_id}`.`region-{region}`.INFORMATION_SCHEMA.JOBS_TIMELINE_BY_ORGANIZATION
     WHERE
       job_creation_time
-        BETWEEN TIMESTAMP_SUB(TIMESTAMP('{target_start_timestamp}'), INTERVAL 2 DAY)
-        AND TIMESTAMP('{target_end_timestamp}')
+        BETWEEN TIMESTAMP_SUB(@target_start_timestamp, INTERVAL 2 DAY)
+        AND @target_end_timestamp
       AND period_start
-        BETWEEN TIMESTAMP('{target_start_timestamp}')
-        AND TIMESTAMP('{target_end_timestamp}')
+        BETWEEN @target_start_timestamp
+        AND @target_end_timestamp
       AND (statement_type != 'SCRIPT' OR statement_type IS NULL)
     GROUP BY
       period_start,
@@ -247,6 +251,12 @@ ORDER BY
   window_minute DESC,
   pct_time_at_max_utilization DESC;
 ```
+
+Bind `@target_start_timestamp` and `@target_end_timestamp` as `TIMESTAMP` query
+parameters (e.g.,
+`--parameter='target_start_timestamp:TIMESTAMP:2026-08-01 00:00:00 UTC'`).
+Confirm explicit user approval before running `JOBS_TIMELINE_BY_ORGANIZATION`
+across projects.
 
 ## Slot Contention & Queue Latency Diagnosis
 
