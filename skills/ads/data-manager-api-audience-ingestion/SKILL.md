@@ -8,7 +8,7 @@ description: >-
   conversions (use the data-manager-api-event-ingestion skill), or for debugging errors, checking
   request status, or investigating low match rates (use the data-manager-api-troubleshooting skill).
 metadata:
-  version: "1.2.2"
+  version: "1.2.3"
   publisher: google
   category: GoogleAds
 ---
@@ -42,7 +42,7 @@ metadata:
 
 | Destination | Audience Type | Accepted Data Types | Upload Guide | Remove All/Replace All Guide |
 | :--- | :--- | :--- | :--- | :--- |
-| **Google Ads** | Customer Match | `composite_data.user_data` (contact info), `mobile_data` (device IDs), `user_id_data` (user IDs) | [Upload Data](https://developers.google.com/data-manager/api/devguides/audiences/google-ads/customer-match/upload-data.md) | [Remove All/Replace All](https://developers.google.com/data-manager/api/devguides/audiences/google-ads/customer-match/remove-all-members.md) |
+| **Google Ads** | Customer Match | `composite_data.user_data` (contact info), `composite_data.ip_data` (IP addresses), `mobile_data` (device IDs), `user_id_data` (user IDs) | [Upload Data](https://developers.google.com/data-manager/api/devguides/audiences/google-ads/customer-match/upload-data.md) | [Remove All/Replace All](https://developers.google.com/data-manager/api/devguides/audiences/google-ads/customer-match/remove-all-members.md) |
 | **Display & Video 360** (DV360) | Customer Match | `composite_data.user_data` (contact info), `mobile_data` (device IDs) | [Upload Data](https://developers.google.com/data-manager/api/devguides/audiences/display-video/customer-match/upload-data.md) | [Remove All/Replace All](https://developers.google.com/data-manager/api/devguides/audiences/display-video/customer-match/remove-all-members.md) |
 
 ### Step 2: Retrieve Code Sample
@@ -144,7 +144,6 @@ Implement the ingestion logic using the following checkpoints:
 
 ## API Reference
 
-*   [Send audience members guide](https://developers.google.com/data-manager/api/devguides/audiences/send-audience-members.md)
 *   [REST API Reference: Ingest](https://developers.google.com/data-manager/api/reference/rest/v1/audienceMembers/ingest.md)
 *   [REST API Reference: Remove](https://developers.google.com/data-manager/api/reference/rest/v1/audienceMembers/remove.md)
 *   [REST API Reference: Remove All](https://developers.google.com/data-manager/api/reference/rest/v1/audienceMembers/removeAll.md)
