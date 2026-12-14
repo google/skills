@@ -10,19 +10,19 @@ root causes and points to the corresponding audit query in
 
 ## Table of Contents
 
--   [1. 4-Step Diagnostic Funnel](#1-4-step-diagnostic-funnel) (Lines 27-127)
+-   [1. 4-Step Diagnostic Funnel](#1-4-step-diagnostic-funnel) (Lines 27-129)
 -   [2. Diagnostic Workflows by Symptom & Root Cause](#2-diagnostic-workflows-by-symptom-root-cause)
-    (Lines 129-259)
+    (Lines 131-267)
     -   [Scenario 1: Uncovered Baseline Slots Penalty & Commitment Expiration](#scenario-1-uncovered-baseline-slots-penalty-commitment-expiration)
-        (Lines 131-168)
+        (Lines 133-175)
     -   [Scenario 2: Baseline Reduction Triggering Autoscale Surge](#scenario-2-baseline-reduction-triggering-autoscale-surge)
-        (Lines 170-190)
+        (Lines 177-197)
     -   [Scenario 3: Reservation Autoscaler Thrashing & Concurrency Spikes](#scenario-3-reservation-autoscaler-thrashing-concurrency-spikes)
-        (Lines 192-218)
+        (Lines 199-225)
     -   [Scenario 4: Unexpected "BigQuery Reservation API" Charges (Serverless & Managed Features)](#scenario-4-unexpected-bigquery-reservation-api-charges-serverless-managed-features)
-        (Lines 220-259)
+        (Lines 227-267)
 -   [3. Telemetry & Data Retrieval Reference](#3-telemetry-data-retrieval-reference)
-    (Lines 261-278)
+    (Lines 269-286)
 
 ## 1. 4-Step Diagnostic Funnel
 
@@ -40,9 +40,9 @@ Month-over-Month comparisons):
         preceding 7 days (`CURRENT_DATE() - 7` to `CURRENT_DATE() - 14`) if
         unspecified; otherwise evaluate the user's requested timeframe against
         its corresponding prior baseline period
-        (`INFORMATION_SCHEMA.RESERVATIONS_TIMELINE` and
-        `INFORMATION_SCHEMA.CAPACITY_COMMITMENT_CHANGES_BY_PROJECT` retain 180
-        days).
+        (`INFORMATION_SCHEMA.RESERVATIONS_TIMELINE` retains 180 days;
+        `INFORMATION_SCHEMA.CAPACITY_COMMITMENT_CHANGES_BY_PROJECT` retains
+        current commitments and deleted commitments for up to 41 days).
     *   **Baseline Scan:** Query `INFORMATION_SCHEMA.RESERVATIONS_TIMELINE` for
         total billed slot-hours across reservations.
     *   **Admin Project Resolution & Zero-Row Test:**
@@ -76,10 +76,10 @@ Month-over-Month comparisons):
             Capacity commitments are purchased at the Edition tier (admin
             project) and pooled across all reservations in that Edition. Only at
             the Edition level can we reconcile invoice charges and attribute:
-            *   *1-Year Committed Slot-Hours:* Slot capacity purchased under
-                1-Year commitments, billed 24/7 at fixed discounted rates.
-            *   *3-Year Committed Slot-Hours:* Slot capacity purchased under
-                3-Year commitments, billed 24/7 at fixed discounted rates.
+            *   *1-year Committed Slot-Hours:* Slot capacity purchased under
+                1-year commitments, billed 24/7 at fixed discounted rates.
+            *   *3-year Committed Slot-Hours:* Slot capacity purchased under
+                3-year commitments, billed 24/7 at fixed discounted rates.
             *   *Uncovered Pay-As-You-Go (PAYG) Baseline Slot-Hours:* Configured
                 baseline capacity across all reservations in the Edition that
                 exceeds active commitments, billed 24/7 at variable hourly PAYG
@@ -108,8 +108,10 @@ Month-over-Month comparisons):
             into autoscale), `autoscale.max_slots` modifications, or assignment
             changes.
         *   Query `INFORMATION_SCHEMA.CAPACITY_COMMITMENT_CHANGES_BY_PROJECT`
-            for commitment expirations (`action = 'DELETE'`, `state =
-            'DELETED'`), creations, or non-renewal (`renewal_plan = 'NONE'`).
+            for commitment deletions/expirations (`action = 'DELETE'` — do not
+            filter on nonexistent `state = 'DELETED'`; valid `state` values are
+            `'PENDING'`, `'ACTIVE'`, and `'FAILED'`), creations, or non-renewal
+            (`renewal_plan = 'NONE'`).
         *   **Disaster Recovery (DR) Regional Impact:** Under BigQuery Managed
             DR (Enterprise Plus), standby baseline compute capacity in the
             secondary region is provided at **no additional charge**; baseline
@@ -135,7 +137,7 @@ Month-over-Month comparisons):
     zero workload changes after a commitment expires or lapses auto-renewal.
 *   **Potential Root Causes:**
     *   *Trigger 1 (Over-provisioned Baseline):* Baseline slots were increased
-        in a reservation without purchasing matching 1-Year or 3-Year
+        in a reservation without purchasing matching 1-year or 3-year
         commitments at the Edition tier in the admin project.
     *   *Trigger 2 (Commitment Expiration / Lapsed Renewal):* An existing
         commitment expired (`renewal_plan = 'NONE'`). Because reservation
@@ -150,19 +152,24 @@ Month-over-Month comparisons):
         (`slot_count`, `commitment_plan`, `renewal_plan`, `action`, `state`,
         `change_timestamp`).
 *   **Diagnostic Procedure & Telemetry:** Query
-    `INFORMATION_SCHEMA.CAPACITY_COMMITMENT_CHANGES_BY_PROJECT` for `action =
-    'DELETE'`, `state = 'DELETED'`, or `renewal_plan = 'NONE'`, correlating
-    `change_timestamp` with the spike date. See **Telemetry & Data Retrieval
-    Reference** below to join
+    `INFORMATION_SCHEMA.CAPACITY_COMMITMENT_CHANGES_BY_PROJECT` for
+    `action = 'DELETE'` or `renewal_plan = 'NONE'` (do not filter on nonexistent
+    `state = 'DELETED'`; valid `state` values are `'PENDING'`, `'ACTIVE'`, and
+    `'FAILED'`), correlating `change_timestamp` with the spike date. See
+    **Telemetry & Data Retrieval Reference** below to join
     `INFORMATION_SCHEMA.CAPACITY_COMMITMENT_CHANGES_BY_PROJECT` and
     `INFORMATION_SCHEMA.RESERVATIONS_TIMELINE`, reconcile baseline allocations
     against active commitments, and calculate uncovered baseline PAYG
     slot-hours.
 *   **Remediation & Actions:**
-    *   **Continuous 24/7 Workloads:** Purchase 1-Year or 3-Year Capacity
-        Commitments (or re-enable auto-renewal) to cover 100% of baseline slots,
-        capturing the 33%–50% discount. Manage commitments in the
-        [Cloud Console Reservations Page](https://console.cloud.google.com/bigquery/admin/reservations?project={project_id}&region={region}).
+    *   **Continuous 24/7 Workloads:** For Enterprise or Enterprise Plus
+        editions (Standard edition does not support commitments), purchase
+        1-year or 3-year capacity commitments (or re-enable auto-renewal) to
+        cover 100% of baseline slots, capturing the 20% (1-year) or 40% (3-year)
+        discount—verify current rates on the
+        [BigQuery pricing page](https://cloud.google.com/bigquery/pricing).
+        Manage commitments in the
+        [Google Cloud console Reservations page](https://console.cloud.google.com/bigquery/admin/reservations).
     *   **Variable / Burst Workloads:** Reduce `slot_capacity` (baseline) to `0`
         and rely on **Autoscaling Slots** (`autoscale.max_slots`), which only
         incur charges when actively running queries.
@@ -187,7 +194,7 @@ Month-over-Month comparisons):
     autoscale slot-hours (`period_autoscale_slot_seconds`).
 *   **Remediation & Actions:**
     *   Restore `slot_capacity` to cover predictable, steady ETL demand and
-        cover the baseline with 1-Year or 3-Year commitments.
+        cover the baseline with 1-year or 3-year commitments.
 
 ### Scenario 3: Reservation Autoscaler Thrashing & Concurrency Spikes
 
@@ -230,15 +237,15 @@ Month-over-Month comparisons):
     2.  **Stored Procedures for Apache Spark:** PySpark and Spark SQL procedures
         execute on serverless compute billed as Enterprise Edition PAYG
         slot-hours based on vCPU and RAM allocation.
-    3.  **BigQuery Data Transfer Service (DTS):** Scheduled data ingestion
-        pipelines utilize managed compute billed under the Reservation API
+    3.  **BigQuery Data Transfer Service:** Scheduled data ingestion pipelines
+        utilize managed compute billed under the BigQuery Reservation API
         service.
     4.  **BigLake Managed Tables (Apache Iceberg):** Automated background table
         maintenance (compaction, clustering, snapshot expiration) is billed at
         Enterprise Edition slot-hour rates.
 *   **Key Telemetry & Procedures:**
-    *   **Google Cloud Console Billing Isolation:**
-        1.  Navigate to **Billing > Reports** in Google Cloud Console.
+    *   **Billing Isolation in the Google Cloud console:**
+        1.  Navigate to **Billing > Reports** in the Google Cloud console.
         2.  Set **Service** filter to `BigQuery Reservation API`.
         3.  Group by **Label**: `goog-bq-feature-type`.
         4.  Identify the exact driver by label value:
@@ -255,8 +262,9 @@ Month-over-Month comparisons):
     *   **Configure Notebook Idle Timeouts:** Shorten the idle shutdown timeout
         in BigQuery Studio / Colab Enterprise settings to terminate inactive
         interactive runtimes.
-    *   **Stagger Data Transfer Schedules:** Stagger DTS transfer runs to avoid
-        accumulating simultaneous compute slot-hours during peak business hours.
+    *   **Stagger Data Transfer Schedules:** Stagger BigQuery Data Transfer
+        Service runs to avoid accumulating simultaneous compute slot-hours
+        during peak business hours.
 
 ## 3. Telemetry & Data Retrieval Reference
 

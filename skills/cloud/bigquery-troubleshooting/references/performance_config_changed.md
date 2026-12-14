@@ -32,7 +32,7 @@ points to the corresponding audit query in `bigquery-observability`.
 -   **Key Telemetry & Tables**:
     -   **Table**: `INFORMATION_SCHEMA.RESERVATION_CHANGES_BY_PROJECT` (in the
         reservation admin project and region).
-    -   **Filters**: `reservation_name = 'RESERVATION_NAME'`,
+    -   **Filters**: `reservation_name = @reservation_name`,
         `change_timestamp >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30
         DAY)`.
     -   **Key Fields**: `change_timestamp`, `action`, `reservation_name`,
@@ -54,8 +54,8 @@ points to the corresponding audit query in `bigquery-observability`.
 -   **Key Telemetry & Tables**:
     -   **Table & CLI**:
         `INFORMATION_SCHEMA.CAPACITY_COMMITMENT_CHANGES_BY_PROJECT` or CLI
-        command `bq show --capacity_commitment=true --location={location}
-        {commitment_id}`.
+        command `bq show --capacity_commitment=true --location='{location}' --
+        '{commitment_id}'`.
     -   **Filters**: `change_timestamp >= TIMESTAMP_SUB(...)`,
         `capacity_commitment_id`.
     -   **Key Fields**: `change_timestamp`, `action`, `slot_count`,
@@ -65,7 +65,7 @@ points to the corresponding audit query in `bigquery-observability`.
     (`references/capacity_and_configuration_queries.md`, section "Auditing
     Reservation & Assignment Configuration Changes", querying
     `CAPACITY_COMMITMENT_CHANGES_BY_PROJECT`) or inspect active commitments via
-    REST CLI (`bq show --capacity_commitment`).
+    the `bq` tool (`bq show --capacity_commitment`).
 
 ### 3. Reservation Assignment Reconfigurations
 
@@ -76,7 +76,7 @@ points to the corresponding audit query in `bigquery-observability`.
     reservation with lower capacity.
 -   **Key Telemetry & Tables**:
     -   **Table**: `INFORMATION_SCHEMA.ASSIGNMENT_CHANGES_BY_PROJECT`.
-    -   **Filters**: `assignee_id = 'PROJECT_OR_FOLDER_ID'`,
+    -   **Filters**: `assignee_id = @assignee_id`,
         `change_timestamp >= TIMESTAMP_SUB(...)`.
     -   **Key Fields**: `change_timestamp`, `action`, `assignee_id`, `job_type`,
         `reservation_name`, `user_email`.
@@ -94,8 +94,8 @@ points to the corresponding audit query in `bigquery-observability`.
     (`ignore_idle_slots = TRUE`).
 -   **Key Telemetry & Tables**:
     -   **Table**: `INFORMATION_SCHEMA.RESERVATIONS_TIMELINE_BY_PROJECT`.
-    -   **Filters**: `period_start >= TIMESTAMP_SUB(...)`, `reservation_name =
-        'RESERVATION_NAME'`.
+    -   **Filters**: `period_start >= TIMESTAMP_SUB(...)`,
+        `reservation_name = @reservation_name`.
     -   **Key Fields**: `slots_assigned` (baseline slots), `max_slots` (scaling
         cap), `autoscale.current_slots`, `autoscale.max_slots`,
         `per_second_details`, `scaling_mode` (`ALL_SLOTS`, `AUTOSCALE_ONLY`),
