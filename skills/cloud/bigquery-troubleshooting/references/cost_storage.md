@@ -12,21 +12,21 @@ and points to the corresponding query in `bigquery-observability`.
 
 -   [1. 4-Step Diagnostic Funnel](#1-4-step-diagnostic-funnel) (Lines 31-107)
 -   [2. Diagnostic Workflows by Symptom & Root Cause](#2-diagnostic-workflows-by-symptom-root-cause)
-    (Lines 109-251)
+    (Lines 109-262)
     -   [Scenario 1: Historical Partition Timer Reset (The DML Trap)](#scenario-1-historical-partition-timer-reset-the-dml-trap)
         (Lines 111-138)
     -   [Scenario 2: The Unpartitioned Table Active Trap](#scenario-2-the-unpartitioned-table-active-trap)
-        (Lines 140-163)
+        (Lines 140-166)
     -   [Scenario 3: Time Travel & Fail-Safe Churn on Physical Billing](#scenario-3-time-travel-fail-safe-churn-on-physical-billing)
-        (Lines 165-191)
+        (Lines 168-201)
     -   [Scenario 4: Deleted Table / Dataset "Phantom Spend" & Long-Term Promotion](#scenario-4-deleted-table-dataset-phantom-spend-long-term-promotion)
-        (Lines 193-233)
+        (Lines 203-244)
     -   [Scenario 5: Table Clones and Snapshots Overestimation](#scenario-5-table-clones-and-snapshots-overestimation)
-        (Lines 235-251)
+        (Lines 246-262)
 -   [3. Execution Limitations & Footguns](#3-execution-limitations-footguns)
-    (Lines 253-289)
+    (Lines 264-301)
 -   [4. Telemetry & Data Retrieval Reference](#4-telemetry-data-retrieval-reference)
-    (Lines 291-308)
+    (Lines 303-320)
 
 ## 1. 4-Step Diagnostic Funnel
 
@@ -120,8 +120,8 @@ increase?"*, *"Why is storage spend higher than expected?"*):
     90-day timer back to day zero and reverting to full-price Active storage.
 *   **Key Telemetry & Tables:**
     *   **Table:** `INFORMATION_SCHEMA.PARTITIONS`.
-    *   **Filters:** `table_name = 'TARGET_TABLE'`, `last_modified_time >=
-        TIMESTAMP_SUB(...)`.
+    *   **Filters:** `table_name = @target_table`,
+        `last_modified_time >= TIMESTAMP_SUB(...)`.
     *   **Key Fields:** `partition_id`, `last_modified_time`,
         `total_logical_bytes`, `storage_tier` (`ACTIVE`, `LONG_TERM`).
 *   **Diagnostic Procedure & Telemetry:** Inspect
@@ -159,8 +159,11 @@ increase?"*, *"Why is storage spend higher than expected?"*):
 *   **Remediation & Actions:**
     *   Partition the table by ingestion time or date/timestamp (`CREATE TABLE
         ... PARTITION BY DATE(event_timestamp)`).
-    *   Once partitioned, all partitions older than 90 days immediately drop to
-        the 50% discounted Long-Term rate.
+    *   Because migrating via CTAS creates new partitions with a fresh
+        `last_modified_time`, partitions start at Active rates and transition
+        independently to the 50% discounted Long-Term rate once each partition
+        remains unmodified for 90 consecutive days (unaffected by new daily
+        appends to recent partitions).
 
 ### Scenario 3: Time Travel & Fail-Safe Churn on Physical Billing
 
@@ -181,13 +184,20 @@ increase?"*, *"Why is storage spend higher than expected?"*):
     datasets where the churn ratio `(time_travel + fail_safe) / active` exceeds
     1.0.
 *   **Remediation & Actions:**
-    *   Reduce dataset Time Travel to 2 days (`ALTER SCHEMA {dataset_id} SET
-        OPTIONS (max_time_travel_hours = 48);`).
-    *   Avoid full-table truncates; use partition-level drops (`DROP PARTITION`)
-        or incremental merges.
+    *   Reduce dataset Time Travel to 2 days (``ALTER SCHEMA `{dataset_id}` SET
+        OPTIONS (max_time_travel_hours = 48);``). Require explicit user
+        confirmation before executing because lowering Time Travel permanently
+        shortens the point-in-time recovery window.
+    *   Avoid full-table truncates; remove only expired partitions (after
+        explicit user confirmation) using a partition-scoped `DELETE` filtering
+        on the partitioning column (for example,
+        `DELETE ... WHERE DATE(event_timestamp) = ...`; `_PARTITIONDATE` applies
+        only to ingestion-time partitioned tables), single-quoted
+        `bq rm --table -- '{project_id}:{dataset_id}.{table_id}${partition_id}'`,
+        or incremental `MERGE` statements.
     *   If churn remains >1.0 and compression is below 2x, switch the dataset
         back to `LOGICAL` billing in the
-        [Cloud Console Dataset Details Page](https://console.cloud.google.com/bigquery?project={project_id}&p={project_id}&d={dataset_id}&page=dataset)
+        [Google Cloud console BigQuery page](https://console.cloud.google.com/bigquery)
         (after the 14-day lock-in expires).
 
 ### Scenario 4: Deleted Table / Dataset "Phantom Spend" & Long-Term Promotion
@@ -200,8 +210,8 @@ increase?"*, *"Why is storage spend higher than expected?"*):
         is retained for the duration of the configured Time Travel window (2–7
         days) plus an additional 7 days for Fail-Safe recovery. During this
         entire retention window, deleted blocks contribute to billable active
-        physical storage even though the table no longer appears in the console
-        or `INFORMATION_SCHEMA.TABLES` (it remains visible in
+        physical storage even though the table no longer appears in the Google
+        Cloud console or `INFORMATION_SCHEMA.TABLES` (it remains visible in
         `INFORMATION_SCHEMA.TABLE_STORAGE` with `deleted = TRUE`).
     *   *Long-Term to Active Promotion:* If the deleted data was in long-term
         physical storage, deletion causes this data to move into active physical
@@ -230,7 +240,8 @@ increase?"*, *"Why is storage spend higher than expected?"*):
         terminate once the Time Travel plus 7-day Fail-Safe window elapses.
     *   To minimize deletion costs for physical billing model datasets in the
         future, lower the dataset Time Travel window to 2 days
-        (`max_time_travel_hours = 48`) before deleting large tables.
+        (`max_time_travel_hours = 48`, after explicit user confirmation) before
+        deleting large tables.
 
 ### Scenario 5: Table Clones and Snapshots Overestimation
 
@@ -264,14 +275,15 @@ increase?"*, *"Why is storage spend higher than expected?"*):
 *   **Opt-In & Access Requirements:** Querying
     `INFORMATION_SCHEMA.TABLE_STORAGE` requires `bigquery.tables.get` and
     `bigquery.tables.list` (`roles/bigquery.metadataViewer`). On
-    non-grandfathered projects/orgs, data collection also requires opt-in via
-    ``ALTER PROJECT `{project_id}` SET OPTIONS
+    non-grandfathered projects/organizations, data collection also requires
+    opt-in via ``ALTER PROJECT `{project_id}` SET OPTIONS
     (`region-{region}.enable_info_schema_storage` = TRUE)`` (or
-    `ALTER ORGANIZATION`), which requires `bigquery.config.update`
-    (`roles/bigquery.admin`, not `roles/bigquery.resourceAdmin`). Historical
-    data takes ~24 hours to populate post-enablement. For immediate triage
-    without waiting for backfill, use `INFORMATION_SCHEMA.PARTITIONS` and
-    `INFORMATION_SCHEMA.SCHEMATA_OPTIONS`, which do not require opt-in.
+    `ALTER ORGANIZATION`), which requires explicit user confirmation and
+    `bigquery.config.update` (`roles/bigquery.admin`, not
+    `roles/bigquery.resourceAdmin`). Historical data takes ~24 hours to populate
+    post-enablement. For immediate triage without waiting for backfill, use
+    `INFORMATION_SCHEMA.PARTITIONS` and `INFORMATION_SCHEMA.SCHEMATA_OPTIONS`,
+    which do not require opt-in.
 *   **BigLake Managed Storage:** BigLake Apache Iceberg table metadata appears
     in `INFORMATION_SCHEMA.TABLE_STORAGE` with `table_type = 'BASE TABLE'`, but
     actual file storage resides in customer Cloud Storage buckets and is
@@ -280,13 +292,13 @@ increase?"*, *"Why is storage spend higher than expected?"*):
     `WHERE managed_table_type IS NULL OR managed_table_type = 'NATIVE'` directly
     on `INFORMATION_SCHEMA.TABLE_STORAGE`.
 *   **Monthly Proration & Short Month Effect (February Daily Spikes):** BigQuery
-    storage is priced at a fixed monthly rate per GiB. Google Cloud Billing
-    calculates daily charges by prorating the monthly rate over the exact number
-    of days in that calendar month (`daily_rate = monthly_rate /
-    days_in_month`). For constant storage volume, daily billed spend appears
-    ~10.7% higher in a 28-day February than in 31-day months. Always inspect
-    underlying storage byte volume in `INFORMATION_SCHEMA` before diagnosing an
-    apparent daily cost jump.
+    storage is priced at a fixed monthly rate per GiB. Cloud Billing calculates
+    daily charges by prorating the monthly rate over the exact number of days in
+    that calendar month (`daily_rate = monthly_rate / days_in_month`). For
+    constant storage volume, daily billed spend appears ~10.7% higher in a
+    28-day February than in 31-day months. Always inspect underlying storage
+    byte volume in `INFORMATION_SCHEMA` before diagnosing an apparent daily cost
+    jump.
 
 ## 4. Telemetry & Data Retrieval Reference
 

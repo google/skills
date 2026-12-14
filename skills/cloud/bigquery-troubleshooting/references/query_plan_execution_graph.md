@@ -27,12 +27,12 @@ operations, and query plan metrics in BigQuery.
     execution stage.
 -   **Diagnostic Procedure**:
     -   Use the REST API single-job point-lookup via `bq show
-        --location={location} --format=prettyjson -j {project_id}:{job_id}` to
-        retrieve detailed per-stage execution metrics, timeline events, and
-        performance insights. See the `bigquery-observability` skill
-        (`references/job_performance_queries.md`, section "REST API Single-Job
-        Point-Lookup & Stage Bottlenecks") for the CLI command and field
-        definitions.
+        --location='{location}' --format=prettyjson -j --
+        '{project_id}:{job_id}'` to retrieve detailed per-stage execution
+        metrics, timeline events, and performance insights. See the
+        `bigquery-observability` skill (`references/job_performance_queries.md`,
+        section "REST API Single-Job Point-Lookup & Stage Bottlenecks") for the
+        CLI command and field definitions.
     -   Inspect `statistics.query.queryPlan` for stage-level compute, input,
         output, and shuffle skew.
     -   **Bottleneck Determination**: Calculate stage duration as `duration =
@@ -67,8 +67,8 @@ as `records_read`, `records_written`, `shuffle_output_bytes_spilled`, and
         `bigquery-observability` skill, `references/job_performance_queries.md`,
         section "Stage Row Expansion, Shuffle Spill & Join Insights") or inspect
         `statistics.query.queryPlan` and `statistics.query.performanceInsights`
-        via `bq show --location={location} --format=prettyjson -j
-        {project_id}:{job_id}`.
+        via `bq show --location='{location}' --format=prettyjson -j --
+        '{project_id}:{job_id}'`.
     -   **Row Expansion Check (`records_written` vs. `records_read`)**: Compare
         `stage.records_written` to `stage.records_read`
         (`SAFE_DIVIDE(stage.records_written, NULLIF(stage.records_read, 0))`)
@@ -117,7 +117,7 @@ Base all terminology explanations and console visualization guidance on the
 official definitions below:
 
 -   **execution graph**: The visual representation of the query plan stages and
-    steps in the BigQuery Console (see the
+    steps in the Google Cloud console (see the
     [execution graph documentation][execution-graph-docs]).
 -   **query plan**: The series of stages and steps BigQuery generates and
     executes to run a query (see the
@@ -137,12 +137,12 @@ official definitions below:
     consuming the largest share of slot resources. Calculate duration as
     `end_ms - start_ms` (see the
     [stage overview documentation][stage-overview-docs]).
--   **summary panel**: Top-level summary panel in BigQuery Console displaying
-    overall job duration, bytes processed, and slot usage (see the
+-   **summary panel**: Top-level summary panel in the Google Cloud console
+    displaying overall job duration, bytes processed, and slot usage (see the
     [query plan explanation documentation][query-plan-docs]).
--   **stage details panel**: Side panel in BigQuery Console displaying granular
-    stage metrics, worker compute/wait breakdown, and operations (see the
-    [execution graph navigation documentation][navigating-graph-docs]).
+-   **stage details panel**: Side panel in the Google Cloud console displaying
+    granular stage metrics, worker compute/wait breakdown, and operations (see
+    the [execution graph navigation documentation][navigating-graph-docs]).
 -   **input stage**: The predecessor stage that provides input data to the
     current stage (see the
     [execution graph documentation][execution-graph-docs]).
@@ -176,8 +176,8 @@ official definitions below:
 -   **Citation Requirement**: Always cite the official documentation link for
     every execution graph concept or metric discussed.
 
-[execution-graph-docs]: https://cloud.google.com/bigquery/docs/query-plan-explanation#understand_the_execution_graph
-[navigating-graph-docs]: https://cloud.google.com/bigquery/docs/query-plan-explanation#navigating_the_execution_graph
-[query-plan-docs]: https://cloud.google.com/bigquery/docs/query-plan-explanation
-[stage-overview-docs]: https://cloud.google.com/bigquery/docs/query-plan-explanation#stage-overview
-[step-info-docs]: https://cloud.google.com/bigquery/docs/query-plan-explanation#per-stage_step_information
+[execution-graph-docs]: https://docs.cloud.google.com/bigquery/docs/query-plan-explanation.md.txt#understand_the_execution_graph
+[navigating-graph-docs]: https://docs.cloud.google.com/bigquery/docs/query-plan-explanation.md.txt#navigating_the_execution_graph
+[query-plan-docs]: https://docs.cloud.google.com/bigquery/docs/query-plan-explanation.md.txt
+[stage-overview-docs]: https://docs.cloud.google.com/bigquery/docs/query-plan-explanation.md.txt#stage-overview
+[step-info-docs]: https://docs.cloud.google.com/bigquery/docs/query-plan-explanation.md.txt#per-stage_step_information

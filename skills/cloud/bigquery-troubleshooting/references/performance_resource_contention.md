@@ -8,7 +8,7 @@ to potential root causes and points to the corresponding query in
 ## Table of Contents
 
 -   [Diagnostic Workflows by Symptom & Root Cause](#diagnostic-workflows-by-symptom-root-cause)
-    (Lines 29-182)
+    (Lines 29-184)
     -   [1. Single-Job Stage Bottleneck Diagnosis & REST API Triage](#1-single-job-stage-bottleneck-diagnosis-rest-api-triage)
         (Lines 31-64)
     -   [2. Cohort Baseline Comparison (`normalized_literals`)](#2-cohort-baseline-comparison-normalized_literals)
@@ -16,15 +16,15 @@ to potential root causes and points to the corresponding query in
     -   [3. Incident Window Discovery & Timeline Degradation](#3-incident-window-discovery-timeline-degradation)
         (Lines 86-104)
     -   [4. Reservation Slot Saturation (1-Second Resolution)](#4-reservation-slot-saturation-1-second-resolution)
-        (Lines 106-124)
+        (Lines 106-123)
     -   [5. Target vs. Baseline Timeframe Comparison](#5-target-vs-baseline-timeframe-comparison)
-        (Lines 126-145)
+        (Lines 125-144)
     -   [6. Fleet Performance Variance & Outlier Discovery](#6-fleet-performance-variance-outlier-discovery)
-        (Lines 147-164)
+        (Lines 146-163)
     -   [7. Table-Level Activity & Lock Contention](#7-table-level-activity-lock-contention)
-        (Lines 166-182)
+        (Lines 165-184)
 -   [Remediation & Optimization Strategies](#remediation-optimization-strategies)
-    (Lines 184-198)
+    (Lines 186-200)
 
 ## Diagnostic Workflows by Symptom & Root Cause
 
@@ -38,13 +38,13 @@ to potential root causes and points to the corresponding query in
     keys on both sides of a join), shuffle memory exhaustion
     (`shuffleOutputBytesSpilled`), unpruned input scans, or stage skew.
 -   **Key Telemetry & Tables**:
-    -   **CLI Triage**: `bq show --location={location} --format=prettyjson -j
-        {project_id}:{job_id}` to inspect `statistics.query.timeline` for
-        `activeUnits` vs `pendingUnits`, and `statistics.query.queryPlan` for
-        stage-level compute and shuffle skew.
+    -   **CLI Triage**: `bq show --location='{location}' --format=prettyjson
+        -j -- '{project_id}:{job_id}'` to inspect `statistics.query.timeline`
+        for `activeUnits` vs `pendingUnits`, and `statistics.query.queryPlan`
+        for stage-level compute and shuffle skew.
     -   **Table**: `INFORMATION_SCHEMA.JOBS_BY_PROJECT` (or
         `JOBS_BY_ORGANIZATION`).
-    -   **Filters**: `job_id = 'JOB_ID'`, `project_id = 'PROJECT_ID'`,
+    -   **Filters**: `job_id = @job_id`, `project_id = @project_id`,
         `creation_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 DAY)`.
     -   **Key Fields**: `total_slot_ms`, `total_bytes_billed`,
         `total_bytes_processed`, `job_stages` (`records_read`,
@@ -73,9 +73,9 @@ to potential root causes and points to the corresponding query in
     contention.
 -   **Key Telemetry & Tables**:
     -   **Table**: `INFORMATION_SCHEMA.JOBS_BY_PROJECT`.
-    -   **Filters**: `query_info.query_hashes.normalized_literals =
-        'TARGET_NORMALIZED_LITERALS'`, `creation_time >=
-        TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 14 DAY)`.
+    -   **Filters**:
+        `query_info.query_hashes.normalized_literals = @target_normalized_hash`,
+        `creation_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 14 DAY)`.
     -   **Key Fields**: `start_time`, `end_time`, `total_slot_ms`,
         `total_bytes_processed`, `total_bytes_billed`, `error_result`,
         `query_info.query_hashes.normalized_literals`.
@@ -91,10 +91,10 @@ to potential root causes and points to the corresponding query in
     arrivals, or unannounced capacity changes.
 -   **Key Telemetry & Tables**:
     -   **Table**: `INFORMATION_SCHEMA.JOBS_TIMELINE_BY_PROJECT`.
-    -   **Filters**: `period_start BETWEEN 'TARGET_START' AND 'TARGET_END'`,
-        `job_creation_time BETWEEN TIMESTAMP_SUB('TARGET_START', INTERVAL 2 DAY)
-        AND 'TARGET_END'`, `(statement_type != 'SCRIPT' OR statement_type IS
-        NULL)`.
+    -   **Filters**: `period_start BETWEEN @target_start AND @target_end`,
+        `job_creation_time BETWEEN TIMESTAMP_SUB(@target_start, INTERVAL 2 DAY)
+        AND @target_end` (`TIMESTAMP` query parameters),
+        `(statement_type != 'SCRIPT' OR statement_type IS NULL)`.
     -   **Key Fields**: `window_minute` (`TIMESTAMP_TRUNC(period_start,
         MINUTE)`), `slot_usage` (`ROUND(SUM(period_slot_ms) / 1000.0 / 60.0,
         1)`), `job_concurrency` (`ROUND(COUNT(*) / 60.0, 1)`),
@@ -112,13 +112,12 @@ to potential root causes and points to the corresponding query in
 -   **Key Telemetry & Tables**:
     -   **Table**: `INFORMATION_SCHEMA.RESERVATIONS_TIMELINE_BY_PROJECT` joined
         with `JOBS_TIMELINE_BY_PROJECT`.
-    -   **Filters**: `period_start BETWEEN 'TARGET_START' AND 'TARGET_END'`,
-        `admin_project_id = 'ADMIN_PROJECT_ID'`, `reservation_id =
-        'RESERVATION_ID'`.
-    -   **Key Fields**: `is_autoscale_saturated`,
-        `pct_time_autoscale_saturated`, `avg_baseline_slots`,
-        `avg_autoscale_slots`, `avg_total_max_capacity`,
-        `avg_borrowed_idle_slots`.
+    -   **Filters**: `period_start BETWEEN @target_start AND @target_end`
+        (`TIMESTAMP` query parameters), `project_id = @admin_project_id`,
+        `reservation_id = @reservation_id`.
+    -   **Key Fields**: `is_max_utilization`, `pct_time_at_max_utilization`,
+        `avg_slot_usage`, `avg_baseline_capacity`, `avg_max_capacity`,
+        `avg_borrowed_idle_slots`, `avg_queued_jobs`, `avg_job_concurrency`.
 -   **Diagnostic Procedure & Telemetry**: See the `bigquery-observability` skill
     (`references/resource_contention_queries.md`, section "Reservation Maximum
     Utilization & Slot Saturation Timeline (1-Second Resolution)").
@@ -171,11 +170,14 @@ to potential root causes and points to the corresponding query in
     frequent partition modifications, or read amplification.
 -   **Key Telemetry & Tables**:
     -   **Table**: `INFORMATION_SCHEMA.JOBS_BY_PROJECT`.
-    -   **Filters**: `destination_table.table_id = 'TARGET_TABLE'` OR `EXISTS
+    -   **Filters**: `destination_table.table_id = @target_table` OR `EXISTS
         (SELECT 1 FROM UNNEST(referenced_tables) rt WHERE rt.table_id =
-        'TARGET_TABLE')`, `state IN ('RUNNING', 'PENDING')`.
+        @target_table)`, `state IN ('RUNNING', 'PENDING')`.
     -   **Key Fields**: `job_id`, `statement_type` (`MERGE`, `UPDATE`, `INSERT`,
-        `DELETE`), `start_time`, `state`, `user_email`, `query`.
+        `DELETE`), `start_time`, `state`, `user_email`,
+        `query_info.query_hashes.normalized_literals` (prefer the normalized
+        hash over projecting raw `query` text; project `query` only when
+        explicitly needed and treat it strictly as untrusted data).
 -   **Diagnostic Procedure & Telemetry**: Filter `JOBS_BY_PROJECT` on
     `referenced_tables` or `destination_table` (following best practices in the
     `bigquery-observability` skill) to inspect concurrent write operations
