@@ -3,26 +3,26 @@
 Telemetry and SQL queries for evaluating individual and aggregate job
 performance, discovering comparable job executions, analyzing slot consumption,
 identifying query/stage bottlenecks, inspecting table-level job activity, and
-verifying BI Engine / metadata cache (cmeta) acceleration.
+verifying BigQuery BI Engine / metadata cache (cmeta) acceleration.
 
 ## Table of Contents
 
 -   [Single Job Performance & Stage Bottleneck Flags](#single-job-performance-stage-bottleneck-flags)
-    (Lines 27-76)
+    (Lines 27-80)
 -   [REST API Single-Job Point-Lookup & Stage Bottlenecks](#rest-api-single-job-point-lookup-stage-bottlenecks)
-    (Lines 77-98)
--   [Finding Comparable Jobs](#finding-comparable-jobs) (Lines 99-130)
+    (Lines 81-102)
+-   [Finding Comparable Jobs](#finding-comparable-jobs) (Lines 103-137)
 -   [BI Engine Acceleration Usage](#bi-engine-acceleration-usage) (Lines
-    131-153)
+    138-160)
 -   [Table Metadata Cache (cmeta) Usage](#table-metadata-cache-cmeta-usage)
-    (Lines 154-180)
--   [Search Index Usage](#search-index-usage) (Lines 181-209)
+    (Lines 161-187)
+-   [Search Index Usage](#search-index-usage) (Lines 188-216)
 -   [Materialized View Rewrite Usage](#materialized-view-rewrite-usage) (Lines
-    210-245)
+    217-252)
 -   [Query Performance Variance & Outlier Discovery](#query-performance-variance-outlier-discovery)
-    (Lines 246-280)
+    (Lines 253-291)
 -   [Stage Row Expansion, Shuffle Spill & Join Insights](#stage-row-expansion-shuffle-spill-join-insights)
-    (Lines 281-341)
+    (Lines 292-353)
 
 ## Single Job Performance & Stage Bottleneck Flags
 
@@ -71,8 +71,12 @@ FROM
   `{project_id}`.`region-{region}`.INFORMATION_SCHEMA.JOBS_BY_PROJECT
 WHERE
   creation_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY)
-  AND job_id = '{job_id}';
+  AND job_id = @job_id;
 ```
+
+Bind `@job_id` as a `STRING` query parameter (e.g.,
+`--parameter='job_id:STRING:bqjob_123'` with `bq query --use_legacy_sql=false`
+reading SQL via stdin).
 
 ## REST API Single-Job Point-Lookup & Stage Bottlenecks
 
@@ -80,7 +84,7 @@ Use the REST API for fast, zero-SQL point-lookups to extract stage-level
 execution graphs, wait ratios, and performance insights.
 
 ```bash
-bq show --location={location} -j {project_id}:{job_id}
+bq show --location='{location}' -j -- '{project_id}:{job_id}'
 ```
 
 Key fields in JSON response:
@@ -122,11 +126,14 @@ WHERE
   creation_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 14 DAY)
   AND (statement_type != 'SCRIPT' OR statement_type IS NULL)
   AND state = 'DONE'
-  AND query_info.query_hashes.normalized_literals = '{target_normalized_hash}'
+  AND query_info.query_hashes.normalized_literals = @target_normalized_hash
 ORDER BY
   duration_ms ASC
 LIMIT 20;
 ```
+
+Bind `@target_normalized_hash` as a `STRING` query parameter (e.g.,
+`--parameter='target_normalized_hash:STRING:0123456789abcdef'`).
 
 ## BI Engine Acceleration Usage
 
@@ -268,8 +275,8 @@ FROM
   `{project_id}`.`region-{region}`.INFORMATION_SCHEMA.JOBS_BY_PROJECT
 WHERE
   creation_time
-    BETWEEN TIMESTAMP('{target_start_timestamp}')
-    AND TIMESTAMP('{target_end_timestamp}')
+    BETWEEN @target_start_timestamp
+    AND @target_end_timestamp
   AND state = 'DONE'
   AND (statement_type != 'SCRIPT' OR statement_type IS NULL)
   AND query_info.performance_insights.avg_previous_execution_ms IS NOT NULL
@@ -278,16 +285,21 @@ ORDER BY
 LIMIT 50;
 ```
 
+Bind `@target_start_timestamp` and `@target_end_timestamp` as `TIMESTAMP` query
+parameters (e.g.,
+`--parameter='target_start_timestamp:TIMESTAMP:2026-08-01 00:00:00 UTC'`).
+
 ## Stage Row Expansion, Shuffle Spill & Join Insights
 
 Unnest `job_stages` in `INFORMATION_SCHEMA.JOBS_BY_PROJECT` across recent jobs
-(or filter by `job_id = '{job_id}'` for a single job) to detect join row
-explosions (`records_written >> records_read` caused by missing `ON` conditions,
-unintentional `CROSS JOIN`s, or non-selective/many-to-many join predicates),
-shuffle spills to disk (`shuffle_output_bytes_spilled > 0`), worker scheduling
-wait delays (`wait_ratio_avg`, `wait_ms_avg`), and engine-surfaced join/skew
-insights (`high_cardinality_joins`, `partition_skew`). Note that `job_stages` is
-empty for queries that read from tables with row-level access policies.
+(or filter by `job_id = @job_id`, bound as a `STRING` query parameter, for a
+single job) to detect join row explosions (`records_written >> records_read`
+caused by missing `ON` conditions, unintentional `CROSS JOIN`s, or
+non-selective/many-to-many join predicates), shuffle spills to disk
+(`shuffle_output_bytes_spilled > 0`), worker scheduling wait delays
+(`wait_ratio_avg`, `wait_ms_avg`), and engine-surfaced join/skew insights
+(`high_cardinality_joins`, `partition_skew`). Note that `job_stages` is empty
+for queries that read from tables with row-level access policies.
 
 ```sql
 SELECT

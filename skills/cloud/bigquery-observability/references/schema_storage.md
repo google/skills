@@ -9,39 +9,39 @@ views in BigQuery `INFORMATION_SCHEMA`.
 -   [View Scoping & Qualification Matrix](#view-scoping-qualification-matrix)
     (Lines 46-61)
 -   [3. Storage Footprint, Partitions & Table Metadata Views](#3-storage-footprint-partitions-table-metadata-views)
-    (Lines 62-443)
+    (Lines 62-446)
     -   [`INFORMATION_SCHEMA.TABLE_STORAGE_USAGE_TIMELINE` (and `_BY_PROJECT`, `_BY_ORGANIZATION`, `_BY_FOLDER`)](#information_schematable_storage_usage_timeline-and-_by_project-_by_organization-_by_folder)
         (Lines 64-115)
     -   [`INFORMATION_SCHEMA.TABLE_STORAGE` (and `_BY_PROJECT`, `_BY_ORGANIZATION`, `_BY_FOLDER`)](#information_schematable_storage-and-_by_project-_by_organization-_by_folder)
         (Lines 116-171)
-    -   [`INFORMATION_SCHEMA.TABLES`](#information_schematables) (Lines 172-218)
+    -   [`INFORMATION_SCHEMA.TABLES`](#information_schematables) (Lines 172-219)
     -   [`INFORMATION_SCHEMA.TABLE_OPTIONS`](#information_schematable_options)
-        (Lines 219-246)
+        (Lines 220-249)
     -   [`INFORMATION_SCHEMA.TABLE_SNAPSHOTS`](#information_schematable_snapshots)
-        (Lines 247-277)
+        (Lines 250-280)
     -   [`INFORMATION_SCHEMA.PARTITIONS`](#information_schemapartitions) (Lines
-        278-309)
+        281-312)
     -   [`INFORMATION_SCHEMA.COLUMNS`](#information_schemacolumns) (Lines
-        310-354)
+        313-357)
     -   [`INFORMATION_SCHEMA.COLUMN_FIELD_PATHS`](#information_schemacolumn_field_paths)
-        (Lines 355-387)
-    -   [`INFORMATION_SCHEMA.VIEWS`](#information_schemaviews) (Lines 388-414)
+        (Lines 358-390)
+    -   [`INFORMATION_SCHEMA.VIEWS`](#information_schemaviews) (Lines 391-417)
     -   [`INFORMATION_SCHEMA.MATERIALIZED_VIEWS`](#information_schemamaterialized_views)
-        (Lines 415-443)
+        (Lines 418-446)
 -   [4. Datasets, Replication & Sharing Views](#4-datasets-replication-sharing-views)
-    (Lines 444-629)
+    (Lines 447-632)
     -   [`INFORMATION_SCHEMA.SCHEMATA`](#information_schemaschemata) (Lines
-        446-475)
+        449-478)
     -   [`INFORMATION_SCHEMA.SCHEMATA_OPTIONS`](#information_schemaschemata_options)
-        (Lines 476-501)
+        (Lines 479-504)
     -   [`INFORMATION_SCHEMA.SCHEMATA_REPLICAS` (and `_BY_FAILOVER_RESERVATION`)](#information_schemaschemata_replicas-and-_by_failover_reservation)
-        (Lines 502-536)
+        (Lines 505-539)
     -   [`INFORMATION_SCHEMA.SCHEMATA_LINKS` & `SHARED_DATASET_USAGE`](#information_schemaschemata_links-shared_dataset_usage)
-        (Lines 537-571)
+        (Lines 540-574)
     -   [`INFORMATION_SCHEMA.TABLE_CONSTRAINTS`](#information_schematable_constraints)
-        (Lines 572-601)
+        (Lines 575-604)
     -   [`INFORMATION_SCHEMA.KEY_COLUMN_USAGE`](#information_schemakey_column_usage)
-        (Lines 602-629)
+        (Lines 605-632)
 
 ## View Scoping & Qualification Matrix
 
@@ -51,12 +51,12 @@ and **Dataset-Only** qualification categories:
 <!-- mdformat off -->
 | View Family | INFORMATION_SCHEMA View(s) | Qualification Scope | Syntax Pattern & Scoping Rules |
 | :--- | :--- | :--- | :--- |
-| **Storage Footprints** | `TABLE_STORAGE*` (`_BY_PROJECT`, `_BY_FOLDER`, `_BY_ORGANIZATION`), `TABLE_STORAGE_USAGE_TIMELINE*` | **Region-Only** | `` `{project_id}`.`region-{region}`.INFORMATION_SCHEMA.TABLE_STORAGE*``<br>• Storage billing models (Logical vs Physical) and daily usage integrals (`MiB * seconds`). |
-| **Tables & Metadata** | `TABLES`, `TABLE_OPTIONS`, `COLUMNS`, `COLUMN_FIELD_PATHS`, `VIEWS`, `MATERIALIZED_VIEWS` | **Dual-Scoped** | `` `{project_id}`.`region-{region}`.INFORMATION_SCHEMA.{view_name}``<br>OR<br>`` `{project_id}`.`{dataset_id}`.INFORMATION_SCHEMA.{view_name}`` |
-| **Table Partitions** | `PARTITIONS` | **Dataset-Only** | `` `{project_id}`.`{dataset_id}`.INFORMATION_SCHEMA.PARTITIONS``<br>• Partition boundaries and storage tiers. Must be qualified with `{dataset_id}`. |
-| **Table Snapshots** | `TABLE_SNAPSHOTS` | **Dual-Scoped** | `` `{project_id}`.`region-{region}`.INFORMATION_SCHEMA.TABLE_SNAPSHOTS``<br>OR<br>`` `{project_id}`.`{dataset_id}`.INFORMATION_SCHEMA.TABLE_SNAPSHOTS`` |
-| **Datasets & Replication** | `SCHEMATA`, `SCHEMATA_OPTIONS`, `SCHEMATA_REPLICAS*`, `SCHEMATA_LINKS`, `SHARED_DATASET_USAGE` | **Region-Only** | `` `{project_id}`.`region-{region}`.INFORMATION_SCHEMA.{view_name}``<br>• Dataset catalog, cross-region replication, and failover status. |
-| **Table Constraints** | `TABLE_CONSTRAINTS`, `KEY_COLUMN_USAGE` | **Dataset-Scoped** | `` `{project_id}`.`{dataset_id}`.INFORMATION_SCHEMA.{view_name}``<br>• Primary/foreign key constraints and participating columns (`{dataset_id}` is documented; `region-{region}` is also accepted at runtime). |
+| **Storage Footprints** | `TABLE_STORAGE*` (`_BY_PROJECT`, `_BY_FOLDER`, `_BY_ORGANIZATION`), `TABLE_STORAGE_USAGE_TIMELINE*` | **Region-Only** | `` `{project_id}`.`region-{region}`.INFORMATION_SCHEMA.TABLE_STORAGE* ``<br>• Storage billing models (Logical vs Physical) and daily usage integrals (`MiB * seconds`). |
+| **Tables & Metadata** | `TABLES`, `TABLE_OPTIONS`, `COLUMNS`, `COLUMN_FIELD_PATHS`, `VIEWS`, `MATERIALIZED_VIEWS` | **Dual-Scoped** | `` `{project_id}`.`region-{region}`.INFORMATION_SCHEMA.{view_name} ``<br>OR<br>`` `{project_id}`.`{dataset_id}`.INFORMATION_SCHEMA.{view_name} `` |
+| **Table Partitions** | `PARTITIONS` | **Dataset-Only** | `` `{project_id}`.`{dataset_id}`.INFORMATION_SCHEMA.PARTITIONS ``<br>• Partition boundaries and storage tiers. Must be qualified with `{dataset_id}`. |
+| **Table Snapshots** | `TABLE_SNAPSHOTS` | **Dual-Scoped** | `` `{project_id}`.`region-{region}`.INFORMATION_SCHEMA.TABLE_SNAPSHOTS ``<br>OR<br>`` `{project_id}`.`{dataset_id}`.INFORMATION_SCHEMA.TABLE_SNAPSHOTS `` |
+| **Datasets & Replication** | `SCHEMATA`, `SCHEMATA_OPTIONS`, `SCHEMATA_REPLICAS*`, `SCHEMATA_LINKS`, `SHARED_DATASET_USAGE` | **Region-Only** | `` `{project_id}`.`region-{region}`.INFORMATION_SCHEMA.{view_name} ``<br>• Dataset catalog, cross-region replication, and failover status. |
+| **Table Constraints** | `TABLE_CONSTRAINTS`, `KEY_COLUMN_USAGE` | **Dataset-Scoped** | `` `{project_id}`.`{dataset_id}`.INFORMATION_SCHEMA.{view_name} ``<br>• Primary/foreign key constraints and participating columns (`{dataset_id}` is documented; `region-{region}` is also accepted at runtime). |
 <!-- mdformat on -->
 
 ## 3. Storage Footprint, Partitions & Table Metadata Views
@@ -69,7 +69,7 @@ Daily historical storage usage time integral. This view is the definitive source
 of truth for Cloud Billing invoice storage charges across Active vs. Long-term
 and Logical vs. Physical billing tiers.
 
-#### Required IAM Permissions & Predefined Roles
+#### Required Identity and Access Management (IAM) Permissions & Predefined Roles
 
 *   **Project-Level (Least Privilege):** Requires `bigquery.tables.get` and
     `bigquery.tables.list` on the project. Granted by **BigQuery Metadata
@@ -178,9 +178,10 @@ project, along with creation times, DDL definitions, and replication statuses.
 
 #### Required IAM Permissions & Predefined Roles
 
-*   Requires `bigquery.tables.get` and `bigquery.tables.list` (and
-    `bigquery.routines.get`/`list` for routines) on the target dataset or
-    project.
+*   Requires `bigquery.tables.get`, `bigquery.tables.list`,
+    `bigquery.routines.get`, and `bigquery.routines.list` on the target dataset
+    or project (custom roles missing `bigquery.routines.*` fail on `TABLES` even
+    when querying tables).
 *   **Predefined Roles:** **BigQuery Metadata Viewer**
     (`roles/bigquery.metadataViewer` - Least Privilege), **BigQuery Data
     Viewer** (`roles/bigquery.dataViewer`), **BigQuery Data Editor**
@@ -208,7 +209,7 @@ project, along with creation times, DDL definitions, and replication statuses.
 | `replication_error` | `STRING` | Error String | Error details when `replication_status` indicates a materialized view replica issue. |
 | `replication_status` | `STRING` | Enum | Materialized view replica status (`'REPLICATION_STATUS_UNSPECIFIED'`, `'ACTIVE'`, `'SOURCE_DELETED'`, `'PERMISSION_DENIED'`, `'UNSUPPORTED_CONFIGURATION'`). |
 | `snapshot_time_ms` | `TIMESTAMP` | UTC Timestamp | For snapshots/clones, the time travel timestamp or creation timestamp on the base table. |
-| `sync_status` | `RECORD` | Struct | `STRUCT<last_completion_time TIMESTAMP, error_time TIMESTAMP, error STRUCT<reason STRING, location STRING, message STRING>>` sync status between primary and secondary replicas for cross-region / DR datasets (`NULL` on primary or un-replicated datasets). |
+| `sync_status` | `RECORD` | Struct | `STRUCT<last_completion_time TIMESTAMP, error_time TIMESTAMP, error STRUCT<reason STRING, location STRING, message STRING>>` sync status between primary and secondary replicas for cross-region / disaster recovery datasets (`NULL` on primary or un-replicated datasets). |
 | `table_catalog` | `STRING` | Project ID | Project name. |
 | `table_name` | `STRING` | Table ID | Table name. |
 | `table_schema` | `STRING` | Dataset ID | Dataset name. |
@@ -221,13 +222,15 @@ project, along with creation times, DDL definitions, and replication statuses.
 #### High-Level Description
 
 Lists all table-level configuration options specified in the DDL `OPTIONS(...)`
-clause, such as partition expiration, KMS encryption keys, and mandatory
-partition filter requirements.
+clause, such as partition expiration, Cloud Key Management Service (Cloud KMS)
+encryption keys, and mandatory partition filter requirements.
 
 #### Required IAM Permissions & Predefined Roles
 
-*   Requires `bigquery.tables.get` and `bigquery.tables.list` on the target
-    dataset or project.
+*   Requires `bigquery.tables.get`, `bigquery.tables.list`,
+    `bigquery.routines.get`, and `bigquery.routines.list` on the target dataset
+    or project (custom roles missing `bigquery.routines.*` fail on
+    `TABLE_OPTIONS` even when querying tables).
 *   **Predefined Roles:** **BigQuery Metadata Viewer**
     (`roles/bigquery.metadataViewer` - Least Privilege), **BigQuery Data
     Viewer** (`roles/bigquery.dataViewer`), or **BigQuery Admin**
@@ -345,7 +348,7 @@ tags, and data masking policies.
 | `is_system_defined` | `STRING` | `'YES'` / `'NO'` | `'YES'` if the column is created and managed automatically by BigQuery. |
 | `is_updatable` | `STRING` | Nullable | Always `NULL`. |
 | `ordinal_position` | `INT64` | Position | 1-indexed column ordinal position. |
-| `policy_tags` | `ARRAY<STRING>` | Resource Paths | Cloud Data Catalog policy tag resource paths for Column-Level Security (CLS). |
+| `policy_tags` | `ARRAY<STRING>` | Resource Paths | Data Catalog policy tag resource paths for Column-Level Security (CLS). |
 | `rounding_mode` | `STRING` | Enum | Rounding mode for `NUMERIC` / `BIGNUMERIC` columns. |
 | `table_catalog` | `STRING` | Project ID | Project name. |
 | `table_name` | `STRING` | Table ID | Table name. |
@@ -435,8 +438,8 @@ watermarks.
 | `table_schema` | `STRING` | Dataset ID | Dataset name. |
 | `table_name` | `STRING` | Table ID | Materialized View name. |
 | `last_refresh_time` | `TIMESTAMP` | UTC Timestamp | Last completed Materialized View refresh timestamp. |
-| `refresh_watermark` | `TIMESTAMP` | UTC Timestamp | Upstream base table data watermark incorporated into the MV cache. |
-| `last_refresh_status` | `RECORD` | Struct | Error details if the last automatic MV refresh failed (`reason`, `message`). |
+| `refresh_watermark` | `TIMESTAMP` | UTC Timestamp | Upstream base table data watermark incorporated into the materialized view cache. |
+| `last_refresh_status` | `RECORD` | Struct | Error details if the last automatic materialized view refresh failed (`reason`, `message`). |
 <!-- mdformat on -->
 
 <a id="sec-datasets"></a>
@@ -538,8 +541,8 @@ health, lag staleness, failover reservations, and backfill progress.
 
 #### High-Level Description
 
-Tracks linked datasets created via Analytics Hub data exchanges, Data Clean
-Rooms (DCR), and Cross-Project Shared Dataset usage.
+Tracks linked datasets created via BigQuery sharing (formerly Analytics Hub)
+data exchanges, Data Clean Rooms (DCR), and Cross-Project Shared Dataset usage.
 
 #### Required IAM Permissions & Predefined Roles
 
@@ -565,7 +568,7 @@ Rooms (DCR), and Cross-Project Shared Dataset usage.
 | `linked_schema_name` | `STRING` | Dataset ID | Subscriber linked dataset identifier. |
 | `linked_schema_org_display_name` | `STRING` | String | Organization name of the subscriber. |
 | `linked_schema_creation_time` | `TIMESTAMP` | UTC Timestamp | Creation timestamp of linked dataset. |
-| `shared_asset_id` | `STRING` | Asset ID | Analytics Hub listing or DCR asset identifier. |
+| `shared_asset_id` | `STRING` | Asset ID | BigQuery sharing listing or DCR asset identifier. |
 | `link_type` | `STRING` | Enum | `'ANALYTICS_HUB'`, `'DATA_CLEAN_ROOM'`. |
 <!-- mdformat on -->
 

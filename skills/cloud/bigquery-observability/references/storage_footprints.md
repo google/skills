@@ -13,7 +13,7 @@
 -   [Table Partitioning, Clustering & Filter Enforcement Audit](#table-partitioning-clustering-filter-enforcement-audit)
     (Lines 176-238)
 -   [Search Index Coverage Query](#search-index-coverage-query) (Lines 239-262)
--   [Placeholder Definitions](#placeholder-definitions) (Lines 263-268)
+-   [Placeholder Definitions](#placeholder-definitions) (Lines 263-272)
 
 ## Storage Snapshot & Billing Model Comparison Query
 
@@ -63,7 +63,7 @@ WITH
       1
   )
 SELECT
-  '{region}' AS region,
+  @region AS region,
   dataset_name,
   ROUND(active_logical_gib, 2) AS active_logical_gib,
   ROUND(long_term_logical_gib, 2) AS long_term_logical_gib,
@@ -139,7 +139,7 @@ SELECT
 FROM
   `{project_id}`.`{dataset_id}`.INFORMATION_SCHEMA.PARTITIONS
 WHERE
-  table_name = '{table_name}'
+  table_name = @table_name
 ORDER BY
   partition_id DESC;
 ```
@@ -262,7 +262,11 @@ ORDER BY
 
 ## Placeholder Definitions
 
--   **`{project_id}`**: Google Cloud project ID.
--   **`{region}`**: Storage region (e.g. `us`, `europe-west1`).
--   **`{dataset_id}`**: Dataset name/schema containing the table.
--   **`{table_name}`**: Table name to inspect.
+-   **Validated SQL Identifiers:**
+    -   **`{project_id}`**: Google Cloud project ID.
+    -   **`{region}`**: Storage region (e.g. `us`, `europe-west1`).
+    -   **`{dataset_id}`**: Dataset name/schema containing the table.
+-   **Query Parameters (`STRING` via `--parameter='name:STRING:value'`):**
+    -   **`@region`**: Storage region label projected in query output.
+    -   **`@table_name`**: Table name to inspect in
+        `INFORMATION_SCHEMA.PARTITIONS`.

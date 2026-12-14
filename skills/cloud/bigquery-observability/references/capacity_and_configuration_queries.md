@@ -7,9 +7,9 @@ and assignments, and auditing configuration changes.
 ## Table of Contents
 
 -   [Reservation Slot Capacity & Autoscaling Saturation Timeline (1-Second Resolution)](#reservation-slot-capacity-autoscaling-saturation-timeline-1-second-resolution)
-    (Lines 14-168)
+    (Lines 14-171)
 -   [Auditing Reservation & Assignment Configuration Changes](#auditing-reservation-assignment-configuration-changes)
-    (Lines 169-189)
+    (Lines 172-192)
 
 ## Reservation Slot Capacity & Autoscaling Saturation Timeline (1-Second Resolution)
 
@@ -47,7 +47,7 @@ WITH
       `{admin_project_id}`.`region-{region}`.INFORMATION_SCHEMA.RESERVATIONS_TIMELINE_BY_PROJECT
     WHERE
       period_start >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY)
-      AND reservation_name = '{reservation_name}'
+      AND reservation_name = @reservation_name
   ),
   reservation_per_second AS (
     SELECT
@@ -165,6 +165,9 @@ GROUP BY
 ORDER BY
   window_minute DESC;
 ```
+
+Bind `@reservation_name` as a `STRING` query parameter (e.g.,
+`--parameter='reservation_name:STRING:my-reservation'`).
 
 ## Auditing Reservation & Assignment Configuration Changes
 
