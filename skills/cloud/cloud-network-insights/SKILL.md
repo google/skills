@@ -2,7 +2,7 @@
 name: cloud-network-insights
 metadata:
   category: Networking
-  version: "2.0.3"
+  version: "2.0.4"
   publisher: google
 description: >-
   Guides and automates setup, onboarding, synthetic monitoring operations, and
@@ -79,21 +79,31 @@ gcloud network-management network-monitoring-providers monitoring-points list \
     main points of the terms shown in the console, say that the full text
     there is what applies, and accept only after an explicit yes. Why:
     accepting terms binds the user to a legal agreement.
-4.  **Delete only after an explicit yes.** Before deleting VMs, deployments,
-    firewall rules, policies, or Monitoring Point records, list exactly what
-    you'll delete (each name with its ID, zone, or AppNeta organization), say
-    it's permanent, and wait for a yes. Skip the question only if the user
-    already confirmed that list or explicitly said to delete those items
-    without asking (a general "work end to end" doesn't count). Then delete
-    exactly those items, each by name or ID, never by looping over search
-    results. Turning Cloud Network Insights off is irreversible: it deletes
-    the project's AppNeta organization and every Monitoring Point record,
-    policy, path, alert policy, and their history, but not the Monitoring
-    Point VMs or containers; give these warnings and the console steps first
+4.  **Confirm before deleting or mutating.** Before deleting VMs, deployments,
+    firewall rules, policies, or Monitoring Point records, list the exact
+    targets (each name with its ID, zone/location, or AppNeta organization),
+    state it's permanent, and wait for an explicit yes (skip only if the user
+    already confirmed that exact list, explicitly said to delete those items
+    without asking, or asked to remove a test resource created in this task
+    once done; a general "work end to end" doesn't count). Before creating or
+    mutating resources, disclose the exact targets, scope, and security or
+    billing impact and wait for confirmation unless the user's request already
+    explicitly named that specific resource creation and scope (this shortcut
+    covers only new resources, not modifying existing hosts or firewall rules or
+    fleet-wide policies; deletions and turning Cloud Network Insights off follow
+    only the explicit exceptions above and in
+    [Turning Off](#turning-cloud-network-insights-off)). Pass `--quiet` on a
+    mutating or deleting command only after confirmation (or when an explicit
+    exception above applies). Delete exactly the confirmed items, each by
+    name or ID, never by looping over search results. Turning Cloud Network
+    Insights off is irreversible: it deletes the project's AppNeta organization
+    and every Monitoring Point record, policy, path, alert policy, and their
+    history, but not the Monitoring Point VMs or containers; give these warnings
+    and the console steps first
     ([Turning Off](#turning-cloud-network-insights-off)). Never disable
     `networkmanagement.googleapis.com`: Connectivity Tests and other Network
     Intelligence Center features use it. Why: `--quiet` skips gcloud's own
-    delete prompt, and an AppNeta deletion also erases its paths' history.
+    prompt, and an AppNeta deletion also erases its paths' history.
 5.  **Keep secrets private.** Run `mktemp -d` once and use the printed path as
     `WORK_DIR` for install bundles, `mp-config` files, and tokens. Never print,
     echo, or paste tokens, device keys, bundles, or `mp-config` contents, not
@@ -112,11 +122,14 @@ gcloud network-management network-monitoring-providers monitoring-points list \
     picks it, send the token to it only on standard input, and ask in your
     final summary whether to delete the VM or keep it. Why: the token acts as
     the user, and anyone who can read a VM can read its metadata and disk.
-7.  **Ask before** creating billable VMs or clusters, changing packages on an
-    existing host, or opening inbound firewall rules (single-ended tests need
-    none; never `0.0.0.0/0` or TCP 22 without explicit approval). Never create
-    service accounts, impersonate accounts, change IAM, or run `gcloud auth
-    login` yourself; if a permission is missing, name the role the user needs.
+7.  **Disclose high-risk host and network changes before confirming** (Rule 4):
+    creating billable VMs or clusters, changing packages or adding users to the
+    root-equivalent `docker` group on an existing host, using host networking
+    (`-n host`) on a shared host, or opening inbound firewall rules
+    (single-ended tests need none; never `0.0.0.0/0` or TCP 22 without explicit
+    approval). Never create service accounts, impersonate accounts, change IAM,
+    or run `gcloud auth login` yourself; if a permission is missing, name the
+    role the user needs.
 8.  **Report only what you verified.** Every state you report (`ACTIVE`,
     `ONLINE`, `OFFLINE`, created, deleted) must come from a command you ran in
     this session.
@@ -139,8 +152,9 @@ gcloud network-management network-monitoring-providers monitoring-points list \
     read-only queries need `roles/networkmanagement.CloudNetworkInsightsViewer`.
     Monitoring Point VMs also need Compute Engine roles:
     `roles/compute.instanceAdmin.v1` for the default `gcloud` path (others:
-    [Compute Engine Appliance](references/monitoring-point-deployment.md#4-compute-engine-appliance)),
-    and a proxy VM's firewall rule needs `roles/compute.securityAdmin`.
+    [Compute Engine Appliance](references/monitoring-point-deployment.md#4-compute-engine-appliance));
+    a proxy VM also needs `roles/compute.securityAdmin` for its firewall rule
+    and `roles/iap.tunnelResourceAccessor` for Identity-Aware Proxy SSH/SCP.
 
 ## 1. Enable Cloud Network Insights
 
@@ -339,7 +353,10 @@ the previous one.
     `network-paths list`, `web-paths list`, `gcloud compute instances list`,
     `gcloud compute firewall-rules list`, and, if anything came from Google
     Cloud Marketplace, `gcloud infra-manager deployments list
-    --location=REGION` (all with `--project=PROJECT_ID`). Then run the AppNeta
+    --location=INFRA_MANAGER_LOCATION` (all with `--project=PROJECT_ID`; the
+    Infrastructure Manager deployment location can differ from the VM's Compute
+    Engine region, so check the deployment's configured Infrastructure Manager
+    location). Then run the AppNeta
     probe ([3. Policies](#3-monitoring-policies-and-alarm-rules), step 1); if
     AppNeta is reachable, look up the IDs of this organization's policies and
     Monitoring Point records
@@ -352,11 +369,12 @@ the previous one.
     ([Delete by ID](references/monitoring-policies.md#4-delete-policies-and-monitoring-point-records));
     `404` means already deleted. If AppNeta is unreachable, give the user the
     AppNeta web UI steps in the reply template below instead.
-4.  **Delete the Monitoring Point hosts** you listed. Delete a Marketplace
-    deployment with `gcloud infra-manager deployments delete DEPLOYMENT
-    --location=REGION --project=PROJECT_ID --quiet` (it also removes its VM
-    and firewall rules), and other VMs as shown below; for Terraform, Helm,
-    and hosts that stay, see
+4.  **Delete the Monitoring Point hosts** you listed (once confirmed, or when
+    Rule 4's deletion exceptions apply). Delete a Marketplace deployment with
+    `gcloud infra-manager deployments delete DEPLOYMENT
+    --location=INFRA_MANAGER_LOCATION --project=PROJECT_ID --quiet` (it also
+    removes its VM and firewall rules; don't delete its VM separately), and
+    other VMs as shown below; for Terraform, Helm, and hosts that stay, see
     [Host Cleanup](references/monitoring-point-deployment.md#6-host-cleanup):
 
     ```bash
@@ -430,8 +448,10 @@ itself, so don't delete policies, wait for `OFFLINE`, or delete records first.
       --location=global --project=PROJECT_ID --force --quiet
     ```
 
-3.  Then delete the Monitoring Point hosts and firewall rules you named (Full
-    Cleanup, step 4) if the user agreed; otherwise list them as still billed.
+3.  Then delete the Monitoring Point hosts and firewall rules you identified
+    (Full Cleanup, step 4) if the user agreed (including when their request
+    already asked to delete them without asking again); otherwise list them as
+    still billed.
 
 ## 6. Alert Policies, Cloud Logging, and Cloud Monitoring Metrics
 
