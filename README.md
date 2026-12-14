@@ -93,6 +93,7 @@ This command gives you an option to also remove obsolete skills.
   - [**Cloud Storage FUSE**](./skills/cloud/google-cloud-storage-fuse)
   - [**Compute Engine Future Reservations & Calendar-Mode Feasibility**](./skills/cloud/compute-future-reservations)
   - [**Compute Engine Managed Instance Group (MIG) Autoscaling Troubleshooting**](./skills/cloud/compute-mig-autoscaling-troubleshooting)
+  - [**Compute Engine Managed Instance Group (MIG) Health Check Troubleshooting**](./skills/cloud/compute-mig-healthcheck-troubleshooting)
   - [**Compute Engine On-Demand Reservations**](./skills/cloud/compute-on-demand-reservations)
   - [**Compute Engine Resource Availability and Stockout Troubleshooting**](./skills/cloud/compute-resource-availability-troubleshooting)
   - [**Compute Engine Spot Capacity Advice**](./skills/cloud/compute-spot-capacity-advice)
