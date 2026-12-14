@@ -15,7 +15,7 @@ description: >-
   compute-resource-availability-troubleshooting), or standalone single-VM host
   maintenance reboots (use compute-host-events-troubleshooting).
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   publisher: google
   category: Compute
 ---
@@ -192,8 +192,9 @@ gcloud compute instance-groups managed describe {mig_name} --project={project_id
 `UNKNOWN`, `DRAINING`). Always pass an explicit `--format` to guarantee
 consistent machine-parsable fields (`instanceStatus`,
 `instanceHealth[0].detailedHealthState`, `currentAction`—**not** `status` or
-`healthStatus[0].healthState`) and avoid `gcloud alpha` dynamically hiding
-`ACTION` or `HEALTH_STATE` when unset (GA and `beta` always display `ACTION`):
+`healthStatus[0].healthState`) and avoid `gcloud beta` and `gcloud alpha`
+dynamically hiding `ACTION` or `HEALTH_STATE` when unset (only GA displays
+these columns unconditionally):
 
 ```sh
 gcloud compute instance-groups managed list-instances {mig_name} --project={project_id} --zone={zone} \
