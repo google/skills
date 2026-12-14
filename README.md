@@ -159,6 +159,7 @@ This command gives you an option to also remove obsolete skills.
   - [**BigQuery Migration Validator**](./skills/cloud/bigquery-migration-validator)
   - [**BigQuery Observability**](./skills/cloud/bigquery-observability)
   - [**BigQuery Optimization Workflow**](./skills/cloud/bigquery-optimization)
+  - [**BigQuery Search**](./skills/cloud/bigquery-search)
   - [**BigQuery Troubleshooting**](./skills/cloud/bigquery-troubleshooting)
   - [**BigQuery User-Defined Functions (UDFs)**](./skills/cloud/bigquery-udfs)
   - [**Bigtable Basics**](./skills/cloud/bigtable-basics)
