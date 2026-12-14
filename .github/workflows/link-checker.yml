@@ -234,6 +234,12 @@ jobs:
                       f"Transient HTTP/2 Error (HTTP {code})",
                       "No action needed (verified live over HTTP/1.1)",
                   ))
+              elif code == "403":
+                  rows.append((
+                      f"`{url}`",
+                      "Bot-Blocked / Accepted Status (HTTP 403)",
+                      "No action needed (HTTP 403 accepted by `lychee.toml`; verify in a browser if unsure)",
+                  ))
               else:
                   real_error_count += 1
                   rows.append((

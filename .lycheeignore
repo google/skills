@@ -6,3 +6,6 @@
 ^https?://console\.cloud\.google\.com(/.*)?$
 ^https://developerknowledge\.googleapis\.com/mcp$
 ^file://
+
+# Generic GitHub placeholder URLs used in Markdown templates and examples.
+^https?://github\.com/(user|owner|org|your-org|my-org)/(repo|my-repo|your-repo)(/.*)?$
