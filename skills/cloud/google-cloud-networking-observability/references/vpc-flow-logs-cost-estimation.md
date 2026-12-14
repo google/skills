@@ -14,10 +14,10 @@ calculations for VPC Flow Logs using the standard tiered pricing model.
 -   [Step 3: Resource Resolution (Discover Target Subnets)](#step-3-resource-resolution-discover-target-subnets):
     Lines 82-142
 -   [Step 4: Retrieve Metrics (Batch Query)](#step-4-retrieve-metrics-batch-query):
-    Lines 146-241
+    Lines 146-245
 -   [Step 5: Cost Calculations (CLI Calculator)](#step-5-cost-calculations-cli-calculator):
-    Lines 245-342
--   [Step 6: Format Report](#step-6-format-report): Lines 346-387
+    Lines 249-349
+-   [Step 6: Format Report](#step-6-format-report): Lines 353-394
 
 ## Agent Instructions
 
@@ -234,9 +234,13 @@ Match the active subnetworks from the query output against your target scope
 (from Step 3):
 
 -   **Project Scope**: Use all subnetworks returned by the query.
--   **VPC Scope**: Keep only the subnetworks from the query whose `id` or `name`
-    matches the subnetworks list resolved for the VPC in Step 3.
--   **Subnetwork Scope**: Keep only the single subnetwork specified by the user.
+-   **VPC Scope**: Keep only the Step 4.B JSON entries whose `id` matches the
+    `id` list resolved for the VPC in Step 3 (or match `(name, region)` against
+    Step 3's `(name, basename(region))` — never match on `name` alone, because
+    different VPCs or regions in the same project can share subnet names).
+-   **Subnetwork Scope**: Keep only the single Step 4.B JSON entry matching the
+    target `id` (or `(name, region)` against the target region) specified by
+    the user.
 
 Any target subnetwork not present in the query output has `0` logs (No traffic).
 
@@ -304,6 +308,7 @@ import sys
     r4,
     vended_storage_rate,
     extended_retention_rate,
+    retention_days,
 ) = (float(x) for x in sys.argv[1:])
 
 # Tiered Network Telemetry generation rates per GiB from:
@@ -325,11 +330,13 @@ for limit_gib, rate in tier_rates:
     remaining_gib -= chunk
 
 # Cloud Logging Vended network logs storage (includes default 30-day retention,
-# no free allotment) or destination sink storage rate, plus optional extended
-# retention (>30 days) rate (0 if using default 30-day retention):
+# no free allotment) or destination sink storage rate, plus steady-state monthly
+# extended retention (>30 days) across cumulative months retained past 30 days
+# (pass retention_days=30 and extended_retention_rate=0 for default retention):
 # https://cloud.google.com/products/observability/pricing#logging-pricing-summary
 storage_cost = total_gib * vended_storage_rate
-retention_cost = total_gib * extended_retention_rate
+extra_months = max(0.0, (retention_days - 30.0) / 30.0)
+retention_cost = total_gib * extended_retention_rate * extra_months
 total_cost = generation_cost + storage_cost + retention_cost
 
 print(f"TOTAL_LOGS: {total_logs:,.0f}")
@@ -338,7 +345,7 @@ print(f"GEN_COST: {generation_cost:.4f}")
 print(f"STORE_COST: {storage_cost:.4f}")
 print(f"RETENTION_COST: {retention_cost:.4f}")
 print(f"TOTAL_COST: {total_cost:.4f}")
-' "{V_total}" "{L_total}" "{tier1_rate}" "{tier2_rate}" "{tier3_rate}" "{tier4_rate}" "{vended_storage_rate}" "{extended_retention_rate_or_0}"
+' "{V_total}" "{L_total}" "{tier1_rate}" "{tier2_rate}" "{tier3_rate}" "{tier4_rate}" "{vended_storage_rate}" "{extended_retention_rate_or_0}" "{retention_days_default_30}"
 ```
 
 ---

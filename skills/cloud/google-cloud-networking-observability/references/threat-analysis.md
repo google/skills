@@ -25,12 +25,12 @@ types—query each log source using its own schema:
 -   [1. View Threat Alerts (Cloud Logging)](#1-view-threat-alerts-cloud-logging):
     Lines 35-82
 -   [2. Aggregate Threat Trends (BigQuery)](#2-aggregate-threat-trends-bigquery):
-    Lines 84-169
+    Lines 84-179
 -   [3. CLI Fallback (gcloud and bq)](#3-cli-fallback-gcloud-and-bq): Lines
-    171-188
+    181-198
 -   [4. Key Fields (Schema Comparison)](#4-key-fields-schema-comparison): Lines
-    190-205
--   [5. Official Documentation](#5-official-documentation): Lines 207-210
+    200-215
+-   [5. Official Documentation](#5-official-documentation): Lines 217-220
 
 ## 1. View Threat Alerts (Cloud Logging)
 
@@ -140,16 +140,26 @@ ORDER BY timestamp DESC
 LIMIT 20
 ```
 
-To rank top attacker IPs across both sources (all severities; add the `COALESCE`
+To rank top source IPs across both sources (all severities; add the `COALESCE`
 severity predicate above to restrict to `HIGH` and `CRITICAL`):
+
+> **Do Not Blindly Block Top Source IPs**: Behind Google Cloud load balancers,
+> Cloud IDS cannot observe the original client IP and logs Google Front End
+> (GFE) / health-check ranges (`130.211.0.0/22`, `35.191.0.0/16`) in
+> `source_ip_address`; similarly, Cloud NGFW Enterprise `connection.clientIp`
+> records the L4 proxy or NAT IP (inspect
+> `threatDetails.xForwardedForIpAddresses` or load-balancer logs behind
+> proxies). Blocking top `source_ip` entries without excluding GFE,
+> health-check, proxy, or internal NAT ranges will take down load-balanced
+> services.
 
 ```sql
 SELECT
   COALESCE(
     JSON_VALUE(json_payload.connection.clientIp),
     JSON_VALUE(json_payload.source_ip_address)
-  ) AS attacker_ip,
-  COUNT(*) AS attack_count,
+  ) AS source_ip,
+  COUNT(*) AS alert_count,
   ARRAY_AGG(
     DISTINCT COALESCE(
       JSON_VALUE(json_payload.threatDetails.threat),
@@ -164,7 +174,7 @@ WHERE
   )
   AND timestamp >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY)
 GROUP BY 1
-ORDER BY attack_count DESC
+ORDER BY alert_count DESC
 LIMIT 10
 ```
 
@@ -179,12 +189,12 @@ gcloud logging read '((logName="projects/{project_id}/logs/networksecurity.googl
 
 **Aggregate Threat Trends (`bq`)**:
 
-Run either SQL query from Section 2 with `bq query` (the first query filters
-`HIGH`/`CRITICAL` alerts; the second ranks top attacker IPs across all
-severities unless you add the severity predicate):
+Run either SQL query from Section 2 with `bq query` after a `--dry_run` check
+(the first query filters `HIGH`/`CRITICAL` alerts; the second ranks top source
+IPs across all severities unless you add the severity predicate):
 
 ```bash
-bq query --use_legacy_sql=false --format=json --project_id={project_id} '<SQL from Section 2>'
+bq query --use_legacy_sql=false --maximum_bytes_billed=10737418240 --format=json --project_id={project_id} '<SQL from Section 2>'
 ```
 
 ## 4. Key Fields (Schema Comparison)

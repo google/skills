@@ -5,10 +5,10 @@ analyze network latency (RTT), VM throughput, and active probing SLO metrics.
 
 ## Contents
 
--   [1. Standard Networking Metrics](#1-standard-networking-metrics) (lines 13-45)
--   [2. REST API Query Pattern (`curl`)](#2-rest-api-query-pattern-curl) (lines 47-97)
--   [3. Dynamic Metric Discovery (Unlisted Metrics Only)](#3-dynamic-metric-discovery-unlisted-metrics-only) (lines 99-135)
--   [4. Reference Documentation](#4-reference-documentation) (lines 137-140)
+-   [1. Standard Networking Metrics](#1-standard-networking-metrics) (lines 13-52)
+-   [2. REST API Query Pattern (`curl`)](#2-rest-api-query-pattern-curl) (lines 54-104)
+-   [3. Dynamic Metric Discovery (Unlisted Metrics Only)](#3-dynamic-metric-discovery-unlisted-metrics-only) (lines 106-142)
+-   [4. Reference Documentation](#4-reference-documentation) (lines 144-147)
 
 ## 1. Standard Networking Metrics
 
@@ -21,8 +21,15 @@ without querying `metricDescriptors` first:
         — `DELTA` `DISTRIBUTION`.
     -   **Region Scoping and Peer Labels**: Local VM zone is
         `resource.labels.zone` (filter a region with
-        `resource.labels.zone = starts_with("{region}-")`); peer location is
-        `metric.labels.remote_region` and `metric.labels.remote_zone`.
+        `resource.labels.zone = starts_with("{region}-")`). For internal
+        `vm_flow/rtt`, peer location labels are `metric.labels.remote_region`
+        and `metric.labels.remote_zone` (note: cross-project peers outside the
+        same organization, not connected via Shared VPC or VPC Network Peering,
+        or with cross-project metrics disabled are redacted to
+        `"REMOTE_IS_EXTERNAL"`). For internet `vm_flow/external_rtt`, peer
+        labels are `remote_continent`, `remote_country`, `remote_region`, and
+        `remote_city` (`remote_zone` does not exist on `vm_flow/external_rtt`
+        and returns HTTP `404 NOT_FOUND`).
     -   **Alignment**: Always align `DISTRIBUTION` RTT metrics with
         `perSeriesAligner=ALIGN_PERCENTILE_50` (and optional
         `crossSeriesReducer=REDUCE_MEAN` or `REDUCE_PERCENTILE_50` when

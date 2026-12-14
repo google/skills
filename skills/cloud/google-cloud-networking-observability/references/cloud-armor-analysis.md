@@ -12,12 +12,12 @@ Logging.
 -   [2. Load Balancer and Cloud Armor Decision Logs](#2-load-balancer-and-cloud-armor-decision-logs):
     Lines 51-85
 -   [3. Cloud Armor Root-Cause Patterns and Fixes](#3-cloud-armor-root-cause-patterns-and-fixes):
-    Lines 87-275
+    Lines 87-293
 -   [4. Verified Remediation gcloud Syntax](#4-verified-remediation-gcloud-syntax):
-    Lines 277-314
+    Lines 295-342
 -   [5. Read-Only Boundaries and IAM Requirements](#5-read-only-boundaries-and-iam-requirements):
-    Lines 316-339
--   [6. Official Documentation](#6-official-documentation): Lines 341-351
+    Lines 344-367
+-   [6. Official Documentation](#6-official-documentation): Lines 369-379
 
 ## 1. Scope Discovery and Full Backend Topology
 
@@ -97,7 +97,10 @@ mechanisms:
         `COOKIE_NAMES`) and `matchedFieldName`. (`NORMAL` log level omits
         `matchedFieldType` and `matchedFieldName`; enable verbose logging via
         `gcloud compute security-policies update {policy_name}
-        [--global | --region={region}] --log-level=VERBOSE`. In compound rules,
+        [--global | --region={region}] --project={project_id}
+        --log-level=VERBOSE`, and revert to `--log-level=NORMAL` afterward
+        because verbose logging can record sensitive request payload snippets
+        and increases logging volume/cost. In compound rules,
         verbose logs record only the **most recently matched** subexpression.)
     -   **Legacy expression check**: Verify whether the rule still uses
         deprecated `evaluatePreconfiguredExpr(...)` instead of
@@ -121,10 +124,16 @@ mechanisms:
         `advancedOptionsConfig.jsonCustomConfig`
         (`--json-custom-content-types`).
     -   **Fix**: `gcloud compute security-policies update {policy_name}
-        [--global | --region={region}] --json-parsing=STANDARD` (or
-        `STANDARD_WITH_GRAPHQL`, plus
+        [--global | --region={region}] --project={project_id}
+        --json-parsing=STANDARD` (or `STANDARD_WITH_GRAPHQL`, plus
         `--json-custom-content-types={mime_type,...}` when custom JSON content
-        types are used).
+        types are used). **Overwrite warning**: `--json-custom-content-types`
+        replaces the entire allowed JSON content-type list — **including the
+        built-in `application/json` default** — so always include
+        `application/json` (if standard JSON traffic is served) alongside all
+        existing `advancedOptionsConfig.jsonCustomConfig.contentTypes` to avoid
+        falling back to form-argument parsing and triggering `403` false
+        positives on standard JSON APIs.
 3.  **Request Body Inspection Size Limit (Default 8 KB)**:
     -   By default, Cloud Armor only inspects the first **8 KB** of HTTP request
         bodies (`POST`, `PUT`, `PATCH`, etc.); payloads placed beyond the limit
@@ -137,14 +146,20 @@ mechanisms:
         length.
     -   **Fix**: Raise the inspection limit using
         `gcloud beta compute security-policies update {policy_name}
-        [--global | --region={region}] --request-body-inspection-size=16KB`
+        [--global | --region={region}] --project={project_id}
+        --request-body-inspection-size=16KB`
         (`16KB`, `32KB`, `48KB`, or `64KB` maximum). When bodies exceeding 64 KB
         must fail closed instead of passing uninspected, add a header-phase deny
-        rule checking `int(request.headers['content-length']) > 65536` (and
-        explicitly handle body-bearing methods lacking `content-length`, such as
-        `!has(request.headers['content-length'])`, since unguarded map lookups
-        fail open when the header is absent) alongside application-layer
-        validation.
+        rule guarding the lookup with
+        `has(request.headers['content-length']) &&
+        int(request.headers['content-length']) > 65536`
+        alongside application-layer validation. Only add a
+        `!has(request.headers['content-length'])` deny clause scoped to specific
+        body-bearing methods and paths (such as `request.method in ['POST',
+        'PUT', 'PATCH']`) after testing in `--preview`, because denying absent
+        `Content-Length` drops legitimate HTTP/1.1 `Transfer-Encoding: chunked`
+        and HTTP/2 or gRPC streaming requests (and all `GET`/`HEAD` requests if
+        unscoped).
 4.  **Rule Priority Ordering, Hierarchical `goto_next`, and Rate-Limit
     Short-Circuiting**:
     -   Cloud Armor evaluates rules strictly in **ascending numerical priority**
@@ -172,7 +187,10 @@ mechanisms:
         whose `securityPolicy` is unset while the default backend has a policy
         attached. Inspect every backend listed in the URL map and attach via
         `gcloud compute backend-services update {backend_service}
-        [--global | --region={region}] --security-policy={policy_name}`.
+        [--global | --region={region}] --project={project_id}
+        --security-policy={policy_name}` (replaces any existing policy attached
+        to that backend service without prompting; verify current attachment
+        first).
     -   For GKE-managed Ingress or Gateway backends, verify the Kubernetes
         `BackendConfig` (`spec.securityPolicy.name` / `spec.logging`) or
         `GCPBackendPolicy` manifest references the exact policy name so the
@@ -282,35 +300,45 @@ policies and accept only the optional `--region={region}` flag for regional
 policies.
 
 ```bash
-# Add a targeted preconfigured WAF field exclusion (use --request-header-to-exclude,
+# Present remediation commands to the user and wait for explicit confirmation before running.
+# Add a targeted preconfigured WAF field exclusion (specify --target-rule-ids whenever possible so
+# unrelated signatures in {rule_set} stay enforced; use --request-header-to-exclude,
 # --request-cookie-to-exclude, --request-uri-to-exclude, or --request-body-to-exclude as needed):
 gcloud compute security-policies rules add-preconfig-waf-exclusion {priority} \
-  --security-policy={policy_name} --target-rule-set={rule_set} [--target-rule-ids={id,...}] \
+  --security-policy={policy_name} --project={project_id} --target-rule-set={rule_set} [--target-rule-ids={id,...}] \
   --request-query-param-to-exclude=op=EQUALS,val={param} [--region={region}]
 
 # Create or update a rule (`create` leaves preview off unless `--preview` is passed; pass `--no-preview` on `update` to turn it off;
-# `deny-429` is valid only for `--exceed-action`, not `--action`):
+# `deny-429` is valid only for `--exceed-action`, not `--action`; bare `deny` is valid only for TCP/SSL Proxy and Network Load Balancers, NOT HTTP(S) ALBs).
+# WARNING on `update`: `--src-ip-ranges` replaces the ENTIRE CIDR list (describe the rule first and restate all existing CIDRs)
+# and clears `match.expr` (just as `--expression` clears `match.config`). Omit `--action` on `update` unless intentionally changing it,
+# because changing `--action` wipes existing `rateLimitOptions` or `redirectOptions`:
 gcloud compute security-policies rules create|update {priority} \
-  --security-policy={policy_name} [--region={region}] \
-  --action=<allow|deny|deny-403|deny-404|deny-502|throttle|rate-based-ban|redirect> \
+  --security-policy={policy_name} --project={project_id} [--region={region}] \
+  [--action=<allow|deny-403|deny-404|deny-502|throttle|rate-based-ban|redirect>] \
   [--expression="{cel_expr}" | --src-ip-ranges={cidr,...}] [--preview]  # add --no-preview on update
 
-# Rate-limit flags on rules create|update (`--enforce-on-key-name` is required for http-header/http-cookie):
+# Rate-limit flags on rules create|update (`--enforce-on-key-name` is required for http-header/http-cookie;
+# bare `deny` in `--exceed-action` is valid only on TCP/SSL Proxy and Network Load Balancers):
 #   --rate-limit-threshold-count={threshold_count} --rate-limit-threshold-interval-sec={interval_sec}
-#   --conform-action=allow --exceed-action=<deny-403|deny-404|deny-429|deny-502|deny|redirect>
+#   --conform-action=allow --exceed-action=<deny-403|deny-404|deny-429|deny-502|redirect>
 #   [--exceed-redirect-type=<external-302|google-recaptcha> [--exceed-redirect-target={redirect_url}]]
 #   --enforce-on-key=<ip|all|xff-ip|http-header|http-cookie> [--enforce-on-key-name={key_name}]
 #   [--ban-duration-sec={ban_sec} --ban-threshold-count={ban_count} --ban-threshold-interval-sec={ban_interval_sec}]
 # Redirect flags: --redirect-type=<external-302|google-recaptcha> [--redirect-target={redirect_url}]
 
-# Enable verbose logging / JSON parsing / custom client IP headers on a security policy:
-gcloud compute security-policies update {policy_name} [--global | --region={region}] \
+# Enable verbose logging / JSON parsing / custom client IP headers on a security policy.
+# WARNING: `--json-custom-content-types` replaces the full list INCLUDING default `application/json` (include `application/json`
+# plus all existing custom MIME types). `--user-ip-request-headers` replaces the full list (include all existing headers).
+# Revert `--log-level=NORMAL` after collecting verbose logs to avoid logging sensitive payload snippets or extra log volume:
+gcloud compute security-policies update {policy_name} [--global | --region={region}] --project={project_id} \
   [--log-level=VERBOSE] [--json-parsing=STANDARD] [--json-custom-content-types={mime_type,...}] \
   [--user-ip-request-headers={header,...}]
 
-# Create and attach a global Cloud Armor edge policy (for Cloud CDN-enabled global backends):
-gcloud compute security-policies create {edge_policy} --global --type=CLOUD_ARMOR_EDGE
-gcloud compute backend-services update {backend_service} --global --edge-security-policy={edge_policy}
+# Create and attach a global Cloud Armor edge policy (for Cloud CDN-enabled global backends).
+# WARNING: `--edge-security-policy` replaces any existing edge policy without prompting, and edge policies evaluate BEFORE IAP:
+gcloud compute security-policies create {edge_policy} --global --project={project_id} --type=CLOUD_ARMOR_EDGE
+gcloud compute backend-services update {backend_service} --global --project={project_id} --edge-security-policy={edge_policy}
 ```
 
 ## 5. Read-Only Boundaries and IAM Requirements

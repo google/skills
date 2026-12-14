@@ -12,12 +12,12 @@ shell commands or filters.
 
 ## Contents
 
-- [1. VPC Routing, Policy-Based Routes, Next-Hop NVAs, and Private Google Access (Step 1)](#1-vpc-routing-policy-based-routes-next-hop-nvas-and-private-google-access-step-1) (lines 24-111)
-- [2. VPC Network Peering Diagnostics (Step 2)](#2-vpc-network-peering-diagnostics-step-2) (lines 115-150)
-- [3. Shared VPC IAM, Subnet Exhaustion, and Stale Dependencies (Step 3)](#3-shared-vpc-iam-subnet-exhaustion-and-stale-dependencies-step-3) (lines 154-243)
-- [4. Bisecting VPC vs. Guest OS Drops, Conntrack, Queues, and MTU (Step 4)](#4-bisecting-vpc-vs-guest-os-drops-conntrack-queues-and-mtu-step-4) (lines 247-398)
-- [5. Common Root Causes and Remediations](#5-common-root-causes-and-remediations) (lines 402-412)
-- [Reference Documentation](#reference-documentation) (lines 416-430)
+- [1. VPC Routing, Policy-Based Routes, Next-Hop NVAs, and Private Google Access (Step 1)](#1-vpc-routing-policy-based-routes-next-hop-nvas-and-private-google-access-step-1) (lines 24-115)
+- [2. VPC Network Peering Diagnostics (Step 2)](#2-vpc-network-peering-diagnostics-step-2) (lines 119-154)
+- [3. Shared VPC IAM, Subnet Exhaustion, and Stale Dependencies (Step 3)](#3-shared-vpc-iam-subnet-exhaustion-and-stale-dependencies-step-3) (lines 158-247)
+- [4. Bisecting VPC vs. Guest OS Drops, Conntrack, Queues, and MTU (Step 4)](#4-bisecting-vpc-vs-guest-os-drops-conntrack-queues-and-mtu-step-4) (lines 251-408)
+- [5. Common Root Causes and Remediations](#5-common-root-causes-and-remediations) (lines 412-422)
+- [Reference Documentation](#reference-documentation) (lines 426-440)
 
 ---
 
@@ -35,10 +35,11 @@ gcloud network-connectivity policy-based-routes list \
   --project={project_id} --limit=50 --quiet \
   --format="table(name.basename(),network.basename(),priority,filter.protocolVersion,filter.ipProtocol,filter.srcRange,filter.destRange,nextHopIlbIp,nextHopOtherRoutes,virtualMachine.tags.list(),interconnectAttachment.region,warnings[].code.list())"
 
-# 1b. Default, subnet, peering subnet, NCC subnet, and static routes (never lists dynamic or peering custom routes):
+# 1b. Default, subnet, peering subnet, NCC subnet, and static routes (never lists dynamic or peering custom routes).
+# Omit `--limit` by default so more-specific higher-priority-number static routes are never truncated before sorting:
 gcloud compute routes list \
   --project={project_id} --filter="network~/{vpc_name}$" \
-  --sort-by=priority --limit=100 --quiet \
+  --sort-by=priority --quiet \
   --format="table(name,destRange,priority,nextHopGateway.basename(),nextHopInstance.basename(),nextHopIp,nextHopIlb.basename(),nextHopVpnTunnel.basename(),nextHopHub.basename(),nextHopPeering,nextHopNetwork.basename(),tags.list())"
 
 # 1c. Custom routes imported/exported over VPC Network Peering, and Cloud Router dynamic routes:
@@ -71,7 +72,10 @@ load the **Cloud VPN and Cloud Router** guide in `SKILL.md` Section 2.)*
    Engine `canIpForward: true` on the VM resource (set with `--can-ip-forward`
    at creation, or enabled in place without a restart via
    `gcloud compute instances export` plus `gcloud compute instances
-   update-from-file` with `--most-disruptive-allowed-action=REFRESH`)
+   update-from-file` — note that `update-from-file` is a full-object `PUT`, so
+   keep all exported fields intact, match the `gcloud beta` track if the VM uses
+   beta properties so they are not deleted, and dry-run with
+   `--most-disruptive-allowed-action=NO_EFFECT` before applying `REFRESH`)
    **and** guest OS forwarding (`net.ipv4.ip_forward = 1`). Scope the check to
    the next-hop VMs identified in Step 1 so `--limit` never truncates them:
 
@@ -288,8 +292,10 @@ gcloud compute networks list \
   NLBs require `L3_DEFAULT` forwarding rules rather than `TCP`/`UDP` so `ICMP
   Type 3 Code 4` is not dropped. Verify that every VM/NVA guest NIC MTU matches
   its attached VPC MTU (or clamp TCP MSS on the transit hop and permit/route
-  `ICMP Type 3 Code 4`); before changing a VPC network's `mtu` to `8896`,
-  **every Compute Engine instance in that VPC must first be stopped**.
+  `ICMP Type 3 Code 4`); before changing a VPC network's `mtu` (higher or
+  lower), **every Compute Engine instance in that VPC must first be stopped**
+  (not guest-rebooted) during a maintenance window, and Windows VM interface
+  MTUs must be updated manually.
 
 ### Guest OS Inspection via IAP SSH (Default: Hand Commands to User)
 
@@ -369,14 +375,18 @@ curl -sS -i --max-time 3 -- "http://127.0.0.1:{port}/" | head -n 1
 ```
 
 4. **Interpret guest findings accurately**:
-   - **Multi-NIC Asymmetric Routing (`nic1`)**: If a VM has `nic0` and `nic1` in
-     different VPCs, its default gateway in `main` points out `nic0`. Traffic
-     from clients outside `nic1`'s local subnet requires source-based policy
-     routing (`ip rule add from {nic1_ip}/32 table {rt_id}` + default route via
-     `{nic1_gateway}` in `{rt_id}`). `google-guest-agent` only brings up
-     secondary NICs and does **not** create source-based policy routing rules,
-     so they must be configured and persisted in the guest OS network
-     configuration.
+   - **Multi-NIC Asymmetric Routing (`nic1`, Linux only)**: If a Linux VM has
+     `nic0` and `nic1` in different VPCs, its default gateway in `main` points
+     out `nic0` (Windows does not support source-based policy routing). Traffic
+     from clients outside `nic1`'s local subnet requires both routes in
+     `{rt_id}` (`ip route add {nic1_gateway} src {nic1_ip} dev {nic1} table
+     {rt_id}` first, then `ip route add default via {nic1_gateway} dev {nic1}
+     table {rt_id}`), both rules (`ip rule add from {nic1_ip}/32 table {rt_id}`
+     and `ip rule add to {nic1_ip}/32 table {rt_id}`), and `ip route flush
+     cache`. Enable serial console access before changing guest routing rules to
+     avoid SSH lockout; `google-guest-agent` only brings up secondary NICs and
+     does **not** create source-based policy routing rules, so persist them in
+     the guest OS network configuration.
    - **Guest OS Firewall Drop**: Treat `SUDO_UNAVAILABLE` or empty output as
      uninspected (requires `roles/compute.osAdminLogin`). Otherwise check both
      `nft list ruleset` and `iptables -v -S` for a `drop`/`REJECT` rule on
@@ -404,12 +414,12 @@ curl -sS -i --max-time 3 -- "http://127.0.0.1:{port}/" | head -n 1
 | Symptom | Root Cause | Recommended Fix (for the user to run after approval) |
 | :--- | :--- | :--- |
 | More-specific static route blackholes traffic despite a healthy broader route | Static route points to a `STOPPED` next-hop VM (longest-prefix match precedes stopped-VM fallback) | Delete the stale static route or start/repoint its `nextHopInstance` |
-| NVA health check passes, transit packets drop silently | NVA VM has `canIpForward: false` in Compute Engine (even with guest `ip_forward=1`) | Enable `canIpForward: true` in place (`gcloud compute instances export`, set `canIpForward: true`, then `gcloud compute instances update-from-file {vm_name} --zone={zone} --source={file} --most-disruptive-allowed-action=REFRESH`, no restart; for MIG NVAs update the instance template) |
-| Secondary-interface traffic fails outside its local subnet | Missing guest source-based policy routing (`ip rule` + dedicated routing table for secondary NIC) | Configure and persist source-based policy routing (`ip rule add from {nic_ip}/32 table {rt_id}` + default route via `{nic_gateway}` in `{rt_id}`) in the guest OS network configuration |
-| Traffic diverted or dropped despite clean `compute routes list` | Policy-Based Route intercepts destination before VPC subnet/static routes | If inspection redirect is intended, repair the next-hop ILB or its backends' `canIpForward`. Otherwise delete the route (`policy-based-routes delete {pbr_name}`; Policy-Based Routes cannot be updated in place—recreate with narrower `--source-range`/`--destination-range`/`--tags` if needed), or create a higher-priority route with `--next-hop-other-routes=DEFAULT_ROUTING` |
+| NVA health check passes, transit packets drop silently | NVA VM has `canIpForward: false` in Compute Engine (even with guest `ip_forward=1`) | Enable `canIpForward: true` in place (`gcloud compute instances export`, set `canIpForward: true` while keeping all exported properties intact, dry-run with `gcloud compute instances update-from-file {vm_name} --zone={zone} --source={file} --most-disruptive-allowed-action=NO_EFFECT`, then apply `REFRESH` using `gcloud beta` if the VM has beta properties so full-object `PUT` does not delete them; for MIG NVAs update the instance template) |
+| Secondary-interface traffic fails outside its local subnet | Missing guest source-based policy routing (`ip rule` + dedicated routing table for secondary NIC) | On Linux (unsupported on Windows), enable serial console first, then configure and persist both routes (`{nic_gateway} src {nic_ip} dev {nic} table {rt_id}` first, then `default via {nic_gateway} dev {nic} table {rt_id}`), both rules (`ip rule add from {nic_ip}/32 table {rt_id}` and `to {nic_ip}/32 table {rt_id}`), and `ip route flush cache` |
+| Traffic diverted or dropped despite clean `compute routes list` | Policy-Based Route intercepts destination before VPC subnet/static routes | If inspection redirect is intended, repair the next-hop ILB or its backends' `canIpForward`. Otherwise stage a narrower replacement PBR before running `policy-based-routes delete {pbr_name}` (Policy-Based Routes cannot be updated in place), or create a higher-priority `--next-hop-other-routes=DEFAULT_ROUTING` skip rule **explicitly scoped** with `--source-range`, `--destination-range`, and `--tags` or `--interconnect-attachment-region` (omitting them defaults to `0.0.0.0/0` VPC-wide and bypasses inspection) |
 | No-external-IP VM cannot reach Google APIs (`private.googleapis.com` / `restricted.googleapis.com`) despite clean egress firewalls | `privateIpGoogleAccess` is `false` on the VM's subnet (or a Policy-Based Route / custom route intercepts Google API VIP ranges) | Enable Private Google Access (`gcloud compute networks subnets update {subnet_name} --region={region} --enable-private-ip-google-access`) and exempt Google API VIP ranges (`199.36.153.8/30` or `199.36.153.4/30`) from custom/Policy-Based Routes |
-| Custom static or dynamic routes missing across `ACTIVE` VPC Network Peering | `exportCustomRoutes` disabled on hub VPC, `importCustomRoutes` disabled on spoke VPC, or static route uses network `tags` / `default-internet-gateway` (unexportable) | Verify `networks peerings list-routes`; remove network `tags` if export is needed, enable `--export-custom-routes` on `{hub_vpc}` (`gcloud compute networks peerings update {hub_peering_name} --network={hub_vpc} --export-custom-routes`), and enable `--import-custom-routes` on `{spoke_vpc}` (`gcloud compute networks peerings update {spoke_peering_name} --network={spoke_vpc} --import-custom-routes`) |
-| VM or IP creation fails with `IP_SPACE_EXHAUSTED` on a small subnet | Primary range has 4 unusable IPv4 addresses (e.g., 4 usable IPs in a `/29`), all consumed by VMs + reserved static internal IPs across host/service projects | Release unused reserved static internal addresses, expand the primary subnet CIDR (`expand-ip-range`), or deploy to a larger subnet |
+| Custom static or dynamic routes missing across `ACTIVE` VPC Network Peering | `exportCustomRoutes` disabled on hub VPC, `importCustomRoutes` disabled on spoke VPC, or static route uses network `tags` / `default-internet-gateway` (unexportable) | Verify `networks peerings list-routes`; remove network `tags` if export is needed, check hub custom/default routes and peering dynamic route quota (`--export-custom-routes` exports all eligible static and dynamic routes together), then enable `--export-custom-routes` on `{hub_vpc}` (`gcloud compute networks peerings update {hub_peering_name} --network={hub_vpc} --export-custom-routes`) and `--import-custom-routes` on `{spoke_vpc}` (`gcloud compute networks peerings update {spoke_peering_name} --network={spoke_vpc} --import-custom-routes`) |
+| VM or IP creation fails with `IP_SPACE_EXHAUSTED` on a small subnet | Primary range has 4 unusable IPv4 addresses (e.g., 4 usable IPs in a `/29`), all consumed by VMs + reserved static internal IPs across host/service projects | Release unused reserved static internal addresses, expand the primary subnet CIDR (`expand-ip-range`—**irreversible**, primary range only, not secondary or proxy-only subnets; verify no CIDR overlap with future, peered, or NCC ranges first), or deploy to a larger subnet |
 
 ---
 

@@ -9,10 +9,10 @@ data-plane checks to diagnose HA VPN, Classic VPN, and Cloud Router issues.
 -   [1. Control-Plane Snapshot and Triage Order](#1-control-plane-snapshot-and-triage-order): Lines 17-98
 -   [2. Stage 1: Tunnel and IKE Negotiation (`vpn_gateway` Logs)](#2-stage-1-tunnel-and-ike-negotiation-vpn_gateway-logs): Lines 100-160
 -   [3. Stage 2: Cloud Router BGP Sessions (`gce_router` Logs)](#3-stage-2-cloud-router-bgp-sessions-gce_router-logs): Lines 162-247
--   [4. Stage 3: Route Advertisements, Policies, Quotas, and Precedence](#4-stage-3-route-advertisements-policies-quotas-and-precedence): Lines 249-364
--   [5. Stage 4: VPN and Router Metrics, Drop Reasons, and Data-Plane Checks](#5-stage-4-vpn-and-router-metrics-drop-reasons-and-data-plane-checks): Lines 366-551
--   [6. Remediation and Resource Mutability](#6-remediation-and-resource-mutability): Lines 553-574
--   [7. Reference Documentation](#7-reference-documentation): Lines 576-600
+-   [4. Stage 3: Route Advertisements, Policies, Quotas, and Precedence](#4-stage-3-route-advertisements-policies-quotas-and-precedence): Lines 249-366
+-   [5. Stage 4: VPN and Router Metrics, Drop Reasons, and Data-Plane Checks](#5-stage-4-vpn-and-router-metrics-drop-reasons-and-data-plane-checks): Lines 368-557
+-   [6. Remediation and Resource Mutability](#6-remediation-and-resource-mutability): Lines 559-580
+-   [7. Reference Documentation](#7-reference-documentation): Lines 582-606
 
 ## 1. Control-Plane Snapshot and Triage Order
 
@@ -343,9 +343,11 @@ these four controls:
         across different peer ASNs), Cloud Router programs dynamic routes at
         priority `65536` (above the static max `65535`), so **all** usable
         static routes take precedence over dynamic routes regardless of
-        priority. In either mode, a leftover static route overrides dynamic BGP
-        routes and blackholes traffic only while its next hop counts as usable
-        (for example, a running VM that no longer forwards).
+        priority. Equal-prefix static routes with an unusable next hop are
+        disregarded, whereas a **more-specific** leftover static route (for
+        example, `/32` over `/24` or `/16`) still wins longest-prefix match and
+        blackholes broader dynamic BGP routes even when its next-hop VM is
+        stopped or deleted.
     -   **VPC Network Peering (Hub-and-Spoke)**: VPC peering is non-transitive
         and exchanges only subnet routes by default. Propagating VPN/Cloud
         Router routes to a peered spoke VPC requires `exportCustomRoutes: true`
@@ -544,34 +546,38 @@ without gateway drop counts):
         ```
 -   When effective path MTU is lower than the VPC or VM MTU and
     `ICMP Type 3 Code 4` (`Fragmentation Needed`) is dropped along the transit
-    path, recommend lowering the VPC or VM MTU, enabling TCP MSS clamping on the
+    path, prefer lowering the guest VM MTU, enabling TCP MSS clamping on the
     peer VPN gateway or on-premises router, and allowing `ICMP Type 3 Code 4`
     end-to-end for Path MTU Discovery (if traffic traverses an Internal
     Passthrough Network Load Balancer, its forwarding rule must use `L3_DEFAULT`
-    rather than `TCP`/`UDP` so `ICMP Type 3 Code 4` is not dropped).
+    rather than `TCP`/`UDP` so `ICMP Type 3 Code 4` is not dropped). Changing a
+    VPC network's `mtu` (higher or lower) requires stopping—not guest-rebooting—
+    **every** Compute Engine VM in that VPC during a maintenance window first
+    (and updating Windows VM interface MTUs manually, as Windows ignores DHCP
+    Option 26 MTU changes).
 
 ## 6. Remediation and Resource Mutability
 
 Use these official mutability rules and GA `gcloud` command patterns when
-recommending remediation. Present commands for the user to run themselves
-(delete-and-recreate actions disrupt traffic on that tunnel), and always use
-placeholders for write-only pre-shared keys and BGP MD5 keys. Never request,
-generate, or echo real secrets—anything entered or printed stays in session
-transcripts and logs; tell the user to fill in secrets in their own terminal
-(for example reading from a local file rather than pasting the completed command
-back into chat):
+recommending remediation. Present commands for the user to review and confirm
+before running (never execute mutations or deletions without explicit user
+confirmation), and always use placeholders for write-only pre-shared keys and
+BGP MD5 keys. Never request, generate, or echo real secrets—anything entered or
+printed stays in session transcripts and logs; tell the user to fill in secrets
+in their own terminal (for example reading from a local file rather than pasting
+the completed command back into chat):
 
 | Resource | Mutability | Remediation Command Pattern |
 | :--- | :--- | :--- |
-| **VPN Tunnel** (`shared-secret`, `ike-version`, `cipher-suite`, peer gateway/IP, `local/remote-traffic-selector`) | **Immutable** (no GA `update`; `beta` only updates labels) | Delete and recreate via `gcloud compute vpn-tunnels delete` + `create` (GA flags: `--phase1-encryption`, `--phase1-integrity`, `--phase1-dh`, `--phase1-prf`, `--phase2-encryption`, `--phase2-integrity`, `--phase2-pfs`—all require `--ike-version=2`; `--shared-secret={pre_shared_key}`; `--local-traffic-selector`, `--remote-traffic-selector` for Classic VPN only). For HA VPN, update (or remove and re-add) the referencing Cloud Router interface as needed so BGP points to the recreated tunnel. |
-| **HA / External VPN Gateway** (`stackType`, peer interface IPs) | **Immutable** (GA `update` edits labels only) | Delete and recreate the `vpn-gateway` or `external-vpn-gateway` and dependent tunnels. |
-| **Cloud Router** (ASN, keepalive/hold timer, router advertisements) | **In-place** | `gcloud compute routers update` (`--asn={asn}`, `--keepalive-interval={keepalive_seconds}` in the `20`–`60` range, `--advertisement-mode` (`DEFAULT` or `CUSTOM`), `--set-advertisement-groups=ALL_SUBNETS`, `--set-advertisement-ranges={cidr_list}`, `--add-advertisement-ranges={cidr_list}`). |
-| **Cloud Router BGP Peer** (ASN, peer IP, enable state, MD5 key, priority/MED, peer advertisements, policies) | **In-place** | `gcloud compute routers update-bgp-peer` (`--peer-name={peer_name}` required; `--peer-asn`, `--peer-ip-address`, `--enabled`/`--no-enabled` to reset after `6/1` prefix shutdown, `--md5-authentication-key`/`--clear-md5-authentication-key`, `--advertised-route-priority`, `--advertisement-mode`, `--set-advertisement-groups`, `--set-advertisement-ranges`, `--export-policies`, `--import-policies`—policy flags replace the full list). |
-| **Cloud Router Interface** (IP/mask, linked tunnel) | **In-place** | `gcloud compute routers update-interface` (`--interface-name={interface_name}` required; `--ip-address` and `--mask-length` together, `--vpn-tunnel`, `--vpn-tunnel-region`), or `remove-interface` + `add-interface`. |
-| **Cloud Router Route Policy** (CEL terms) | **In-place** | `gcloud compute routers update-route-policy-term` / `add-route-policy-term` / `remove-route-policy-term`. |
-| **VPC Network** (dynamic routing mode, best path selection mode) | **In-place** | `gcloud compute networks update {vpc_name}` (`--bgp-routing-mode` (`GLOBAL` or `REGIONAL`), `--bgp-best-path-selection-mode` (`STANDARD` or `LEGACY`), `--[no-]bgp-bps-always-compare-med`, `--bgp-bps-inter-region-cost` (`DEFAULT` or `ADD_COST_TO_MED`)). |
-| **VPC Network Peering** (custom route exchange) | **In-place** | `gcloud compute networks peerings update {peering_name} --network={vpc_name} --export-custom-routes` (hub) and `--import-custom-routes` (spoke; enable reverse direction too when spoke prefixes are dynamically learned). |
-| **VPC Static Route / Firewall Rule** | **Route: Immutable** (`delete` + `create`); **Firewall: In-place** | `gcloud compute routes delete {route_name}` (to remove shadowing static routes); `gcloud compute firewall-rules create {rule_name} --network={vpc_name} --direction=INGRESS --action=ALLOW --rules={protocol_ports} --source-ranges={cidr_list}` or `gcloud compute firewall-rules update {rule_name} --source-ranges={cidr_list} --rules={protocol_ports}` (`update` overwrites existing lists). |
+| **VPN Tunnel** (`shared-secret`, `ike-version`, `cipher-suite`, peer gateway/IP, `local/remote-traffic-selector`) | **Immutable** (no GA `update`; `beta` only updates labels) | Delete and recreate via `gcloud compute vpn-tunnels delete` + `create` (disrupts traffic on that tunnel; GA flags: `--phase1-encryption`, `--phase1-integrity`, `--phase1-dh`, `--phase1-prf`, `--phase2-encryption`, `--phase2-integrity`, `--phase2-pfs`—all require `--ike-version=2`; `--shared-secret={pre_shared_key}`; `--local-traffic-selector`, `--remote-traffic-selector` for Classic VPN only). For HA VPN, update (or remove and re-add) the referencing Cloud Router interface as needed so BGP points to the recreated tunnel. |
+| **HA / External VPN Gateway** (`stackType`, peer interface IPs) | **Immutable** (GA `update` edits labels only) | Stage a replacement gateway, tunnels, and BGP sessions and verify dynamic routes before deleting a production gateway—deleting an HA VPN gateway requires deleting all tunnels on it, drops all gateway traffic, and releases its Google-allocated external IPs (a recreated gateway gets new public IPs, breaking on-premises peers until reconfigured). |
+| **Cloud Router** (ASN, keepalive/hold timer, router advertisements) | **In-place** | `gcloud compute routers update` (`--asn={asn}` resets every BGP session on the router and is blocked on Partner Interconnect; `--keepalive-interval={keepalive_seconds}` in the `20`–`60` range; `--advertisement-mode` `DEFAULT` or `CUSTOM`; `--set-advertisement-groups=ALL_SUBNETS`, `--set-advertisement-ranges={cidr_list}`, `--add-advertisement-ranges={cidr_list}`, `--remove-advertisement-ranges={cidr_list}`). **Outage warnings**: switching `DEFAULT` to `CUSTOM` without `--set-advertisement-groups=ALL_SUBNETS` immediately withdraws all VPC subnet routes with no prompt; `--set-*` replaces all existing groups/ranges (use `--add-advertisement-ranges` once already in `CUSTOM` mode); router updates affect every `DEFAULT`-mode peer and are silently ignored by `CUSTOM`-mode peers; switching `CUSTOM` to `DEFAULT` clears all custom ranges/groups. |
+| **Cloud Router BGP Peer** (ASN, peer IP, enable state, MD5 key, priority/MED, peer advertisements, policies) | **In-place** | `gcloud compute routers update-bgp-peer` (`--peer-name={peer_name}` required; `--peer-asn`, `--peer-ip-address`, `--enabled`/`--no-enabled`—disabling tears down the active session and withdraws learned routes; `--md5-authentication-key`/`--clear-md5-authentication-key`—flaps the session until both ends match; `--advertised-route-priority`, `--advertisement-mode`, `--set-advertisement-groups`, `--set-advertisement-ranges`, `--add-advertisement-ranges`, `--remove-advertisement-ranges`, `--export-policies`, `--import-policies`). **Overwrite warnings**: `--set-advertisement-*`, `--export-policies`, and `--import-policies` replace the full list; switching a peer to `CUSTOM` overrides all router-level custom routes (include `--set-advertisement-groups=ALL_SUBNETS` and any router-level custom ranges it still needs). |
+| **Cloud Router Interface** (IP/mask, linked tunnel) | **In-place** | `gcloud compute routers update-interface` (`--interface-name={interface_name}` required; `--ip-address` and `--mask-length` together, `--vpn-tunnel`, `--vpn-tunnel-region`—changing IP/mask or tunnel drops the active BGP session), or `remove-interface` + `add-interface` (on IPv6 BGP peers, remove the BGP peer before `remove-interface`). |
+| **Cloud Router Route Policy** (CEL terms) | **In-place** | `gcloud compute routers update-route-policy-term` / `add-route-policy-term` / `remove-route-policy-term` (`update-route-policy-term` replaces both `--match` and `--actions`; verify every BGP peer referencing the policy before editing or removing a `drop()` term because route policies can be shared across peers and default to fail-open). |
+| **VPC Network** (dynamic routing mode, best path selection mode) | **In-place** | `gcloud compute networks update {vpc_name} --project={project_id}` (`--bgp-routing-mode` `GLOBAL` or `REGIONAL`; `--bgp-best-path-selection-mode` `STANDARD` or `LEGACY`; `--[no-]bgp-bps-always-compare-med` and `--bgp-bps-inter-region-cost` `DEFAULT` or `ADD_COST_TO_MED`—both require `STANDARD` mode). **VPC-wide blast-radius warning**: applies to every Cloud Router across all regions; switching `GLOBAL` to `REGIONAL` withdraws cross-region dynamic routes; `STANDARD` puts dynamic routes at priority `65536` below all usable static routes (avoid on multi-routing-VPC NCC hubs); switching `STANDARD` to `LEGACY` clears `bgpAlwaysCompareMed` and `bgpInterRegionCost`. |
+| **VPC Network Peering** (custom route exchange) | **In-place** | `gcloud compute networks peerings update {peering_name} --network={vpc_name} --export-custom-routes` (hub) and `--import-custom-routes` (spoke; enable reverse direction too when spoke prefixes are dynamically learned). Custom route exchange is all-or-nothing (static and dynamic routes together)—check for hub `0.0.0.0/0` custom routes and peering dynamic route quota before enabling. |
+| **VPC Static Route / Firewall Rule** | **Route: Immutable** (`delete` + `create`); **Firewall: In-place** | `gcloud compute routes delete {route_name}` (for active routes, create the replacement route under a new name before deleting the old one); `gcloud compute firewall-rules create {rule_name} --network={vpc_name} --direction=INGRESS --action=ALLOW --rules={protocol_ports} --source-ranges={cidr_list}` with `--target-tags={tags}` or `--target-service-accounts={sa}` (omitting both opens ingress to every VM in the VPC), or `gcloud compute firewall-rules update {rule_name} --source-ranges={cidr_list} --rules={protocol_ports}` (`update` replaces existing lists—restate all existing entries). |
 
 ## 7. Reference Documentation
 
