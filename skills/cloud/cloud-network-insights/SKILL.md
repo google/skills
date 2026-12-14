@@ -2,7 +2,7 @@
 name: cloud-network-insights
 metadata:
   category: Networking
-  version: "2.0.4"
+  version: "2.0.5"
   publisher: google
 description: >-
   Guides and automates setup, onboarding, synthetic monitoring operations, and
@@ -47,9 +47,11 @@ Check-first commands (`PROVIDER_ID` is `external` when Cloud Network Insights
 was enabled in the Google Cloud console):
 
 ```bash
-gcloud network-management network-monitoring-providers list --location=global --project=PROJECT_ID
+gcloud network-management network-monitoring-providers list --location=global \
+  --project=PROJECT_ID --format="table(name.basename(),state,providerUri)"
 gcloud network-management network-monitoring-providers monitoring-points list \
-  --network-monitoring-provider=PROVIDER_ID --location=global --project=PROJECT_ID
+  --network-monitoring-provider=PROVIDER_ID --location=global --project=PROJECT_ID \
+  --format="table(name.basename(),displayName,type,connectionStatus)"
 ```
 
 ## Rules
@@ -245,7 +247,7 @@ completion message.
 for i in $(seq 1 20); do
   s=$(gcloud network-management network-monitoring-providers monitoring-points list \
     --network-monitoring-provider=PROVIDER_ID --location=global --project=PROJECT_ID \
-    --format="value(displayName,connectionStatus)")
+    --format="value(displayName,connectionStatus)") || exit 1
   echo "$s"
   echo "$s" | grep -q "^HOSTNAME[[:space:]]*STATE$" && break
   sleep 30
@@ -321,6 +323,10 @@ not the REST API v4.
     `NetworkPath` to the target host (unless one already exists), and a newly
     deployed Monitoring Point inherits paths from existing policies whose
     `monitoringPointRules` match it.
+5.  **View Telemetry in the Google Cloud console**: Share
+    `https://console.cloud.google.com/net-intelligence/cloud-network-insights?project=PROJECT_ID`
+    (open **Network Paths** or **Web Paths**, select one or more paths, and
+    click **Open Dashboard**).
 
 ## 5. Clean Up
 

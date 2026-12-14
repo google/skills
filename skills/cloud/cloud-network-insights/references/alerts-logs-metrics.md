@@ -9,7 +9,7 @@ logs, and path performance metrics. Follow the rules in
 -   [1. Alarm and Event Logs](#1-alarm-and-event-logs): Lines 14-41
 -   [2. Alert Policy File](#2-alert-policy-file): Lines 43-98
 -   [3. Scope to One Path or Target](#3-scope-to-one-path-or-target): Lines 100-122
--   [4. Path Metrics in Cloud Monitoring](#4-path-metrics-in-cloud-monitoring): Lines 124-189
+-   [4. Path Metrics in Cloud Monitoring](#4-path-metrics-in-cloud-monitoring): Lines 124-190
 
 ## 1. Alarm and Event Logs
 
@@ -162,7 +162,8 @@ without `serviceusage.services.use` return `HTTP 403`, drop the header or use
 
 ```bash
 USER_PROJ_HDR=()
-if GCP_TOKEN=$(gcloud auth application-default print-access-token 2>/dev/null); then
+if { [ -n "${GOOGLE_APPLICATION_CREDENTIALS:-}" ] || [ -f "${CLOUDSDK_CONFIG:-$HOME/.config/gcloud}/application_default_credentials.json" ]; } \
+  && GCP_TOKEN=$(gcloud auth application-default print-access-token); then
   USER_PROJ_HDR=(-H "X-Goog-User-Project: PROJECT_ID")
 else
   GCP_TOKEN=$(gcloud auth print-access-token)

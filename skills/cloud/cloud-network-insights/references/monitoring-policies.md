@@ -6,14 +6,14 @@ This guide covers creating and deleting Network and Web Monitoring Policies
 
 ## Contents
 
--   [1. Set Up AppNeta API Access](#1-set-up-appneta-api-access): Lines 18-106
--   [2. Network Monitoring Policies](#2-network-monitoring-policies): Lines 110-175
--   [3. Web Monitoring Policies](#3-web-monitoring-policies): Lines 179-233
--   [4. Delete Policies and Monitoring Point Records](#4-delete-policies-and-monitoring-point-records): Lines 237-272
--   [5. Policy Script](#5-policy-script): Lines 276-480
-    -   [AppNeta Web UI](#appneta-web-ui): Lines 398-411
-    -   [Proxy VM](#proxy-vm): Lines 413-480
--   [6. Troubleshooting](#6-troubleshooting): Lines 484-503
+-   [1. Set Up AppNeta API Access](#1-set-up-appneta-api-access): Lines 18-110
+-   [2. Network Monitoring Policies](#2-network-monitoring-policies): Lines 114-179
+-   [3. Web Monitoring Policies](#3-web-monitoring-policies): Lines 183-237
+-   [4. Delete Policies and Monitoring Point Records](#4-delete-policies-and-monitoring-point-records): Lines 241-276
+-   [5. Policy Script](#5-policy-script): Lines 280-486
+    -   [AppNeta Web UI](#appneta-web-ui): Lines 404-417
+    -   [Proxy VM](#proxy-vm): Lines 419-486
+-   [6. Troubleshooting](#6-troubleshooting): Lines 490-509
 
 ## 1. Set Up AppNeta API Access
 
@@ -51,13 +51,17 @@ enabled in the Google Cloud console.
     your Google Cloud access token and expires with it (about one hour; see
     [Exchange tokens](https://docs.cloud.google.com/network-intelligence-center/docs/cloud-network-insights/access-appneta-api.md#exchange-tokens));
     without a signed-in `gcloud` account, the command falls back to
-    Application Default Credentials. Passing `--gcp-access-token` on stdin via
+    Application Default Credentials when configured. Passing
+    `--gcp-access-token` on stdin via
     `--flags-file=-` (using the shell built-in `printf`) keeps the Google Cloud
     token out of process arguments and off disk; never run the token commands
     without the redirect, and never print the file:
 
     ```bash
-    GCP_TOKEN=$(gcloud auth print-access-token 2>/dev/null || gcloud auth application-default print-access-token)
+    GCP_TOKEN=$(gcloud auth print-access-token) || true
+    if [ -z "$GCP_TOKEN" ] && { [ -n "${GOOGLE_APPLICATION_CREDENTIALS:-}" ] || [ -f "${CLOUDSDK_CONFIG:-$HOME/.config/gcloud}/application_default_credentials.json" ]; }; then
+      GCP_TOKEN=$(gcloud auth application-default print-access-token)
+    fi
     [ -n "$GCP_TOKEN" ] || { echo "No Google Cloud access token." >&2; exit 1; }
     printf -- '--gcp-access-token: "%s"\n' "$GCP_TOKEN" \
       | gcloud network-management network-monitoring-providers generate-provider-access-token \
@@ -313,8 +317,10 @@ TOKEN=""
 if [ "${1:-}" = "--auth-stdin" ]; then
   IFS= read -r TOKEN || true
 else
-  GCP_TOKEN=$(gcloud auth print-access-token 2>/dev/null \
-    || gcloud auth application-default print-access-token)
+  GCP_TOKEN=$(gcloud auth print-access-token) || true
+  if [ -z "$GCP_TOKEN" ] && { [ -n "${GOOGLE_APPLICATION_CREDENTIALS:-}" ] || [ -f "${CLOUDSDK_CONFIG:-$HOME/.config/gcloud}/application_default_credentials.json" ]; }; then
+    GCP_TOKEN=$(gcloud auth application-default print-access-token)
+  fi
   [ -n "$GCP_TOKEN" ] || { echo "No Google Cloud access token." >&2; exit 1; }
   TOKEN=$(printf -- '--gcp-access-token: "%s"\n' "$GCP_TOKEN" \
     | gcloud network-management network-monitoring-providers \
@@ -455,7 +461,7 @@ serial console.
       --tunnel-through-iap --ssh-key-file=WORK_DIR/proxy_key \
       --ssh-key-expire-after=15m --quiet \
       --command='for i in $(seq 1 36); do command -v jq && break; sleep 5; done; command -v jq'
-    GCP_TOKEN=$(gcloud auth print-access-token 2>/dev/null || gcloud auth application-default print-access-token)
+    GCP_TOKEN=$(gcloud auth print-access-token)
     [ -n "$GCP_TOKEN" ] || { echo "No Google Cloud access token." >&2; exit 1; }
     printf -- '--gcp-access-token: "%s"\n' "$GCP_TOKEN" \
       | gcloud network-management network-monitoring-providers \
