@@ -78,6 +78,7 @@ This command gives you an option to also remove obsolete skills.
   - [**Genkit JS**](./skills/cloud/developing-genkit-js)
   - [**Genkit Python**](./skills/cloud/developing-genkit-python)
   - [**Google Cloud Agent Registry**](./skills/cloud/agent-platform-agent-registry)
+  - [**Graph Neural Networks with Graph Flow (dgf)**](./skills/cloud/graph-flow-gnn)
   - [**Import Bring-Your-Own (BYO) Profiles into Google Cloud ML Diagnostics**](./skills/cloud/mldiagnostics-byo-profile)
   - [**LiteRT on Google Tensor: compile, benchmark, package for apps**](./skills/platform-devices/litert-google-tensor)
   - [**LiveAPI Service Skill**](./skills/cloud/gemini-live-api)
