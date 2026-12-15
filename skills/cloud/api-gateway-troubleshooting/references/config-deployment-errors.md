@@ -31,8 +31,8 @@ document, such as an unsupported extension or an invalid path, parameter,
 server, or security requirement, to the `api-gateway-openapi-spec-authoring`
 skill, which matches the error text and fixes the spec. If that skill isn't
 installed, fix what the error message names, run
-`python3 scripts/lint_openapi_for_gateway.py {spec_path}`, and fix the `ERROR`
-findings
+`python3 scripts/validate_apigw_openapi.py --spec={spec_path}`, and fix the
+`ERROR` findings
 ([OpenAPI 2.0 limitations](https://docs.cloud.google.com/api-gateway/docs/openapi-limitations.md),
 [OpenAPI 3.x limitations](https://docs.cloud.google.com/api-gateway/docs/openapi-v3-limitations.md)).
 

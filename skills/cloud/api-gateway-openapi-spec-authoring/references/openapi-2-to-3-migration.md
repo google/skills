@@ -1,10 +1,11 @@
+
 # OpenAPI 2.0 to 3.x Migration for API Gateway
 
-- [Migration Steps](#migration-steps): Lines 9-18
-- [Extension Mapping Table](#extension-mapping-table): Lines 20-35
-- [Extension Examples](#extension-examples): Lines 37-151
-- [Swagger 2.0 Construct Conversion Map](#swagger-20-construct-conversion-map): Lines 153-170
-- [Complete Converted Example](#complete-converted-example): Lines 172-384
+- [Migration Steps](#migration-steps): Lines 11-20
+- [Extension Mapping Table](#extension-mapping-table): Lines 22-37
+- [Extension Examples](#extension-examples): Lines 39-153
+- [Swagger 2.0 Construct Conversion Map](#swagger-20-construct-conversion-map): Lines 155-172
+- [Complete Converted Example](#complete-converted-example): Lines 174-386
 
 ## Migration Steps
 
@@ -13,7 +14,7 @@
 3. Move each Google extension with the [Extension Mapping Table](#extension-mapping-table). **Rationale:** a converter leaves every `x-google-*` extension in its OpenAPI 2.0 form, and API Gateway rejects most of them in an OpenAPI 3.x spec.
 4. Add `x-google-endpoint: {}` to the `servers` entry that has the base path. **Rationale:** a converter writes `servers` without `x-google-endpoint`, and API Gateway ignores such entries, so calls to the base path return HTTP 404.
 5. Set `pathTranslation` on every backend. Keep the behavior of the OpenAPI 2.0 spec: OpenAPI 2.0 has the same defaults (`APPEND_PATH_TO_ADDRESS` for a root backend, `CONSTANT_ADDRESS` for an operation-level backend).
-6. Run `python3 scripts/validate_apigw_openapi.py --spec={spec_file}`. Fix every error. Fix every warning, or tell the user why you keep it.
+6. Run `python3 scripts/validate_apigw_openapi.py --spec={spec_file} --openapi3-only`. **Rationale:** without this flag, the script also accepts an OpenAPI 2.0 spec, so a spec that you did not convert passes. Fix every error. Fix every warning, or tell the user why you keep it.
 
 Reference: [Modify a gateway to use OpenAPI 3.x](https://docs.cloud.google.com/api-gateway/docs/migrate-oasv3.md)
 

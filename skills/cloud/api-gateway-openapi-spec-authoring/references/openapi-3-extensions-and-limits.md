@@ -78,7 +78,7 @@ Put this required extension at the root of the spec.
 | `backends` | Yes | A map from each backend name to its settings. See [Backends](#backends). |
 | `metrics` | No | A map from each quota metric name to `{displayName}`. See [Quotas](#quotas). |
 | `quota` | No | `limits`: a map from each limit name to `{metric, values}`. See [Quotas](#quotas). |
-| `apiName` | No | A name for the operations in this document: a lowercase letter, then at most 39 lowercase letters or digits, such as `orders`. API Gateway also accepts a dotted name of at most 40 characters, such as `example.orders`. API Gateway rejects two documents in one API config with the same `apiName` and the same major `info.version`. A document without `apiName` uses the name of the managed service, so give each document of an API config its own `apiName`. |
+| `apiName` | No | A name for the operations in this document: a lowercase letter, then at most 39 lowercase letters or digits, such as `orders`. API Gateway also accepts a dotted name of at most 40 characters, such as `example.orders`. API Gateway rejects two documents in one API config with the same `apiName` and the same major `info.version`. A document without `apiName` uses the host of its `x-google-endpoint` server, or the name of the managed service if that server has no host, so give each document of an API config its own `apiName`. |
 | `mcp` | No | Enables MCP tools. Use the `api-gateway-mcp-server` skill. |
 | `ai` | No | Model routing. An API config cannot have both MCP and model routing. It also cannot have model-routing operations and other operations, in one file or across files. |
 | `modelRouter` | No | The default model router of the API, for a request without an operation-level `x-google-model-router`. |

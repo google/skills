@@ -4,7 +4,7 @@
 - [Errors from api-configs create](#errors-from-api-configs-create): Lines 10-68
 - [Silent Behaviors](#silent-behaviors): Lines 70-85
 
-`gcloud api-gateway api-configs create` returns the first problems that it finds. Fix every error in the output. For an OpenAPI 3.x spec, run `python3 scripts/validate_apigw_openapi.py --spec={spec_file}` again. Then create a new API config.
+`gcloud api-gateway api-configs create` returns the first problems that it finds. Fix every error in the output, run `python3 scripts/validate_apigw_openapi.py --spec={spec_file} --openapi3-only` again (without `--openapi3-only` for an OpenAPI 2.0 spec that the user keeps in 2.0), and then create a new API config.
 
 ## Errors from api-configs create
 

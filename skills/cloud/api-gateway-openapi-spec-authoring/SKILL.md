@@ -1,7 +1,7 @@
 ---
 name: api-gateway-openapi-spec-authoring
 metadata:
-  version: "1.1.2"
+  version: "1.2.0"
   publisher: google
   category: ApplicationDevelopment
 description: >-
@@ -88,17 +88,19 @@ MUST read and follow the instructions in
      ```
    - gcloud prints the contents in URL-safe base64, so `tr` changes two characters before `base64 --decode`. If the config has more than one OpenAPI document, change `[0]` to `[1]`, `[2]`, and so on.
 2. **Write or fix the spec:**
-   - If the user only wants to fix a failed OpenAPI 2.0 spec and does not want to migrate it, keep it in OpenAPI 2.0, and fix it with the error table. The validator in step 3 checks only OpenAPI 3.x specs, so skip it for that spec.
+   - If the user only wants to fix a failed OpenAPI 2.0 spec and does not want to migrate it, keep it in OpenAPI 2.0. Fix it with the error table, and run the validator in step 3 without `--openapi3-only`.
    - For an OpenAPI 2.0 spec that you migrate, follow [OpenAPI 2.0 to 3.x Migration](references/openapi-2-to-3-migration.md), and compare your result with its complete converted example.
    - For a new spec, start from the template in [Extensions and Limits](references/openapi-3-extensions-and-limits.md#new-spec-template).
    - Set `openapi` to a 3.0.x or 3.1.x version. The examples use `3.0.4`. In OpenAPI 3.1, give each schema one `type`. **Rationale:** API Gateway rejects a type list such as `type: ["string", "null"]`.
    - Give every operation a unique `operationId` and a `responses` object, use only local `$ref` values, and do not use a YAML alias to a mapping or a sequence. **Rationale:** API Gateway rejects an operation without `operationId` or `responses`, two `operationId` values that give the same method name, such as `getItem` and `get-Item`, a `$ref` to a URL or to a file that the API config does not include, and such an alias. In OpenAPI 2.0, API Gateway rejects a file `$ref` also when the API config includes the file.
    - If the API uses MCP, use the `api-gateway-mcp-server` skill for the MCP extensions. Keep all MCP operations in one document. The MCP endpoint `/mcp` stays at the host root, and the `servers` base path does not change it.
-3. **Run the deterministic validation loop on every OpenAPI 3.x spec that you write or change, before you answer or create the API config:**
+3. **Run the deterministic validation loop on every spec that you write or change, before you answer or create the API config:**
    ```bash
-   python3 scripts/validate_apigw_openapi.py --spec={spec_file}
+   python3 scripts/validate_apigw_openapi.py --spec={spec_file} --openapi3-only
    ```
    - The script path is relative to the directory of this skill. If you only return the spec in your reply, write it to a temporary file, and run the script on that file before you answer.
+   - Repeat `--spec` for each document of an API config. `--openapi3-only` makes the script fail a spec that you did not convert to OpenAPI 3.x. Use it for every OpenAPI 3.x spec and every migration. Leave it out only for an OpenAPI 2.0 spec that the user keeps in 2.0. The script then checks it with the OpenAPI 2.0 rules.
+   - The JSON output has `openapi_version` and a `findings` list. Each finding has `rule`, `severity`, `message`, `location`, `file`, and `doc`.
    - If the script exits with code `1` (`"status": "FAIL"`), fix every error in `{spec_file}`, and run the script again. Continue until it exits with code `0` (`"status": "PASS"`).
    - If the script exits with code `2`, fix the file path or the YAML/JSON syntax error that stderr shows, or install PyYAML.
    - Read every warning, such as a backend without `pathTranslation`, a quota on an operation without an API key, or `allowCors`. Fix it, or tell the user why you keep it.
@@ -127,7 +129,7 @@ MUST read and follow the instructions in
    - If an operation requires an API key, enable the managed service of the API. Get its name with `gcloud api-gateway apis describe {api_id} --project={project_id} --format="value(managedService)"`, and then run `gcloud services enable {managed_service} --project={project_id}`. Also enable it in each project that creates API keys for the API.
    - Use a new config ID for each change, because you cannot change the spec of an existing API config.
    - Run one `api-configs create` at a time for each API, and wait for it to finish. A large API config can take up to ten minutes to create.
-   - If `api-configs create` fails, find the error text in [API Config Errors](references/api-config-errors.md), fix the spec, and go back to step 3. For an OpenAPI 2.0 spec that you keep in 2.0, skip step 3 and create the API config again. For a service account, IAM, or concurrency error, use the `api-gateway-troubleshooting` skill. If it is not installed, read the [troubleshoot page](https://docs.cloud.google.com/api-gateway/docs/troubleshoot.md), but do not grant the Editor role.
+   - If `api-configs create` fails, find the error text in [API Config Errors](references/api-config-errors.md), fix the spec, and go back to step 3. For a service account, IAM, or concurrency error, use the `api-gateway-troubleshooting` skill. If it is not installed, read the [troubleshoot page](https://docs.cloud.google.com/api-gateway/docs/troubleshoot.md), but do not grant the Editor role.
    - Keep the previous API config until the new one serves traffic. To roll back, run `gateways update` with the previous config ID.
 6. **Verify the gateway:**
    - Run `gcloud api-gateway gateways describe {gateway_id} --location={region} --project={project_id} --format="value(state,defaultHostname)"`, and wait until the state is `ACTIVE`.
@@ -137,7 +139,7 @@ MUST read and follow the instructions in
 
 ## Pre-Deployment Checklist
 
-The items below apply to an OpenAPI 3.x spec. For an OpenAPI 2.0 spec that the user keeps in 2.0, check each changed setting against [API Config Errors](references/api-config-errors.md) instead.
+For an OpenAPI 2.0 spec that the user keeps in 2.0, check only the last item, and check each changed setting against [API Config Errors](references/api-config-errors.md).
 
 - [ ] `openapi` is `3.0.x` or `3.1.x`, and the spec has no OpenAPI 2.0 extension, such as `x-google-management`, `x-google-endpoints`, `x-google-api-name`, `x-google-allow`, or `x-google-issuer` on a security scheme.
 - [ ] `x-google-api-management.backends` defines every backend, every `x-google-backend` is a string that names one, and no path item sets `x-google-backend`.
@@ -145,7 +147,7 @@ The items below apply to an OpenAPI 3.x spec. For an OpenAPI 2.0 spec that the u
 - [ ] Every operation has a unique `operationId` and a `responses` object, and each path variable has a parameter with `in: path` and `required: true`.
 - [ ] Every `x-google-quota` is on an operation that requires an API key, and every metric name matches the current API config.
 - [ ] At most one `servers` entry has `x-google-endpoint`, and its URL has no custom port.
-- [ ] `python3 scripts/validate_apigw_openapi.py --spec={spec_file}` returns `"status": "PASS"` (exit code `0`).
+- [ ] `python3 scripts/validate_apigw_openapi.py --spec={spec_file} --openapi3-only` returns `"status": "PASS"` (exit code `0`). For an OpenAPI 2.0 spec that the user keeps in 2.0, run it without `--openapi3-only`.
 
 ## Resource Cleanup
 
