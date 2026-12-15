@@ -1,0 +1,5 @@
+# The timesfm package (3.x) includes the TimesFM 2.5 model class;
+# detect_anomalies.py loads only the TimesFM 2.5 checkpoint
+# (google/timesfm-2.5-200m-pytorch).
+numpy==2.5.3
+timesfm[torch]==3.0.2
