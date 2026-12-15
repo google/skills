@@ -11,7 +11,7 @@ description: |
 compatibility: "Outbound HTTPS connectivity required to access the Google Ads API and documentation. Note: If network access is restricted, the agent will fall back to using the last-known stable versions cached within the skill resources."
 metadata:
   author: google-ads-api-team
-  version: "1.1.3"
+  version: "1.1.4"
   publisher: google
   category: GoogleAds
 ---
@@ -41,14 +41,20 @@ To ensure the integration is secure, stable, and up-to-date, you **MUST** resolv
 
 #### Execution Steps:
 
-1.  **Pre-Flight Version Resolution:** Use your web search or URL-reading tools
-    to inspect the latest entry in the [Google Ads API Release
+1.  **Pre-Flight Version Resolution:** When Developer Knowledge MCP tools are
+    connected, call `search_documents` with focused keywords (for example,
+    `google ads api release notes`) and pass the returned `parent` resource name
+    to `get_documents` only if the excerpt omits the latest release (never pass
+    raw URLs directly to `get_documents`). If Developer Knowledge MCP tools are
+    unavailable, return empty results, or return an error, fall back
+    to web search or URL-reading tools to inspect the [Google Ads API Release
     Notes](https://developers.google.com/google-ads/api/docs/release-notes.md)
     or the highest versioned directory in the [Googleapis Github
     Repository](https://github.com/googleapis/googleapis/tree/master/google/ads/googleads)
     to resolve `RESOLVED_API_VERSION` (e.g., `v24`). If using Java, you **MUST**
-    also resolve the latest stable release version of the Google Ads Java Client
-    Library (referred to as `RESOLVED_LIBRARY_VERSION`, e.g., `34.0.0`).
+    also use web search or URL-reading tools to resolve the latest stable
+    release version of the Google Ads Java Client Library from Maven Central or
+    GitHub (referred to as `RESOLVED_LIBRARY_VERSION`, e.g., `34.0.0`).
 
 2.  **Mandatory Response Anchor:** You **MUST** output the following confirmation block as the **very first line** of your response to the user. Do not output any greeting, pleasantries, or introductory text before this block.
 
@@ -76,10 +82,14 @@ To prevent the generated setup guides from becoming obsolete due to language dep
 
 #### Execution Steps:
 
-1.  **Fetch Live Requirements:** Use your URL-reading tools to inspect the
-    official [Google Ads Client Libraries - Supported
-    Versions](https://developers.google.com/google-ads/api/docs/client-libs.md#supported_api_versions)
-    page.
+1.  **Fetch Live Requirements:** When Developer Knowledge MCP tools are
+    connected, call `search_documents` for the user's chosen language (for
+    example, `google ads python client library requirements`) and pass the
+    returned `parent` resource name to `get_documents` if needed. If
+    unavailable, empty, or returning an error, fall back to URL-reading tools
+    to inspect the language overview page linked from [Google Ads Client
+    Libraries - Supported
+    Versions](https://developers.google.com/google-ads/api/docs/client-libs.md#supported_api_versions).
 
 2.  **Extract Minimums:** Identify the minimum supported runtime version for the user's chosen language by scanning the Overview page or compatibility tables (e.g., looking for explicit requirements like Python 3.8+, Java 11+, .NET 6.0+, PHP 8.1+, Ruby 3.0+).
 
@@ -282,6 +292,15 @@ Instead, read the detailed setup guide:
 > 1. **DO NOT** write custom scripts or client library code.
 > 2. **STOP** executing this skill.
 > 3. **Transition Immediately** to the **`google-ads-api-mcp-setup`** skill to install and configure the official Google Ads Model Context Protocol (MCP) Server.
+
+> [!NOTE]
+> **Documentation Grounding:** To let an AI coding assistant search official
+> public Google Ads API documentation on `developers.google.com`, pair this
+> skill with the
+> [Developer Knowledge MCP server](https://developers.google.com/knowledge/mcp#configure-ide)
+> (`https://developerknowledge.googleapis.com/mcp`) and the
+> [`retrieving-developer-knowledge`](https://developers.google.com/knowledge/mcp#agent-skill)
+> agent skill.
 
 ---
 
