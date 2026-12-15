@@ -252,7 +252,7 @@ resource "google_compute_network_firewall_policy_rule" "allow_frontend_egress" {
   enable_logging = var.enable_monitoring
 }
 
-# Allow Backend SA to send egress to Cloud SQL PSC Endpoint (TCP 5432) AND Private Google Access VIPs (TCP 443 for sqladmin.googleapis.com sidecar IAM cert exchange)
+# Allow Backend SA to send egress to Cloud SQL PSC Endpoint (TCP 5432 direct, TCP 3307 for Language Connectors/Auth Proxy) AND Private Google Access VIPs (TCP 443 for sqladmin.googleapis.com sidecar IAM cert exchange)
 resource "google_compute_network_firewall_policy_rule" "allow_backend_db_egress" {
   firewall_policy = google_compute_network_firewall_policy.egress_policy.name
   priority        = 1001
@@ -263,7 +263,7 @@ resource "google_compute_network_firewall_policy_rule" "allow_backend_db_egress"
   match {
     layer4_configs {
       ip_protocol = "tcp"
-      ports       = ["5432", "443"] # PostgreSQL (5432) and HTTPS (443 to PGA VIPs for Cloud SQL Auth Proxy sidecar IAM cert exchange)
+      ports       = ["5432", "3307", "443"] # PostgreSQL (5432), Cloud SQL Language Connectors/Auth Proxy (3307), and HTTPS (443 to PGA VIPs for sidecar IAM cert exchange)
     }
     dest_ip_ranges = [
       "${google_compute_address.db_psc_ip.address}/32",
@@ -387,7 +387,7 @@ resource "google_sql_user" "iam_db_user" {
 resource "google_redis_instance" "private_cache" {
   count          = var.enable_redis ? 1 : 0
   name           = "private-redis-cache"
-  tier           = "BASIC" # Use STANDARD for production HA
+  tier           = "BASIC" # Use STANDARD_HA for production HA
   memory_size_gb = 1
   region         = var.region
 
@@ -476,10 +476,16 @@ resource "google_service_account" "backend_sa" {
   display_name = "Service Account for Backend Application Cloud Run"
 }
 
-# Grant Cloud SQL Client role to Backend SA only
+# Grant Cloud SQL Client and Instance User roles to Backend SA for IAM DB auth
 resource "google_project_iam_member" "backend_cloudsql_client" {
   project = var.project_id
   role    = "roles/cloudsql.client"
+  member  = "serviceAccount:${google_service_account.backend_sa.email}"
+}
+
+resource "google_project_iam_member" "backend_cloudsql_instance_user" {
+  project = var.project_id
+  role    = "roles/cloudsql.instanceUser"
   member  = "serviceAccount:${google_service_account.backend_sa.email}"
 }
 
@@ -554,20 +560,24 @@ resource "google_cloud_run_v2_service" "backend_application" {
         name  = "DB_NAME"
         value = google_sql_database.database.name
       }
-      # PRIMARY / DEFAULT RECOMMENDED CONNECTION PATH: Unix Socket via built-in Cloud SQL Auth Proxy sidecar.
-      # DB_SOCKET_PATH (/cloudsql/project:region:instance) is strongly recommended over direct TCP
-      # because the Auth Proxy sidecar automatically handles transparent IAM authentication, short-lived OAuth
-      # access token refresh, and mutual TLS (mTLS) encryption out of the box without requiring password
-      # rotation or custom token acquisition code in application database drivers.
+      # PRIMARY / DEFAULT CONNECTION PATH: Unix Socket via built-in Cloud SQL integration.
+      # DB_SOCKET_PATH (/cloudsql/project:region:instance) provides mutual TLS (mTLS) encryption.
+      # Note: Cloud Run's built-in Cloud SQL integration does not support `--auto-iam-authn`. For
+      # automatic IAM database authentication, use Cloud SQL Language Connectors or a standalone
+      # Cloud SQL Auth Proxy sidecar container with `--auto-iam-authn`. When connecting over the
+      # built-in `/cloudsql/...` socket with IAM DB auth, fetch an OAuth 2.0 token using scope
+      # `https://www.googleapis.com/auth/sqlservice.login` from the metadata server.
       env {
         name  = "DB_SOCKET_PATH"
         value = "/cloudsql/${google_sql_database_instance.private_db.connection_name}"
       }
 
-      # SECONDARY / ALTERNATIVE CONNECTION PATH: Direct TCP via Private Service Connect (PSC) Endpoint.
+      # SECONDARY / ALTERNATIVE CONNECTION PATH: Direct TCP or Connector via Private Service Connect (PSC) Endpoint.
       # DB_PSC_ENDPOINT (cloudsql-psc-endpoint:5432) is provided as an alternative for direct TCP connections.
-      # Note: Direct TCP PSC connections using IAM database authentication require application code / drivers
-      # to manually fetch and refresh temporary OAuth access bearer tokens (`scopes = cloudsql.client`) every hour.
+      # Note: Direct TCP PSC connections using IAM database authentication require Cloud SQL Language
+      # Connectors, Cloud SQL Auth Proxy, or manual OAuth 2.0 token acquisition
+      # (`https://www.googleapis.com/auth/sqlservice.login`). Language Connectors and Auth Proxy connect
+      # to the PSC endpoint on TCP port 3307 using the instance connection name or PSC DNS name (not 5432).
       env {
         name  = "DB_PSC_ENDPOINT"
         value = google_compute_address.db_psc_ip.address
@@ -687,6 +697,8 @@ resource "tls_self_signed_cert" "dev_cert" {
     organization = "Sandbox Dev"
   }
 
+  dns_names = [var.domain_name]
+
   validity_period_hours = 8760
 
   allowed_uses = [
@@ -791,9 +803,14 @@ output "backend_cloud_run_url" {
   description = "The internal private URL of the Backend Application Cloud Run service (completely unreachable from public internet)."
 }
 
+output "self_signed_cert_pem" {
+  value       = var.use_self_signed_cert ? tls_self_signed_cert.dev_cert[0].cert_pem : ""
+  description = "PEM-encoded self-signed certificate for curl --cacert verification when use_self_signed_cert is true."
+}
+
 output "ssl_verification_instructions" {
   value = var.use_self_signed_cert ? (
-    "Self-signed certificate deployed. Test immediately via: curl -k https://${google_compute_global_address.lb_ip.address}/"
+    "Self-signed certificate deployed. Export cert via: terraform output -raw self_signed_cert_pem > dev-cert.pem, then test: curl --cacert dev-cert.pem --resolve ${var.domain_name}:443:${google_compute_global_address.lb_ip.address} https://${var.domain_name}/"
   ) : (
     "Google-managed certificate deployed for ${var.domain_name}. Create a DNS A record pointing ${var.domain_name} -> ${google_compute_global_address.lb_ip.address}, then monitor status: gcloud compute ssl-certificates describe secure-3tier-ssl-cert --global"
   )
@@ -818,7 +835,7 @@ output "vpc_sc_enabled" {
 # - Secret Manager API (secretmanager.googleapis.com)
 # - Service Networking API (servicenetworking.googleapis.com)
 #
-# Example Google Cloud CLI command to add the project and restricted services to a perimeter:
+# Example Google Cloud CLI command to add the project (using project number) and restricted services to a perimeter:
 # gcloud access-context-manager perimeters update [PERIMETER_NAME] \
-#   --add-resources="projects/${var.project_id}" \
-#   --restricted-services="run.googleapis.com,sqladmin.googleapis.com,secretmanager.googleapis.com"
+#   --add-resources="projects/[PROJECT_NUMBER]" \
+#   --add-restricted-services="run.googleapis.com,sqladmin.googleapis.com,secretmanager.googleapis.com"
