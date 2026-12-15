@@ -41,10 +41,10 @@ plus faithfulness for "is what it said true").
 ```python
 from agentplatform import types
 
-PROJECT = "my-project"  # EDIT: your project ID
-LOCATION = "global"
-# LLMMetric needs the full resource name; short names fail with 400.
-JUDGE = f"projects/{PROJECT}/locations/{LOCATION}/publishers/google/models/gemini-4-hydrogen"
+# No location in the judge name: the service runs the judge in the client's
+# location (`run_metrics.py --location`) or its US/EU multi-region, so case data
+# stays inside the user's boundary.
+JUDGE = "publishers/google/models/gemini-4-hydrogen"
 ```
 
 Cases are EvalCase-shaped JSONL lines with `eval_case_id`, `prompt`,
@@ -532,7 +532,7 @@ METRICS["faithfulness"] = lambda: types.StepBasedLLMMetric(
 
 ```shell
 python3 scripts/run_metrics.py --cases cases.jsonl --metrics_file metrics.py \
-    --metrics faithfulness --project my-project --location global \
+    --metrics faithfulness --project my-project --location us-central1 \
     --out results/faithfulness_v1.json
 ```
 

@@ -15,6 +15,9 @@ Inputs:
                   rubric_groups[--rubric_group] for predefined rubric metrics.
   --trajectory_response  Put the case's `trajectory` text in `responses` and
                   drop `agent_data`, for metrics that grade only the response.
+  --allow_cross_region_model  Let the judge run outside --location's region or
+                  multi-region. Case data then leaves that boundary; pass it
+                  only when the user agrees.
 
 Output: --out JSON {"cases": {"<id>": {"<metric>": {"score", "explanation",
 "error", "rubric_verdicts"}}}}, which agreement.py reads. A one-line JSON
@@ -123,6 +126,11 @@ def main():
   ap.add_argument(
       "--retry_errors", action="store_true", help="rerun failed cases once"
   )
+  ap.add_argument(
+      "--allow_cross_region_model",
+      action="store_true",
+      help="let the judge run outside --location's region (data leaves it)",
+  )
   a = ap.parse_args()
 
   names = [n for n in a.metrics.split(",") if n]
@@ -133,12 +141,15 @@ def main():
       a.cases, ids, rubrics, a.rubric_group, a.trajectory_response
   )
   client = agentplatform.Client(project=a.project, location=a.location)
+  config = (
+      {"allow_cross_region_model": True} if a.allow_cross_region_model else None
+  )
 
   t0 = time.time()
   result = client.evals.evaluate(
       dataset=types.EvaluationDataset(eval_cases=cases),
       metrics=metrics,
-      config={"allow_cross_region_model": True},
+      config=config,
   )
   result_names = [getattr(m, "name", None) or n for m, n in zip(metrics, names)]
   per_case = collect(cases, result, result_names)
@@ -152,7 +163,7 @@ def main():
       again = client.evals.evaluate(
           dataset=types.EvaluationDataset(eval_cases=failed),
           metrics=metrics,
-          config={"allow_cross_region_model": True},
+          config=config,
       )
       for cid, per in collect(failed, again, result_names).items():
         for name, m in per.items():

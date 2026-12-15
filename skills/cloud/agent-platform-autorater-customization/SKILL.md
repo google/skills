@@ -1,7 +1,7 @@
 ---
 name: agent-platform-autorater-customization
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
   category: AiAndMachineLearning
 description: >-
@@ -58,10 +58,14 @@ environment.
     evaluations and register metrics. Don't grant broader roles such as
     `roles/aiplatform.admin`; ask the user to request the narrower role if it
     is missing.
-6.  **Region.** Use `us-central1` unless the user needs another region (use
-    `global` for `gemini-4-hydrogen` judge models unless
-    `allow_cross_region_model` is enabled; see
-    https://cloud.google.com/about/locations).
+6.  **Region.** Use `us-central1` unless the user needs another region (see
+    https://cloud.google.com/about/locations), and pass it to
+    `scripts/run_metrics.py` as `--location`. Use a `gemini-4` judge named
+    without a location so it runs in that region or its US/EU multi-region;
+    other judge models may leave the region (see
+    [SDK gotchas](references/sdk_gotchas.md)). Pass `--allow_cross_region_model`
+    to `scripts/run_metrics.py` only if the user agrees that their traces may
+    leave the region.
 
 ## Working with the user
 
@@ -136,9 +140,9 @@ golden answers that were never run.
 This step makes no evaluation-service calls. If the user wants help finding
 patterns in ten or more failing cases, you can grade them with
 `MULTI_TURN_TASK_SUCCESS` and run `client.evals.generate_loss_clusters` after
-step 3. Loss clusters only work in the `global` region and for
-`multi_turn_task_success` and `multi_turn_tool_use_quality`, not for custom
-metrics.
+step 3. Loss clusters run in the client's location, like the judges, and only
+work for `multi_turn_task_success` and `multi_turn_tool_use_quality`, not for
+custom metrics.
 
 Save the approved criteria as `criteria.md`.
 
