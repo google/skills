@@ -2,8 +2,15 @@
 
 ## LLM metrics
 
--   `LLMMetric` needs `judge_model` as a full resource name
-    (`projects/{project}/locations/{location}/publishers/google/models/{model}`).
+-   Give `LLMMetric` a `gemini-4` `judge_model` without a location
+    (`publishers/google/models/gemini-4-hydrogen`), so the judge runs in the
+    client's region or its US/EU multi-region. A name pinned outside that
+    jurisdiction, such as `locations/global`, is rejected unless
+    `allow_cross_region_model` is set; set it only when the user agrees.
+-   Only `gemini-4` judges are kept in the user's region. Gemini 3 judges go to
+    `global` even without `allow_cross_region_model` (except a few on a `us` or
+    `eu` client location), and older models don't enforce the check. Don't swap
+    in another model when the user needs data residency.
 -   `LLMMetric` needs `responses` even when `agent_data` is set.
 -   Template variables `prompt`, `response`, `reference` and `agent_data` come
     from the case. Other variables come from extra `EvalCase` attributes with
