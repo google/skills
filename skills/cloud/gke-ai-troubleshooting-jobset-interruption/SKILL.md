@@ -1,7 +1,7 @@
 ---
 name: gke-ai-troubleshooting-jobset-interruption
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
   category: Containers
 description: >-
@@ -71,20 +71,12 @@ provided.
 Verify if the JobSet is experiencing restart loops and determine the frequency
 of restarts.
 
-#### Visual Chart / MQL Query - restarts
-
--   **MQL Query Specification**:
-
-    ```mql
-    fetch prometheus_target
-    | metric 'prometheus.googleapis.com/kube_jobset_restarts/gauge'
-    | filter resource.cluster_name == '{cluster_name}' && metric.jobset_name == '{workload_name}'
-    | align next_older(1m)
-    | every 1m
-    | group_by [metric.jobset_name], [val: max(value)]
-    ```
-
 #### PromQL Metric Query - restarts
+
+Use PromQL to query the `kube-state-metrics` metric
+`prometheus.googleapis.com/kube_jobset_restarts/gauge` (MQL is no longer
+recommended and creating new MQL charts in the Google Cloud console ended July
+22, 2025):
 
 -   **PromQL Query Specification**:
 
@@ -107,26 +99,15 @@ events (such as spot preemptions, maintenance, or host terminations).
 
 #### A. Metrics Query (Nodepool Interruption Counts)
 
-##### Visual Chart / MQL Query - interruptions
-
--   **MQL Query Specification**:
-
-    ```mql
-    fetch k8s_node_pool
-    | metric 'kubernetes.io/node_pool/interruption_count'
-    | filter cluster_name == '{cluster_name}'
-    | align next_older(10m)
-    | every 10m
-    | group_by [metric.interruption_type, metric.interruption_reason, metadata.system.node_pool_name], [val: sum(value)]
-    ```
-
 ##### PromQL Query - interruptions
+
+Query `kubernetes.io/node_pool/interruption_count` using PromQL:
 
 -   **PromQL Query Specification**:
 
     ```promql
     sum by (interruption_type, interruption_reason, node_pool_name, cluster_name) (
-      avg_over_time(kubernetes_io:node_pool_interruption_count{cluster_name="{cluster_name}"}[10m])
+      sum_over_time(kubernetes_io:node_pool_interruption_count{monitored_resource="k8s_node_pool", cluster_name="{cluster_name}"}[10m])
     )
     ```
 
@@ -161,40 +142,30 @@ faulty host repeatedly fails coordinator pods.
 
 #### A. Metrics Query (Node Ready Status Check)
 
-##### Visual Chart / MQL Query - node status
-
--   **MQL Query Specification**:
-
-    ```mql
-    fetch k8s_node
-    | metric 'kubernetes.io/node/status_condition'
-    | filter cluster_name == '{cluster_name}' && metric.condition == 'Ready' && metric.status == 'False'
-    | align next_older(1m)
-    | every 1m
-    | group_by [node_name, metadata.user.gke_nodepool], [val: max(value)]
-    ```
-
 ##### PromQL Query - node status
+
+Query `kubernetes.io/node/status_condition` using PromQL:
 
 -   **PromQL Query Specification**:
 
     ```promql
-    sum by (status, condition, node_pool_name) (
-      kubernetes_io:node_status_condition{cluster_name="{cluster_name}", condition="Ready", status="False"}
+    sum by ("status", "condition", "node_name", "metadata_user_cloud.google.com/gke-nodepool") (
+      kubernetes_io:node_status_condition{monitored_resource="k8s_node", cluster_name="{cluster_name}", condition="Ready", status="False"}
     )
     ```
 
 #### B. Metrics Query (Node-to-Host Metadata Topology Correlation)
 
--   **MQL Query Specification**:
+Correlate `node_name` to the `k8s_node` user metadata labels using UTF-8 quoted
+PromQL label names (`"metadata_user_cloud.google.com/gce-topology-host"` and
+`"metadata_user_cloud.google.com/gke-nodepool"`):
 
-    ```mql
-    fetch k8s_node
-    | metric 'kubernetes.io/node/cpu/total_cores'
-    | filter cluster_name == '{cluster_name}'
-    | align next_older(1m)
-    | every 1m
-    | group_by [node_name, metadata.user.gce_topology_host, metadata.user.gke_nodepool], [val: max(value)]
+-   **PromQL Query Specification**:
+
+    ```promql
+    max by ("node_name", "metadata_user_cloud.google.com/gce-topology-host", "metadata_user_cloud.google.com/gke-nodepool") (
+      kubernetes_io:node_cpu_total_cores{monitored_resource="k8s_node", cluster_name="{cluster_name}"}
+    )
     ```
 
 #### C. Log Query (Node Fault Logs)
@@ -211,8 +182,8 @@ faulty host repeatedly fails coordinator pods.
 
 -   **Diagnostic Logic**: Identify if specific nodes are unhealthy
     (`Ready=False` or `Unknown`) and correlate them to their GCE physical host
-    ID via `metadata.user.gce_topology_host`. Check if the same host is
-    repeatedly failing.
+    ID via `"metadata_user_cloud.google.com/gce-topology-host"`. Check if the
+    same host is repeatedly failing.
 
 -   **Automation**: Proceed to Step 4 automatically.
 
@@ -229,18 +200,9 @@ application-level crashes or network deadlocks.
 
 #### A. Metrics Query (Pod Lifecycle Phases)
 
-##### Visual Chart / MQL Query - pod phase
-
--   **MQL Query Specification**:
-
-    ```mql
-    fetch k8s_pod
-    | metric 'kubernetes.io/pod/status/phase'
-    | filter cluster_name == '{cluster_name}' && pod_name ==~ '{workload_name}.*'
-    | align next_older(10m)
-    | every 10m
-    | group_by [metric.phase], [val: count()]
-    ```
+Use the `kube-state-metrics` metric
+`prometheus.googleapis.com/kube_pod_status_phase/gauge` (monitored resource
+`prometheus_target`):
 
 ##### PromQL Query - pod phase
 
@@ -254,15 +216,16 @@ application-level crashes or network deadlocks.
 
 #### B. Metrics Query (Unschedulable Pod Count)
 
--   **MQL Query Specification**:
+Use the `kube-state-metrics` metric
+`prometheus.googleapis.com/kube_pod_status_unschedulable/gauge` (monitored
+resource `prometheus_target`):
 
-    ```mql
-    fetch k8s_pod
-    | metric 'kubernetes.io/pod/status/unschedulable'
-    | filter cluster_name == '{cluster_name}' && pod_name ==~ '{workload_name}.*'
-    | align next_older(10m)
-    | every 10m
-    | group_by [pod_name], [val: max(value)]
+-   **PromQL Query Specification**:
+
+    ```promql
+    sum by (pod) (
+      max_over_time(kube_pod_status_unschedulable{cluster="{cluster_name}", pod=~"{workload_name}.*"}[10m])
+    )
     ```
 
 #### C. Log Query (Worker Container Logs)

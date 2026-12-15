@@ -10,13 +10,13 @@
    in
    [Megascale XLA (MXLA) Hang Analyzer](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/workload-monitoring.md).
 2. **For `DATA_INPUT_STALL`**: Follow the "List profiler targets" and "Capture
-   on-demand profiler sessions" sections of
+   profiler sessions" sections of
    [Get started with the ML Diagnostics CLI](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md)
    (`gcloud alpha mldiagnostics profiler-target list` and `gcloud alpha
    mldiagnostics profiler-session capture`) to capture a profile and investigate
    the input pipeline. Both commands require on-demand XProf enabled in the
    workload and a GKE cluster set up for ML Diagnostics (`connection-operator`
    deployed); if those prerequisites are not configured, point the user to
-   [Configure GKE for ML Diagnostics](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/gke.md)
-   (Sections: "Set up with gcloud CLI, Google Cloud console, or Terraform",
+   [Configure GKE or self-managed Kubernetes](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/gke.md)
+   (Sections: "Set up operator and webhook",
    "Manual installation").

@@ -52,12 +52,18 @@ validate_promql() {
 validate_promql "JobSet Restarts Query" "kube_jobset_restarts%7Bcluster%3D%22test-cluster%22%7D"
 
 # 2. Nodepool Interruption Counts PromQL
-validate_promql "Nodepool Interruption Query" "sum%20by%20%28interruption_type%2C%20interruption_reason%2C%20node_pool_name%2C%20cluster_name%29%20%28avg_over_time%28%7B__name__%3D%22kubernetes.io%2Fnode_pool%2Finterruption_count%22%2C%20monitored_resource%3D%22k8s_node_pool%22%2C%20cluster_name%3D%22test-cluster%22%7D%5B10m%5D%29%29"
+validate_promql "Nodepool Interruption Query" "sum%20by%20%28interruption_type%2C%20interruption_reason%2C%20node_pool_name%2C%20cluster_name%29%20%28sum_over_time%28%7B__name__%3D%22kubernetes.io%2Fnode_pool%2Finterruption_count%22%2C%20monitored_resource%3D%22k8s_node_pool%22%2C%20cluster_name%3D%22test-cluster%22%7D%5B10m%5D%29%29"
 
-# 3. Node Ready Status PromQL
-validate_promql "Node Ready Status Query" "sum%20by%20%28status%2C%20condition%2C%20node_pool_name%29%20%28%7B__name__%3D%22kubernetes.io%2Fnode%2Fstatus_condition%22%2C%20monitored_resource%3D%22k8s_node%22%2C%20cluster_name%3D%22test-cluster%22%2C%20condition%3D%22Ready%22%2C%20status%3D%22False%22%7D%29"
+# 3A. Node Ready Status PromQL
+validate_promql "Node Ready Status Query" "sum%20by%20%28%22status%22%2C%20%22condition%22%2C%20%22node_name%22%2C%20%22metadata_user_cloud.google.com%2Fgke-nodepool%22%29%20%28%7B__name__%3D%22kubernetes.io%2Fnode%2Fstatus_condition%22%2C%20monitored_resource%3D%22k8s_node%22%2C%20cluster_name%3D%22test-cluster%22%2C%20condition%3D%22Ready%22%2C%20status%3D%22False%22%7D%29"
 
-# 4. Pod Lifecycle Phases PromQL
+# 3B. Node-to-Host Metadata Topology Correlation PromQL
+validate_promql "Node-to-Host Topology Query" "max%20by%20%28%22node_name%22%2C%20%22metadata_user_cloud.google.com%2Fgce-topology-host%22%2C%20%22metadata_user_cloud.google.com%2Fgke-nodepool%22%29%20%28kubernetes_io%3Anode_cpu_total_cores%7Bmonitored_resource%3D%22k8s_node%22%2C%20cluster_name%3D%22test-cluster%22%7D%29"
+
+# 4A. Pod Lifecycle Phases PromQL
 validate_promql "Pod Lifecycle Query" "sum%20by%20%28phase%29%20%28avg_over_time%28%7B__name__%3D%22kube_pod_status_phase%22%2C%20cluster%3D%22test-cluster%22%2C%20pod%3D~%22test-jobset.*%22%7D%5B10m%5D%29%29"
+
+# 4B. Unschedulable Pod Count PromQL
+validate_promql "Unschedulable Pod Query" "sum%20by%20%28pod%29%20%28max_over_time%28kube_pod_status_unschedulable%7Bcluster%3D%22test-cluster%22%2C%20pod%3D~%22test-jobset.*%22%7D%5B10m%5D%29%29"
 
 echo "✅ Validation pass completed."

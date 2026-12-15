@@ -28,6 +28,8 @@ This document describes key metric signatures and what they indicate for GKE TPU
 
 ## 5. Low TPU Utilization Signature
 
-- **Metric**: `kubernetes.io/container/accelerator/duty_cycle` or `kubernetes.io/container/accelerator/tensorcore_utilization`
-- **Signature**: Value `< 0.2` (20%) during active training.
+- **Metric**: `kubernetes.io/container/accelerator/duty_cycle` or
+  `kubernetes.io/container/accelerator/tensorcore_utilization`
+- **Signature**: Value `< 20` (20%, reported on a 0-100 percentage scale) during
+  active training.
 - **Meaning**: The TPU is heavily underutilized, likely due to data bottleneck or small batch size.
