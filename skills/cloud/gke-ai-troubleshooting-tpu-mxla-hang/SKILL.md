@@ -13,7 +13,7 @@ description: >-
   (use gke-ai-troubleshooting-tpu-performance-degradation) or pod
   preemption/eviction restarts (use gke-ai-troubleshooting-jobset-interruption).
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
   publisher: google
   category: Containers
 ---
@@ -48,15 +48,16 @@ and append `agent-skills/1.0 (skill:gke-ai-troubleshooting-tpu-mxla-hang)` to `U
   {project_id}`), and ensure `container.googleapis.com`,
   `logging.googleapis.com`, `monitoring.googleapis.com`, and
   `hypercomputecluster.googleapis.com` are enabled.
-- **Supported workloads and versions**: Google Cloud ML Diagnostics only
-  supports JAX on TPUs (see
+- **Supported workloads and versions**: Google Cloud ML Diagnostics is
+  generally available for JAX on GKE TPUs and supports TorchTPU, vLLM, and
+  Tunix in Preview (see
   [ML Diagnostics platform](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/overview.md)).
-  Workload Monitoring is enabled by default, supports the `jobset` and `job` GKE
-  job types, and is compatible with GKE versions `1.36.0-gke.4681000` and later
-  ([Configure GKE for ML Diagnostics](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/gke.md),
+  Workload Monitoring is enabled by default, supports the `JobSet` and `Job` GKE
+  job types, and is compatible with GKE versions `1.36.4-gke.1247000` and later
+  ([Configure GKE or self-managed Kubernetes](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/gke.md),
   which also covers the cluster setup needed for on-demand profiling in Step 4
-  Path B). If a workload uses another framework (such as PyTorch) or another
-  custom resource type, `gcloud alpha mldiagnostics` won't list ML runs or
+  Path B). If a workload uses an unsupported framework or a resource type other
+  than `JobSet` or `Job`, `gcloud alpha mldiagnostics` won't list ML runs or
   monitored events for it. The Megascale XLA hang analyzer and Megascale XLA
   metrics require LibTPU `0.40.0` or later (see "Get started" in
   [Workload monitoring with ML Diagnostics](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/workload-monitoring.md)).
@@ -76,15 +77,15 @@ and append `agent-skills/1.0 (skill:gke-ai-troubleshooting-tpu-mxla-hang)` to `U
 - **Reference Documentation**:
   - [ML Diagnostics platform](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/overview.md)
     (Sections: "IAM permissions")
-  - [Configure GKE for ML Diagnostics](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/gke.md)
-    (Sections: "Set up with gcloud CLI, Google Cloud console, or Terraform",
+  - [Configure GKE or self-managed Kubernetes](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/gke.md)
+    (Sections: "Set up operator and webhook",
     "Manual installation", "Connection-operator")
   - [Workload monitoring with ML Diagnostics](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/workload-monitoring.md)
     (Sections: "Get started", "Megascale XLA (MXLA) Hang Analyzer", "Access
     Workload Monitoring information through the API", "System Metrics")
   - [Get started with the ML Diagnostics CLI](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md)
-    (Sections: "List machine learning runs", "Monitored-events commands", "List
-    profiler targets", "Capture on-demand profiler sessions")
+    (Sections: "List machine learning runs", "Monitored events", "List
+    profiler targets", "Capture profiler sessions")
   - [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md)
     (Sections: "Before you contact support")
   - [Auto-repair nodes](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-auto-repair.md)
@@ -177,7 +178,7 @@ timestamp >= "{start_time}" AND timestamp <= "{end_time}"
    section of the ML Diagnostics CLI reference (`gcloud alpha mldiagnostics
    machine-learning-run list`) to identify `{ml_run_id}`.
 3. **List and describe hang monitored events**: Follow the
-   [Monitored-events commands](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md)
+   [Monitored events](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md)
    section (`gcloud alpha mldiagnostics monitored-events list` and `gcloud alpha
    mldiagnostics monitored-events describe`) or
    [Access Workload Monitoring information through the API](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/workload-monitoring.md)
