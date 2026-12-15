@@ -12,7 +12,7 @@ description: >-
 compatibility: Python 3.10+, pipx
 metadata:
   author: google-ads-api-team
-  version: "1.2.1"
+  version: "1.2.2"
   publisher: google
   category: GoogleAds
 ---
@@ -479,3 +479,13 @@ and Budget).
 For full tool arguments, the propose-and-confirm workflow, the four built-in
 `resource://` reference resources, and `tools_config.yaml` read-only
 configuration, see [references/tools.md](references/tools.md).
+
+## Optional: Pair with the Developer Knowledge MCP Server
+
+Pair `google-ads-mcp` (live account queries and guarded asset, video upload,
+and label mutations) with the remote
+[Developer Knowledge MCP server](https://developers.google.com/knowledge/mcp#configure-ide)
+(`https://developerknowledge.googleapis.com/mcp`) and the
+[`retrieving-developer-knowledge`](https://developers.google.com/knowledge/mcp#agent-skill)
+skill to search official public Google Ads API docs on `developers.google.com`
+with the `search_documents`, `get_documents`, and `answer_query` tools.
