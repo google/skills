@@ -1,7 +1,7 @@
 ---
 name: agent-platform-autorater-customization
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   publisher: google
   category: AiAndMachineLearning
 description: >-
