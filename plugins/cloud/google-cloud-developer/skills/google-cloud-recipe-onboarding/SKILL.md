@@ -1,7 +1,7 @@
 ---
 name: google-cloud-recipe-onboarding
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
   category: GettingStarted
 description: >-
@@ -37,7 +37,7 @@ commands with this skill, follow the instructions in
 
 ## Overview
 
-For an individual developer, onboarding to Google Cloud involves verifying local terminal tools, establishing an authenticated session, selecting or instantiating a workspace ([Project](https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy.md.txt)), and linking it to an active billing account. Google Cloud offers a Free Tier and a Free Trial with $300 in credits for first-time users. [Learn more here](https://docs.cloud.google.com/free/docs/free-cloud-features).
+For an individual developer, onboarding to Google Cloud involves verifying local terminal tools, establishing an authenticated session, selecting or instantiating a workspace ([Project](https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy.md)), and linking it to an active billing account. Google Cloud offers a Free Tier and a Free Trial with $300 in credits for first-time users. [Learn more here](https://docs.cloud.google.com/free/docs/free-cloud-features.md).
 
 ---
 
@@ -229,9 +229,9 @@ After completing the onboarding steps, programmatically verify the completed env
 
 ## Additional Resources
 
-- [Google Cloud Getting Started landing page](https://docs.cloud.google.com/docs/get-started.md.txt)
-- [Google Cloud overview](https://docs.cloud.google.com/docs/overview.md.txt)
-- [Google Cloud Free Program](https://docs.cloud.google.com/free/docs/free-cloud-features)
-- [Google Cloud Setup overview](https://docs.cloud.google.com/docs/enterprise/cloud-setup.md.txt)
-- [Google Cloud Setup Advanced production foundation](https://docs.cloud.google.com/docs/enterprise/advanced-production.md.txt)
+- [Google Cloud Getting Started landing page](https://docs.cloud.google.com/docs/get-started.md)
+- [Google Cloud overview](https://docs.cloud.google.com/docs/overview.md)
+- [Google Cloud Free Program](https://docs.cloud.google.com/free/docs/free-cloud-features.md)
+- [Google Cloud Setup overview](https://docs.cloud.google.com/docs/enterprise/cloud-setup.md)
+- [Google Cloud Setup Advanced production foundation](https://docs.cloud.google.com/docs/enterprise/advanced-production.md)
 - [Usage Attribution](references/attribution.md): Standardized usage attribution tags for `gcloud` CLI, REST API, and MCP requests.
