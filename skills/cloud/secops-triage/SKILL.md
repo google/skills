@@ -3,7 +3,7 @@ name: secops-triage
 metadata:
   category: Security
   author: Google LLC
-  version: "1.2.2"
+  version: "1.2.3"
   publisher: google
   status: published
 description: >-
@@ -192,6 +192,10 @@ Entity risk assessment evaluates the criticality of involved assets and correlat
 Alert severity must be adjusted dynamically based on corroborated evidence, entity risk, and potential impact.
 
 ### Severity Adjustment Matrix
+
+**Precedence Rule**: Confirmed malicious indicators or escalation triggers
+always override downgrade or closure signals when mixed signals co-occur in the
+same alert or case.
 
 | Current Severity | Observed Evidence & Context | Adjusted Severity | Recommended Action |
 | :--- | :--- | :--- | :--- |
