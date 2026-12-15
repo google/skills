@@ -1,7 +1,7 @@
 ---
 name: api-gateway-troubleshooting
 metadata:
-  version: "1.1.2"
+  version: "1.2.0"
   publisher: google
   category: Serverless
 description: >-
@@ -247,7 +247,7 @@ they prefer. Keep these rules in mind:
     with the API configs that gateways serve. If that skill isn't installed,
     keep every quota metric and its limit that a running API config uses.
 -   Before you create a new API config, check the OpenAPI document with the
-    linter (see [OpenAPI pre-flight check](#openapi-pre-flight-check)).
+    validator (see [OpenAPI pre-flight check](#openapi-pre-flight-check)).
 
 ### 8. Verify
 
@@ -271,24 +271,32 @@ user files the case.
 
 ## OpenAPI pre-flight check
 
-Run the linter on every OpenAPI file before creating an API config. Run it;
-don't read its source. If you don't have the file, give the user the command
-to run:
+Run the validator on the OpenAPI documents before you create an API config.
+Run it; don't read its source. If you don't have the file, give the user the
+command to run. Repeat `--spec` for each document of the API config:
 
 ```bash
-python3 scripts/lint_openapi_for_gateway.py {spec_path} [{spec_path} ...]
+python3 scripts/validate_apigw_openapi.py --spec={spec_path}
 ```
 
-It reads the files only, makes no network calls, and prints JSON findings that
-each link to the public doc for the limitation. Exit code `0` means no errors,
-`1` means at least one `ERROR` finding, and `2` means a usage, parse, or
-dependency error. The linter needs Python 3.8 or later. YAML input needs
-PyYAML; ask the user before you install it with
-`pip install "PyYAML>=6.0,<7.0"`. JSON input doesn't. Fix the `ERROR`
-findings, and then create the API config. If `api-configs create` still fails
-on the OpenAPI document, hand off to `api-gateway-openapi-spec-authoring`, or
-use the error message if that skill isn't installed. Show `WARNING` findings
-to the user and explain them.
+The validator reads OpenAPI 2.0 and 3.x files and makes no network calls. It
+reports settings that make `api-configs create` fail and settings that API
+Gateway ignores. A `PASS` doesn't mean that the docs support every feature in
+the spec. It prints a JSON report with `status`, and a list of `findings`. Each
+finding has `rule`, `severity` (`ERROR` or `WARNING`), `message`, `location`,
+`file`, and `doc`, a link to a public doc. Run it with `--help` for details.
+Don't pass `--openapi3-only`, because this skill also sees OpenAPI 2.0 gateways.
+
+Exit code `0` means `"status": "PASS"`, so read the warnings. Exit code `1`
+means `FAIL`, with at least one `ERROR` finding. Exit code `2` means a usage
+error, an unreadable file, a YAML error, or missing PyYAML. The validator needs
+Python 3.10 or later. YAML input needs PyYAML. Ask the user before you install
+it with `pip install "PyYAML>=6.0,<7.0"`. JSON input doesn't need it.
+
+Fix the `ERROR` findings before you run `api-configs create`. Show `WARNING`
+findings to the user and explain them. If `api-configs create` still fails on
+the OpenAPI document, hand off to `api-gateway-openapi-spec-authoring`, or use
+the error message if that skill isn't installed.
 
 ## Output format
 
@@ -346,5 +354,6 @@ For another skill in this table, give the user the same command with
 -   [references/limits-and-escalation.md](references/limits-and-escalation.md):
     product limits, quota increases, unsupported features, and the Cloud
     Customer Care evidence bundle.
--   [scripts/lint_openapi_for_gateway.py](scripts/lint_openapi_for_gateway.py):
-    offline linter for documented OpenAPI limitations.
+-   [scripts/validate_apigw_openapi.py](scripts/validate_apigw_openapi.py):
+    offline validator for OpenAPI settings that make `api-configs create`
+    fail or that API Gateway ignores.

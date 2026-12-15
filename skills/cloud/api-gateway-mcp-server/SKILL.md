@@ -1,7 +1,7 @@
 ---
 name: api-gateway-mcp-server
 metadata:
-  version: "1.1.2"
+  version: "1.2.0"
   publisher: google
   category: AiAndMachineLearning
 description: >-
@@ -36,7 +36,7 @@ MUST read and follow the instructions in
 
 1. **Install the Google Cloud CLI and the validator dependency:**
    - If the Google Cloud CLI is not installed, give the user the [install guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md). Do not install it yourself. Until it is installed, give the user the commands to run, and continue from the output that they paste. An old CLI can fail when it uploads an OpenAPI 3.x API config. Ask the user before you run `gcloud components update`.
-   - Install Python 3.10 or later and `PyYAML` for the local OpenAPI MCP validator script. Ask the user before you install it:
+   - Install Python 3.10 or later and `PyYAML` for the local OpenAPI validator script. Ask the user before you install it:
      ```bash
      pip install "PyYAML>=6.0,<7.0"
      ```
@@ -88,13 +88,15 @@ MUST read and follow the instructions in
      - The limits that apply: only `GET`, `POST`, `PUT`, `PATCH`, and `DELETE` operations can be tools, a gateway serves at most 1,000 tools, request parameters must be primitive types, API Gateway rejects complex nested schemas and OpenAPI 3.1 type lists (such as `type: ["string", "null"]`) when you create the API config, tools cannot return `HTTP 204`, and MCP is stateless with UTF-8 text responses only.
    - Give the same points when the user only asks for the converted spec or for advice, without a deploy.
    - Preserve exact quota metric names in `x-google-api-management.metrics` across API configs so existing gateways do not fail with HTTP 500 `Failed to call Service Control Quota`. If the spec has quotas, load the `api-gateway-backend-security-and-rate-limiting` skill, and run its `scripts/check_quota_metrics.py` before `api-configs create`. If that skill is not installed, keep every metric and its quota limit that a running API config uses.
-2. **Run the deterministic MCP OpenAPI validation loop before creating the API config:**
-   - Execute `scripts/validate_mcp_openapi.py` on `{candidate_openapi_spec}`:
+2. **Run the deterministic OpenAPI validation loop before creating the API config:**
+   - Run `scripts/validate_apigw_openapi.py` on `{candidate_openapi_spec}`. Repeat `--spec` for each document of the API config:
      ```bash
-     python3 scripts/validate_mcp_openapi.py --spec={candidate_openapi_spec}
+     python3 scripts/validate_apigw_openapi.py --spec={candidate_openapi_spec} --openapi3-only
      ```
-   - If `scripts/validate_mcp_openapi.py` exits with code `1` (`status: "FAIL"`), fix every reported error in `{candidate_openapi_spec}` (such as OpenAPI 2.0 syntax, `x-google-allow`, path-level `x-google-mcp-tool`, undefined backend names, an operation without an `operationId`, missing descriptions, invalid or duplicate tool names, a header parameter with the reserved `x-google-` prefix, a `tools-list.security` scheme that is neither an `oauth2` JWT nor an `apiKey` scheme, a JWT `tools-list.security` scheme missing from the root `security` list, alternative (OR) security requirements in which only some alternatives have an API key, or an `x-google-model-router` operation in an MCP spec) and re-run the script until it exits with code `0` (`status: "PASS"`). If it exits with code `2`, fix the file path or YAML syntax error printed to stderr.
-   - Read every warning (such as an `HTTP 204` response, a request parameter that is not a primitive type, or operations that an `mcp` object exposes by default). Fix it, or tell the user why you keep it.
+   - The script prints a JSON report: `status`, `errors`, `warnings`, and `findings` (each with `rule`, `severity`, `message`, `location`, `file`, and `doc`). If MCP is on, the report also lists `exposed_tool_count` and `exposed_tools`. Check that `exposed_tools` lists only the operations that agents must use.
+   - If the script exits with code `1` (`status: "FAIL"`), fix every reported error in `{candidate_openapi_spec}` (such as an OpenAPI 2.0 spec, OpenAPI 2.0 extensions such as `x-google-allow`, an inline `x-google-backend` object, path-level `x-google-mcp-tool`, an undefined backend name, an operation without a backend, an operation without an `operationId`, a tool without a description, an invalid or duplicate tool name, a header parameter with the reserved `x-google-` prefix, a `tools-list.security` map with two or more schemes, a `tools-list.security` scheme that is not an `oauth2` JWT or `apiKey` scheme, MCP settings in more than one document of the API config, a JWT `tools-list.security` scheme missing from the root `security` list, alternative (OR) security requirements in which only some alternatives have the API key, or `x-google-model-router` in any document of an API config that uses MCP). Re-run the script until it exits with code `0` (`status: "PASS"`). If it exits with code `2`, fix the file path or the YAML syntax error, or install PyYAML.
+   - Read every warning (such as an `HTTP 204` response, a request parameter that is not a primitive type, a `HEAD`, `OPTIONS`, or `TRACE` operation that opts in to MCP (API Gateway skips it), operations that an `mcp` object exposes by default, an open `tools/list` (no `tools-list.security`, or an empty map `{}`), or a backend without `pathTranslation`). Fix it, or tell the user why you keep it.
+   - A PASS does not prove that API Gateway accepts the spec. Only `gcloud api-gateway api-configs create` does.
 3. **Create the API (if new), create the API config, deploy the gateway, and enable the managed service (request human approval before updating a production gateway):**
    ```bash
    gcloud api-gateway apis create {api_id} --project={project_id}
@@ -127,7 +129,7 @@ MUST read and follow the instructions in
 ## Pre-Deployment Checklist
 
 - [ ] Specification version is `openapi: 3.0.x` or `3.1.x` (not `swagger: "2.0"`), omits `x-google-allow`, and does not contain `x-google-model-router`.
-- [ ] `python3 scripts/validate_mcp_openapi.py --spec={candidate_openapi_spec}` returns `status: "PASS"` (exit code `0`).
+- [ ] `python3 scripts/validate_apigw_openapi.py --spec={candidate_openapi_spec} --openapi3-only` returns `status: "PASS"` (exit code `0`), and `exposed_tools` lists only the intended tools.
 - [ ] Every operation has an `operationId` and a backend, and all MCP operations are in one OpenAPI document.
 - [ ] Each backend sets an explicit `pathTranslation`.
 - [ ] `x-google-api-management.mcp.tools-list.security` names exactly one scheme: an `oauth2` JWT scheme with `x-google-auth` that the root `security` list also references, or an `apiKey` scheme with `in: header` and `name: x-api-key`. If it is missing, the user accepts an open `tools/list`. Do not write an empty map (`{}`), because it also leaves `tools/list` open.

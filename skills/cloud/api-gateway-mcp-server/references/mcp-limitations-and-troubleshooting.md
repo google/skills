@@ -141,7 +141,7 @@ Reference: [Configure Model Context Protocol - Troubleshooting MCP failures](htt
 
 ## Mutual Exclusion with Model Routing and Preview Limits
 
-- **Model Routing mutual exclusion:** NEVER set `x-google-api-management.mcp` and use `x-google-model-router` on an operation in the same OpenAPI specification. Model routers are defined in `x-google-api-management.ai.models.routing`. **Rationale:** API Gateway does not allow MCP and Model Routing in the same API config. If you need both an inbound `/mcp` server and an outbound LLM model router, deploy two separate API configs and gateways.
+- **Model Routing mutual exclusion:** NEVER use MCP (`x-google-api-management.mcp` or `x-google-mcp-tool`) and `x-google-model-router` (at the root, on a path, or on an operation) in the same API config, even when they are in different OpenAPI documents. Model routers are defined in `x-google-api-management.ai.models.routing`. **Rationale:** API Gateway does not allow MCP and Model Routing in the same API config. If you need both an inbound `/mcp` server and an outbound LLM model router, deploy two separate API configs and gateways.
 - **Stateless UTF-8 text only:** Session headers (`MCP-Session-Id`), SSE streaming, binary/multi-modal responses (such as raw PDF or image downloads; return a UTF-8 JSON object with a signed URL or opt out binary endpoints with `x-google-mcp-tool: false`), and empty `HTTP 204` responses are not supported in Public Preview.
 - **Other Public Preview limits:**
   - JSON-RPC batch arrays are rejected. Send one JSON-RPC request in each HTTP `POST`.
