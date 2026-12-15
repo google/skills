@@ -7,17 +7,17 @@ configurations, and standard YAML templates for deployment.
 
 ## Table of Contents
 
--   [Overview of Constraints](#overview-of-constraints) (L20-L24)
--   [Enforced Boolean Constraints](#enforced-boolean-constraints) (L26-L101)
--   [List Constraints](#list-constraints) (L102-L173)
-    -   [VM External IP Access](#vm-external-ip-access-deny-all) (L108-L120)
+-   [Overview of Constraints](#overview-of-constraints) (L24-L28)
+-   [Enforced Boolean Constraints](#enforced-boolean-constraints) (L31-L104)
+-   [List Constraints](#list-constraints) (L107-L177)
+    -   [VM External IP Access](#vm-external-ip-access-deny-all) (L112-L125)
     -   [Restrict Protocol Forwarding Creation](#restrict-protocol-forwarding-creation-allow-internal)
-        (L121-L136)
+        (L126-L141)
     -   [Allowed Policy Member Domains](#allowed-policy-member-domains-allow-customer-id)
-        (L137-L155)
+        (L142-L161)
     -   [Allowed Contact Domains](#allowed-contact-domains-allow-org-domain)
-        (L156-L171)
--   [Deployment Directive](#deployment-directive) (L174-L186)
+        (L162-L177)
+-   [Deployment Directive](#deployment-directive) (L180-L191)
 
 --------------------------------------------------------------------------------
 
@@ -155,8 +155,9 @@ templates below for each policy.
           - [DIRECTORY_CUSTOMER_ID] # Replace with your numeric customer ID (e.g., C01234567)
     ```
 
-    *(Note: Alternatively, you can use the principal set format:
-    `principalSet://iam.googleapis.com/organizations/[ORGANIZATION_ID]`)*
+    *(Note: Alternatively, you can use the principal set format with the
+    required `is:` prefix for values containing a colon:
+    `is:principalSet://iam.googleapis.com/organizations/[ORGANIZATION_ID]`)*
 
 ### Allowed Contact Domains (Allow Org Domain)
 

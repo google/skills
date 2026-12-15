@@ -1,7 +1,7 @@
 ---
 name: google-cloud-recipe-foundation-builder
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
   category: GettingStarted
 description: >-
@@ -181,9 +181,12 @@ For any command that fails due to missing permissions:
     *   **For Organization/Folder level failures (Org Admin Group or Security
         Admin Group)**: Run `gcloud organizations add-iam-policy-binding`
         sequentially for each role in the group.
-    *   **For Billing level failures (Billing Admin Group)**: Run `gcloud
-        billing accounts add-iam-policy-binding` sequentially for each role in
-        the group.
+    *   **For Billing level failures (Billing Admin Group)**: Grant
+        `roles/billing.admin` on the billing account with
+        `gcloud billing accounts add-iam-policy-binding`, and grant
+        `roles/billing.creator` and `roles/resourcemanager.organizationViewer`
+        at the organization level with
+        `gcloud organizations add-iam-policy-binding`.
 
 3.  **Halt on Remediation Failure**:
 
@@ -204,10 +207,12 @@ For any command that fails due to missing permissions:
         fails: Attempt to grant the entire **Organization Admin Group** (9
         roles) at the organization level.
 *   **Phase 4: Billing Link**:
-    *   If `gcloud billing projects link` fails: Attempt to grant the entire
-        **Billing Admin Group** (3 roles) at the billing account level, and
-        ensure the active identity is granted the **Organization Admin Group**
-        (which contains `roles/billing.user`) at the organization level.
+    *   If `gcloud billing projects link` fails: Attempt to grant the
+        **Billing Admin Group** (`roles/billing.admin` at the billing account
+        level; `roles/billing.creator` and
+        `roles/resourcemanager.organizationViewer` at the organization level),
+        and ensure the active identity is granted the **Organization Admin
+        Group** (which contains `roles/billing.user`) at the organization level.
 *   **Phase 5: Centralized Logging & Monitoring**:
     *   If `gcloud logging sinks create` fails at org level: Attempt to grant
         the entire **Logging/Monitoring Admin Group** (2 roles:
@@ -341,8 +346,9 @@ Evaluate the deployment against the following verification checks:
     enforced or correctly configured.
 -   [ ] **Resource Folders**: Verify folders `Common`, `Production`,
     `Non-Production`, and `Development` exist under the organization root.
--   [ ] **Billing Linkage**: Run `gcloud billing projects list` and assert that
-    all 4 newly created projects are linked to your billing account.
+-   [ ] **Billing Linkage**: Run
+    `gcloud billing projects list --billing-account=[BILLING_ACCOUNT_ID]` and
+    assert that all 4 newly created projects are linked to your billing account.
 -   [ ] **Log Bucket & Retention**: Verify the log bucket `[ORG_NAME]-logging`
     exists in project `logging-[SUFFIX]`, is located in `global`, and has a
     retention period of exactly 30 days.
@@ -358,8 +364,8 @@ Evaluate the deployment against the following verification checks:
 ## Links
 
 *   [Google Cloud Resource Hierarchy Documentation](https://cloud.google.com/resource-manager/docs/creating-managing-organization)
-*   [Google Cloud Organization Policies Overview](https://cloud.google.com/resource-manager/docs/organization-policy/overview)
-*   [Centralized Audit Logging Best Practices](https://cloud.google.com/architecture/security-foundations/logging-monitoring)
+*   [Google Cloud Organization Policies Overview](https://docs.cloud.google.com/organization-policy/overview.md)
+*   [Centralized Audit Logging Best Practices](https://docs.cloud.google.com/architecture/blueprints/security-foundations/detective-controls.md)
 *   [Cloud Monitoring Metrics Scopes Configuration](https://cloud.google.com/monitoring/settings/multiple-projects)
 *   [Gcloud Logging Sinks CLI Reference](https://cloud.google.com/sdk/gcloud/reference/logging/sinks)
 *   [Google Cloud Landing Zones Guide](https://docs.cloud.google.com/architecture/landing-zones)

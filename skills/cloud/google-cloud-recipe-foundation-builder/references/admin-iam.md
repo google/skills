@@ -9,23 +9,23 @@ remediation strategy.
 ## Table of Contents
 
 -   [Core Administrative Groups & Roles](#core-administrative-groups--roles)
-    (L20-L59)
+    (L32-L84)
     -   [1. Organization Admin Group](#1-organization-admin-group-9-roles)
-        (L24-L35)
-    -   [2. Billing Admin Group](#2-billing-admin-group-3-roles) (L36-L41)
+        (L38-L52)
+    -   [2. Billing Admin Group](#2-billing-admin-group-3-roles) (L53-L61)
     -   [3. Logging/Monitoring Admin Group](#3-loggingmonitoring-admin-group-2-unique-roles)
-        (L42-L46)
+        (L62-L69)
     -   [4. Security Admin Group](#4-security-admin-group-9-unique-roles)
-        (L47-L59)
+        (L70-L84)
 -   [Permission-to-Role Mapping Table](#permission-to-role-mapping-table)
-    (L60-L89)
--   [Remediation](#remediation) (L90-L135)
+    (L85-L115)
+-   [Remediation](#remediation) (L116-L177)
     -   [1. Organization Admin Group](#1-organization-admin-group-9-roles-1)
-        (L94-L103)
-    -   [2. Billing Admin Group](#2-billing-admin-group-3-roles-1) (L104-L115)
+        (L122-L133)
+    -   [2. Billing Admin Group](#2-billing-admin-group-remediation-3-roles) (L134-L154)
     -   [3. Logging/Monitoring Admin Group](#3-loggingmonitoring-admin-group-2-roles)
-        (L116-L125)
-    -   [4. Security Admin Group](#4-security-admin-group-9-roles) (L126-L135)
+        (L155-L166)
+    -   [4. Security Admin Group](#4-security-admin-group-9-roles) (L167-L177)
 
 --------------------------------------------------------------------------------
 
@@ -87,29 +87,29 @@ service accounts:
 If any permissions are missing from the command outputs, they map directly to
 specific roles that should be sequentially granted to the deployment identity:
 
-Resource            | Missing Permission                           | Recommended Role to Grant
-:------------------ | :------------------------------------------- | :------------------------
-**Organization**    | `resourcemanager.organizations.setIamPolicy` | `roles/resourcemanager.organizationAdmin` (Org Admin)
-**Organization**    | `resourcemanager.folders.create`             | `roles/resourcemanager.folderAdmin` (Folder Admin)
-**Organization**    | `resourcemanager.projects.create`            | `roles/resourcemanager.projectCreator` (Project Creator)
-**Organization**    | `iam.roles.create`                           | `roles/iam.organizationRoleAdmin` (IAM Org Role Admin)
-**Organization**    | `orgpolicy.policy.set`                       | `roles/orgpolicy.policyAdmin` (Org Policy Admin)
-**Organization**    | `securitycenter.notificationConfigs.create`  | `roles/securitycenter.admin` (Security Center Admin)
-**Organization**    | `support.tickets.create`                     | `roles/cloudsupport.admin` (Support Admin)
-**Organization**    | `pubsub.topics.create`                       | `roles/pubsub.admin` (Pub/Sub Admin)
-**Organization**    | `billing.accounts.create`                    | `roles/billing.creator` (Billing Creator)
-**Organization**    | `resourcemanager.organizations.get`          | `roles/resourcemanager.organizationViewer` (Org Viewer)
-**Organization**    | `logging.sinks.create`                       | `roles/logging.admin` (Logging Admin)
-**Organization**    | `monitoring.services.create`                 | `roles/monitoring.admin` (Monitoring Admin)
-**Organization**    | `resourcemanager.organizations.getIamPolicy` | `roles/iam.securityReviewer` (Security Reviewer)
-**Organization**    | `iam.serviceAccounts.create`                 | `roles/iam.serviceAccountCreator` (SA Creator)
-**Organization**    | `iam.roles.get`                              | `roles/iam.organizationRoleViewer` (IAM Org Role Viewer)
-**Organization**    | `resourcemanager.folders.setIamPolicy`       | `roles/resourcemanager.folderIamAdmin` (Folder IAM Admin)
-**Organization**    | `logging.privateLogs.list`                   | `roles/logging.privateLogViewer` (Private Log Viewer)
-**Organization**    | `container.clusters.list`                    | `roles/container.viewer` (GKE Viewer)
-**Organization**    | `compute.instances.list`                     | `roles/compute.viewer` (Compute Viewer)
-**Billing Account** | `billing.resourceAssociations.create`        | `roles/billing.user` (Billing Account User)
-**Billing Account** | `billing.accounts.update`                    | `roles/billing.admin` (Billing Account Administrator)
+| Resource            | Missing Permission                           | Recommended Role to Grant |
+| :------------------ | :------------------------------------------- | :------------------------ |
+| **Organization**    | `resourcemanager.organizations.setIamPolicy` | `roles/resourcemanager.organizationAdmin` (Org Admin) |
+| **Organization**    | `resourcemanager.folders.create`             | `roles/resourcemanager.folderAdmin` (Folder Admin) |
+| **Organization**    | `resourcemanager.projects.create`            | `roles/resourcemanager.projectCreator` (Project Creator) |
+| **Organization**    | `iam.roles.create`                           | `roles/iam.organizationRoleAdmin` (IAM Org Role Admin) |
+| **Organization**    | `orgpolicy.policy.set`                       | `roles/orgpolicy.policyAdmin` (Org Policy Admin) |
+| **Organization**    | `securitycenter.notificationconfig.create`   | `roles/securitycenter.admin` (Security Center Admin) |
+| **Organization**    | `cloudsupport.techCases.create`              | `roles/cloudsupport.admin` (Support Admin) |
+| **Organization**    | `pubsub.topics.create`                       | `roles/pubsub.admin` (Pub/Sub Admin) |
+| **Organization**    | `billing.accounts.create`                    | `roles/billing.creator` (Billing Creator) |
+| **Organization**    | `resourcemanager.organizations.get`          | `roles/resourcemanager.organizationViewer` (Org Viewer) |
+| **Organization**    | `logging.sinks.create`                       | `roles/logging.admin` (Logging Admin) |
+| **Organization**    | `monitoring.services.create`                 | `roles/monitoring.admin` (Monitoring Admin) |
+| **Organization**    | `resourcemanager.organizations.getIamPolicy` | `roles/iam.securityReviewer` (Security Reviewer) |
+| **Organization**    | `iam.serviceAccounts.create`                 | `roles/iam.serviceAccountCreator` (SA Creator) |
+| **Organization**    | `iam.roles.get`                              | `roles/iam.organizationRoleViewer` (IAM Org Role Viewer) |
+| **Organization**    | `resourcemanager.folders.setIamPolicy`       | `roles/resourcemanager.folderIamAdmin` (Folder IAM Admin) |
+| **Organization**    | `logging.privateLogEntries.list`             | `roles/logging.privateLogViewer` (Private Log Viewer) |
+| **Organization**    | `container.clusters.list`                    | `roles/container.viewer` (GKE Viewer) |
+| **Organization**    | `compute.instances.list`                     | `roles/compute.viewer` (Compute Viewer) |
+| **Billing Account** | `billing.resourceAssociations.create`        | `roles/billing.user` (Billing Account User) |
+| **Billing Account** | `billing.accounts.update`                    | `roles/billing.admin` (Billing Account Administrator) |
 
 --------------------------------------------------------------------------------
 
@@ -131,13 +131,19 @@ for role in roles/resourcemanager.organizationAdmin roles/resourcemanager.folder
 done
 ```
 
-### 2. Billing Admin Group (3 roles)
+### 2. Billing Admin Group Remediation (3 roles)
 
-If billing project link fails, grant at the billing account level:
+If billing project link fails, grant `roles/billing.admin` at the billing
+account level and grant `roles/billing.creator` and
+`roles/resourcemanager.organizationViewer` at the organization level:
 
 ```bash
-for role in roles/billing.admin roles/billing.creator roles/resourcemanager.organizationViewer; do
-    gcloud billing accounts add-iam-policy-binding [BILLING_ACCOUNT_ID] \
+gcloud billing accounts add-iam-policy-binding [BILLING_ACCOUNT_ID] \
+    --member="user:[YOUR_ACCOUNT_EMAIL]" \
+    --role="roles/billing.admin"
+
+for role in roles/billing.creator roles/resourcemanager.organizationViewer; do
+    gcloud organizations add-iam-policy-binding [ORGANIZATION_ID] \
         --member="user:[YOUR_ACCOUNT_EMAIL]" \
         --role="$role"
 done
