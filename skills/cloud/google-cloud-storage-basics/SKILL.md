@@ -17,7 +17,7 @@ description: >-
   Bigtable, Firestore).
 license: Apache-2.0
 metadata:
-  version: "1.1.2"
+  version: "1.1.3"
   publisher: google
   tags: "gcs, storage, cloud-storage, buckets, objects"
   category: Storage
@@ -179,6 +179,17 @@ skills and invoke the matching skill by name instead of improvising:
     the workload and designs a secure-by-default, cost-effective configuration
     before creating the bucket. Use the Quick Start section below only for
     temporary scratch buckets.
+
+-   **`google-cloud-storage-rapid-bucket-architect`**: Advanced workload design,
+    migration, and tuning on Cloud Storage Rapid Bucket (zonal buckets using the
+    `RAPID` storage class) — stateful bidirectional gRPC streaming
+    (`BidiWriteObject`/`BidiReadObject`), appendable objects, tailing reads,
+    DirectPath connectivity diagnostics, 3-AZ quorum WALs, SDK and connector
+    tuning, or 100+ Gbps line-rate throughput. The
+    [High-Performance Storage reference](references/high-performance-storage.md)
+    and [Cloud Storage FUSE reference](references/gcsfuse.md) in this skill
+    cover only basic Rapid Bucket selection, creation, constraints, and FUSE
+    mount semantics.
 
 -   **`google-cloud-storage-fuse`**: Advanced Cloud Storage FUSE tasks —
     choosing between FUSE, native `gs://` access, and Filestore/Managed Lustre,
