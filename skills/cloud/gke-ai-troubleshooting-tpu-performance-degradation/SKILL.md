@@ -4,8 +4,10 @@ description: >-
   Diagnose GKE Cloud TPU training throughput drops and step-time regressions
   (15%+ TPU duty-cycle drop) using ML Diagnostics Workload Monitoring (`gcloud
   alpha mldiagnostics monitored-events` /
-  `hypercomputecluster.googleapis.com/v1alpha`) and 1-minute Cloud Monitoring
-  system metrics (`kubernetes.io/node/accelerator/*`). Distinguishes hardware
+  `hypercomputecluster.googleapis.com/v1alpha`), 1-minute Cloud Monitoring
+  system metrics (`kubernetes.io/node/accelerator/*`), and Compute Engine TPU
+  power and core throttling metrics
+  (`compute.googleapis.com/instance/tpu/accelerator/*`). Distinguishes hardware
   and network fabric throttling from workload resource bottlenecks (HBM
   capacity, host memory, or host CPU saturation). Use when TPU training
   throughput or duty cycle drops without crashing pods, when
@@ -15,7 +17,7 @@ description: >-
   pod eviction/interruption restarts (use
   gke-ai-troubleshooting-jobset-interruption).
 metadata:
-  version: "1.0.4"
+  version: "1.1.0"
   publisher: google
   category: Containers
 ---
@@ -54,7 +56,7 @@ and append `agent-skills/1.0 (skill:gke-ai-troubleshooting-tpu-performance-degra
   supports JAX on TPUs (see
   [ML Diagnostics platform](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/overview.md)).
   Workload Monitoring is enabled by default, supports the `jobset` and `job` GKE
-  job types, and is compatible with GKE versions `1.36.0-gke.4681000` and later,
+  job types, and is compatible with GKE versions `1.36.4-gke.1247000` and later,
   as stated in
   [Configure GKE for ML Diagnostics](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/gke.md).
   If a workload uses another framework (such as PyTorch) or another custom
@@ -80,7 +82,8 @@ and append `agent-skills/1.0 (skill:gke-ai-troubleshooting-tpu-performance-degra
     (Sections: "Set up with gcloud CLI, Google Cloud console, or Terraform",
     "Manual installation", "Connection-operator")
   - [Workload monitoring with ML Diagnostics](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/workload-monitoring.md)
-    (Sections: "Workload Monitoring and analyzers", "HBM Capacity Analyzer",
+    (Sections: "Workload Monitoring and analyzers", "TPU Throttling Analyzer",
+    "HBM Capacity Analyzer",
     "Host Memory Utilization Analyzer", "CPU Utilization Analyzer", "Access
     Workload Monitoring information through the API", "List all monitored
     events", "System Metrics")
@@ -95,6 +98,17 @@ and append `agent-skills/1.0 (skill:gke-ai-troubleshooting-tpu-performance-degra
     pool", "Node auto repair in TPU slice nodes")
   - [Deploy TPU workloads in GKE Standard](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/tpus.md)
     (Sections: "Configure auto repair for TPU slice nodes")
+  - [Monitor TPU VMs](https://docs.cloud.google.com/tpu/docs/monitor-tpu.md)
+    (Sections: "TPU metrics", "Beta")
+  - [Google Cloud metrics: API prefix is C](https://docs.cloud.google.com/monitoring/api/metrics_gcp_c.md)
+    (Sections: "compute")
+  - [Create and manage cluster and node pool labels](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/creating-managing-labels.md)
+    (Sections: "Automatically applied labels")
+  - [PromQL for Cloud Monitoring](https://docs.cloud.google.com/monitoring/promql.md)
+    (Sections: "Querying Cloud Monitoring metrics by using PromQL", "PromQL
+    rules and alerts")
+  - [Use PromQL to create alerting policies](https://docs.cloud.google.com/monitoring/alerts/using-promql.md)
+    (Sections: "Use PromQL in Cloud Monitoring alerting policies")
   - [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md)
     (Sections: "Before you contact support")
 
@@ -187,8 +201,14 @@ Collect the target parameters. By default, query a 60-minute window `[T - 30m, T
      the 1-minute system metrics; if none of its `analyzerReports` entries has
      `detectionState: "DETECTED"`, follow
      [Path C: Event fired with no DETECTED analyzer](references/path-c-no-detected-analyzer.md).
-   - If no `PERFORMANCE_DEGRADATION` event exists and duty cycle is steady in
-     Step 2, **rule out** TPU performance degradation by following
+   - If no `PERFORMANCE_DEGRADATION` event exists, still run Step 2 (and run
+     Step 3 only for instances whose `core_throttling_indicator` is non-zero
+     during the window): if Step 2 shows a TPU duty-cycle drop of 15% or more
+     (see the "Workload monitoring analyzers" section of
+     [Workload monitoring with ML Diagnostics](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/workload-monitoring.md)),
+     follow
+     [Path C: Event fired with no DETECTED analyzer](references/path-c-no-detected-analyzer.md);
+     otherwise, **rule out** TPU performance degradation by following
      [Path D: Healthy telemetry](references/path-d-healthy-telemetry.md).
 
 ---
@@ -199,7 +219,24 @@ Consult the
 [System Metrics](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/workload-monitoring.md)
 section in the Workload Monitoring documentation for the 1-minute Cloud
 Monitoring metrics exported for TPU and host devices, and run read-only PromQL
-queries over `[{start_time}, {end_time}]` to corroborate the analyzer report:
+queries over `[{start_time}, {end_time}]` to corroborate the analyzer report.
+Follow the "TPU metrics" and "Beta" sections of
+[Monitor TPU VMs](https://docs.cloud.google.com/tpu/docs/monitor-tpu.md) for
+the `gce_instance` TPU power metrics (`power_draw`, `hbm_power_draw`,
+`tray_power`) and `core_throttling_indicator`, and follow the "compute" section
+of
+[Google Cloud metrics: API prefix is C](https://docs.cloud.google.com/monitoring/api/metrics_gcp_c.md)
+for the `core_throttling_indicator` `reason` label.
+Queries 4 and 5 scope to `{cluster_name}` via the `goog-k8s-cluster-name` VM
+label using the `metadata_user_` prefix — follow the "Automatically applied
+labels" section of
+[Create and manage cluster and node pool labels](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/creating-managing-labels.md)
+and the "Querying Cloud Monitoring metrics by using PromQL" section of
+[PromQL for Cloud Monitoring](https://docs.cloud.google.com/monitoring/promql.md).
+For the TPU Throttling Analyzer's 1-minute / 10% criterion (which uses a
+separate internal TPU chip counter metric), see the "TPU Throttling Analyzer"
+section of
+[Workload monitoring with ML Diagnostics](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/workload-monitoring.md):
 
 ```promql
 # 1. Node TPU duty cycle (look for the drop on the affected nodes)
@@ -238,6 +275,64 @@ kubernetes_io:node_cpu_allocatable_utilization{
   project_id="{project_id}",
   cluster_name="{cluster_name}"
 }
+
+# 4. TPU power metrics in watts (Beta, gce_instance)
+# Uses 5m avg_over_time over [T - 30m, T + 30m]. If these Beta metrics return
+# no time series at all for the cluster across the window, don't treat that
+# absence as a fault; rely on Step 1 analyzer reports and k8s_node metrics.
+# Optional: add instance_id="{instance_id}" to inspect a single instance. For a
+# very large cluster, wrap Query 5 (core_throttling_indicator) in topk(20, ...)
+# first, then filter Query 4's power queries to those instance_id values.
+avg by (instance_id, zone, accelerator_id) (
+  avg_over_time(
+    {
+      "compute.googleapis.com/instance/tpu/accelerator/power_draw",
+      monitored_resource="gce_instance",
+      project_id="{project_id}",
+      zone=~"{location}(-.*)?",
+      "metadata_user_goog-k8s-cluster-name"="{cluster_name}"
+    }[5m]
+  )
+)
+
+avg by (instance_id, zone, accelerator_id) (
+  avg_over_time(
+    {
+      "compute.googleapis.com/instance/tpu/accelerator/hbm_power_draw",
+      monitored_resource="gce_instance",
+      project_id="{project_id}",
+      zone=~"{location}(-.*)?",
+      "metadata_user_goog-k8s-cluster-name"="{cluster_name}"
+    }[5m]
+  )
+)
+
+avg by (instance_id, zone) (
+  avg_over_time(
+    {
+      "compute.googleapis.com/instance/tpu/accelerator/tray_power",
+      monitored_resource="gce_instance",
+      project_id="{project_id}",
+      zone=~"{location}(-.*)?",
+      "metadata_user_goog-k8s-cluster-name"="{cluster_name}"
+    }[5m]
+  )
+)
+
+# 5. TPU core throttling indicator (Beta, gce_instance)
+# Separately, the TPU Throttling Analyzer reports a chip when more than 10%
+# of its clock cycles are skipped over 1 minute (using an internal TPU chip
+# counter metric). Optional: add reason to by(...) to inspect the reported
+# throttling cause.
+max by (instance_id, zone, accelerator_id) (
+  {
+    "compute.googleapis.com/instance/tpu/accelerator/core_throttling_indicator",
+    monitored_resource="gce_instance",
+    project_id="{project_id}",
+    zone=~"{location}(-.*)?",
+    "metadata_user_goog-k8s-cluster-name"="{cluster_name}"
+  }
+)
 ```
 
 ---
@@ -247,7 +342,12 @@ kubernetes_io:node_cpu_allocatable_utilization{
 When an infrastructure analyzer reports culprit numeric Compute Engine instance
 IDs in `details` or `recommendedActions`, map those numeric instance IDs to GKE
 `Node` names and physical topology blocks using this read-only `kubectl` query
-inspecting `container.googleapis.com/instance_id`:
+inspecting `container.googleapis.com/instance_id`. Also run this lookup against
+`{cluster_name}` when all analyzers are `NOT_DETECTED` (or no
+`PERFORMANCE_DEGRADATION` event fired) for any instance whose
+`core_throttling_indicator` is non-zero during the window (or an `instance_id`
+provided by the user), to verify cluster membership and resolve `node_name` and
+topology labels:
 
 ```bash
 kubectl get nodes -l cloud.google.com/gke-tpu-accelerator \
@@ -258,8 +358,8 @@ kubectl get nodes -l cloud.google.com/gke-tpu-accelerator \
 
 ### Step 4: Remediation by analyzer category
 
-Load and follow only the reference file that matches the analyzer category from
-Step 1:
+Load and follow only the reference file that matches the Step 1 analyzer
+category and Step 2 metric findings:
 
 - **Path A (workload resource bottlenecks — HBM, host memory, or host CPU
   utilization)**: Read
@@ -268,7 +368,8 @@ Step 1:
   throttling)**: Read
   [Path B: Infrastructure or network fabric throttling](references/path-b-infrastructure-throttling.md).
 - **Path C (`PERFORMANCE_DEGRADATION` event fired with all analyzers
-  `NOT_DETECTED`)**: Read
+  `NOT_DETECTED`, or no event fired while Step 2 shows a TPU duty-cycle drop of
+  15% or more)**: Read
   [Path C: Event fired with no DETECTED analyzer](references/path-c-no-detected-analyzer.md).
 - **Path D (no `PERFORMANCE_DEGRADATION` events and steady telemetry)**: Read
   [Path D: Healthy telemetry](references/path-d-healthy-telemetry.md).

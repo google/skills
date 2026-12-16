@@ -6,6 +6,23 @@ instances:
 1. **Identify the culprit node**: Provide the `kubectl get nodes` command from
    Step 3 of `SKILL.md` to map the reported instance IDs to GKE node names, and
    review the analyzer report's `recommendedActions`.
+   - **For `TPU Throttling Analyzer`, collect Step 2 TPU power and throttling
+     metrics**: Provide and inspect Step 2's `gce_instance` PromQL queries for
+     `power_draw`, `hbm_power_draw`, `tray_power`, and
+     `core_throttling_indicator` (follow the "TPU metrics" and "Beta" sections
+     of
+     [Monitor TPU VMs](https://docs.cloud.google.com/tpu/docs/monitor-tpu.md),
+     and group `core_throttling_indicator` by `reason` to inspect the reported
+     cause, such as `thermal_throttle_clocks_skipped`, following the "compute"
+     section of
+     [Google Cloud metrics: API prefix is C](https://docs.cloud.google.com/monitoring/api/metrics_gcp_c.md)).
+     If those Beta metrics return no time series for the cluster across the
+     window, treat that absence as unavailable telemetry and rely on the firing
+     analyzer. Always proceed with items 2 and 3 below — opening a support case
+     with these findings attached is the main action. You can also suggest
+     capturing an on-demand profile alongside (without delaying) escalation by
+     following the "Capture on-demand profiler sessions" section of
+     [Get started with the ML Diagnostics CLI](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md).
 2. **Handle node repair through GKE, not Compute Engine**:
    - Don't change the node's VM or the node pool's managed instance group
      through Compute Engine.
@@ -30,6 +47,8 @@ instances:
    - Follow
      [Get support](https://docs.cloud.google.com/kubernetes-engine/docs/getting-support.md)
      and open a support case with the `MonitoredEvent` resource name
-     (`projects/{project_id}/locations/{location}/machineLearningRuns/{ml_run_id}/monitoredEvents/{event_id}`),
-     the firing analyzer report, and the mapped Compute Engine instance ID and
-     GKE `{node_name}`.
+     (`projects/{project_id}/locations/{location}/machineLearningRuns/{ml_run_id}/monitoredEvents/{event_id}`,
+     when present), the firing analyzer report, the mapped Compute Engine
+     instance ID(s), GKE `{node_name}`, physical topology labels
+     (`cloud.google.com/gce-topology-block`, `subblock`, `host`), and Step 2's
+     power and throttling metric findings.
