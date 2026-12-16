@@ -8,7 +8,7 @@ description: >-
   conversions (use the data-manager-api-event-ingestion skill), or for debugging errors, checking
   request status, or investigating low match rates (use the data-manager-api-troubleshooting skill).
 metadata:
-  version: "1.2.3"
+  version: "1.2.4"
   publisher: google
   category: GoogleAds
 ---
@@ -38,7 +38,14 @@ metadata:
 -   **Read the implementation guide**: Read the relevant guide for your
     destination and use case. Do this before answering questions or writing code
     because each destination has unique payload structures, consent rules, and
-    required fields.
+    required fields. When Developer Knowledge MCP tools are connected, call
+    `search_documents` with focused keywords (for example,
+    `data manager api customer match upload data`) and pass the returned
+    `parent` resource name to `get_documents` when full page context is needed
+    (never pass raw URLs directly to `get_documents`). If Developer Knowledge
+    MCP tools are unavailable, return empty results, omit the target guide, or
+    return an error, fall back to live URL-reading or web-search tools using the
+    linked `.md` URLs below.
 
 | Destination | Audience Type | Accepted Data Types | Upload Guide | Remove All/Replace All Guide |
 | :--- | :--- | :--- | :--- | :--- |
@@ -48,7 +55,8 @@ metadata:
 ### Step 2: Retrieve Code Sample
 
 > [!IMPORTANT] If writing or updating an ingestion script, ALWAYS retrieve the
-> relevant code sample to use as a reference:
+> relevant code sample from GitHub using URL-reading or web-search tools to use
+> as a reference:
 
 | Language | Sample |
 | :--- | :--- |
@@ -147,3 +155,12 @@ Implement the ingestion logic using the following checkpoints:
 *   [REST API Reference: Ingest](https://developers.google.com/data-manager/api/reference/rest/v1/audienceMembers/ingest.md)
 *   [REST API Reference: Remove](https://developers.google.com/data-manager/api/reference/rest/v1/audienceMembers/remove.md)
 *   [REST API Reference: Remove All](https://developers.google.com/data-manager/api/reference/rest/v1/audienceMembers/removeAll.md)
+
+> [!NOTE]
+> **Documentation Grounding:** To let an AI coding assistant search official
+> public Data Manager API documentation on `developers.google.com`, pair this
+> skill with the remote
+> [Developer Knowledge MCP server](https://developers.google.com/knowledge/mcp#configure-ide)
+> (`https://developerknowledge.googleapis.com/mcp`) and the
+> [`retrieving-developer-knowledge`](https://developers.google.com/knowledge/mcp#agent-skill)
+> agent skill.

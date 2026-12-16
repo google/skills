@@ -11,7 +11,7 @@ description: >-
   errors, checking request status, or investigating missing conversions (use
   the data-manager-api-troubleshooting skill).
 metadata:
-  version: "1.3.3"
+  version: "1.3.4"
   publisher: google
   category: GoogleAds
 ---
@@ -46,6 +46,14 @@ metadata:
     -   **Migrating from another Google API**: Refer to
         [Step 3: Retrieve Migration Guides](#step-3-retrieve-migration-guides)
         below to extract the full contents of the relevant field mapping guide.
+-   **Documentation Retrieval Method**: When Developer Knowledge MCP tools are
+    connected, call `search_documents` with focused keywords (for example,
+    `data manager api send events offline conversions`) and pass the returned
+    `parent` resource name to `get_documents` when full page context is needed
+    (never pass raw URLs directly to `get_documents`). If Developer Knowledge
+    MCP tools are unavailable, return empty results, omit the target guide, or
+    return an error, fall back to live URL-reading or web-search tools using the
+    linked `.md` URLs below.
 
 | Destination (`operating_account.account_type`) | Use case | Implementation guide |
 | :--- | :--- | :--- |
@@ -66,7 +74,8 @@ to find the right guide rather than guessing.
 
 > [!IMPORTANT]
 > If writing or updating an ingestion script, ALWAYS retrieve the
-> relevant code sample to use as a reference:
+> relevant code sample from GitHub using URL-reading or web-search tools to use
+> as a reference:
 
 | Language | Sample |
 | :--- | :--- |
@@ -208,3 +217,12 @@ Implement the ingestion logic using the following checkpoints:
 ## API Reference
 
 *   [REST API Reference](https://developers.google.com/data-manager/api/reference/rest/v1/events/ingest.md)
+
+> [!NOTE]
+> **Documentation Grounding:** To let an AI coding assistant search official
+> public Data Manager API documentation on `developers.google.com`, pair this
+> skill with the remote
+> [Developer Knowledge MCP server](https://developers.google.com/knowledge/mcp#configure-ide)
+> (`https://developerknowledge.googleapis.com/mcp`) and the
+> [`retrieving-developer-knowledge`](https://developers.google.com/knowledge/mcp#agent-skill)
+> agent skill.
