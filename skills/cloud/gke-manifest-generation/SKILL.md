@@ -1,7 +1,7 @@
 ---
 name: gke-manifest-generation
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   publisher: google
   category: Containers
 description: >-
@@ -44,9 +44,13 @@ following rules:
 
 -   **Resources Requests & Limits**: Always specify CPU and Memory requests and
     limits for all containers.
-    -   *GKE Autopilot*: Requests determine pod billing directly; requests and
-        limits must be equal. If they differ, Autopilot will automatically scale
-        requests up to match limits, which can significantly increase costs.
+    -   *GKE Autopilot*: Requests determine pod billing directly; set equal CPU
+        and memory requests and limits for the `Guaranteed` QoS class (ephemeral
+        storage limits must always equal requests). If `requests` is less than
+        `limits`, Autopilot allows Pods to burst up to `limits` on clusters that
+        support bursting (or sets `limits` equal to `requests` otherwise); only
+        when `requests` is omitted and `limits` is set does Autopilot set
+        `requests` equal to `limits`, which can increase costs.
     -   *GKE Standard*: Requests ensure stable scheduling and bin-packing;
         limits prevent resource starvation/noisy-neighbor issues.
 -   **Density Defaults**: For stateless apps or sidecars on GKE Standard,
@@ -81,8 +85,9 @@ following rules:
 -   **Non-Root Execution**: Always configure `securityContext` at the Pod level
     (and container level if overriding) to run as a non-root user (e.g.,
     `runAsNonRoot: true`, `runAsUser: 10000`, `runAsGroup: 10000`, `fsGroup:
-    10000`). This is strictly enforced on GKE Autopilot and is a critical
-    security baseline for GKE Standard.
+    10000`). While GKE Autopilot allows running as root by default unless the
+    `restricted` Pod Security Standard is enforced, non-root execution is a
+    critical security baseline for both Autopilot and Standard.
 -   **Minimal Privileges**: Always set `allowPrivilegeEscalation: false` and
     `seccompProfile: {type: RuntimeDefault}`.
 -   **Read-Only Root Filesystem**: Set `readOnlyRootFilesystem: true` to prevent
@@ -231,8 +236,8 @@ hallucinations and optimize configurations:
             for general queries.
         -   **`search_documents`**: Use this to search for relevant GKE guides
             or examples when you don't have a specific question.
-        -   **`get_document`**: Use this to fetch full document contents when
-            you have a specific document ID.
+        -   **`get_documents`**: Use this to fetch full document contents when
+            you have specific document resource names.
 
 --------------------------------------------------------------------------------
 
