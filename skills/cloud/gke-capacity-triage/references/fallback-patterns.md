@@ -1,34 +1,40 @@
 # General, storage, and Spot fallback patterns
 
-If the workload also requests a GPU or TPU, or a reservation is in the
-evidence (a `reservations` field on a priority, or the user names one), also
-read `references/accelerators-and-reservations.md`.
+Step 4 always uses this file. `SKILL.md` Step 4 says when to also read
+`references/accelerators-and-reservations.md`.
 
-## Contents
+## Table of Contents
 
-- [Quota limit](#quota-limit): Lines 19-49
-- [Fallback delay on a priority](#fallback-delay-on-a-priority): Lines 51-81
-- [One zone or one machine series in the ComputeClass](#one-zone-or-one-machine-series-in-the-computeclass): Lines 83-96
-- [Zone pinned by the Pod](#zone-pinned-by-the-pod): Lines 98-123
-- [Only large machine types](#only-large-machine-types): Lines 125-134
-- [Disk type that the fallback series can't attach](#disk-type-that-the-fallback-series-cant-attach): Lines 136-150
-- [Spot-only priorities](#spot-only-priorities): Lines 152-162
-- [Last-resort behavior and recovery](#last-resort-behavior-and-recovery): Lines 164-175
-- [No custom ComputeClass](#no-custom-computeclass): Lines 177-198
+- [Quota limit](#quota-limit): Lines 18-55
+- [Fallback delay on a priority](#fallback-delay-on-a-priority): Lines 57-87
+- [One zone or one machine series](#one-zone-or-one-machine-series): Lines 89-105
+- [Zone pinned by the Pod](#zone-pinned-by-the-pod): Lines 107-136
+- [Only large machine types](#only-large-machine-types): Lines 138-147
+- [Disk type that the fallback series can't attach](#disk-type-that-the-fallback-series-cant-attach): Lines 149-163
+- [Spot-only priorities](#spot-only-priorities): Lines 165-183
+- [Last-resort behavior and recovery](#last-resort-behavior-and-recovery): Lines 185-199
+- [No custom ComputeClass](#no-custom-computeclass): Lines 201-222
 
 ## Quota limit
 
 Read the quota name from the MIG's **Errors** tab, as described in
 [ScaleUp errors](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/cluster-autoscaler-scale-up.md).
-Before you say whether a fallback can help, work out which quota in
-`{project_id}` each priority rule draws on. Use the "CPU quota limits",
-"GPU quota", "TPU quota", and "Preemptible quotas" sections of
-[Allocation quotas](https://docs.cloud.google.com/compute/resource-usage.md):
-"GPU quota" and "TPU quota" say that standard and Spot VMs have different
-quotas, and "Preemptible quotas" says that Spot VMs and Flex-start VMs
-consume preemptible quota after the project requests it, and standard quota
-if the project has never requested preemptible quota. For flex-start with
-queued provisioning,
+Before you say whether a fallback can help, work out which quotas in
+`{project_id}` each priority rule draws on. Use the "Regional and global
+quotas", "CPU quota limits", "Disk quotas", "GPU quota", "TPU quota",
+"Preemptible quotas", and "External IP addresses" sections of
+[Allocation quotas](https://docs.cloud.google.com/compute/resource-usage.md),
+and take each quota's name and dimension from those sections, not from the
+machine series name. "GPU quota" and "TPU quota" say that standard and Spot
+VMs have different quotas, and "Preemptible quotas" says that Spot VMs and
+Flex-start VMs consume preemptible quota after the project requests it, and
+standard quota if the project has never requested preemptible quota, so a
+zero preemptible limit in such a project is not a finding. Cite the specific
+section of Allocation quotas (such as "CPU quota limits", "Disk quotas", or
+"Preemptible quotas") for each quota finding, and report a quota that you
+could not read as unverified, never as zero or as having room.
+
+For flex-start with queued provisioning,
 [Troubleshoot quota issues](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/provisioningrequest.md)
 says that all VMs provisioned by Provisioning Request requests use
 preemptible quotas. For TPU reservations,
@@ -43,8 +49,8 @@ no waiting period before GKE falls back to the next priority, except when
 using TPUs or the Flex Start provisioning model, which support a
 configurable delay." Say so, apply the "Fallback delay on a priority"
 pattern before you call the fallback immediate, and note that a fallback
-helps only if it draws on a quota that still has room. For the quota itself,
-point the user to the increase request in
+helps only if every CPU, GPU, TPU, storage, and IP quota it draws on has
+room. For the quota itself, point the user to the increase request in
 [Verify project quotas](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/custom-computeclass.md)
 and report it separately from the capacity finding.
 
@@ -73,22 +79,25 @@ exception in
 [Analyze autoscaler fallback behavior](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/custom-computeclass.md)
 ("TPUs or the Flex Start provisioning model"), say that the two pages
 differ, and don't state whether the delay applies. If it's unset, treat the
-fallback as immediate: per the same section of
+fallback as immediate: per the "priorities" section of
 [ComputeClass](https://docs.cloud.google.com/kubernetes-engine/docs/reference/crds/computeclass.md),
 GKE falls back as soon as the initial provisioning attempt is unsuccessful.
 When `capacityCheckWaitTimeSeconds` is not set, state in the report that
 priority fallback is immediate for each attributed error (a resource
 unavailability error as well as `QUOTA_EXCEEDED`).
 
-## One zone or one machine series in the ComputeClass
+## One zone or one machine series
 
 Every priority rule allows the same zone, or only one `machineFamily` or
 `machineType`. Follow
 [Choose your fallback compute priorities](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-custom-compute-classes.md)
 and
 [Request machine series instead of machine types](https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/computeclasses.md)
-to widen the class. When the error lists recommended zones (recorded in Step
-3), propose those zones, as described in
+to widen the class. If `{location}` is a single zone (zonal cluster), widen
+machine series, not ComputeClass zones: "Considerations" of
+[Place GKE Pods in specific zones](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/gke-zonal-topology.md)
+says that Standard clusters must be regional clusters. When the error lists
+recommended zones (recorded in Step 3), propose those zones, as described in
 [Resolve errors by error reasons](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-resource-availability.md).
 Per that section, when no other zones in the region have capacity, the error
 message doesn't list alternative zones. For a TPU priority, don't add a
@@ -97,9 +106,10 @@ machine-series fallback; see the "TPU slices" pattern in
 
 ## Zone pinned by the Pod
 
-The Pod pins a zone with `nodeSelector` or `nodeAffinity`, or has a topology
-spread constraint with `whenUnsatisfiable: DoNotSchedule`. Point the user to
-the Pod-level fix that the docs give, and say that it is the user's
+The Pod pins a zone with `nodeSelector` or `nodeAffinity`, uses required
+zonal `podAntiAffinity` across more replicas than eligible zones, or has a
+topology spread constraint with `whenUnsatisfiable: DoNotSchedule`. Point the
+user to the Pod-level fix that the docs give, and say that it is the user's
 decision:
 
 - For the topology spread constraint: per "Limitations" of
@@ -116,6 +126,9 @@ decision:
   If a bound zonal volume also pins the zone, report both pins and use the
   "Disk type that the fallback series can't attach" pattern for the fix
   instead of proposing to remove the Pod's pin.
+- For required `podAntiAffinity`: point the user to the mitigation for the
+  anti-affinity messages in
+  [Node auto-provisioning fails scheduling predicates](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/cluster-autoscaler-scale-up.md).
 
 Don't propose ComputeClass zones in the same change. Per the caution in
 [Prioritize Pod placement in selected zones using a compute class](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/gke-zonal-topology.md):
@@ -154,7 +167,15 @@ A bound zonal volume also pins the zone: widen machine series, not zones.
 Every priority sets `spot: true`. Check Spot availability for the shapes by
 following
 [View the availability of Spot VMs](https://docs.cloud.google.com/compute/docs/instances/view-vm-availability.md)
-and confirm reclaims with
+and, to choose between zones and machine types for the Spot priorities,
+follow
+[View the preemption rate and pricing for Spot VMs](https://docs.cloud.google.com/compute/docs/instances/view-spot-preemption-price.md).
+Both pages cover Spot VMs only (both features are in Preview; check each
+page's "Limitations" section): don't use them to predict on-demand
+availability, and repeat the caution in "Obtainability score for Spot VMs"
+or "Estimated uptime for Spot VMs" of
+[View the availability of Spot VMs](https://docs.cloud.google.com/compute/docs/instances/view-vm-availability.md)
+when you quote a score or uptime. Confirm reclaims with
 [Confirm node preemption](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/node-notready.md)
 whose resolution recommends on-demand VMs for workloads that can't tolerate
 interruptions. Propose an on-demand priority below the Spot ones. See also
@@ -172,7 +193,10 @@ workloads, mention `activeMigration.optimizeRulePriority` as described in
 [Active migration](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-custom-compute-classes.md)
 and check
 [Disable active migration](https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/computeclasses.md)
-before suggesting it for stateful ones.
+before suggesting it for stateful ones. Before you mention it for a
+ComputeClass that a standby capacity buffer uses, check "Standby buffer nodes
+fail to resume" in
+[Troubleshoot capacity buffers](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/capacity-buffers.md).
 
 ## No custom ComputeClass
 
