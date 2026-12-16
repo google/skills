@@ -1,0 +1,4 @@
+from service_module import ServiceManager
+
+mgr = ServiceManager()
+mgr.client.list_buckets()

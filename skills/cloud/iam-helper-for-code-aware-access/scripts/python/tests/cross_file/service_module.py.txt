@@ -1,0 +1,6 @@
+from google.cloud import storage
+
+class ServiceManager:
+    @property
+    def client(self):
+        return storage.Client()

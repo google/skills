@@ -1,0 +1,14 @@
+from google.cloud import storage
+
+def get_client():
+    return None
+
+client1 = get_client() or storage.Client()
+client1.list_buckets()
+
+client2 = None or storage.Client()
+client2.list_buckets()
+
+cond = True
+client3 = cond and storage.Client()
+client3.list_buckets()

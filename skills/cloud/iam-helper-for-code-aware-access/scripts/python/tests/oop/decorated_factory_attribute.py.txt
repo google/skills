@@ -1,0 +1,49 @@
+from cachetools.func import ttl_cache
+from google.cloud import bigquery
+from google.cloud import storage
+
+
+@ttl_cache(maxsize=128, ttl=3600)
+def get_bigquery_client():
+    _client = bigquery.Client()
+    return _client
+
+
+@ttl_cache(maxsize=128, ttl=3600)
+def get_storage_client():
+    _client = storage.Client()
+    return _client
+
+
+class ListBucketsFn:
+    def __init__(self):
+        self._client = None
+
+    def setup(self):
+        if self._client is None:
+            self._client = get_storage_client()
+
+    def process(self):
+        def list_buckets():
+            return self._client.list_buckets()
+
+        return list_buckets()
+
+
+class QueryFn:
+    def __init__(self):
+        self._client = None
+
+    def setup(self):
+        self._client = get_bigquery_client()
+
+    def process(self, sql):
+        return self._client.query(sql)
+
+
+class AnnotatedQueryFn:
+    def setup(self):
+        self.client: object = get_bigquery_client()
+
+    def process(self, sql):
+        return self.client.query(sql)

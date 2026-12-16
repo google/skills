@@ -1,0 +1,67 @@
+from google.adk.tools.mcp_tool import McpToolset
+from google.adk.tools.mcp_tool import StreamableHTTPConnectionParams
+
+READ_ONLY_TOOLS = ["list_dataset_ids", "get_table_info"]
+EXECUTE_SQL = "execute_sql"
+EXECUTE_SQL_TOOLS = [EXECUTE_SQL]
+
+
+def _is_read_only(tool, readonly_context=None):
+    return tool.name.startswith(("list_", "get_"))
+
+
+# List of tool names.
+listed = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(
+        url="https://bigquery.googleapis.com/mcp",
+    ),
+    tool_filter=["list_dataset_ids", "execute_sql"],
+)
+
+# Tuple of tool names.
+tupled = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(
+        url="https://bigquery.googleapis.com/mcp",
+    ),
+    tool_filter=("get_table_info",),
+)
+
+# Tool names from a variable.
+from_variable = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(
+        url="https://bigquery.googleapis.com/mcp",
+    ),
+    tool_filter=READ_ONLY_TOOLS,
+)
+
+# Predicate over tools.
+predicate = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(
+        url="https://bigquery.googleapis.com/mcp",
+    ),
+    tool_filter=_is_read_only,
+)
+
+# Mix of literal and constant tool names.
+mixed = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(
+        url="https://bigquery.googleapis.com/mcp",
+    ),
+    tool_filter=[EXECUTE_SQL, "list_dataset_ids"],
+)
+
+# Constant list of constants.
+nested_constants = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(
+        url="https://bigquery.googleapis.com/mcp",
+    ),
+    tool_filter=EXECUTE_SQL_TOOLS,
+)
+
+# Tool name built at runtime.
+unresolvable = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(
+        url="https://bigquery.googleapis.com/mcp",
+    ),
+    tool_filter=["get_" + "table_info", "list_dataset_ids"],
+)

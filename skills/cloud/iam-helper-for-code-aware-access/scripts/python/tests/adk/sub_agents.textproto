@@ -1,0 +1,29 @@
+# proto-file: scan_results_proto/scan_results.proto
+# proto-message: ScanResults
+adk_agents {
+  agent_class: "google.adk.agents.sequential_agent.SequentialAgent"
+  source_location {
+    file_path: "sub_agents.py"
+    line: 3
+    source_line: "root_agent = SequentialAgent("
+    resolution: "jedi"
+  }
+}
+adk_agents {
+  agent_class: "google.adk.agents.llm_agent.LlmAgent"
+  source_location {
+    file_path: "sub_agents.py"
+    line: 6
+    source_line: "LlmAgent(name=\"researcher\", model=\"gemini-2.0-flash\"),"
+    resolution: "jedi"
+  }
+}
+adk_agents {
+  agent_class: "google.adk.agents.llm_agent.LlmAgent"
+  source_location {
+    file_path: "sub_agents.py"
+    line: 7
+    source_line: "LlmAgent(name=\"writer\", model=\"gemini-2.0-flash\"),"
+    resolution: "jedi"
+  }
+}

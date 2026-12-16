@@ -1,0 +1,3 @@
+class DocumentProcessorServiceClient:
+    def __init__(self, client_options=None): pass
+    def list_processors(self, parent=None): pass

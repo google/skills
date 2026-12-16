@@ -1,0 +1,72 @@
+# proto-file: scan_results_proto/scan_results.proto
+# proto-message: ScanResults
+mcp_toolsets {
+  url: "https://bigquery.googleapis.com/mcp"
+  source_location {
+    file_path: "headers.py"
+    line: 17
+    source_line: "implicit = McpToolset(connection_params=SseConnectionParams(url=URL))"
+    resolution: "jedi"
+  }
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}
+mcp_toolsets {
+  url: "https://bigquery.googleapis.com/mcp"
+  source_location {
+    file_path: "headers.py"
+    line: 20
+    source_line: "other_headers = McpToolset("
+    resolution: "jedi"
+  }
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}
+mcp_toolsets {
+  url: "https://bigquery.googleapis.com/mcp"
+  source_location {
+    file_path: "headers.py"
+    line: 27
+    source_line: "bearer = McpToolset("
+    resolution: "jedi"
+  }
+  credentials {
+    source: "{\'Authorization\': f\'Bearer {credentials.token}\'}"
+    provenance: PROVENANCE_UNKNOWN
+    identity: IDENTITY_UNKNOWN
+  }
+}
+mcp_toolsets {
+  url: "https://bigquery.googleapis.com/mcp"
+  source_location {
+    file_path: "headers.py"
+    line: 32
+    source_line: "provider = McpToolset("
+    resolution: "jedi"
+  }
+  credentials {
+    source: "auth_headers"
+    provenance: PROVENANCE_UNKNOWN
+    identity: IDENTITY_UNKNOWN
+  }
+}
+mcp_toolsets {
+  url: "https://bigquery.googleapis.com/mcp"
+  source_location {
+    file_path: "headers.py"
+    line: 38
+    source_line: "spread = McpToolset("
+    resolution: "jedi"
+  }
+  credentials {
+    source: "{**headers, \'X-Goog-User-Project\': \'p\'}"
+    provenance: PROVENANCE_UNKNOWN
+    identity: IDENTITY_UNKNOWN
+  }
+}

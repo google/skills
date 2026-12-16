@@ -1,0 +1,16 @@
+# proto-file: scan_results_proto/scan_results.proto
+# proto-message: ScanResults
+mcp_toolsets {
+  url: "https://bigquery.googleapis.com/mcp"
+  source_location {
+    file_path: "non_google_url.py"
+    line: 5
+    source_line: "bigquery = McpToolset("
+    resolution: "jedi"
+  }
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}

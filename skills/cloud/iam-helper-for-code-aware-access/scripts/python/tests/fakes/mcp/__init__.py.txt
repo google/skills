@@ -1,0 +1,2 @@
+class StdioServerParameters:
+    def __init__(self, command=None, args=None, env=None): pass

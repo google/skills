@@ -1,0 +1,4 @@
+from google.cloud.storage import Client
+
+client = Client()
+client.list_buckets()

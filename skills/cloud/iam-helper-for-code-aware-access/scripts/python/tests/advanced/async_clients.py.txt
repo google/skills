@@ -1,0 +1,8 @@
+import asyncio
+from google.cloud import storage
+
+async def main():
+    client = storage.AsyncClient()
+    await client.list_buckets()
+
+asyncio.run(main())

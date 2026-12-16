@@ -1,0 +1,7 @@
+from google.adk.agents import LlmAgent
+
+root_agent = LlmAgent(
+    name="assistant",
+    model="gemini-2.0-flash",
+    instruction="Answer questions.",
+)

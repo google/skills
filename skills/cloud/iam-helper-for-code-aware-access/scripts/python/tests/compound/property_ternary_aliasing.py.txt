@@ -1,0 +1,13 @@
+from google.cloud import storage
+
+use_real = True
+
+class ServiceManager:
+    @property
+    def raw_client(self):
+        return storage.Client()
+
+mgr = ServiceManager()
+client = mgr.raw_client if use_real else None
+alias = client
+alias.list_buckets()

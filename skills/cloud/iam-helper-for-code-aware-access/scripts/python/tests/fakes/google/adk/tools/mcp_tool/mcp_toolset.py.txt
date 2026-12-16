@@ -1,0 +1,11 @@
+class McpToolset:
+    def __init__(
+        self,
+        connection_params=None,
+        tool_filter=None,
+        auth_scheme=None,
+        auth_credential=None,
+        header_provider=None,
+    ): pass
+
+MCPToolset = McpToolset

@@ -1,0 +1,42 @@
+# proto-file: scan_results_proto/scan_results.proto
+# proto-message: ScanResults
+gapic_calls {
+  fullname: "google.cloud.storage.Client.list_buckets"
+  source_location {
+    file_path: "return_value_methods.py"
+    line: 5
+    source_line: "buckets = client.list_buckets()"
+    resolution: "jedi"
+  }
+  client_fullname: "google.cloud.storage.Client"
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}
+gapic_calls {
+  fullname: "google.cloud.bigquery.Client.query"
+  source_location {
+    file_path: "return_value_methods.py"
+    line: 7
+    source_line: "job = bigquery.Client().query(\"SELECT 1\")"
+    resolution: "jedi"
+  }
+  client_fullname: "google.cloud.bigquery.Client"
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}
+gapic_calls {
+  fullname: "google.cloud.bigquery.QueryJob.done"
+  source_location {
+    file_path: "return_value_methods.py"
+    line: 8
+    source_line: "job.done()"
+    resolution: "ast_fallback"
+  }
+  client_fullname: "google.cloud.bigquery.QueryJob"
+}

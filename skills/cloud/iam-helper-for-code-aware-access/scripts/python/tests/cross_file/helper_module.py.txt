@@ -1,0 +1,4 @@
+from google.cloud import storage
+
+def make_client():
+    return storage.Client()

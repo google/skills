@@ -1,0 +1,32 @@
+# proto-file: scan_results_proto/scan_results.proto
+# proto-message: ScanResults
+gapic_calls {
+  fullname: "google.cloud.storage.Client.list_buckets"
+  source_location {
+    file_path: "imported_class_alias.py"
+    line: 4
+    source_line: "ClientFactory.create().list_buckets()"
+    resolution: "ast_fallback"
+  }
+  client_fullname: "google.cloud.storage.Client"
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}
+gapic_calls {
+  fullname: "google.cloud.storage.Client.list_buckets"
+  source_location {
+    file_path: "imported_class_alias.py"
+    line: 5
+    source_line: "Factory.create().list_buckets()"
+    resolution: "ast_fallback"
+  }
+  client_fullname: "google.cloud.storage.Client"
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}

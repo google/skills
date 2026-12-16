@@ -1,0 +1,8 @@
+class StdioConnectionParams:
+    def __init__(self, server_params=None, timeout=5.0): pass
+
+class SseConnectionParams:
+    def __init__(self, url=None, headers=None, timeout=5.0): pass
+
+class StreamableHTTPConnectionParams:
+    def __init__(self, url=None, headers=None, timeout=5.0): pass

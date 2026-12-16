@@ -1,0 +1,4 @@
+from google.cloud import bigquery
+
+client = bigquery.Client()
+rows = client.query("SELECT * FROM table").result()

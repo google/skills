@@ -1,0 +1,57 @@
+# proto-file: scan_results_proto/scan_results.proto
+# proto-message: ScanResults
+gapic_calls {
+  fullname: "google.cloud.storage.Client.list_buckets"
+  source_location {
+    file_path: "method_argument.py"
+    line: 25
+    source_line: "threading.Thread(target=client.list_buckets)"
+    resolution: "jedi"
+  }
+  client_fullname: "google.cloud.storage.Client"
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}
+gapic_calls {
+  fullname: "google.cloud.storage.Client.list_buckets"
+  source_location {
+    file_path: "method_argument.py"
+    line: 11
+    source_line: "return fn(**kwargs)"
+    resolution: "jedi"
+  }
+  client_fullname: "google.cloud.storage.Client"
+}
+gapic_calls {
+  fullname: "google.cloud.storage.Client.list_buckets"
+  source_location {
+    file_path: "method_argument.py"
+    line: 21
+    source_line: "executor.submit(client.list_buckets, prefix=\"data/\")"
+    resolution: "jedi"
+  }
+  client_fullname: "google.cloud.storage.Client"
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}
+gapic_calls {
+  fullname: "google.cloud.storage.Client.list_buckets"
+  source_location {
+    file_path: "method_argument.py"
+    line: 22
+    source_line: "executor.submit(fn=client.list_buckets)"
+    resolution: "jedi"
+  }
+  client_fullname: "google.cloud.storage.Client"
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}

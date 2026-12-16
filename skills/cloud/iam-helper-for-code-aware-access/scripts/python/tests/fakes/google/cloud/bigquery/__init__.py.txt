@@ -1,0 +1,5 @@
+class QueryJob:
+    def result(self): pass
+class Client:
+    def __init__(self, credentials=None): pass
+    def query(self, query): return QueryJob()

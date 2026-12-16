@@ -1,0 +1,6 @@
+from functools import partial
+from google.cloud import storage
+
+client = storage.Client()
+list_fn = partial(client.list_buckets, prefix="data/")
+list_fn()

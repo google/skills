@@ -1,0 +1,223 @@
+{
+  "serverMappings": [
+    {
+      "service": "aiplatform.googleapis.com",
+      "hostNames": [
+        "aiplatform.googleapis.com",
+        "us-central1-aiplatform.googleapis.com"
+      ],
+      "toolsets": [
+        {
+          "path": "/mcp/models",
+          "tools": [
+            "create_endpoint",
+            "delete_endpoint",
+            "delete_model",
+            "get_endpoint",
+            "get_model",
+            "get_operation",
+            "list_endpoints",
+            "list_models",
+            "update_endpoint",
+            "update_model",
+            "upload_model"
+          ]
+        },
+        {
+          "path": "/mcp/predict",
+          "tools": [
+            "predict",
+            "raw_predict"
+          ]
+        }
+      ],
+      "allTools": [
+        {
+          "toolName": "create_endpoint",
+          "permissions": [
+            "aiplatform.endpoints.create"
+          ]
+        },
+        {
+          "toolName": "delete_endpoint",
+          "permissions": [
+            "aiplatform.endpoints.delete"
+          ]
+        },
+        {
+          "toolName": "delete_model",
+          "permissions": [
+            "aiplatform.models.delete"
+          ]
+        },
+        {
+          "toolName": "get_endpoint",
+          "permissions": [
+            "aiplatform.endpoints.get"
+          ]
+        },
+        {
+          "toolName": "get_model",
+          "permissions": [
+            "aiplatform.models.get"
+          ]
+        },
+        {
+          "toolName": "get_operation"
+        },
+        {
+          "toolName": "list_endpoints",
+          "permissions": [
+            "aiplatform.endpoints.list"
+          ]
+        },
+        {
+          "toolName": "list_models",
+          "permissions": [
+            "aiplatform.models.list"
+          ]
+        },
+        {
+          "toolName": "predict",
+          "permissions": [
+            "aiplatform.endpoints.predict"
+          ]
+        },
+        {
+          "toolName": "raw_predict",
+          "permissions": [
+            "aiplatform.endpoints.predict"
+          ]
+        },
+        {
+          "toolName": "update_endpoint",
+          "permissions": [
+            "aiplatform.endpoints.update"
+          ]
+        },
+        {
+          "toolName": "update_model",
+          "permissions": [
+            "aiplatform.models.update"
+          ]
+        },
+        {
+          "toolName": "upload_model",
+          "permissions": [
+            "aiplatform.models.upload"
+          ]
+        }
+      ]
+    },
+    {
+      "service": "bigquery.googleapis.com",
+      "hostNames": [
+        "bigquery.googleapis.com"
+      ],
+      "toolsets": [
+        {
+          "path": "/mcp",
+          "tools": [
+            "cancel_job",
+            "execute_sql",
+            "execute_sql_readonly",
+            "get_dataset_info",
+            "get_job",
+            "get_query_results",
+            "get_table_info",
+            "list_dataset_ids",
+            "list_table_ids"
+          ]
+        }
+      ],
+      "allTools": [
+        {
+          "toolName": "cancel_job"
+        },
+        {
+          "toolName": "execute_sql"
+        },
+        {
+          "toolName": "execute_sql_readonly"
+        },
+        {
+          "toolName": "get_dataset_info"
+        },
+        {
+          "toolName": "get_job"
+        },
+        {
+          "toolName": "get_query_results"
+        },
+        {
+          "toolName": "get_table_info"
+        },
+        {
+          "toolName": "list_dataset_ids"
+        },
+        {
+          "toolName": "list_table_ids"
+        }
+      ]
+    },
+    {
+      "service": "logging.googleapis.com",
+      "hostNames": [
+        "logging.googleapis.com"
+      ],
+      "toolsets": [
+        {
+          "path": "/mcp",
+          "tools": [
+            "get_bucket",
+            "get_view",
+            "list_buckets",
+            "list_log_entries",
+            "list_log_names",
+            "list_views"
+          ]
+        }
+      ],
+      "allTools": [
+        {
+          "toolName": "get_bucket",
+          "permissions": [
+            "logging.buckets.get"
+          ]
+        },
+        {
+          "toolName": "get_view",
+          "permissions": [
+            "logging.views.get"
+          ]
+        },
+        {
+          "toolName": "list_buckets",
+          "permissions": [
+            "logging.buckets.list"
+          ]
+        },
+        {
+          "toolName": "list_log_entries",
+          "permissions": [
+            "logging.logEntries.list",
+            "logging.privateLogEntries.list",
+            "logging.views.access"
+          ]
+        },
+        {
+          "toolName": "list_log_names",
+          "permissions": [
+            "logging.logs.list"
+          ]
+        },
+        {
+          "toolName": "list_views",
+          "permissions": [
+            "logging.views.list"
+          ]
+        }
+      ]
+    }
+  ]
+}

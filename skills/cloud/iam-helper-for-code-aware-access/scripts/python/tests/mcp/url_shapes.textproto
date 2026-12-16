@@ -1,0 +1,58 @@
+# proto-file: scan_results_proto/scan_results.proto
+# proto-message: ScanResults
+mcp_toolsets {
+  url: "https://us-central1-aiplatform.googleapis.com/mcp/generate"
+  source_location {
+    file_path: "url_shapes.py"
+    line: 5
+    source_line: "regional = McpToolset("
+    resolution: "jedi"
+  }
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}
+mcp_toolsets {
+  url: "https://storage.googleapis.com/storage/mcp"
+  source_location {
+    file_path: "url_shapes.py"
+    line: 12
+    source_line: "service_path = McpToolset("
+    resolution: "jedi"
+  }
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}
+mcp_toolsets {
+  url: "https://example.googleapis.com/v1/projects/p/locations/l/mcp"
+  source_location {
+    file_path: "url_shapes.py"
+    line: 19
+    source_line: "resource_path = McpToolset("
+    resolution: "jedi"
+  }
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}
+mcp_toolsets {
+  url: "https://bigquery.googleapis.com/mcp/"
+  source_location {
+    file_path: "url_shapes.py"
+    line: 26
+    source_line: "trailing_slash = McpToolset("
+    resolution: "jedi"
+  }
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}

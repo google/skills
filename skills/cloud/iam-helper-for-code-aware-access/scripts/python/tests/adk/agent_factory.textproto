@@ -1,0 +1,11 @@
+# proto-file: scan_results_proto/scan_results.proto
+# proto-message: ScanResults
+adk_agents {
+  agent_class: "google.adk.agents.llm_agent.LlmAgent"
+  source_location {
+    file_path: "agent_factory.py"
+    line: 5
+    source_line: "return LlmAgent(name=\"assistant\", model=model)"
+    resolution: "jedi"
+  }
+}

@@ -1,0 +1,4 @@
+from google.cloud import storage
+
+gcs_client, _ = storage.Client(), None
+gcs_client.list_buckets()

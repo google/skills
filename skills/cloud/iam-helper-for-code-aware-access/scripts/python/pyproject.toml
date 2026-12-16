@@ -1,0 +1,31 @@
+[project]
+name = "iam-code-aware-access-python-scanner"
+version = "0.1.0"
+description = "Python GAPIC call scanner for code aware access skill."
+requires-python = ">=3.12"
+# Runtime dependencies live in the `runtime` dependency group.
+dependencies = []
+
+[tool.uv]
+package = false
+default-groups = ["runtime", "dev"]
+
+[tool.uv.sources]
+iam-code-aware-access-scan-results = { path = "../proto", editable = false }
+
+[dependency-groups]
+runtime = [
+    "jedi>=0.19.0",
+    "parso",
+    "protobuf>=7.35.1,<8",
+    "iam-code-aware-access-scan-results",
+]
+dev = [
+    { include-group = "runtime" },
+    "absl-py>=2.0.0",
+    "pytest>=8.0.0",
+    "pytest-cov",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

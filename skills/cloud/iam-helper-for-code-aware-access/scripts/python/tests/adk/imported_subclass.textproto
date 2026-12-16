@@ -1,0 +1,20 @@
+# proto-file: scan_results_proto/scan_results.proto
+# proto-message: ScanResults
+adk_agents {
+  agent_class: "google.adk.agents.llm_agent.LlmAgent"
+  source_location {
+    file_path: "imported_subclass.py"
+    line: 4
+    source_line: "root_agent = AssistantAgent(name=\"assistant\", model=\"gemini-2.0-flash\")"
+    resolution: "jedi"
+  }
+}
+adk_agents {
+  agent_class: "google.adk.agents.llm_agent.LlmAgent"
+  source_location {
+    file_path: "imported_subclass.py"
+    line: 5
+    source_line: "research_agent = ResearchAgent(name=\"researcher\", model=\"gemini-2.0-flash\")"
+    resolution: "jedi"
+  }
+}

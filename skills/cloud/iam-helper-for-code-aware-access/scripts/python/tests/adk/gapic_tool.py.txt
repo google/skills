@@ -1,0 +1,14 @@
+from google.adk.agents import Agent
+from google.cloud import storage
+
+
+def list_buckets() -> list[str]:
+    """Tool that lists the project's buckets."""
+    return [bucket.name for bucket in storage.Client().list_buckets()]
+
+
+root_agent = Agent(
+    name="storage_assistant",
+    model="gemini-2.0-flash",
+    tools=[list_buckets],
+)

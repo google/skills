@@ -1,0 +1,30 @@
+# proto-file: scan_results_proto/scan_results.proto
+# proto-message: ScanResults
+mcp_toolsets {
+  url: "https://bigquery.googleapis.com/mcp"
+  source_location {
+    file_path: "indirect_args.py"
+    line: 10
+    source_line: "from_constant = McpToolset("
+    resolution: "jedi"
+  }
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}
+mcp_toolsets {
+  url: "https://storage.googleapis.com/storage/mcp"
+  source_location {
+    file_path: "indirect_args.py"
+    line: 28
+    source_line: "from_params_variable = McpToolset(connection_params=params)"
+    resolution: "jedi"
+  }
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}

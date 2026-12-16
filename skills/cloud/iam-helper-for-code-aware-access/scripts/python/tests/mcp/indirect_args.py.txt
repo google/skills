@@ -1,0 +1,28 @@
+import os
+
+from google.adk.tools.mcp_tool import McpToolset
+from google.adk.tools.mcp_tool import SseConnectionParams
+
+BIGQUERY_MCP_URL = "https://bigquery.googleapis.com/mcp"
+REGION = "us-central1"
+
+# URL from a module constant.
+from_constant = McpToolset(
+    connection_params=SseConnectionParams(url=BIGQUERY_MCP_URL),
+)
+
+# URL built at runtime.
+from_fstring = McpToolset(
+    connection_params=SseConnectionParams(
+        url=f"https://{REGION}-aiplatform.googleapis.com/mcp",
+    ),
+)
+
+# URL from the environment.
+from_env = McpToolset(
+    connection_params=SseConnectionParams(url=os.environ["MCP_URL"]),
+)
+
+# Connection params from a variable.
+params = SseConnectionParams(url="https://storage.googleapis.com/storage/mcp")
+from_params_variable = McpToolset(connection_params=params)

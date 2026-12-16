@@ -1,0 +1,10 @@
+from google.cloud import storage
+
+def with_logging(func):
+    def wrapper(*args, **kwargs):
+        return func(*args, **kwargs)
+    return wrapper
+
+client = storage.Client()
+decorated_list = with_logging(client.list_buckets)
+decorated_list()

@@ -1,0 +1,6 @@
+from google.cloud import storage
+
+flag = True
+client, status = (storage.Client() if flag else None), 200
+if client:
+    client.list_buckets()

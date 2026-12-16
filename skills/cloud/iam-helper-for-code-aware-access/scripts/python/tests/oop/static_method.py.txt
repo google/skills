@@ -1,0 +1,6 @@
+from google.cloud import storage
+
+client = storage.Client()
+name = client.bucket_path("b")
+storage.Client.bucket_path("b")
+client.list_buckets(prefix=name)

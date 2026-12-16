@@ -1,0 +1,14 @@
+class OAuthFlowAuthorizationCode:
+    def __init__(self, authorizationUrl=None, tokenUrl=None, scopes=None): pass
+
+
+class OAuthFlowClientCredentials:
+    def __init__(self, tokenUrl=None, scopes=None): pass
+
+
+class OAuthFlows:
+    def __init__(self, authorizationCode=None, clientCredentials=None): pass
+
+
+class OAuth2:
+    def __init__(self, flows=None): pass

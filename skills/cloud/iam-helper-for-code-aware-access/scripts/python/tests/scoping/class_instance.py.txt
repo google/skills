@@ -1,0 +1,11 @@
+from google.cloud import storage
+
+class StorageManager:
+    def __init__(self):
+        self.client = storage.Client()
+        
+    def get_buckets(self):
+        return self.client.list_buckets()
+
+manager = StorageManager()
+manager.get_buckets()

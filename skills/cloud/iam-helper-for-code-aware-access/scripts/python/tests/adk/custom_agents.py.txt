@@ -1,0 +1,9 @@
+from google.adk.agents import LlmAgent
+
+
+class AssistantAgent(LlmAgent):
+    """Assistant with project defaults."""
+
+
+class ResearchAgent(AssistantAgent):
+    """Assistant specialised for research."""

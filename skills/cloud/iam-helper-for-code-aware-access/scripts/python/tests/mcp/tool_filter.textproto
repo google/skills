@@ -1,0 +1,107 @@
+# proto-file: scan_results_proto/scan_results.proto
+# proto-message: ScanResults
+mcp_toolsets {
+  url: "https://bigquery.googleapis.com/mcp"
+  tool_filters: "list_dataset_ids"
+  tool_filters: "execute_sql"
+  source_location {
+    file_path: "tool_filter.py"
+    line: 14
+    source_line: "listed = McpToolset("
+    resolution: "jedi"
+  }
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}
+mcp_toolsets {
+  url: "https://bigquery.googleapis.com/mcp"
+  source_location {
+    file_path: "tool_filter.py"
+    line: 22
+    source_line: "tupled = McpToolset("
+    resolution: "jedi"
+  }
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}
+mcp_toolsets {
+  url: "https://bigquery.googleapis.com/mcp"
+  tool_filters: "list_dataset_ids"
+  tool_filters: "get_table_info"
+  source_location {
+    file_path: "tool_filter.py"
+    line: 30
+    source_line: "from_variable = McpToolset("
+    resolution: "jedi"
+  }
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}
+mcp_toolsets {
+  url: "https://bigquery.googleapis.com/mcp"
+  source_location {
+    file_path: "tool_filter.py"
+    line: 38
+    source_line: "predicate = McpToolset("
+    resolution: "jedi"
+  }
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}
+mcp_toolsets {
+  url: "https://bigquery.googleapis.com/mcp"
+  tool_filters: "execute_sql"
+  tool_filters: "list_dataset_ids"
+  source_location {
+    file_path: "tool_filter.py"
+    line: 46
+    source_line: "mixed = McpToolset("
+    resolution: "jedi"
+  }
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}
+mcp_toolsets {
+  url: "https://bigquery.googleapis.com/mcp"
+  tool_filters: "execute_sql"
+  source_location {
+    file_path: "tool_filter.py"
+    line: 54
+    source_line: "nested_constants = McpToolset("
+    resolution: "jedi"
+  }
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}
+mcp_toolsets {
+  url: "https://bigquery.googleapis.com/mcp"
+  source_location {
+    file_path: "tool_filter.py"
+    line: 62
+    source_line: "unresolvable = McpToolset("
+    resolution: "jedi"
+  }
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}

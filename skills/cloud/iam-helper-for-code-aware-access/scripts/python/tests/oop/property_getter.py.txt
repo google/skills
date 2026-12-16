@@ -1,0 +1,14 @@
+# Issue fixed via AST fallback: Jedi static type inference does not resolve return types for methods
+# decorated with @property without explicit type hints. Accessing
+# service.client resolves to the Property/Function object rather than
+# storage.Client, but AST fallback traces class member returns.
+
+from google.cloud import storage
+
+class CloudService:
+    @property
+    def client(self):
+        return storage.Client()
+
+service = CloudService()
+service.client.list_buckets()

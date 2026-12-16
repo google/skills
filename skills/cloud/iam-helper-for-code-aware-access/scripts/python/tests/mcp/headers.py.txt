@@ -1,0 +1,42 @@
+import google.auth
+from google.adk.tools.mcp_tool import McpToolset
+from google.adk.tools.mcp_tool import SseConnectionParams
+from google.adk.tools.mcp_tool import StreamableHTTPConnectionParams
+
+URL = "https://bigquery.googleapis.com/mcp"
+
+credentials, _ = google.auth.default()
+headers = {"Authorization": f"Bearer {credentials.token}"}
+
+
+def auth_headers(ctx):
+  return {"Authorization": f"Bearer {credentials.token}"}
+
+
+# Nothing passed: ADK adds Application Default Credentials.
+implicit = McpToolset(connection_params=SseConnectionParams(url=URL))
+
+# Headers without an Authorization header.
+other_headers = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(
+        url=URL, headers={"X-Goog-User-Project": "p"}
+    ),
+)
+
+# Bearer token in static headers, not traced yet.
+bearer = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(url=URL, headers=headers),
+)
+
+# Header provider, too dynamic to trace.
+provider = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(url=URL),
+    header_provider=auth_headers,
+)
+
+# Headers that may hold an Authorization header.
+spread = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(
+        url=URL, headers={**headers, "X-Goog-User-Project": "p"}
+    ),
+)
