@@ -15,7 +15,7 @@ description: >-
   or data-manager-api-audience-ingestion skills) or first-time credential
   setup (use the data-manager-api-setup skill).
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
   category: GoogleAds
 ---
@@ -120,3 +120,20 @@ To find what a processing reason means and how to fix it, see
 *   [Configure destinations and headers](https://developers.google.com/data-manager/api/devguides/concepts/destinations.md)
 *   [Best practices](https://developers.google.com/data-manager/api/devguides/concepts/best-practices.md)
 *   [Limits and quotas](https://developers.google.com/data-manager/api/devguides/limits.md)
+
+## Documentation Grounding
+
+To let an AI coding assistant search official public Data Manager API
+documentation on `developers.google.com`, pair this skill with the remote
+[Developer Knowledge MCP server](https://developers.google.com/knowledge/mcp#configure-ide)
+(`https://developerknowledge.googleapis.com/mcp`) and the
+[`retrieving-developer-knowledge`](https://developers.google.com/knowledge/mcp#agent-skill)
+agent skill.
+
+When Developer Knowledge MCP tools are connected, look up Data Manager API error
+codes, diagnostics, destinations, limits, or best practices by calling
+`search_documents` with focused keywords and passing the returned `parent`
+resource name to `get_documents` only when full page context is needed (never
+pass raw URLs directly to `get_documents`). If Developer Knowledge MCP tools are
+unavailable, return empty results, omit the target guide, or return an error,
+fall back to live URL-reading or web-search tools.

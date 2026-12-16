@@ -10,7 +10,7 @@ description: >-
   UNAUTHENTICATED, PERMISSION_DENIED, or other errors from requests after setup
   (use the data-manager-api-troubleshooting skill).
 metadata:
-  version: "1.1.3"
+  version: "1.1.4"
   publisher: google
   category: GoogleAds
 ---
@@ -114,3 +114,21 @@ Select the language-specific installation guide below:
 *   [Node Setup Reference](references/node.md) (packages: `@google-ads/datamanager` and `@google-ads/datamanager-util`)
 *   [PHP Setup Reference](references/php.md) (packages: `googleads/data-manager` and `googleads/data-manager-util`)
 *   [.NET Setup Reference](references/dotnet.md) (packages: `Google.Ads.DataManager.V1` and `Google.Ads.DataManager.Util`)
+
+## Documentation Grounding
+
+To let an AI coding assistant search official public Data Manager API
+documentation on `developers.google.com`, pair this skill with the remote
+[Developer Knowledge MCP server](https://developers.google.com/knowledge/mcp#configure-ide)
+(`https://developerknowledge.googleapis.com/mcp`) and the
+[`retrieving-developer-knowledge`](https://developers.google.com/knowledge/mcp#agent-skill)
+agent skill.
+
+When Developer Knowledge MCP tools are connected, look up Data Manager API
+guides (such as API access setup, OAuth verification, production deployment, or
+client library installation) by calling `search_documents` with focused keywords
+and passing the returned `parent` resource name to `get_documents` only when
+full page context is needed (never pass raw URLs directly to `get_documents`).
+If Developer Knowledge MCP tools are unavailable, return empty results, omit the
+target guide, or return an error, fall back to live URL-reading or web-search
+tools.
