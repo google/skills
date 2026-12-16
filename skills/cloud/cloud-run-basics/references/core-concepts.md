@@ -16,6 +16,10 @@ For full product overviews, see
 *   **Cloud Run functions:** Deploy directly as Cloud Run services; Cloud
     Functions v2 (2nd-gen) functions can be detached into standalone Cloud Run
     services with `gcloud functions detach` and triggered via Eventarc.
+*   **Cloud Run instances storage caveat:** The local filesystem is writable
+    but ephemeral and does not survive stops or restarts; mount external
+    storage such as Cloud Storage (`cloud-storage`) or NFS for files that must
+    persist.
 
 ## Autoscaling and Billing Constraints
 

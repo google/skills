@@ -12,7 +12,7 @@ worker pools, and instances.
 -   [Cloud Run Jobs](#cloud-run-jobs) (L158)
 -   [Cloud Run Worker Pools](#cloud-run-worker-pools) (L183)
 -   [Cloud Run Instances and Compose](#cloud-run-instances-and-compose) (L228)
--   [Configuration, Logs, Proxy and Teardown](#configuration-logs-proxy-and-teardown) (L274)
+-   [Configuration, Logs, Proxy and Teardown](#configuration-logs-proxy-and-teardown) (L278)
 
 ## Basic Syntax
 
@@ -232,7 +232,11 @@ gcloud run deploy my-service \
     `start`, `restart`, `list`, `delete`). As of December 2026, Cloud Run
     instances are available in supported Cloud Run regions except
     `europe-west1`, `us-central1`, and `us-east1` (examples below use
-    `europe-west4`). See
+    `europe-west4`). The local filesystem is writable but ephemeral and does
+    not survive stops or restarts, so mount a Cloud Storage bucket
+    (`--add-volume=name=data,type=cloud-storage,bucket=MY_BUCKET` paired with
+    `--add-volume-mount=volume=data,mount-path=/mnt/data`) or NFS volume for
+    files that must persist. See
     [Create a Cloud Run instance](https://docs.cloud.google.com/run/docs/quickstarts/instances/create-instance.md).
 
     ```bash
