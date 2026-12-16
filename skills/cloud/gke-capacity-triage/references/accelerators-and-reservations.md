@@ -1,22 +1,21 @@
 # Accelerator, TPU, and reservation patterns
 
-Use these patterns when the workload requests a GPU or TPU, or when a
-reservation is in the evidence (a `reservations` field on a priority, or the
-user names one). If quota limits, fallback delays, Pod zone pins, storage
-incompatibility, Spot-only priorities, or no custom ComputeClass also apply,
-also read `references/fallback-patterns.md`.
+Step 4 patterns for a workload that requests a GPU or TPU, or for an incident
+with a reservation in the evidence. Step 4 always uses
+`references/fallback-patterns.md` as well.
 
-## Contents
+## Table of Contents
 
-- [Accelerator unavailable in every zone](#accelerator-unavailable-in-every-zone): Lines 15-32
-- [TPU slices](#tpu-slices): Lines 34-50
+- [Accelerator unavailable in every zone](#accelerator-unavailable-in-every-zone): Lines 13-31
+- [TPU slices](#tpu-slices): Lines 33-50
 - [Reservation not used](#reservation-not-used): Lines 52-99
 
 ## Accelerator unavailable in every zone
 
-The Pod requests a GPU or TPU and each zone of the region reports the error
-for this workload, so more zones won't help. Name the options that the docs
-list, without ranking them:
+The Pod requests a GPU or TPU and each zone of the region in the evidence
+reports the error for this workload (and no error lists alternative zones),
+so state directly that adding more zones won't help. Name the options that
+the docs list, without ranking them:
 
 - A reservation, per
   [Use capacity reservations for in-demand hardware](https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/computeclasses.md).
@@ -33,11 +32,12 @@ as well.
 
 ## TPU slices
 
-For a TPU request, also point the user to the options in
-[Insufficient TPU resources to satisfy the TPU request](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/tpus.md)
-and
-[Resolve errors when you create TPU slices](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-resource-availability.md).
-Before you offer flex-start for a TPU, open "Requirements" of
+For a TPU request, cite "How GKE handles capacity issues" of
+[Troubleshoot TPUs in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/tpus.md)
+(which lists the TPU consumption options: reservations, flex-start, Spot VMs,
+and on-demand) and
+[Resolve errors when you create TPU slices](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-resource-availability.md)
+in the report. Before you offer flex-start for a TPU, open "Requirements" of
 [About GPU, TPU, and H4D consumption with flex-start provisioning mode](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/dws.md)
 and quote the zones that it lists for that TPU version. If the user's zones
 aren't listed, say that flex-start isn't available there; don't name zones
