@@ -67,17 +67,25 @@ the remediation involves generating `gcloud` commands.
 
 Use the minimum required privilege.
 
-*   **Command Template**:
+*   **Command Templates**:
 
-    ```bash
-    gcloud projects add-iam-policy-binding PROJECT_ID --member="serviceAccount:SA_EMAIL" --role="roles/ROLE_NAME"
-    ```
+    *   **Project-level role**:
+
+        ```bash
+        gcloud projects add-iam-policy-binding PROJECT_ID --member="serviceAccount:SA_EMAIL" --role="roles/ROLE_NAME"
+        ```
+
+    *   **Service-account-scoped impersonation / `actAs` (`roles/iam.serviceAccountUser`)**: prefer binding directly on the target deployment service account rather than project-wide:
+
+        ```bash
+        gcloud iam service-accounts add-iam-policy-binding DEPLOYMENT_SA_EMAIL --member="serviceAccount:SA_EMAIL" --role="roles/iam.serviceAccountUser"
+        ```
 
 *   **Identifying the Principal (SA_EMAIL)**:
 
     *   Look for the service account in the error message (e.g.,
-        `service-12345678@gcp-sa-adc.iam.gserviceaccount.com` or the deployment
-        SA).
+        `service-12345678@gcp-sa-designcenter.iam.gserviceaccount.com`
+        or the deployment SA).
     *   If the service account cannot be determined, use the placeholder
         `<SERVICE_ACCOUNT_EMAIL>`.
 
