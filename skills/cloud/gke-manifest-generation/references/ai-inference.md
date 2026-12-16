@@ -77,17 +77,17 @@ spec:
               nvidia.com/gpu: 4
           livenessProbe:
             httpGet:
-              path: /healthz
+              path: /health
               port: http-api
             periodSeconds: 30
           readinessProbe:
             httpGet:
-              path: /healthz
+              path: /health
               port: http-api
             periodSeconds: 10
           startupProbe:
             httpGet:
-              path: /healthz
+              path: /health
               port: http-api
             failureThreshold: 60
             periodSeconds: 10

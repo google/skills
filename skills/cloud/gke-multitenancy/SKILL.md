@@ -8,7 +8,7 @@ description: >-
   for single-tenant cluster configuration or general deployment instructions
   (use gke-basics or gke-app-onboarding instead).
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   publisher: google
   category: Containers
 ---
@@ -172,13 +172,21 @@ spec:
   egress:
   - to:
     - podSelector: {}
-  - to:  # Allow DNS
-    - namespaceSelector: {}
+  - to:  # Allow DNS to kube-dns and Cloud DNS (plus NodeLocal DNSCache)
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
       podSelector:
         matchLabels:
           k8s-app: kube-dns
+    - ipBlock:
+        cidr: 169.254.169.254/32  # Cloud DNS (add fd20:ce::254/128 for dual-stack/IPv6)
+    - ipBlock:
+        cidr: 169.254.20.10/32    # NodeLocal DNSCache (add fd80::20:10/128 for dual-stack/IPv6)
     ports:
     - protocol: UDP
+      port: 53
+    - protocol: TCP
       port: 53
 ```
 

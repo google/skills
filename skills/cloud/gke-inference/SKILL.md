@@ -8,7 +8,7 @@ description: >-
   GKE RAG with Cloud SQL/AlloyDB (use google-cloud-solution-rag-enterprise-search-gke-sqldb),
   or batch/HPC (use gke-batch-hpc).
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
   publisher: google
   category: Containers
 ---
@@ -61,8 +61,8 @@ gcloud container ai profiles models list --quiet
 # Find valid accelerator/server combinations for a model
 gcloud container ai profiles list --model=<MODEL_NAME> --quiet
 
-# Example: what can run Gemma 2 9B?
-gcloud container ai profiles list --model=gemma-2-9b-it --quiet
+# Example: what can run Gemma 4 E4B?
+gcloud container ai profiles list --model=google/gemma-4-E4B-it --quiet
 ```
 
 ### 2. Generate Manifest
@@ -77,7 +77,8 @@ gcloud container ai profiles manifests create \
 
 **Parameters:**
 
--   `--model`: Model ID (e.g., `gemma-2-9b-it`, `llama-3-8b`)
+-   `--model`: Namespaced model ID (e.g., `google/gemma-4-E4B-it`,
+    `openai/gpt-oss-20b`)
 -   `--model-server`: Inference server (`vllm`, `tgi`, `triton`, `tensorrt-llm`)
 -   `--accelerator-type`: GPU/TPU type (`nvidia-l4`, `nvidia-tesla-a100`,
     `nvidia-h100-80gb`)
@@ -88,7 +89,7 @@ gcloud container ai profiles manifests create \
 
 ```bash
 gcloud container ai profiles manifests create \
-  --model=gemma-2-9b-it \
+  --model=google/gemma-4-E4B-it \
   --model-server=vllm \
   --accelerator-type=nvidia-l4 \
   --target-ntpot-milliseconds=50 --quiet > inference.yaml
@@ -155,7 +156,7 @@ spec:
 :                     : enterprise ML            :             :               :
 | NVIDIA H100 / H200  | Frontier model training, | 80/141 GB   | Highest       |
 :                     : high throughput          :             :               :
-| NVIDIA B200 (A4)    | Blackwell-scale          | 192 GB      | Highest       |
+| NVIDIA B200 (A4)    | Blackwell-scale          | 180 GB      | Highest       |
 :                     : training, FP4 precision  :             :               :
 | NVIDIA GB200 (A4X)  | Rack-scale AI (Grace     | Massive     | Highest       |
 :                     : Blackwell Superchip)     :             :               :
@@ -179,10 +180,14 @@ spec:
   minReplicas: 1
   maxReplicas: 10
   metrics:
-  - type: Pods
-    pods:
+  - type: External
+    external:
       metric:
-        name: gpu_duty_cycle
+        name: kubernetes.io|container|accelerator|duty_cycle
+        selector:
+          matchLabels:
+            resource.labels.container_name: llm-server
+            resource.labels.namespace_name: default
       target:
         type: AverageValue
         averageValue: "80"

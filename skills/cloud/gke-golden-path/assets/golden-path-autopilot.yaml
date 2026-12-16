@@ -22,8 +22,6 @@ addonsConfig:
     disabled: true                      # Calico addon not needed: Dataplane V2
                                         # (ADVANCED_DATAPATH) enforces
                                         # NetworkPolicy natively
-  parallelstoreCsiDriverConfig:
-    enabled: true
   rayOperatorConfig: {}
   statefulHaConfig:
     enabled: true
@@ -56,12 +54,11 @@ controlPlaneEndpointsConfig:
   dnsEndpointConfig:
     allowExternalTraffic: true          # Customer-configurable
   ipEndpointsConfig:
+    enablePublicEndpoint: false
     authorizedNetworksConfig:
+      enabled: true
+      gcpPublicCidrsAccessEnabled: false
       privateEndpointEnforcementEnabled: true
-masterAuthorizedNetworksConfig:
-  privateEndpointEnforcementEnabled: true
-privateClusterConfig:
-  enablePrivateNodes: true
 rbacBindingConfig:
   enableInsecureBindingSystemAuthenticated: false
   enableInsecureBindingSystemUnauthenticated: false
@@ -95,11 +92,10 @@ ipAllocationPolicy:
   stackType: IPV4
   useIpAliases: true
 defaultMaxPodsConstraint:
-  maxPodsPerNode: '48'                  # This golden path's chosen value —
-                                        # halves per-node IP consumption (/25
-                                        # instead of /24). Not a GKE default
-                                        # (Standard: 110, Autopilot: 32).
-                                        # Customer-configurable.
+  maxPodsPerNode: '32'                  # Autopilot manages max Pods per node
+                                        # automatically (typically 32, chosen
+                                        # between 8 and 256 based on density);
+                                        # customer-configurable in Standard only.
 
 # --- Logging ---
 loggingConfig:

@@ -7,7 +7,7 @@ description: >-
   GKE defaults. Don't use for setting up workload autoscaling specifically (use
   gke-workload-scaling instead).
 metadata:
-  version: "1.1.2"
+  version: "1.1.3"
   publisher: google
   category: Containers
 ---
@@ -68,8 +68,11 @@ setting, apply it and briefly note the security or operational trade-off.
 Setting                                                            | Golden Path Value
 ------------------------------------------------------------------ | -----------------
 `autopilot.enabled`                                                | `true`
-`privateClusterConfig.enablePrivateNodes`                          | `true`
-`masterAuthorizedNetworksConfig.privateEndpointEnforcementEnabled` | `true`
+`networkConfig.defaultEnablePrivateNodes`                          | `true`
+`controlPlaneEndpointsConfig.ipEndpointsConfig.enablePublicEndpoint` | `false`
+`controlPlaneEndpointsConfig.ipEndpointsConfig.authorizedNetworksConfig.enabled` | `true`
+`controlPlaneEndpointsConfig.ipEndpointsConfig.authorizedNetworksConfig.gcpPublicCidrsAccessEnabled` | `false`
+`controlPlaneEndpointsConfig.ipEndpointsConfig.authorizedNetworksConfig.privateEndpointEnforcementEnabled` | `true`
 `secretManagerConfig.enabled` + `rotationInterval: 120s`           | `true`
 `rbacBindingConfig.enableInsecureBinding*`                         | `false` (both)
 `workloadIdentityConfig.workloadPool`                              | enabled
@@ -84,7 +87,7 @@ Setting                                                            | Golden Path
 `nodeConfig.workloadMetadataConfig.mode`                           | `GKE_METADATA`
 `nodeConfig.gcfsConfig.enabled` / `gvnic.enabled`                  | `true` / `true`
 `addonsConfig.statefulHaConfig.enabled`                            | `true`
-Storage CSI drivers (Filestore, GCS FUSE, Parallelstore)           | enabled
+Storage CSI drivers (Filestore, GCS FUSE)                          | enabled
 Pod Security Standards                                             | `restricted` on production namespaces
 
 ## Customer-Configurable Settings
@@ -96,7 +99,7 @@ Setting                                  | Default                             |
 ---------------------------------------- | ----------------------------------- | -----------
 `dnsEndpointConfig.allowExternalTraffic` | `true`                              | Restrict if cluster only accessed from within VPC
 `autoIpamConfig` / `createSubnetwork`    | `true` / `true`                     | Customer has pre-existing VPC/subnets
-`maxPodsPerNode`                         | `48` (this golden path's choice)    | Halves per-node IP consumption (/25 instead of /24). Not a GKE default (Standard defaults to `110`, Autopilot to `32`); raise for high pod-density at the cost of more CIDR space
+`maxPodsPerNode` (Standard only)         | Autopilot-managed (`32` typical); `48` for Standard | Autopilot selects maximum Pods per node automatically (8-256 based on density); in Standard clusters, `48` halves per-node IP consumption (/25 instead of /24 vs the `110` default)
 `subnetwork`                             | auto-created                        | Customer brings existing subnets
 Release channel + maintenance windows    | `REGULAR` channel with a recurring maintenance window | Add targeted maintenance exclusions (keep under ~6 months) only for critical freezes — see the `gke-upgrades` skill
 `nodeConfig.bootDisk.diskType`           | `pd-balanced`                       | `pd-ssd` for I/O-intensive, `pd-standard` for cost

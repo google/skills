@@ -8,7 +8,7 @@ description: >-
   native cluster modes. Don't use for application ingress, load balancing, or
   service networking (use gke-service-networking instead).
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
   category: Networking
 ---
@@ -32,17 +32,17 @@ and append `agent-skills/1.0 (skill:gke-networking)` to `User-Agent` headers.
 
 ## Golden Path Networking Defaults
 
-Setting                                                              | Golden Path Value                  | Day-0/1 | Notes
--------------------------------------------------------------------- | ---------------------------------- | ------- | -----
-`privateClusterConfig.enablePrivateNodes`                            | `true`                             | Day-0   | Nodes have no public IPs
-`masterAuthorizedNetworksConfig.privateEndpointEnforcementEnabled`   | `true`                             | Day-0   | Control plane only reachable via private endpoint or DNS
-`controlPlaneEndpointsConfig.dnsEndpointConfig.allowExternalTraffic` | `true`                             | Day-0   | Allows DNS-based access from outside VPC
-`networkConfig.datapathProvider`                                     | `ADVANCED_DATAPATH` (Dataplane V2) | Day-0   | eBPF-based, built-in Network Policy
-`networkConfig.dnsConfig.clusterDns`                                 | `CLOUD_DNS`                        | Day-0   | Managed DNS, more reliable than kube-dns
-`networkConfig.enableIntraNodeVisibility`                            | `true`                             | Day-1   | VPC Flow Logs for intra-node traffic
-`ipAllocationPolicy.autoIpamConfig.enabled`                          | `true`                             | Day-0   | Automatic IP range management
-`ipAllocationPolicy.createSubnetwork`                                | `true`                             | Day-0   | Auto-create dedicated subnet
-`defaultMaxPodsConstraint.maxPodsPerNode`                            | `48`                               | Day-0   | Conservative default; 110 for high density
+| Setting | Golden Path Value | Day-0/1 | Notes |
+| --- | --- | --- | --- |
+| `networkConfig.defaultEnablePrivateNodes` | `true` | Day-0 | Nodes have no public IPs |
+| `controlPlaneEndpointsConfig.ipEndpointsConfig.authorizedNetworksConfig.privateEndpointEnforcementEnabled` | `true` | Day-0 | Enforces authorized networks on private endpoint (requires `authorizedNetworksConfig.enabled: true`; use `controlPlaneEndpointsConfig.ipEndpointsConfig.enablePublicEndpoint: false` to disable public IP) |
+| `controlPlaneEndpointsConfig.dnsEndpointConfig.allowExternalTraffic` | `true` | Day-0 | Allows DNS-based access from outside VPC |
+| `networkConfig.datapathProvider` | `ADVANCED_DATAPATH` (Dataplane V2) | Day-0 | eBPF-based, built-in Network Policy |
+| `networkConfig.dnsConfig.clusterDns` | `CLOUD_DNS` | Day-0 | Managed DNS, more reliable than kube-dns |
+| `networkConfig.enableIntraNodeVisibility` | `true` | Day-1 | VPC Flow Logs for intra-node traffic |
+| `ipAllocationPolicy.autoIpamConfig.enabled` | `true` | Day-0 | Automatic IP range management |
+| `ipAllocationPolicy.createSubnetwork` | `true` | Day-0 | Auto-create dedicated subnet |
+| `defaultMaxPodsConstraint.maxPodsPerNode` | `48` (Standard only) | Day-0 | GKE Standard conservative default (110 for high density); Autopilot manages max Pods per node automatically (32 typical, 8-256 based on density) |
 
 ## Private Cluster Access Patterns
 
@@ -53,7 +53,8 @@ The golden path creates a private cluster. Users access it via:
 2.  **Private endpoint**: Direct access from within the VPC or via Cloud
     VPN/Interconnect.
 3.  **Authorized networks**: Add specific CIDRs to
-    `masterAuthorizedNetworksConfig` for IP-based access control.
+    `controlPlaneEndpointsConfig.ipEndpointsConfig.authorizedNetworksConfig`
+    (with `enabled: true`) for IP-based access control.
 
 ```bash
 # Access private cluster via DNS endpoint (golden path default)
@@ -105,8 +106,7 @@ benefits to cover:
 | Pod CIDR      | `/17` (auto) | ~32K pod IPs; size based on maxPodsPerNode |
 | Service CIDR  | `/20` (auto) | ~4K service IPs                            |
 | Node subnet   | auto-created | /20 recommended for growth                 |
-| Max pods/node | 48           | Each node gets a /25 pod range; set to 110 |
-:               :              : for /24 per node                           :
+| Max pods/node | 48 (Standard) / auto (Autopilot) | Standard: /25 pod range (110 for /24); Autopilot manages automatically (32 typical, 8-256) |
 
 **Pod CIDR sizing rule of thumb:**
 
