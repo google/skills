@@ -12,7 +12,7 @@ worker pools, and instances.
 -   [Cloud Run Jobs](#cloud-run-jobs) (L158)
 -   [Cloud Run Worker Pools](#cloud-run-worker-pools) (L183)
 -   [Cloud Run Instances and Compose](#cloud-run-instances-and-compose) (L228)
--   [Configuration, Logs, Proxy and Teardown](#configuration-logs-proxy-and-teardown) (L271)
+-   [Configuration, Logs, Proxy and Teardown](#configuration-logs-proxy-and-teardown) (L274)
 
 ## Basic Syntax
 
@@ -229,7 +229,10 @@ gcloud run deploy my-service \
 
 -   **Cloud Run instances:** Create and manage standalone, long-lived singleton
     containers with `gcloud beta run instances` (`create`, `ssh`, `stop`,
-    `start`, `restart`, `list`, `delete`). See
+    `start`, `restart`, `list`, `delete`). As of December 2026, Cloud Run
+    instances are available in supported Cloud Run regions except
+    `europe-west1`, `us-central1`, and `us-east1` (examples below use
+    `europe-west4`). See
     [Create a Cloud Run instance](https://docs.cloud.google.com/run/docs/quickstarts/instances/create-instance.md).
 
     ```bash
@@ -238,15 +241,15 @@ gcloud run deploy my-service \
         --image=ubuntu:24.04 \
         --command=sleep --args=infinity \
         --no-default-url \
-        --region=europe-west1 \
+        --region=europe-west4 \
         --quiet
-    gcloud beta run instances ssh my-box --region=europe-west1
+    gcloud beta run instances ssh my-box --region=europe-west4
 
     # Singleton web server with an HTTPS endpoint
     gcloud beta run instances create my-singleton \
         --image=us-docker.pkg.dev/cloudrun/container/hello:latest \
         --port=8080 \
-        --region=europe-west1 \
+        --region=europe-west4 \
         --no-invoker-iam-check \
         --quiet
     ```
@@ -295,5 +298,5 @@ gcloud run deploy my-service \
     gcloud run services delete my-service --region europe-west1 --quiet
     gcloud run jobs delete my-job --region europe-west1 --quiet
     gcloud run worker-pools delete my-workerpool --region europe-west1 --quiet
-    gcloud beta run instances delete my-box --region europe-west1 --quiet
+    gcloud beta run instances delete my-box --region europe-west4 --quiet
     ```
