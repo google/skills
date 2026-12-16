@@ -17,7 +17,7 @@ description: >-
   Bigtable, Firestore).
 license: Apache-2.0
 metadata:
-  version: "1.1.3"
+  version: "1.1.4"
   publisher: google
   tags: "gcs, storage, cloud-storage, buckets, objects"
   category: Storage
@@ -359,7 +359,9 @@ Toolbox (`cloud-storage`), read [MCP Usage](references/mcp-usage.md). When a
 
 -   [High-Performance Storage](references/high-performance-storage.md): Rapid
     Bucket, Rapid Cache (Anywhere Cache), and hierarchical namespace for AI/ML,
-    analytics, and other performance-critical workloads.
+    analytics, and other performance-critical workloads. For advanced Rapid
+    Bucket design, streaming, and tuning, route to the
+    `google-cloud-storage-rapid-bucket-architect` skill.
 
 -   [Cloud Storage FUSE](references/gcsfuse.md): Installing Cloud Storage FUSE,
     mounting buckets, file operations, POSIX semantics and limitations (locking,
