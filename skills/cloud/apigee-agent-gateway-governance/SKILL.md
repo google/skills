@@ -1,7 +1,7 @@
 ---
 name: apigee-agent-gateway-governance
 metadata:
-  version: "1.0.5"
+  version: "1.0.6"
   publisher: google
   category: AiAndMachineLearning
 description: >-
@@ -23,8 +23,10 @@ description: >-
 # Apigee as an Agent Gateway Service Extension
 
 Wires an Apigee proxy in as an **ext-proc callout** on a GCP Agent Gateway. The
-proxy is a **processor, not an API proxy**: it has no backend, inspects the LLM
-request and response the gateway hands it, and returns a verdict.
+proxy is a **no-route processor, not an API proxy**: it has a `RouteRule` with
+no `TargetEndpoint` (no backend), runs identity/request checks in the Request
+flow and token counting and response steps in the Response flow, and returns a
+verdict.
 
 ## Usage Attribution
 
@@ -32,85 +34,70 @@ request and response the gateway hands it, and returns a verdict.
 MUST read and follow the instructions in
 [Usage Attribution](references/attribution.md).
 
-You build the proxy; the user does not.
+## Modes and planning
 
-**Two modes, one schema. Decide which before anything else, and say which.**
-Input file present → **prod mode**: it is the contract, every value comes from
-it, and a missing or malformed field is a refusal, not a default. No input file
-and the user is describing an outcome → **dev mode**: apply the documented
-defaults, show a plan with durations and get approval, start with identity and
-metering only, write `apigee-agent-gateway-governance.yaml` at the end as the
-handoff. `assets/apigee-agent-gateway-governance.example.yaml` documents the
-schema both modes use.
+You build the proxy; the user does not. **Two modes, one schema — decide which
+before anything else, and state it:**
 
-Modes, defaults, durations, cost disclosure and the interlocks that bind both:
-`references/modes.md`. **Read it before you start.**
+-   **Prod mode** (input file present): the file is the contract. Every value
+    comes from it; a missing or malformed field is a refusal, never a default.
+-   **Dev mode** (no input file; user describes an outcome): apply documented
+    defaults, present a plan with durations and wait for approval, start with
+    identity and metering only, and write `apigee-agent-gateway-governance.yaml`
+    at the end as the handoff.
 
-**Colour the plan's ACTION column** — green `REUSE`, cyan `CREATE`/`RESERVE`,
-yellow `APPEND`/`MODIFY`; full palette in `references/modes.md`. Yellow is the
-one that earns its place: it is the only signal that a resource the user already
-owns is being changed. Rendered plain, the one row that modifies something is
-indistinguishable from the dozen that do not — which is exactly the row the
-approval exists for.
+Schema: `assets/apigee-agent-gateway-governance.example.yaml`. Modes, defaults,
+durations, cost disclosure, and interlocks: [Modes](references/modes.md) —
+**read it before you start.**
+
+**Colour the plan's ACTION column** (green `REUSE`, cyan `CREATE`/`RESERVE`,
+yellow `APPEND`/`MODIFY`; full palette in [Modes](references/modes.md)). Yellow
+is the only signal that a resource the user already owns is being changed.
 
 ## Prerequisite: where the agent runs
 
-Check this **before** building anything. It decides whether traffic can reach
-the gateway at all, and it is silent when wrong — every step below still
-succeeds while nothing arrives.
+Verify this **before** building anything — getting it wrong fails silently while
+every build step succeeds and no traffic arrives.
 
-**Use Agent Runtime**, created with `agent_gateway_config` /
-`agent_to_anywhere_config`. It is the supported path and the orchestrator builds
-the client-side PSC, routing, DNS and cert trust for you. There is no `gcloud`
-surface for this and no console path — it is SDK-only, at agent creation time.
-See
-[Route traffic through Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-gateway-runtime-deploy.md)
-for the binding, and `references/networking-psc.md` for a worked example.
+-   **Use Agent Runtime** created with `agent_gateway_config` /
+    `agent_to_anywhere_config` (SDK-only at creation time; no `gcloud` or
+    console path). The orchestrator builds client-side PSC, routing, DNS, and
+    cert trust. See
+    [Route traffic through Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-gateway-runtime-deploy.md)
+    and [Networking](references/networking-psc.md).
+-   **Set `GOOGLE_API_PREVENT_AGENT_TOKEN_SHARING_FOR_GCP_SERVICES: "False"` in
+    the agent's `env_vars`**, or every invocation 401s on the agent's own
+    `sessions.create` before user code runs (invisible at deploy time; see
+    [Gotchas](references/gotchas.md), Agent Gateway).
 
-**Set `GOOGLE_API_PREVENT_AGENT_TOKEN_SHARING_FOR_GCP_SERVICES: "False"` in the
-agent's `env_vars`, or every invocation 401s** on the agent's own
-`sessions.create`, before user code runs. Deploy-time invisible. Full symptom
-and isolation: `references/gotchas.md`, Agent Gateway.
-
-Where the agent runs is otherwise settled — the premise is a working gateway and
-a working agent. Do not explain how to build one or list unsupported compute
-unprompted; `references/networking-psc.md` has the constraints if it turns out
-to matter.
+Do not explain how to build an agent or list unsupported compute unprompted.
 
 ## Tool versions
 
-Do not assume these are installed or current.
+Do not assume these are installed or current:
 
 Tool                                         | Minimum     | Why
 -------------------------------------------- | ----------- | ---
-`gcloud`                                     | **588.0.0** | `apigee apis import --from-template` is on the GA track at this version; older SDKs need `gcloud beta`
+`gcloud`                                     | **588.0.0** | `apigee apis import --from-template` is GA here; older SDKs need `gcloud beta`
 `google-cloud-aiplatform[agent_engines,adk]` | `>=2.1,<3`  | Agent Runtime client used to bind the agent to the gateway
-`google-adk`                                 | `>=2.9,<3`  | only if you build the test agent with ADK
+`google-adk`                                 | `>=2.9,<3`  | Only if building a test agent with ADK
 
-**On gcloud >= 588.0.0: every feature must keep its `uid`, and the template must
-never declare `endpoints` or `targets`.** All six features set `uid` today and
-the template declares neither, so the shipped bundle is correct — but both are
-load-bearing now, and breaking either one still compiles, still deploys, and
-reports nothing. Mechanism and symptoms: `references/gotchas.md`, under
-Authoring (AFT).
+**On `gcloud` >= 588.0.0: every feature must keep its `uid`, and the template
+must never declare `endpoints` or `targets`** — breaking either still compiles
+and deploys silently ([Gotchas](references/gotchas.md), Authoring (AFT)).
 
 ```bash
-gcloud version | head -1          # confirm >= 588.0.0
-gcloud components update          # if older
+gcloud version | head -1          # confirm >= 588.0.0; else gcloud components update
 pip install "google-cloud-aiplatform[agent_engines,adk]>=2.1,<3" "google-adk>=2.9,<3"
+python3 scripts/compile_check.py assets/apigee-proxy-template.yaml   # needs PyYAML (pip install pyyaml)
 ```
 
-`scripts/compile_check.py` needs PyYAML and names the interpreter if it is
-missing. `pip install pyyaml`, or run it with a Python 3 that has it; gcloud's
-bundled interpreter does not, and the SDK's vendored `yaml` is Python 2.
-
-```bash
-python3 scripts/compile_check.py assets/apigee-proxy-template.yaml
-```
+`scripts/compile_check.py` needs Python 3 with PyYAML (not gcloud's bundled
+interpreter).
 
 ## Execution model
 
-Three layers, and the choice between them is not stylistic:
+Three layers (not stylistic):
 
 Layer                 | Used for                                               | Why
 --------------------- | ------------------------------------------------------ | ---
@@ -119,189 +106,128 @@ Layer                 | Used for                                               |
 **REST (`curl`)**     | env properties, envgroups, deployments, debug sessions | no `gcloud` equivalent today
 
 The customer owns **one** input file
-(`assets/apigee-agent-gateway-governance.example.yaml`). It is the
-version-controlled artifact. Never hand-edit the generated proxy: regenerate it.
+(`assets/apigee-agent-gateway-governance.example.yaml`). Never hand-edit the
+generated proxy: regenerate it.
 
-**Run the Apigee-side sequence with the script, not by hand.** Steps 1, 3 and 4
-below are order-dependent and each fails in a way that reads as a different
-problem. `scripts/deploy_proxy.sh` does all three, preserves the properties
-map, polls the async operation, and exits non-zero if the deployment does not
-come up `EXTENSIBLE`:
+**Run the Apigee-side sequence with `scripts/deploy_proxy.sh`, not by hand.**
+Steps 1, 3, and 4 are order-dependent and fail misleadingly when run manually;
+the script preserves the properties map, polls the async operation, and exits
+non-zero if the deployment is not `EXTENSIBLE`:
 
 ```bash
 scripts/deploy_proxy.sh --org "$ORG" --env "$ENV" --proxy "$PROXY" \
-  --template assets/apigee-proxy-template.yaml [--service-account "$SA"] --yes \
+  --template assets/apigee-proxy-template.yaml [--service-account "$SA"] [--yes] \
   [--index-endpoint-id ID --index-id ID --sc-project P --sc-region R --embeddings-model M]
 ```
 
-Run it without `--yes` first: it prints the plan and changes nothing. Show that
-plan, then re-run with `--yes` once the user agrees.
+Run without `--yes` first to show the plan; re-run with `--yes` after approval.
+Pass the Vector Search flags at deploy time (do not hand-edit those three IDs
+into `assets/feature-semantic-cache.yaml`, which bypasses leftover-placeholder
+checks). `scripts/ensure_gateway_connectivity.sh` follows the same `--yes` gate
+for step 0.
 
-**The vector-search flags are the one exception to "edit the default in every
-feature that declares it".** Those three ids are substituted at deploy time
-and checked for leftovers; hand-editing them into `feature-semantic-cache.yaml`
-deploys fine, skips the check, and makes the file single-use.
+## Inputs to resolve first
 
-`scripts/ensure_gateway_connectivity.sh` is the same idea for the gateway leg
-(step 0). It is the only part of this skill that modifies a resource the user
-already owns, so it applies nothing without `--yes`.
-
-The steps are written out below so you can diagnose a failure, not so you can
-retype them.
-
-## Inputs you must resolve first
-
-**Environment prerequisites: `references/setup.md`** — gcloud SDK (588+),
-project, billing, `gcloud services enable`, region, credentials, IAM. Nothing
-below creates any of it.
-
-Prod: from the input file, then environment, then ask — never invent. Dev: apply
-the `references/modes.md` defaults, and ask only for what has none.
+Prerequisites (SDK 588+, project, billing, APIs, region, auth, IAM):
+[Setup](references/setup.md). Prod mode: every value comes from the input file;
+a missing or empty required field is a hard refusal — name it and stop, never
+invent a value ([Modes](references/modes.md), Hard refusal). Dev mode: apply
+the [Modes](references/modes.md) defaults and ask only for values that have no
+default (Modes, What you ask for):
 
 -   `project`, `region`
 -   `apigee.org`, `apigee.environment`, `apigee.envgroup`, `apigee.hostname`,
     `apigee.proxy`
 -   `network.vpc`, `network.subnet`, `network.networkAttachment`
--   `gateway.name`, `gateway.matchPaths` (a **list**, one entry per wire shape),
+-   `gateway.name`, `gateway.matchPaths` (list, one suffix per wire shape),
     `gateway.manageNetworkConfig`
 
-**`matchPaths` drives TWO artifacts; write both from the same list.** The
-**AuthzPolicy** `paths[].suffix` gets one suffix per entry, verbatim with
-leading punctuation kept — it decides what the gateway routes to Apigee. The
-template's **`LLM_URI_MATCH`** gets one `(request.uri Like "*<entry>*")` clause
-per entry, OR-ed, leading `:` or `/` **stripped** — it decides what the proxy
-acts on once it arrives. The shipped two-entry default gives:
+Key input invariants:
 
-```
-((request.uri Like "*generateContent*") or (request.uri Like "*chat/completions*"))
-```
-
-The AuthzPolicy is the outer gate and wins: a suffix list narrower than
-`matchPaths` means the missing shape never reaches Apigee at all. Derive both
-from the input file and never from the default when the file disagrees — the
-file is the reviewable contract and a mismatch is invisible once deployed.
-
-**A one-entry list is legitimate** and governs one shape. Dropping an entry
-governs one fewer **silently** — deploys clean, zero transactions for the shape
-dropped — and narrows `feature-normalize`, Model Armor and the cache together.
-`references/gotchas.md`, Runtime.
-
-**`semanticCache` is a KNOWN ISSUE whenever it is on — warn, then build it.**
-The key is the prompt embedding alone: no caller, no model, no shape. A hit
-therefore crosses callers — similar prompts share an answer — and one model
-behind one shape does not make it safe. With more shapes the first model to
-answer answers for the other too: empty HTTP 200 across shapes, wrong-model
-body within one. Warn whenever the cache is on, not only on multi-shape, then
-build. Wording: `references/modes.md`; mechanism: `references/gotchas.md`.
-
-**Each entry is a SUFFIX match.** You write these, not the user — derive them
-from which endpoint their agent actually calls, and do not ask them to reason
-about suffixes. Vertex's OpenAI-compatible endpoint and `api.openai.com` need
-different entries, and getting it wrong governs nothing silently; the forms and
-the evidence are in `references/gotchas.md`, Runtime.
-
-**There is no `apiShape` field.** Metering does not depend on the wire shape —
-the count is normalised in JS across both — so the field selected nothing and
-was removed. Adding a shape is an `||` branch in `extract-model.js` plus an
-entry in `matchPaths`.
-
-**Three places carry the callout hostname and all three must match** — the
-Apigee envgroup, the AuthzExtension `authority`/`service`, and the private DNS A
-record. You set all three from one value: a build invariant to hold, not a
-question for the user. It becomes a topic only when a callout never lands, and
-then it is the first check. Build order matters alongside it — the
-AuthzExtension is inert until the host resolves and the proxy is deployed, so
-"the extension exists" is not evidence that leg works. `references/gotchas.md`,
-Runtime.
+-   **`matchPaths` drives two artifacts from the same list.** AuthzPolicy
+    `paths[].suffix` takes each entry verbatim with leading punctuation kept
+    (the outer gate: a shape missing here never reaches Apigee). The template's
+    `LLM_URI_MATCH` takes `(request.uri Like "*<entry>*")` OR-ed with leading
+    `:` or `/` stripped; the shipped two-entry default is
+    `((request.uri Like "*generateContent*") or (request.uri Like "*chat/completions*"))`.
+    Write both from the input file, never from that default when the file
+    disagrees; a mismatch is invisible once deployed.
+    Derive suffixes from the agent's endpoint yourself; do not ask the user to
+    invent suffixes. A single-entry list is valid; dropping an entry silently
+    ungoverns that shape ([Gotchas](references/gotchas.md), Runtime). There is
+    no `apiShape` field — adding a shape is an `||` branch in
+    `extract-model.js` plus a `matchPaths` entry.
+-   **`semanticCache` is a KNOWN ISSUE whenever enabled — warn, then build.**
+    The cache key is the prompt embedding alone (no caller, no model, no shape),
+    so hits cross callers and across shapes return an empty HTTP 200 (or
+    wrong-model body within one shape). Warn whenever caching is enabled, then
+    build ([Modes](references/modes.md), [Gotchas](references/gotchas.md)).
+-   **Three places carry the callout hostname and must match identically:**
+    Apigee envgroup, AuthzExtension `authority`/`service`, and private DNS A
+    record. The AuthzExtension is inert until the host resolves and the proxy is
+    deployed ([Gotchas](references/gotchas.md), Runtime). Set all three from one
+    value yourself; do not ask the user. When a callout never lands, check this
+    first.
 
 ## Workflow
 
-### 0. Gateway: give it a route into the VPC
+Steps are documented below for diagnosis; prefer the scripts for execution.
 
-A gateway with no `networkConfig` has no route into the customer's VPC and
-cannot resolve the callout hostname. **This skill builds it** — network
-attachment, egress and DNS peering — so its absence is a build step, not a
-blocker, and should be reported that way. Do not open with an alarm about a
-resource you are about to create.
+### 0. Gateway: route into the VPC
 
-One thing here does need the user, and it is the reason this is step 0 rather
-than a silent prerequisite: attaching egress is **one-way and affects traffic
-they already run**. Settle it in the plan, before anything executes — see
-"Confirm everything up front" below. Capturing a known-good agent turn first is
-worth doing when they are nervous about a production gateway, because it
-separates "never worked" from "we broke it"; it is a precaution to offer, not a
-step to impose.
+A gateway without `networkConfig` has no VPC route and cannot resolve the
+callout host. **This skill builds it** (network attachment, egress attachment,
+DNS peering): absence is a build step, not a blocker. It is silent, because
+ordinary agent traffic goes to public Google endpoints and never enters the
+VPC; only the Apigee callout fails.
 
 ```bash
 gcloud network-services agent-gateways describe "$GATEWAY" \
   --location="$REGION" --project="$PROJECT" --format='value(networkConfig)'
-gcloud network-security authz-policies list \
-  --location="$REGION" --project="$PROJECT"
+gcloud network-security authz-policies list --location="$REGION" --project="$PROJECT"
 ```
 
-**A console-created gateway already has a CUSTOM AuthzPolicy** — an IAP
-`REQUEST_AUTHZ` one, which coexists with ours and is not needed for the egress
-JWT. You never create the gateway, so assess it rather than assuming.
-`references/gotchas.md`, Agent Gateway.
+A console-created gateway already carries an IAP `REQUEST_AUTHZ` CUSTOM
+AuthzPolicy, which runs in a different phase, coexists cleanly, and is not
+needed for the egress JWT ([Gotchas](references/gotchas.md), Agent Gateway).
 
-Empty `networkConfig` output means missing, and it is easy to miss: the gateway
-still serves ordinary agent traffic perfectly, because that path goes to public
-Google endpoints and never enters the VPC. Only the Apigee callout fails.
+**Attaching egress is one-way and affects live traffic:**
+`egress.networkAttachment` is immutable once set and pins **all** gateway egress
+into the VPC (the subnet must have Private Google Access or Cloud NAT, or agents
+lose Google API access; the script refuses without one — see its egress checks
+in `scripts/ensure_gateway_connectivity.sh`). Settle consent in the plan up
+front, and offer to capture a known-good agent turn first on production
+gateways.
 
-If it is missing, behaviour depends on `gateway.manageNetworkConfig`:
-
--   **`true`** — run the script below. It creates the network attachment, then
-    read-modify-writes the gateway to add the egress attachment and DNS peering.
-    Agreement for this is taken in the plan, not here; `--yes` carries it.
--   **`false`** — the user has said they want to make this change themselves.
-    Print the script invocation and let them run it. Do not modify the gateway.
+-   `gateway.manageNetworkConfig: true` — run
+    `scripts/ensure_gateway_connectivity.sh` (pass `--yes` after plan approval).
+    Always use the script: `agent-gateways import` is a whole-resource upsert
+    that silently drops `registries`/`protocols` if hand-built.
+-   `gateway.manageNetworkConfig: false` — print the invocation for the user; do
+    not modify the gateway.
 
 ```bash
 scripts/ensure_gateway_connectivity.sh \
   --gateway "$GATEWAY" --project "$PROJECT" --region "$REGION" \
   --vpc "$VPC" --subnet "$SUBNET" --attachment "$ATTACHMENT" \
-  --domain "$DNS_DOMAIN"            # add --yes only after the user agrees
+  --domain "$DNS_DOMAIN"            # add --yes only after approval
 ```
 
-Either way `networkConfig` has to exist before the Apigee work starts — not
-because its absence is an error, but because every later step then succeeds and
-governs nothing.
+Either way, `networkConfig` must exist before the Apigee work starts: without
+it every later step succeeds and governs nothing. The script also guards the
+gateway import: the export's `etag` makes a concurrent edit fail the import
+instead of being overwritten, and it injects `PROTOCOL_UNSPECIFIED` when the
+export lacks `protocols`.
 
-Use the script, not the raw commands: `import` is a whole-resource upsert and a
-hand-built YAML silently drops the gateway's `registries` and `protocols`. Why,
-and the `etag` and `PROTOCOL_UNSPECIFIED` handling: `references/gotchas.md`.
+### 1. Apigee: enable a dedicated environment
 
-### 1. Apigee: enable the environment
-
-The env must carry `apigee-service-extension-enabled=true`. No `gcloud` flag
-exists; PATCH the properties map.
-
-```bash
-curl -s -H "Authorization: Bearer $TOKEN" \
-  "https://apigee.googleapis.com/v1/organizations/$ORG/environments/$ENV"
-```
-
-**The PATCH replaces the whole map.** Read it first and re-send every property
-you intend to keep, or you will silently drop them.
-
-```bash
-curl -X PATCH -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  "https://apigee.googleapis.com/v1/organizations/$ORG/environments/$ENV?updateMask=properties" \
-  -d '{"properties":{"property":[{"name":"apigee-service-extension-enabled","value":"true"}]}}'
-```
-
-This does **not** disable Apigee Analytics — the two coexist; if analytics looks
-missing it is the separate per-environment add-on. `references/gotchas.md`.
-
-**Use a dedicated environment**, attached to **exactly one envgroup**. An
-environment in two makes the gateway 404 every request with the extension never
-invoked. It also leaves the `/` base path free, which is what the proxy ships
-with.
-
-`scripts/ensure_apigee_environment.sh` creates the environment, attaches it to
-the regional runtime instance, and creates and attaches the envgroup — so step 2
-is already done when it succeeds. It creates billable resources and applies
-nothing without `--yes`; that agreement is taken in the plan, not here.
+Use a **dedicated environment** attached to **exactly one envgroup** (in two or
+more, the gateway 404s every request with the extension never invoked; a
+dedicated env also leaves `/` free). `scripts/ensure_apigee_environment.sh`
+creates the env (omitting `type` on create, then PATCHing `BASE` to
+`COMPREHENSIVE`), attaches it to the regional instance (~4 min, **locks the
+environment** while running), and creates/attaches the envgroup (also completes
+step 2):
 
 ```bash
 scripts/ensure_apigee_environment.sh \
@@ -309,27 +235,33 @@ scripts/ensure_apigee_environment.sh \
   --envgroup "$ENVGROUP" --hostname "$HOSTNAME"      # add --yes to apply
 ```
 
-It is idempotent and resumable, and refuses with exit 2 when the environment is
-already in another envgroup or the envgroup exists on a different hostname. It
-also handles three things a runbook tends to get wrong — the omitted `type` on
-create, the four-minute instance attachment that **locks the environment**, and
-polling the operation rather than a `GET` that succeeds too early.
+It creates **billable** resources and applies nothing without `--yes`; take
+that agreement in the plan, not here. It is idempotent and resumable, and exits
+2 when the environment is already in another envgroup or the envgroup exists
+with a different hostname.
 
-### 2. Apigee: envgroup on the callout hostname
-
-Done already if step 1's script ran. Verify, or do it by hand for an envgroup
-that already exists. The hostname must be exactly the callout host, and the
-group must be attached to the env.
+The env must carry `apigee-service-extension-enabled=true`. No `gcloud` flag
+exists — PATCH the properties map over REST. **The PATCH replaces the entire
+properties map:** GET it first and re-send every property to keep. Enabling this
+does **not** disable Apigee Analytics (they coexist; Analytics is a separate
+per-env add-on, [Gotchas](references/gotchas.md)).
 
 ```bash
+# Read existing properties first, then PATCH the full merged map:
 curl -s -H "Authorization: Bearer $TOKEN" \
-  "https://apigee.googleapis.com/v1/organizations/$ORG/envgroups/$ENVGROUP/attachments"
+  "https://apigee.googleapis.com/v1/organizations/$ORG/environments/$ENV"
+curl -X PATCH -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  "https://apigee.googleapis.com/v1/organizations/$ORG/environments/$ENV?updateMask=properties" \
+  -d '{"properties":{"property":[{"name":"apigee-service-extension-enabled","value":"true"}]}}'
 ```
 
-**How many envgroups is the environment in?** More than one and the callout
-never lands. `deploy_proxy.sh` enforces this before touching anything and exits
-2 naming them; `assess_integration.sh` reports it. Read the failure literally if
-it fires — the environment is wrong, not the script.
+### 2. Apigee: verify single envgroup on callout hostname
+
+Already done if `ensure_apigee_environment.sh` ran. Otherwise confirm the
+envgroup carries the exact callout hostname and the environment is in **exactly
+one** envgroup (`GET .../envgroups/$ENVGROUP/attachments`). Both
+`deploy_proxy.sh` and `assess_integration.sh` check this count and fail on >1
+before changing anything; if it fires, use a dedicated environment.
 
 ### 3. Build the proxy from the template
 
@@ -338,190 +270,159 @@ gcloud apigee apis import organizations/$ORG/apis/$PROXY \
   --from-template=assets/apigee-proxy-template.yaml
 ```
 
-Each `features:` entry resolves **relative to the template file's own
-directory**, never the working directory, so a bare filename must sit beside the
-template (a subpath like `features/feature-identity.yaml` works too). `assets/`
-is flat by convention, not compiler demand — but moving a file without updating
-`features:` fails the import with a bare `FileNotFoundError`.
+-   **Relative paths:** `features:` entries resolve relative to the template's
+    directory, not cwd. Moving an asset without updating `features:` fails the
+    import with a bare `FileNotFoundError`.
+-   **Context-aware access:** a `Permission denied` on an org you can access
+    is the credential, not the access: with context-aware access on, the
+    default gcloud credential is rejected. For any `gcloud` call, not only
+    `import`, set `CLOUDSDK_AUTH_ACCESS_TOKEN` to the output of
+    `gcloud auth application-default print-access-token`.
+-   **Parameter overrides:** no `--parameters` flag exists. `gcloud` passes an
+    empty caller-parameter map, so **edit `default` in every FEATURE file that
+    declares the parameter**, not in the template (editing the template silently
+    does nothing — e.g. `MA_CONTINUE_ON_ERROR` stays `ENFORCE`; `LLM_URI_MATCH`
+    lives in four features). `scripts/compile_check.py` fails on any drift. The
+    Vector Search IDs are the one exception: pass them as `deploy_proxy.sh`
+    flags.
+-   **Optional recipes:** add feature files to `features:`
+    ([Recipes](references/recipes.md)).
+-   **`tokenMetering.models` is NOT generative:** a bucket exists only as an
+    `LLMTokenQuota` step in `assets/feature-token-metering.yaml` with a matching
+    `*_TOKEN_LIMIT` parameter. Three exist: `gemini-pro`, `gemini-flash`, and
+    `other`, the catch-all for any model whose name contains neither
+    `pro`/`argon` nor `flash`/`hydrogen`. Omitting `other` silently unmeters
+    every non-Gemini model; adding a bucket requires editing the feature file.
 
-If you get `Permission denied on resource ... (or it may not exist)` on an org
-you demonstrably have access to, it is the credential, not the access. With
-context-aware access enabled the default gcloud credential is rejected. Pass the
-ADC token instead:
+### 4. Deploy and confirm `EXTENSIBLE`
 
-```bash
-CLOUDSDK_AUTH_ACCESS_TOKEN=$(gcloud auth application-default print-access-token) \
-  gcloud apigee apis import ...
-```
-
-To change a parameter, **edit the `default` in every FEATURE that declares it**
-— not in the template. `gcloud apigee apis import` passes an empty
-caller-parameter map, so each feature resolves its own default and the
-template's declaration of the same name is never read. Editing the template
-changes nothing, silently, and the compile still passes. Measured: setting
-`MA_CONTINUE_ON_ERROR` to DRY_RUN in the template shipped ENFORCE on a
-fail-closed policy. `LLM_URI_MATCH` is declared in four features and all four
-must agree. `scripts/compile_check.py` fails on any disagreement. There is no
-`--parameters` flag.
-
-Enable an optional recipe by adding its feature to the template's `features`
-list. See `references/recipes.md`.
-
-**`tokenMetering.models` in the input file is NOT generative.** It documents
-which buckets exist; it does not create them. A bucket is real only when it has
-an `LLMTokenQuota` step in `feature-token-metering.yaml` and a matching
-`*_TOKEN_LIMIT` parameter. Three exist: `gemini-pro`, `gemini-flash` and `other`
-— the catch-all for any model whose name contains neither `pro`/`argon` nor
-`flash`/`hydrogen`. Adding a fourth entry to the list meters nothing, and
-**omitting `other`
-silently unmeters every non-Gemini model**: the count is extracted and then
-discarded, with no `ratelimit` reference anywhere in the transaction. Adding a
-model is a feature-file edit, not a config change.
-
-### 4. Deploy
-
-Deploy to the service-extension env, then confirm the deployment reports
-`proxyDeploymentType: EXTENSIBLE`.
-
-```bash
-curl -s -H "Authorization: Bearer $TOKEN" \
-  ".../environments/$ENV/deployments"
-```
-
-`STANDARD` means it will **not** govern the agent's off-Apigee tool egress.
-
-If any policy calls a Google API — Model Armor, embeddings, Vector Search —
-deploy **with a service account** or the deploy is rejected with
-`MISSING_SERVICE_ACCOUNT`:
+Deploy to the service-extension env and confirm
+`GET .../environments/$ENV/deployments` reports
+`proxyDeploymentType: EXTENSIBLE` (`STANDARD` will not govern agent egress). If
+any policy calls a Google API (Model Armor, embeddings, Vector Search), deploy
+with a service account or Apigee rejects it with `MISSING_SERVICE_ACCOUNT`:
 
 ```bash
 curl -X POST -H "Authorization: Bearer $TOKEN" \
   ".../apis/$PROXY/revisions/$REV/deployments?override=true&serviceAccount=$DEPLOY_SA"
 ```
 
-### 5. Networking
+### 5. Networking (gateway → Apigee)
 
-This is the **gateway → Apigee** leg only. PSC endpoint to the Apigee instance
-service attachment, plus a private DNS A record. See
-`references/networking-psc.md`. The Apigee instance `consumerAcceptList` must
-include your project or the connection never reaches `ACCEPTED`.
-
-The **agent → gateway** leg is the prerequisite above, and is not built here.
+Create the PSC endpoint targeting the Apigee instance service attachment and the
+private DNS A record ([Networking](references/networking-psc.md)). Confirm
+`pscConnectionStatus=ACCEPTED` (requires your project on the instance
+`consumerAcceptList`). The agent → gateway leg is the prerequisite above.
 
 ### 6. Bind the gateway
 
-AuthzExtension then AuthzPolicy — in that order, and only once the host resolves
-and the proxy is deployed. The extension is inert until then.
-
-**Both document bodies ship as assets. Copy and substitute; do not invent them**
-— `assets/authz-extension.example.yaml` and `assets/authz-policy.example.yaml`.
-They carry the fields that are load-bearing and have no obvious default:
-`wireFormat: EXT_PROC_GRPC`, `failOpen`, the `authority`/`service` pair, the
-`metadata` body flags, and the policy's `customProvider` / `httpRules` nesting.
+Create AuthzExtension, then AuthzPolicy — only after DNS resolves and the proxy
+is deployed (the extension is inert until then). **Copy and substitute the
+shipped assets; do not invent the YAML** — `assets/authz-extension.example.yaml`
+(carries `wireFormat: EXT_PROC_GRPC`, `failOpen`, `authority`/`service`, and
+`metadata` body flags `apigee-request-body`/`apigee-response-body: "true"` —
+omitting those silently leaves bodies empty) and
+`assets/authz-policy.example.yaml` (`customProvider`/`httpRules`).
 
 ```bash
-gcloud service-extensions authz-extensions import $AUTHZ_EXT \
-  --source=authz-extension.yaml --location=$REGION --project=$PROJECT
-gcloud beta network-security authz-policies import $AUTHZ_POLICY \
-  --source=authz-policy.yaml --location=$REGION --project=$PROJECT
+gcloud service-extensions authz-extensions import "$AUTHZ_EXT" \
+  --source=authz-extension.yaml --location="$REGION" --project="$PROJECT"
+gcloud beta network-security authz-policies import "$AUTHZ_POLICY" \
+  --source=authz-policy.yaml --location="$REGION" --project="$PROJECT"
 ```
 
-**The policy's resource paths take the project NUMBER, not the ID** — both
-`target.resources` and `customProvider.authzExtension.resources`. Resolve it
-yourself; narrating two numbers at the user does not help. The trap, for when a
-callout never lands: the number in the gateway's
-`serviceExtensionsServiceAccount` is the Google-managed tenant project, not
-theirs, and it is the only one on screen, so it is the natural thing to copy. A
-wrong number imports cleanly and targets nothing. Copy the slots from
-`assets/authz-policy.example.yaml`.
+**AuthzPolicy resource paths require the project NUMBER, not the ID** (both
+`target.resources` and `customProvider.authzExtension.resources`). Resolve it
+yourself, and **never copy the number from `serviceExtensionsServiceAccount`**
+(that is the Google-managed tenant project). A wrong number imports cleanly and
+targets nothing.
 
 ### 7. Verify
 
-You **cannot** test with curl — the host is internal and the proxy expects the
-gateway's IAP-egress JWT. Run `scripts/read_debug_session.sh --arm`, drive a
-turn, read it back with `--session`. Expect **one** transaction per turn per
-governed shape under a suffix list this narrow; zero alone does not mean the
-callout is dead — the script prints the probe that settles it.
+**Cannot test with `curl`** — the host is internal and expects the gateway's
+IAP-egress JWT. Run `scripts/read_debug_session.sh --arm`, drive an agent turn,
+and read back with `--session`. Expect **one** transaction per turn per governed
+shape under a suffix list this narrow; empty `[]` alone does not prove the
+callout is dead (run the refusal probe in [Verify](references/verify.md)).
 
 ## Hard rules
 
-**Gate every step — how urgently depends on your AuthzPolicy.** An ungated
-`continueOnError="false"` policy faults on any call that carries no prompt, and
-that **breaks the agent's turn**. Historically the most common failure here.
-
-A narrow suffix list routes only the model call to Apigee, so the trap mostly
-does not fire. Broaden the policy and it fires at once: the ext-proc then sees
-every agent egress — session create/read, `appendEvent`, OpenTelemetry exports —
-measured at 12 calls for one single-question turn, of which one was the model
-call. Gate the steps regardless; a condition is cheap and it is what makes the
-policy safe to widen later. Full measurement: `references/gotchas.md`.
-
--   model call: `(request.uri Like "*generateContent*")`
-
-**Never fail-close on your own metering.** Keep `continueOnError="true"` on the
-JavaScript and quota policies so a metering bug cannot break LLM traffic.
-
-**This skill meters by default and can enforce on request.** Enforcement is
-`assets/feature-token-enforce.yaml`: request-flow `EnforceOnly` policies sharing
-each `SharedName` with the response-flow `CountOnly` half. Add it to the
-template's feature list. Verified live on ext-proc traffic — the over-budget
-caller gets a **429**, model never called.
-
-Never offer `CountOnly=false` as a substitute: in the response flow it cannot
-gate (the answer is already on the wire) and it freezes the counter, losing the
-metering too.
-
-State two things whenever you offer it. It is **one request late** — the turn
-that crosses the limit completes, because a token cost is not known until the
-model answers. And it buckets on the **requested** model, which under an OpenAI
-alias can differ from the resolved model the counting side bills. The two traps
-that both present as "it never refuses": `references/gotchas.md`.
-
-**Normalize the model to a bucket.** With an OpenAI-compatible endpoint the
-model is an alias in the request body and the *resolved* name is in the response
-body (`google/gemini-4-argon`). Exact-matching a raw name fails on the response
-path.
-
-**`jsonPath` needs its third argument `true`** so it returns a scalar. Without
-it the quota policy receives a node it cannot parse.
+-   **Gate every step:** an ungated `continueOnError="false"` policy faults on
+    promptless calls and breaks the agent turn. Widening the AuthzPolicy sends
+    all agent egress (session create/read, `appendEvent`, OpenTelemetry exports
+    — measured at 12 calls for one single-question turn, of which one was the
+    model call) through ext-proc. Gate every step (e.g.
+    `(request.uri Like "*generateContent*")`) so policies stay safe to widen.
+-   **Normalize request bodies once at priority 15
+    (`assets/feature-normalize.yaml`):** `LLM_URI_MATCH` is shared, so widening
+    it arms every feature gated on it at once, including fail-closed Model Armor
+    (priority 20). Model Armor (20) and semantic cache (30) both read
+    `agw.user_prompt` set at priority 15; quotas read `agw.total_tokens` set on
+    the response path by metering JS, which normalizes the count across both
+    wire shapes.
+-   **Never fail-close on metering:** keep `continueOnError="true"` on metering
+    JS and quota policies so a metering bug cannot break LLM traffic.
+-   **Token enforcement (`assets/feature-token-enforce.yaml`) is opt-in:** add
+    it only when the user asks for a hard cap, because it refuses traffic.
+    Request-flow `EnforceOnly` policies share each `SharedName` with
+    response-flow `CountOnly` policies (returns **429**, model never called).
+    Never offer response-flow `CountOnly=false` (cannot gate an in-flight answer
+    and freezes the counter). Always disclose two caveats: enforcement is **one
+    request late** (the turn that crosses the limit completes, and the caller's
+    next request gets the 429; token cost is unknown until the model answers)
+    and buckets on the **requested** model, which under an OpenAI alias can
+    differ from the resolved model the counting side bills. Both traps present
+    as "it never refuses" ([Gotchas](references/gotchas.md)).
+-   **Normalize model names and use scalar JSONPath:** OpenAI-compatible
+    endpoints send an alias in the request and a resolved name in the response
+    (`google/gemini-4-argon`); bucket in JS rather than exact-matching raw
+    names. Pass `true` as the third argument to `jsonPath` whenever extracting a
+    scalar.
 
 ## References
 
--   `references/modes.md` — **read first.** How to answer "what can you do", dev
-    vs prod, the defaults, durations, cost disclosure, the interlocks, and
-    reading an assess report
--   `scripts/assess_integration.sh` — **read-only.** Setup Status Summary then a
-    per-check table; `--json` carries both. Lead with the summary and read out
-    the **Enforcement** row. Run it before planning: it decides CREATE vs REUSE.
-    `TODO` is a build step, not a failure; only `FAIL` exits non-zero
--   `references/networking-psc.md` — both network legs, PSC, DNS, acceptance
--   `references/recipes.md` — Model Armor and semantic cache
--   `references/verify.md` — debug sessions and the checklist script
--   `references/setup.md` — SDK, project, billing, APIs, region, auth, IAM
--   `references/gotchas.md` — 63 failure modes and their symptoms
--   `assets/apigee-agent-gateway-governance.example.yaml` — the input contract
--   `assets/apigee-proxy-template.yaml` — the AFT template. Features merge by
-    `priority` and all sit beside it: `feature-identity.yaml` (10),
-    `feature-normalize.yaml` (15), `feature-model-armor.yaml` (20),
-    `feature-semantic-cache.yaml` (30), `feature-token-metering.yaml` (50).
+-   [Modes and defaults](references/modes.md) — **read first.** Capability
+    overview, dev vs prod, defaults, durations, cost disclosure, interlocks,
+    assess interpretation
+-   [Networking](references/networking-psc.md) — both network legs, PSC, DNS,
+    acceptance
+-   [Recipes](references/recipes.md) — Model Armor and semantic cache. Model
+    Armor `ENFORCE` (default) or `DRY_RUN` is `modelArmor.mode`, which sets
+    `MA_CONTINUE_ON_ERROR` ([Modes](references/modes.md))
+-   [Verify](references/verify.md) — debug sessions, refusal probe, checklist
+-   [Setup](references/setup.md) — SDK, project, billing, APIs, region, auth,
+    IAM
+-   [Gotchas](references/gotchas.md) — 63 failure modes indexed by symptom
+-   [Usage Attribution](references/attribution.md) — required request tagging
+-   `assets/apigee-agent-gateway-governance.example.yaml` — input contract
+    schema
+-   `assets/apigee-proxy-template.yaml` — AFT template; features merge by
+    `priority` beside it: `assets/feature-identity.yaml` (10),
+    `assets/feature-token-enforce.yaml` (12), `assets/feature-normalize.yaml`
+    (15), `assets/feature-model-armor.yaml` (20),
+    `assets/feature-semantic-cache.yaml` (30),
+    `assets/feature-token-metering.yaml` (50); only identity, normalize and
+    token-metering are in the default `features:` list
 -   `assets/authz-extension.example.yaml`, `assets/authz-policy.example.yaml` —
-    the step-6 bodies. Copy and substitute; paths take the project **number**
-
-    **Anything read out of the request body is normalised once, at priority 15,
-    not inside whichever feature needs it first.** `LLM_URI_MATCH` is shared, so
-    widening it arms every feature gated on it simultaneously — including Model
-    Armor, which fails closed. Model Armor and the cache both read
-    `agw.user_prompt`; the quotas read `agw.total_tokens`, set on the response
-    path by the metering feature's own JS for the same reason.
--   `scripts/ensure_apigee_environment.sh` — create the environment, attach it
-    to the instance, create and attach the envgroup. Idempotent, `--yes` gated
--   `scripts/ensure_gateway_connectivity.sh` — route the gateway into the VPC. Read-modify-write; `--yes` gated
--   `scripts/ensure_vector_search.sh` — only when `semanticCache` is enabled:
-    build index and endpoint, deploy one on the other, read back the domain.
-    `--yes` gated, ~34 min, bills continuously
--   `scripts/teardown_vector_search.sh` — the only thing that STOPS that charge. Refuses until the revision drops `SCL-lookup`. `--yes` gated
--   `scripts/deploy_proxy.sh` — the Apigee-side sequence, idempotent, `--dry-run`
--   `scripts/read_debug_session.sh` — `--arm` a session (printing when it
-    actually closes) and read it back as the `verify.md` checklist, instead of
-    parsing the transaction JSON by hand
--   `scripts/compile_check.py` — compile the template offline, no org needed
+    step-6 resource templates
+-   `scripts/assess_integration.sh` — **read-only** health check (safe against
+    prod); prints Setup Status Summary then per-check table (`--json` carries
+    both). Lead with the summary and read out the **Enforcement** row. Run
+    before planning; its output decides CREATE vs REUSE (`TODO` = build step;
+    only `FAIL` exits non-zero)
+-   `scripts/ensure_apigee_environment.sh` — create/upgrade env, attach to
+    instance, create/attach single envgroup (`--yes` gated)
+-   `scripts/ensure_gateway_connectivity.sh` — attach gateway VPC egress + DNS
+    peering via read-modify-write (`--yes` gated)
+-   `scripts/ensure_vector_search.sh` — semantic cache only: create/deploy
+    Vector Search index & endpoint, read back domain (`--yes` gated, ~34 min,
+    bills continuously per node-hour)
+-   `scripts/teardown_vector_search.sh` — the only way to stop Vector Search
+    billing (editing the YAML does not); refuses until deployed proxy drops
+    `SCL-lookup` (`--yes` gated)
+-   `scripts/deploy_proxy.sh` — idempotent Apigee-side deploy sequence
+    (`--dry-run` default, `--yes` to apply)
+-   `scripts/read_debug_session.sh` — `--arm` a debug session (prints the expiry
+    the server returned, flagged "CLAMPED from ..." when shorter than asked) and
+    print the `verify.md` checklist
+-   `scripts/compile_check.py` — offline template compiler & invariant checker
