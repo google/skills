@@ -1,7 +1,7 @@
 {
   "name": "google-cloud-developer",
-  "version": "1.1.23",
-  "description": "Google Cloud guidance for coding agents: first-project onboarding, authentication and credential selection, and safety-critical validation for gcloud CLI commands. Includes the Google Developer Knowledge MCP server for grounded, up-to-date Google Cloud documentation.",
+  "version": "1.1.24",
+  "description": "Build, deploy, and manage Google Cloud with gcloud CLI safety, IAM/ADC authentication, project onboarding, and grounded docs. Includes Developer Knowledge MCP and on-demand skills for Cloud Run, GKE, BigQuery, Gemini platform, and more.",
   "author": {
     "name": "Google LLC",
     "url": "https://cloud.google.com"
@@ -11,15 +11,40 @@
   "license": "Apache-2.0",
   "keywords": [
     "google-cloud",
+    "gcp",
     "gcloud",
+    "iam",
+    "adc",
+    "auth",
     "authentication",
-    "onboarding"
+    "onboarding",
+    "billing",
+    "deploy",
+    "cloud-run",
+    "gke",
+    "kubernetes",
+    "bigquery",
+    "cloud-sql",
+    "spanner",
+    "alloydb",
+    "firestore",
+    "cloud-storage",
+    "gcs",
+    "gemini-platform",
+    "agent-platform",
+    "vertex-ai",
+    "cloud-logging",
+    "cloud-monitoring",
+    "terraform",
+    "developer-knowledge",
+    "documentation",
+    "docs"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Google Cloud Developer",
     "shortDescription": "Google Cloud guidance & tools",
-    "longDescription": "Google Cloud guidance for coding agents: first-project onboarding, authentication and credential selection, and safety-critical validation for gcloud CLI commands.",
+    "longDescription": "Build, deploy, and manage Google Cloud with gcloud CLI safety, IAM/ADC authentication, project onboarding, and grounded docs. Includes Developer Knowledge MCP and on-demand skills for Cloud Run, GKE, BigQuery, Gemini platform, and more.",
     "developerName": "Google LLC",
     "category": "Developer Tools",
     "capabilities": [
