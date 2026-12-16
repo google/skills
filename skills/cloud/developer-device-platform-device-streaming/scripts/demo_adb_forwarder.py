@@ -30,6 +30,7 @@ WRTE = 0x45545257
 
 _DEFAULT_STREAM_ID = 1000
 _TIMEOUT_BUFFER_SECONDS = 10
+_MAX_PAYLOAD_SIZE = 1024 * 1024
 
 
 async def send_packet(
@@ -180,13 +181,30 @@ class AdbForwarder:
     try:
       while self.running:
         header = await reader.readexactly(24)
-        cmd, arg0, arg1, length, _, _ = struct.unpack("<6I", header)
+        cmd, arg0, arg1, length, _, magic = struct.unpack("<6I", header)
+        if magic != (cmd ^ 0xFFFFFFFF):
+          logging.warning(
+              "[AdbForwarder] Invalid ADB packet magic: cmd=0x%08x"
+              " magic=0x%08x",
+              cmd,
+              magic,
+          )
+          break
+        if length > _MAX_PAYLOAD_SIZE:
+          logging.warning(
+              "[AdbForwarder] ADB packet payload length %d exceeds max %d",
+              length,
+              _MAX_PAYLOAD_SIZE,
+          )
+          break
         payload = await reader.readexactly(length) if length > 0 else b""
 
         if cmd == CNXN:
           feat = self.features.encode("utf-8")
           payload = b"device::features=" + feat
-          await send_packet(writer, CNXN, 0x01000001, 1024 * 1024, payload)
+          await send_packet(
+              writer, CNXN, 0x01000001, _MAX_PAYLOAD_SIZE, payload
+          )
         elif cmd == OPEN:
           local_id = arg0
           service = payload.decode("utf-8", errors="ignore")
@@ -219,6 +237,7 @@ class AdbForwarder:
           pass
         elif cmd == CLSE:
           remote_id = arg1
+          self.stream_writers.pop(remote_id, None)
           msg = devicestreaming_v1.AdbMessage(
               stream_data=devicestreaming_v1.StreamData(
                   stream_id=remote_id, close=devicestreaming_v1.Close()
@@ -231,8 +250,48 @@ class AdbForwarder:
       logging.exception("Client connection error")
     finally:
       logging.info("[AdbForwarder] Client disconnected: %s", peer)
-      writer.close()
-      await writer.wait_closed()
+      self._cleanup_writer(writer)
+      if not writer.is_closing():
+        writer.close()
+      try:
+        await writer.wait_closed()
+      except OSError:
+        pass
+
+  def _cleanup_writer(self, writer: asyncio.StreamWriter) -> None:
+    """Removes stale references to a disconnected or closing StreamWriter."""
+    if self.active_writer is writer:
+      self.active_writer = None
+    stale_ids = [
+        stream_id
+        for stream_id, stream_writer in self.stream_writers.items()
+        if stream_writer is writer
+    ]
+    for stream_id in stale_ids:
+      del self.stream_writers[stream_id]
+
+  async def _safe_send_packet(
+      self,
+      writer: asyncio.StreamWriter | None,
+      cmd: int,
+      arg0: int,
+      arg1: int,
+      payload: bytes = b"",
+  ) -> bool:
+    """Sends an ADB packet if writer is open, cleaning up on write error."""
+    if writer is None or writer.is_closing():
+      logging.warning(
+          "[AdbForwarder] Dropping ADB packet 0x%08x: no active writer",
+          cmd,
+      )
+      return False
+    try:
+      await send_packet(writer, cmd, arg0, arg1, payload)
+      return True
+    except OSError as e:
+      logging.warning("[AdbForwarder] Failed to send packet to client: %s", e)
+      self._cleanup_writer(writer)
+      return False
 
   async def receive_grpc_messages(self) -> None:
     """Receives messages from the gRPC stream and forwards them to clients."""
@@ -247,18 +306,15 @@ class AdbForwarder:
         assert device_msg is not None
         content_type = type(device_msg).pb(device_msg).WhichOneof("contents")
 
-        if not self.active_writer:
-          logging.warning(
-              "[AdbForwarder] gRPC msg %s received but no active writer",
-              content_type,
-          )
-          continue
         if content_type == "status_update":
-          self.features = device_msg.status_update.features
-        elif content_type == "stream_status":
+          if device_msg.status_update.features:
+            self.features = device_msg.status_update.features
+          continue
+
+        if content_type == "stream_status":
           stream_id = device_msg.stream_status.stream_id
           writer = self.stream_writers.get(stream_id, self.active_writer)
-          await send_packet(writer, OKAY, stream_id, stream_id)
+          await self._safe_send_packet(writer, OKAY, stream_id, stream_id)
         elif content_type == "stream_data":
           stream_data = device_msg.stream_data
           stream_id = stream_data.stream_id
@@ -266,9 +322,12 @@ class AdbForwarder:
           writer = self.stream_writers.get(stream_id, self.active_writer)
           if data_type == "data":
             data = stream_data.data
-            await send_packet(writer, WRTE, stream_id, stream_id, data)
+            await self._safe_send_packet(
+                writer, WRTE, stream_id, stream_id, data
+            )
           elif data_type == "close":
-            await send_packet(writer, CLSE, stream_id, stream_id)
+            await self._safe_send_packet(writer, CLSE, stream_id, stream_id)
+            self.stream_writers.pop(stream_id, None)
     except asyncio.CancelledError:
       pass
     except grpc.RpcError:
@@ -303,7 +362,15 @@ class AdbForwarder:
         await proc.wait()
       except OSError as e:
         logging.warning("Failed to run adb disconnect: %s", e)
-    await self.requests_queue.put(None)
+    while not self.requests_queue.empty():
+      try:
+        self.requests_queue.get_nowait()
+      except asyncio.QueueEmpty:
+        break
+    try:
+      self.requests_queue.put_nowait(None)
+    except asyncio.QueueFull:
+      pass
     if self.server:
       self.server.close()
       await self.server.wait_closed()
@@ -318,7 +385,6 @@ class AdbForwarder:
 _DEVICE_SESSION = flags.DEFINE_string(
     "device_session", None, "Full resource name of the device session"
 )
-_ACCESS_TOKEN = flags.DEFINE_string("access_token", None, "OAuth2 access token")
 _TTL = flags.DEFINE_integer(
     "ttl",
     900,
@@ -341,7 +407,6 @@ def main(argv: Sequence[str]) -> None:
     # Set timeout to TTL + buffer for client side cleanup
     forwarder = AdbForwarder(
         _DEVICE_SESSION.value,
-        _ACCESS_TOKEN.value,
         timeout=float(_TTL.value + _TIMEOUT_BUFFER_SECONDS),
     )
     await forwarder.start()

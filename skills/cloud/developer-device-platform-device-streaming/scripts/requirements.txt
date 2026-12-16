@@ -1,0 +1,3 @@
+google-cloud-devicestreaming==0.5.2
+google-auth==2.62.0
+absl-py==2.5.1

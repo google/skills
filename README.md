@@ -180,8 +180,8 @@ This command gives you an option to also remove obsolete skills.
 - **Developer tools**
   - [**Cloud Build Basics**](./skills/cloud/cloud-build-basics)
   - [**Cloud Deploy Pipelines**](./skills/cloud/google-cicd-release-orchestration)
-  - [**Developer Device Platform**](./skills/cloud/developer-device-platform-basics)
-  - [**Developer Device Platform: Device Run**](./skills/cloud/developer-device-platform-device-run)
+  - [**Developer Device Platform Device Run**](./skills/cloud/developer-device-platform-device-run)
+  - [**Developer Device Platform Device Streaming**](./skills/cloud/developer-device-platform-device-streaming)
   - [**gcloud CLI Skill for AI Agents**](./skills/cloud/gcloud)
   - [**Gerrit Code Review**](./skills/developers/gerrit-code-review)
   - [**Google Agents CLI Onboarding**](./skills/cloud/google-agents-cli-onboarding)
