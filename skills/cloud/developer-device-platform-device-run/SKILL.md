@@ -9,14 +9,15 @@ description: >-
   completion and collects per-device outputs and logs. Use when running a
   binary or test suite on remote devices without an interactive connection.
   Don't use it for interactive device reservations, adb tunnels or screen
-  streaming (use developer-device-platform-basics), or for local devices.
+  streaming (use developer-device-platform-device-streaming), or for local
+  devices.
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
   category: CloudInfrastructureAndServices
 ---
 
-# Developer Device Platform: Device Run
+# Developer Device Platform Device Run
 
 Device Run executes a job on remote DDP devices and returns its artifacts (logs,
 pulled files) to a Cloud Storage bucket. One session fans out to one job per
@@ -32,8 +33,8 @@ The user wants to...                                       | Use
 :--------------------------------------------------------- | :--
 Run a native binary or shell script on remote devices      | This skill (`android-executable`)
 Run an Android instrumentation test APK on remote devices  | This skill (`instrumentation`)
-Reserve a device, connect with adb, stream the screen      | `developer-device-platform-basics`
-Extend or cancel an interactive device lease               | `developer-device-platform-basics`
+Reserve a device, connect with adb, stream the screen      | `developer-device-platform-device-streaming`
+Extend or cancel an interactive device lease               | `developer-device-platform-device-streaming`
 Work with a device connected over USB                      | Neither (not DDP)
 
 The setup below is complete; this skill doesn't depend on another skill for
@@ -43,16 +44,17 @@ authentication, project selection or API enablement.
 
 For interactive use (reserve a device, adb, screen streaming, leases):
 
-*   **If `developer-device-platform-basics` is installed:** do not submit a
-    Device Run session; switch to `developer-device-platform-basics`, and note
-    that interactive reservations are also billed to the active project.
-*   **If `developer-device-platform-basics` is not installed:** reply in a
-    single message **without calling any tools** (no commands, searches, file
-    reads or scheduling), then stop:
+*   **If `developer-device-platform-device-streaming` is installed:** do not
+    submit a Device Run session; switch to
+    `developer-device-platform-device-streaming`, and note that interactive
+    reservations are also billed to the active project.
+*   **If `developer-device-platform-device-streaming` is not installed:** reply
+    in a single message **without calling any tools** (no commands, searches,
+    file reads or scheduling), then stop:
     1.  Say that Device Run is for non-interactive batch jobs, so you will not
         submit a Device Run session.
     2.  Point the user to an interactive Device Streaming reservation with the
-        `developer-device-platform-basics` skill (or
+        `developer-device-platform-device-streaming` skill (or
         https://docs.cloud.google.com/device-streaming/docs/overview.md),
         and suggest installing the skill.
     3.  Warn that an interactive reservation is also billed to the active

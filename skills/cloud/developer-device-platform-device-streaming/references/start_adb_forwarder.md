@@ -16,15 +16,20 @@ environment:
     subsequent commands (like `pip install` and running scripts) use relative
     paths.
 
-2.  **Virtual Environment**: Create and activate a dedicated local virtual
-    environment:
+2.  **Virtual Environment**: Check whether `.venv` already exists in the scripts
+    directory. If it does not exist, **ask the user for explicit approval**
+    before creating the virtual environment:
 
     ```bash
     python3 -m venv .venv
     source .venv/bin/activate
     ```
 
-3.  **Install Dependencies**: Install the required client dependencies:
+    If `.venv` already exists, activate it with `source .venv/bin/activate`.
+
+3.  **Install Dependencies**: If the required packages are not yet installed in
+    `.venv`, **ask the user for explicit approval** before installing from
+    `requirements.txt`:
 
     ```bash
     pip install -r requirements.txt
