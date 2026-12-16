@@ -1,0 +1,32 @@
+# proto-file: scan_results_proto/scan_results.proto
+# proto-message: ScanResults
+gapic_calls {
+  fullname: "google.cloud.bigquery.QueryJob.result"
+  source_location {
+    file_path: "chained_calls.py"
+    line: 4
+    source_line: "rows = client.query(\"SELECT * FROM table\").result()"
+    resolution: "jedi"
+  }
+  client_fullname: "google.cloud.bigquery.QueryJob"
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}
+gapic_calls {
+  fullname: "google.cloud.bigquery.Client.query"
+  source_location {
+    file_path: "chained_calls.py"
+    line: 4
+    source_line: "rows = client.query(\"SELECT * FROM table\").result()"
+    resolution: "jedi"
+  }
+  client_fullname: "google.cloud.bigquery.Client"
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}

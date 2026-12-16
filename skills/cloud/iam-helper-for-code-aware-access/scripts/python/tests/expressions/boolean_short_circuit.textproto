@@ -1,0 +1,47 @@
+# proto-file: scan_results_proto/scan_results.proto
+# proto-message: ScanResults
+gapic_calls {
+  fullname: "google.cloud.storage.Client.list_buckets"
+  source_location {
+    file_path: "boolean_short_circuit.py"
+    line: 7
+    source_line: "client1.list_buckets()"
+    resolution: "jedi"
+  }
+  client_fullname: "google.cloud.storage.Client"
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}
+gapic_calls {
+  fullname: "google.cloud.storage.Client.list_buckets"
+  source_location {
+    file_path: "boolean_short_circuit.py"
+    line: 10
+    source_line: "client2.list_buckets()"
+    resolution: "jedi"
+  }
+  client_fullname: "google.cloud.storage.Client"
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}
+gapic_calls {
+  fullname: "google.cloud.storage.Client.list_buckets"
+  source_location {
+    file_path: "boolean_short_circuit.py"
+    line: 14
+    source_line: "client3.list_buckets()"
+    resolution: "jedi"
+  }
+  client_fullname: "google.cloud.storage.Client"
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}

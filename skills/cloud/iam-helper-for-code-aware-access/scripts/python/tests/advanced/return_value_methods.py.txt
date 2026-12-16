@@ -1,0 +1,8 @@
+from google.cloud import bigquery
+from google.cloud import storage
+
+client = storage.Client()
+buckets = client.list_buckets()
+buckets.append("extra")  # This test exists to check append is not collected.
+job = bigquery.Client().query("SELECT 1")
+job.done()

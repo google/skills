@@ -1,0 +1,17 @@
+from cachetools.func import ttl_cache
+from google.cloud import storage
+
+
+@ttl_cache()
+def create_storage_client():
+    return storage.Client()
+
+
+class GcsIO:
+    def __init__(self, storage_client=None):
+        if storage_client is None:
+            storage_client = create_storage_client()
+        self.client = storage_client
+
+    def list_buckets(self):
+        return self.client.list_buckets()

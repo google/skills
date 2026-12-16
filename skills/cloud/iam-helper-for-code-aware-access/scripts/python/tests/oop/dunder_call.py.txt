@@ -1,0 +1,11 @@
+from google.cloud import storage
+
+class BucketLister:
+    def __init__(self):
+        self.client = storage.Client()
+
+    def __call__(self):
+        return self.client.list_buckets()
+
+lister = BucketLister()
+lister()

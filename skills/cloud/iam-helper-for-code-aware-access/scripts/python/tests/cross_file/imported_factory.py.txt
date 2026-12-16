@@ -1,0 +1,4 @@
+from helper_module import make_client
+
+client = make_client()
+client.list_buckets()

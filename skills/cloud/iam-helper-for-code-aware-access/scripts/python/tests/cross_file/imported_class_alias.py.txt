@@ -1,0 +1,10 @@
+from importlib_factory import ClientFactory
+from importlib_factory import ClientFactory as Factory
+
+ClientFactory.create().list_buckets()
+Factory.create().list_buckets()
+
+client = ClientFactory().make()
+client.list_buckets()
+aliased = Factory().make()
+aliased.list_buckets()

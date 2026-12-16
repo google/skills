@@ -1,0 +1,5 @@
+import importlib
+
+storage = importlib.import_module("google.cloud.storage")
+client = storage.Client()
+client.list_buckets()

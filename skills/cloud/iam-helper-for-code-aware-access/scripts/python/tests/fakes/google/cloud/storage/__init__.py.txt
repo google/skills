@@ -1,0 +1,15 @@
+class Client:
+    def __init__(self, credentials=None): pass
+    @classmethod
+    def from_service_account_json(cls, json_credentials_path): return cls()
+    def list_buckets(self, prefix=None): pass
+    @staticmethod
+    def bucket_path(bucket): return f"projects/_/buckets/{bucket}"
+    def bucket(self, bucket_name) -> "Bucket": return Bucket()
+    def __enter__(self): return self
+    def __exit__(self, *args): pass
+class Bucket:
+    def reload(self): pass
+class AsyncClient:
+    def __init__(self, credentials=None): pass
+    async def list_buckets(self, prefix=None): pass

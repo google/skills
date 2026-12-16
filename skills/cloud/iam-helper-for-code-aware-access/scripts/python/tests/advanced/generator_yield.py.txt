@@ -1,0 +1,7 @@
+from google.cloud import storage
+
+def generate_buckets():
+    client = storage.Client()
+    yield client.list_buckets()
+
+next(generate_buckets())

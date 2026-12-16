@@ -1,0 +1,8 @@
+from google.cloud import storage
+
+GLOBAL_CLIENT = storage.Client()
+
+def worker():
+    GLOBAL_CLIENT.list_buckets()
+
+worker()

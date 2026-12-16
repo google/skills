@@ -1,0 +1,37 @@
+from google.adk.tools.mcp_tool import McpToolset
+from google.adk.tools.mcp_tool import StreamableHTTPConnectionParams
+
+# Regional endpoint, with a path after /mcp.
+regional = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(
+        url="https://us-central1-aiplatform.googleapis.com/mcp/generate",
+    ),
+)
+
+# Service path before /mcp.
+service_path = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(
+        url="https://storage.googleapis.com/storage/mcp",
+    ),
+)
+
+# Resource path before /mcp.
+resource_path = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(
+        url="https://example.googleapis.com/v1/projects/p/locations/l/mcp",
+    ),
+)
+
+# Trailing slash.
+trailing_slash = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(
+        url="https://bigquery.googleapis.com/mcp/",
+    ),
+)
+
+# Query string.
+query_string = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(
+        url="https://bigquery.googleapis.com/mcp?project=p",
+    ),
+)

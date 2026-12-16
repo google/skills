@@ -1,0 +1,9 @@
+from google.adk.agents import LlmAgent, SequentialAgent
+
+root_agent = SequentialAgent(
+    name="pipeline",
+    sub_agents=[
+        LlmAgent(name="researcher", model="gemini-2.0-flash"),
+        LlmAgent(name="writer", model="gemini-2.0-flash"),
+    ],
+)

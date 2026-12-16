@@ -1,0 +1,16 @@
+from google.cloud import storage
+
+flag = True
+
+class Provider:
+    @property
+    def active_client(self):
+        try:
+            return storage.Client()
+        except Exception:
+            return None
+
+p = Provider()
+client, status = (p.active_client if flag else None), 200
+if client:
+    client.list_buckets()

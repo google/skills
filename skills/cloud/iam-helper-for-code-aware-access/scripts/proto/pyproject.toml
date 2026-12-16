@@ -1,0 +1,17 @@
+[build-system]
+requires = ["hatchling", "grpcio-tools~=1.84.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "iam-code-aware-access-scan-results"
+version = "0.1.0"
+description = "ScanResults proto contains results of scanning code."
+requires-python = ">=3.12"
+dependencies = [
+    "protobuf>=7.35.1,<8",
+]
+
+[tool.hatch.build.targets.wheel]
+bypass-selection = true
+
+[tool.hatch.build.targets.wheel.hooks.custom]

@@ -1,0 +1,10 @@
+from google.cloud import storage
+
+def create_factory():
+    def build():
+        return storage.Client()
+    return build
+
+factory = create_factory()
+client_instance = factory()
+getattr(client_instance, "list_buckets")()

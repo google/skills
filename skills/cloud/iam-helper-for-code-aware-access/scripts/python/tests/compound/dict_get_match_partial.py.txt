@@ -1,0 +1,14 @@
+from functools import partial
+from google.cloud import storage
+
+clients = {"prod": storage.Client()}
+target = "prod"
+
+match target:
+    case "prod":
+        c = clients.get("prod")
+    case _:
+        c = None
+
+bound_call = partial(c.list_buckets, prefix="logs/")
+bound_call()

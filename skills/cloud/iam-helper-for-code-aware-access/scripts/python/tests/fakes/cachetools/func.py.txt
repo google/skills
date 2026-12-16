@@ -1,0 +1,20 @@
+class _Cache:
+    """Memoizes results as attributes, out of reach of static inference."""
+
+    def lookup(self, func, args, kwargs):
+        key = repr((args, sorted(kwargs.items())))
+        if not hasattr(self, key):
+            setattr(self, key, func(*args, **kwargs))
+        return getattr(self, key)
+
+
+def ttl_cache(maxsize=128, ttl=600):
+    def decorator(func):
+        cache = _Cache()
+
+        def wrapper(*args, **kwargs):
+            return cache.lookup(func, args, kwargs)
+
+        return wrapper
+
+    return decorator

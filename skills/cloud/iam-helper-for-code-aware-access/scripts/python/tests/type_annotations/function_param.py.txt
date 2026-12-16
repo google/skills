@@ -1,0 +1,4 @@
+from google.cloud import storage
+
+def process_storage(client: storage.Client):
+    client.list_buckets()

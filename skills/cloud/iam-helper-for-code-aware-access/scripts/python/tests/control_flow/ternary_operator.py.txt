@@ -1,0 +1,20 @@
+# Issue fixed: Jedi static type inference does not resolve variables assigned via
+# inline conditional (ternary) expressions (e.g., `x if cond else y`).
+# AST fallback resolves inline conditional expressions.
+
+from google.cloud import storage
+
+use_real = True
+client = storage.Client() if use_real else None
+if client:
+    client.list_buckets()
+
+
+# Explicit if/else statement block works
+if use_real:
+    client_ok = storage.Client()
+else:
+    client_ok = None
+
+if client_ok:
+    client_ok.list_buckets()

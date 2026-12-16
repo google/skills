@@ -1,0 +1,4 @@
+from google.cloud import storage
+
+get_client = lambda: storage.Client()
+get_client().list_buckets()

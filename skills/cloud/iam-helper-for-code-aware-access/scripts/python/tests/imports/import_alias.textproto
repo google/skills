@@ -1,0 +1,17 @@
+# proto-file: scan_results_proto/scan_results.proto
+# proto-message: ScanResults
+gapic_calls {
+  fullname: "google.cloud.storage.Client.list_buckets"
+  source_location {
+    file_path: "import_alias.py"
+    line: 4
+    source_line: "client.list_buckets()"
+    resolution: "jedi"
+  }
+  client_fullname: "google.cloud.storage.Client"
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}

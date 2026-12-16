@@ -1,0 +1,8 @@
+from google.cloud import storage
+
+def get_client(name) -> storage.Client:
+    classes = {"storage": storage.Client}
+    return classes.get(name)()
+
+client = get_client("storage")
+client.list_buckets()

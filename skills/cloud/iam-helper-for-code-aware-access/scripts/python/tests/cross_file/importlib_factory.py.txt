@@ -1,0 +1,13 @@
+import importlib
+
+storage = importlib.import_module("google.cloud.storage")
+
+
+class ClientFactory:
+
+    def make(self):
+        return storage.Client()
+
+    @classmethod
+    def create(cls):
+        return storage.Client()

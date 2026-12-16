@@ -1,0 +1,38 @@
+import logging
+import threading
+from concurrent import futures
+
+from google.cloud import storage
+
+client = storage.Client()
+
+
+def run(fn, **kwargs):
+    return fn(**kwargs)
+
+
+# Not reported here: a method passed to a local function is found where the
+# function calls it, `fn(**kwargs)` above.
+run(client.list_buckets, prefix="logs/")
+run(fn=client.list_buckets)
+
+# Pattern: a method passed to a library callable, positionally or by keyword.
+with futures.ThreadPoolExecutor() as executor:
+    executor.submit(client.list_buckets, prefix="data/")
+    executor.submit(fn=client.list_buckets)
+
+# Pattern: a method passed to a class that takes a callable.
+threading.Thread(target=client.list_buckets)
+
+# Not reported: the client itself, as which method is called is unknown.
+run(client)
+
+# Not reported: a method passed to a builtin, as calls to builtins are skipped.
+print(client.list_buckets)
+callbacks = list(map(client.list_buckets, ["a", "b"]))
+
+# Not reported: a method passed to a library callable that doesn't take one.
+logging.info("Listing with %s", client.list_buckets)
+
+# Not reported: a method of something other than a client.
+executor.submit(logging.getLogger)

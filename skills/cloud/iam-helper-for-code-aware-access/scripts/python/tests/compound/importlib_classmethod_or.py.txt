@@ -1,0 +1,11 @@
+import importlib
+
+mod = importlib.import_module("google.cloud.storage")
+
+class Factory:
+    @classmethod
+    def make(cls):
+        return mod.Client()
+
+client = Factory.make() or None
+client.list_buckets()

@@ -1,0 +1,2 @@
+class ClientOptions:
+    def __init__(self, api_endpoint=None): pass

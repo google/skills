@@ -1,0 +1,23 @@
+from google.adk.tools.mcp_tool import MCPToolset
+from google.adk.tools.mcp_tool import StdioConnectionParams
+from mcp import StdioServerParameters
+
+# Local server run as a child process.
+filesystem = MCPToolset(
+    connection_params=StdioConnectionParams(
+        server_params=StdioServerParameters(
+            command="npx",
+            args=["-y", "@modelcontextprotocol/server-filesystem", "/tmp"],
+        ),
+    ),
+)
+
+# Local proxy to a Google-managed server.
+proxied = MCPToolset(
+    connection_params=StdioConnectionParams(
+        server_params=StdioServerParameters(
+            command="npx",
+            args=["mcp-remote", "https://bigquery.googleapis.com/mcp"],
+        ),
+    ),
+)

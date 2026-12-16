@@ -1,0 +1,16 @@
+from google.cloud import storage
+
+def audit_log(fn):
+    def wrapper(*args, **kwargs):
+        return fn(*args, **kwargs)
+    return wrapper
+
+class ClientBuilder:
+    @classmethod
+    def build(cls):
+        return storage.Client()
+
+raw_fn = ClientBuilder.build().list_buckets
+logged_fn = audit_log(raw_fn)
+alias_fn = logged_fn
+alias_fn()

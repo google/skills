@@ -1,0 +1,5 @@
+from google.cloud import storage
+
+client = storage.Client()
+lister = client.list_buckets
+lister()

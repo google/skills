@@ -1,0 +1,32 @@
+# proto-file: scan_results_proto/scan_results.proto
+# proto-message: ScanResults
+gapic_calls {
+  fullname: "google.cloud.bigquery.Client.query"
+  source_location {
+    file_path: "decorated_factory_attribute.py"
+    line: 41
+    source_line: "return self._client.query(sql)"
+    resolution: "ast_fallback"
+  }
+  client_fullname: "google.cloud.bigquery.Client"
+}
+gapic_calls {
+  fullname: "google.cloud.bigquery.Client.query"
+  source_location {
+    file_path: "decorated_factory_attribute.py"
+    line: 49
+    source_line: "return self.client.query(sql)"
+    resolution: "ast_fallback"
+  }
+  client_fullname: "google.cloud.bigquery.Client"
+}
+gapic_calls {
+  fullname: "google.cloud.storage.Client.list_buckets"
+  source_location {
+    file_path: "decorated_factory_attribute.py"
+    line: 28
+    source_line: "return self._client.list_buckets()"
+    resolution: "ast_fallback"
+  }
+  client_fullname: "google.cloud.storage.Client"
+}

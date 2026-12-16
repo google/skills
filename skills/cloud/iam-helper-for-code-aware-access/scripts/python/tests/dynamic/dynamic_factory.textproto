@@ -1,0 +1,12 @@
+# proto-file: scan_results_proto/scan_results.proto
+# proto-message: ScanResults
+gapic_calls {
+  fullname: "google.cloud.storage.Client.list_buckets"
+  source_location {
+    file_path: "dynamic_factory.py"
+    line: 9
+    source_line: "client.list_buckets()"
+    resolution: "ast_fallback"
+  }
+  client_fullname: "google.cloud.storage.Client"
+}

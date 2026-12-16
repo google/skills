@@ -1,0 +1,7 @@
+from google.cloud import storage
+
+def create_client():
+    return storage.Client()
+
+c = create_client()
+c.list_buckets()

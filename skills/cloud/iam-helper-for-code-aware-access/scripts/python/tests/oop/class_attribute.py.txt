@@ -1,0 +1,14 @@
+try:
+    from google.cloud import storage
+except ImportError:
+    storage = None
+
+
+class BucketTest:
+    @classmethod
+    def setUpClass(cls):
+        cls.client = storage.Client()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.client.list_buckets()

@@ -1,0 +1,304 @@
+{
+  "methodMappings": [
+    {
+      "methodFqn": "google.cloud.aiplatform_v1.DatasetServiceClient.delete_saved_query",
+      "permissions": [
+        "aiplatform.datasets.delete"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.aiplatform_v1.DatasetServiceClient.export_data",
+      "permissions": [
+        "aiplatform.datasets.export"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.aiplatform_v1.DatasetServiceClient.get_annotation_spec",
+      "permissions": [
+        "aiplatform.annotationSpecs.get"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.aiplatform_v1.DatasetServiceClient.get_dataset",
+      "permissions": [
+        "aiplatform.datasets.get"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.aiplatform_v1.DatasetServiceClient.get_dataset_version",
+      "permissions": [
+        "aiplatform.datasetVersions.get"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.aiplatform_v1beta1.DatasetServiceClient.assemble_data",
+      "permissions": [
+        "aiplatform.datasets.export"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.aiplatform_v1beta1.DatasetServiceClient.assess_data",
+      "permissions": [
+        "aiplatform.datasets.get"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.aiplatform_v1beta1.DatasetServiceClient.create_dataset",
+      "permissions": [
+        "aiplatform.datasets.create"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.aiplatform_v1beta1.DatasetServiceClient.create_dataset_version",
+      "permissions": [
+        "aiplatform.datasetVersions.create"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.bigquery.Client.query",
+      "permissions": [
+        "bigquery.jobs.create"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.bigquery_storage_v1.BigQueryReadClient.read_rows",
+      "permissions": [
+        "bigquery.readsessions.getData"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.bigquery_storage_v1.BigQueryReadClient.split_read_stream",
+      "permissions": [
+        "bigquery.readsessions.update"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.bigquery_storage_v1.BigQueryWriteClient.append_rows",
+      "permissions": [
+        "bigquery.tables.updateData"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.bigquery_storage_v1.BigQueryWriteClient.batch_commit_write_streams",
+      "permissions": [
+        "bigquery.tables.updateData"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.bigquery_storage_v1.BigQueryWriteClient.create_write_stream",
+      "permissions": [
+        "bigquery.tables.updateData"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.dataplex_v1.BusinessGlossaryServiceClient.delete_glossary",
+      "permissions": [
+        "dataplex.glossaries.delete"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.dataplex_v1.BusinessGlossaryServiceClient.get_glossary",
+      "permissions": [
+        "dataplex.glossaries.get"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.dataplex_v1.BusinessGlossaryServiceClient.get_glossary_category",
+      "permissions": [
+        "dataplex.glossaryCategories.get"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.dataproc_v1.AutoscalingPolicyServiceClient.get_autoscaling_policy",
+      "permissions": [
+        "dataproc.autoscalingPolicies.get"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.dataproc_v1.AutoscalingPolicyServiceClient.list_autoscaling_policies",
+      "permissions": [
+        "dataproc.autoscalingPolicies.list"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.dataproc_v1.AutoscalingPolicyServiceClient.update_autoscaling_policy",
+      "permissions": [
+        "dataproc.autoscalingPolicies.update"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.dataproc_v1.BatchControllerClient.create_batch",
+      "permissions": [
+        "dataproc.batches.create"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.dataproc_v1.BatchControllerClient.delete_batch",
+      "permissions": [
+        "dataproc.batches.delete"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.dialogflowcx_v3.AgentsClient.get_agent",
+      "permissions": [
+        "dialogflow.agents.get"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.dialogflowcx_v3.AgentsClient.list_agents",
+      "permissions": [
+        "dialogflow.agents.list"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.dialogflowcx_v3.AgentsClient.restore_agent",
+      "permissions": [
+        "dialogflow.agents.restore"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.discoveryengine_v1.CmekConfigServiceClient.list_cmek_configs",
+      "permissions": [
+        "discoveryengine.cmekConfigs.list"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.discoveryengine_v1.CmekConfigServiceClient.update_cmek_config",
+      "permissions": [
+        "discoveryengine.cmekConfigs.update"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.discoveryengine_v1.CompletionServiceClient.complete_query",
+      "permissions": [
+        "discoveryengine.dataStores.completeQuery"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.kms_v1.EkmServiceClient.get_ekm_connection",
+      "permissions": [
+        "cloudkms.ekmConnections.get"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.kms_v1.EkmServiceClient.list_ekm_connections",
+      "permissions": [
+        "cloudkms.ekmConnections.list"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.kms_v1.EkmServiceClient.update_ekm_config",
+      "permissions": [
+        "cloudkms.ekmConfigs.update"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.kms_v1.EkmServiceClient.update_ekm_connection",
+      "permissions": [
+        "cloudkms.ekmConnections.update"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.monitoring_v3.AlertPolicyServiceClient.get_alert_policy",
+      "permissions": [
+        "monitoring.alertPolicies.get"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.monitoring_v3.AlertPolicyServiceClient.list_alert_policies",
+      "permissions": [
+        "monitoring.alertPolicies.list"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.monitoring_v3.AlertPolicyServiceClient.update_alert_policy",
+      "permissions": [
+        "monitoring.alertPolicies.update"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.monitoring_v3.NotificationChannelServiceClient.create_notification_channel",
+      "permissions": [
+        "monitoring.notificationChannels.create"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.pubsub_v1.PublisherClient.publish",
+      "permissions": [
+        "pubsub.topics.publish"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.run_v2.ExecutionsClient.list_executions",
+      "permissions": [
+        "run.executions.list"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.run_v2.InstancesClient.create_instance",
+      "permissions": [
+        "run.instances.create"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.run_v2.InstancesClient.delete_instance",
+      "permissions": [
+        "run.instances.delete"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.run_v2.InstancesClient.get_instance",
+      "permissions": [
+        "run.instances.get"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.secretmanager_v1.SecretManagerServiceClient.access_secret_version",
+      "permissions": [
+        "secretmanager.versions.access"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.secretmanager_v1.SecretManagerServiceClient.create_secret",
+      "permissions": [
+        "secretmanager.secrets.create"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.secretmanager_v1.SecretManagerServiceClient.delete_secret",
+      "permissions": [
+        "secretmanager.secrets.delete"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.secretmanager_v1.SecretManagerServiceClient.destroy_secret_version",
+      "permissions": [
+        "secretmanager.versions.destroy"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.secretmanager_v1.SecretManagerServiceClient.disable_secret_version",
+      "permissions": [
+        "secretmanager.secrets.disable"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.secretmanager_v1.SecretManagerServiceClient.enable_secret_version",
+      "permissions": [
+        "secretmanager.secrets.enable"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.storage.Client.create_bucket",
+      "permissions": [
+        "storage.buckets.create"
+      ]
+    },
+    {
+      "methodFqn": "google.cloud.storage.Client.get_bucket",
+      "permissions": [
+        "storage.buckets.get"
+      ]
+    }
+  ]
+}

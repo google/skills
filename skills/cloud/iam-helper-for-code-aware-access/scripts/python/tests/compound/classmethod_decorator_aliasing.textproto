@@ -1,0 +1,27 @@
+# proto-file: scan_results_proto/scan_results.proto
+# proto-message: ScanResults
+gapic_calls {
+  fullname: "google.cloud.storage.Client.list_buckets"
+  source_location {
+    file_path: "classmethod_decorator_aliasing.py"
+    line: 16
+    source_line: "alias_fn()"
+    resolution: "ast_fallback"
+  }
+  client_fullname: "google.cloud.storage.Client"
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}
+gapic_calls {
+  fullname: "google.cloud.storage.Client.list_buckets"
+  source_location {
+    file_path: "classmethod_decorator_aliasing.py"
+    line: 5
+    source_line: "return fn(*args, **kwargs)"
+    resolution: "jedi"
+  }
+  client_fullname: "google.cloud.storage.Client"
+}

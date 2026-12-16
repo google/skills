@@ -1,0 +1,3 @@
+class ClusterManagerClient:
+    def __init__(self, credentials=None): pass
+    def list_clusters(self, parent): pass

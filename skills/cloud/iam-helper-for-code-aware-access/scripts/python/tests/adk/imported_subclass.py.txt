@@ -1,0 +1,5 @@
+from custom_agents import AssistantAgent
+from custom_agents import ResearchAgent
+
+root_agent = AssistantAgent(name="assistant", model="gemini-2.0-flash")
+research_agent = ResearchAgent(name="researcher", model="gemini-2.0-flash")

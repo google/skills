@@ -1,0 +1,9 @@
+from google.cloud import storage
+
+try:
+    client = storage.Client()
+except Exception:
+    client = None
+
+if client:
+    client.list_buckets()

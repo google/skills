@@ -1,0 +1,2 @@
+class BaseAgent:
+    def __init__(self, name=None, description=None, sub_agents=None): pass

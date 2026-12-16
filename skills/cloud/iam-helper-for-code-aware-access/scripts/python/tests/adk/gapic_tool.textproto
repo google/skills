@@ -1,0 +1,26 @@
+# proto-file: scan_results_proto/scan_results.proto
+# proto-message: ScanResults
+gapic_calls {
+  fullname: "google.cloud.storage.Client.list_buckets"
+  source_location {
+    file_path: "gapic_tool.py"
+    line: 7
+    source_line: "return [bucket.name for bucket in storage.Client().list_buckets()]"
+    resolution: "jedi"
+  }
+  client_fullname: "google.cloud.storage.Client"
+  credentials {
+    source: "default/implicit"
+    provenance: PROVENANCE_IMPLICIT
+    identity: IDENTITY_APP
+  }
+}
+adk_agents {
+  agent_class: "google.adk.agents.llm_agent.LlmAgent"
+  source_location {
+    file_path: "gapic_tool.py"
+    line: 10
+    source_line: "root_agent = Agent("
+    resolution: "jedi"
+  }
+}

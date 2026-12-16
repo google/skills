@@ -1,0 +1,113 @@
+// Contract between language-specific code scanners and the policy generator.
+edition = "2024";
+
+package google.code_aware_access.scan_results;
+
+option features.field_presence = IMPLICIT;
+
+// Top-level output of a code scanner.
+message ScanResults {
+  // GAPIC/Google API client library calls detected in the source code.
+  repeated GapicCall gapic_calls = 1;
+
+  // ADK agent instantiations detected in the source code.
+  repeated AdkAgent adk_agents = 2;
+
+  // MCP toolset connections detected in the source code.
+  repeated McpToolset mcp_toolsets = 3;
+}
+
+// Where in the source code a scanner finding was detected, and how.
+message SourceLocation {
+  // The absolute path to the source code file.
+  string file_path = 1;
+
+  // The line number (1-indexed) where the finding was detected.
+  int32 line = 2;
+
+  // The exact raw code snippet matching the finding.
+  string source_line = 3;
+
+  // The static analysis engine that resolved the finding (e.g. "jedi",
+  // "ast_fallback").
+  string resolution = 4;
+}
+
+// A single GAPIC/Google API client library call detected in source code.
+message GapicCall {
+  // The fully qualified name of the GAPIC/Google API method called.
+  string fullname = 1;
+
+  // Where the call was detected.
+  SourceLocation source_location = 2;
+
+  // The fully qualified name of the client class the method was called on.
+  string client_fullname = 3 [features.field_presence = EXPLICIT];
+
+  // The credentials used by the client, if they could be traced.
+  Credentials credentials = 4;
+}
+
+// Credentials used by a client to make a call.
+message Credentials {
+  // The parsed inline expression or variable source defining the credentials.
+  string source = 1;
+
+  // Security provenance classification of the credentials.
+  Provenance provenance = 2;
+
+  // Simplified identity type.
+  Identity identity = 3;
+}
+
+// Security provenance classification of credentials.
+enum Provenance {
+  PROVENANCE_UNSPECIFIED = 0;
+  PROVENANCE_SA_DEFAULT = 1;
+  PROVENANCE_SA_EXPLICIT = 2;
+  PROVENANCE_OAUTH_USER = 3;
+  PROVENANCE_OAUTH_FLOW = 4;
+  PROVENANCE_DWD = 5;
+  PROVENANCE_IMPERSONATION = 6;
+  PROVENANCE_IMPLICIT = 7;
+
+  // The scanner found credentials but could not classify them.
+  PROVENANCE_UNKNOWN = 8;
+}
+
+// Simplified identity type.
+enum Identity {
+  IDENTITY_UNSPECIFIED = 0;
+  IDENTITY_APP = 1;
+  IDENTITY_USER = 2;
+  IDENTITY_IMPERSONATED = 3;
+
+  // The scanner could not determine the identity type.
+  IDENTITY_UNKNOWN = 4;
+}
+
+// An ADK agent initialization detected in source code.
+message AdkAgent {
+  // The fully qualified name of the ADK agent class.
+  string agent_class = 1;
+
+  // Where the initialization was detected.
+  SourceLocation source_location = 2;
+}
+
+// An MCP toolset connection detected in source code.
+message McpToolset {
+  // The MCP server URL. Must include the toolset path part.
+  // E.g. "https://agentregistry.googleapis.com/mcp".
+  string url = 1;
+
+  // Names of the tools the connection is restricted to. Empty means all tools
+  // exposed by the server are available.
+  repeated string tool_filters = 2;
+
+  // Where the connection was detected.
+  SourceLocation source_location = 3;
+
+  // The credentials the connection authenticates with, if they could be traced.
+  Credentials credentials = 4;
+}

@@ -1,0 +1,30 @@
+from google.adk.tools.mcp_tool import McpToolset
+from google.adk.tools.mcp_tool import StreamableHTTPConnectionParams
+
+# Google-managed server, which needs IAM roles.
+bigquery = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(
+        url="https://bigquery.googleapis.com/mcp",
+    ),
+)
+
+# Self-hosted server on Cloud Run.
+self_hosted = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(
+        url="https://my-mcp-server-abc123-uc.a.run.app/mcp",
+    ),
+)
+
+# Third-party server.
+github = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(
+        url="https://api.githubcopilot.com/mcp/",
+    ),
+)
+
+# Look-alike host that merely contains googleapis.com.
+lookalike = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(
+        url="https://bigquery.googleapis.com.example.com/mcp",
+    ),
+)

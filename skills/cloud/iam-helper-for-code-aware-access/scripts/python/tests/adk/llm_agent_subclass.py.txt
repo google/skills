@@ -1,0 +1,13 @@
+from google.adk.agents import LlmAgent
+
+
+class AssistantAgent(LlmAgent):
+    """Assistant with project defaults."""
+
+
+class ResearchAgent(AssistantAgent):
+    """Assistant specialised for research."""
+
+
+root_agent = AssistantAgent(name="assistant", model="gemini-2.0-flash")
+research_agent = ResearchAgent(name="researcher", model="gemini-2.0-flash")

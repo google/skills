@@ -1,0 +1,8 @@
+from google.adk.agents import LlmAgent
+
+
+def create_agent(model):
+    return LlmAgent(name="assistant", model=model)
+
+
+root_agent = create_agent("gemini-2.0-flash")

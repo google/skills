@@ -1,0 +1,7 @@
+from google.cloud import storage
+
+cond = True
+x = storage.Client() if cond else None
+y = x
+z = y
+z.list_buckets()

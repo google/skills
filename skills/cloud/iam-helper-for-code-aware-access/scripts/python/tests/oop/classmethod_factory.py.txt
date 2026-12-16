@@ -1,0 +1,11 @@
+# Issue fixed via AST fallback: classmethod factory calls like Factory.build_client().list_buckets()
+# are resolved by tracing class member return statements.
+
+from google.cloud import storage
+
+class Factory:
+    @classmethod
+    def build_client(cls):
+        return storage.Client()
+
+Factory.build_client().list_buckets()

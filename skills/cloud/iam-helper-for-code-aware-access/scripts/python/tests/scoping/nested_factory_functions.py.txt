@@ -1,0 +1,12 @@
+from google.cloud import storage
+
+flag = True
+
+def inner():
+    return storage.Client() if flag else None
+
+def outer():
+    return inner()
+
+client = outer()
+client.list_buckets()

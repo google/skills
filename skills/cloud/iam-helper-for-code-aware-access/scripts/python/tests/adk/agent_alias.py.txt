@@ -1,0 +1,4 @@
+# `Agent` is an alias of `LlmAgent`, as used in the ADK quickstart.
+from google.adk.agents import Agent
+
+root_agent = Agent(name="assistant", model="gemini-2.0-flash")

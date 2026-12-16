@@ -1,0 +1,10 @@
+from google.cloud import storage
+
+def make_client(real):
+    if real:
+        return storage.Client()
+    return None
+
+client = make_client(True)
+if client:
+    client.list_buckets()
