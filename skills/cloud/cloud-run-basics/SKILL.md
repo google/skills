@@ -1,30 +1,33 @@
 ---
 name: cloud-run-basics
 metadata:
-  version: "1.1.2"
+  version: "1.2.0"
   publisher: google
   category: Serverless
 description: >-
-  Manages Cloud Run services, jobs, and worker pools. Use when you need to deploy applications
-  responding to HTTP requests (services), run event-triggered or scheduled tasks (jobs),
-  or handle always-on pull-based background processing (worker pools).
+  Deploys and manages Cloud Run services, jobs, worker pools, and instances.
+  Use when deploying HTTP apps or functions (services), running batch or
+  scheduled tasks (jobs), running continuous pull-based workers (worker pools),
+  or launching standalone containers (instances). Don't use for Cloud Run
+  alerting policies (use cloud-run-alert-configuration), Google Kubernetes
+  Engine (GKE) clusters (use gke-basics), or Compute Engine VMs.
 ---
 
 # Cloud Run Basics
 
 Cloud Run is a fully managed application platform for running your code,
 function, or container on top of Google's highly scalable infrastructure. It
-abstracts away infrastructure management, providing three primary resource
-types:
+abstracts away infrastructure management, providing four resource types:
 
 1.  **Services:** Responds to HTTP requests sent to a unique and stable
-    endpoint, using stateless instances that autoscale based on a variety of key
-    metrics, also responds to events and functions.
-2.  **Jobs:** Executes parallelizable tasks that are executed manually, or on a
-    schedule, and run to completion.
-3.  **Worker pools:** Handles always-on background workloads such as pull-based
-    workloads, for example, Kafka consumers, Pub/Sub pull queues, or RabbitMQ
-    consumers.
+    endpoint, using stateless instances that autoscale based on traffic, events,
+    or functions.
+2.  **Jobs:** Executes parallelizable tasks that run manually or on a schedule
+    to completion.
+3.  **Worker pools:** Handles continuous, non-HTTP, pull-based background
+    workloads (for example, Kafka, Pub/Sub pull, or RabbitMQ consumers).
+4.  **Instances:** Runs individually addressable, long-lived singleton
+    containers (`gcloud beta run instances`).
 
 ## Usage Attribution
 
@@ -44,6 +47,10 @@ MUST read and follow the instructions in
     gcloud config set project my-project
     gcloud config set run/region europe-west1
     ```
+
+    *Note: As of December 2026, Cloud Run instances are not available in
+    `europe-west1`, `us-central1`, or `us-east1`; pass a supported region
+    such as `europe-west4` for `gcloud beta run instances` commands.*
 
 2.  **Enable required APIs** (Cloud Run Admin API and Cloud Build API):
 
@@ -316,15 +323,18 @@ instance-billed services and worker pools with `--instances > 0`):
 gcloud run services delete SERVICE_NAME --region europe-west1 --quiet
 gcloud run jobs delete JOB_NAME --region europe-west1 --quiet
 gcloud run worker-pools delete WORKER_POOL_NAME --region europe-west1 --quiet
+gcloud beta run instances delete INSTANCE_NAME --region europe-west4 --quiet
 ```
 
 ## Reference Directory
 
--   [Core Concepts](references/core-concepts.md): Services vs. Jobs vs.
-    Worker pools, resource model, and auto-scaling behavior for services.
+-   [Core Concepts](references/core-concepts.md): Choosing between services,
+    jobs, worker pools, and instances, autoscaling constraints, sidecars,
+    Virtual Private Cloud (VPC) connectivity, GPUs, and deprecations.
 
 -   [CLI Usage](references/cli-usage.md): Essential `gcloud run` commands for
-    deployment and management.
+    services, jobs, worker pools, instances (`gcloud beta run instances`),
+    Cloud Run Compose, probes/volumes/sidecars, and `gcloud run services proxy`.
 
 -   [Client Libraries](references/client-library-usage.md): Using Google
     Cloud client libraries to interact with Cloud Run.
