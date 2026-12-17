@@ -1,16 +1,20 @@
 ---
 name: google-ads-api-account-diagnostics
 description: >-
-  Diagnoses Google Ads account performance issues such as conversion loss (value or volume), low lead flow/volume, and lost impression share (opportunities) due to ad rank, bids, or budgets. Use when troubleshooting sudden performance drops, analyzing campaign impression share metrics, investigating low lead flow, or searching for bidding and budget constraints. Don't use for setting up new campaigns, uploading conversion events directly, or general Google Mobile Ads SDK integration issues (use gma-android-integrate instead).
+  Diagnoses Google Ads account performance issues via the public Google Ads API (GAQL) and the Google Ads MCP Server, including conversion loss (value or volume), low lead flow/volume, and lost impression share (opportunities) due to ad rank, bids, or budgets. Use when troubleshooting sudden performance drops, analyzing campaign impression share metrics, investigating low lead flow, or searching for bidding and budget constraints through the Google Ads MCP Server. Don't use for setting up new campaigns, uploading conversion events directly, general Google Mobile Ads SDK integration issues (use google-mobile-ads-get-started instead), or workflows that do not target the public Google Ads API.
 compatibility: "Google Ads MCP Server (tools: search, list_accessible_customers, get_resource_metadata); see the google-ads-api-mcp-setup skill."
 metadata:
   publisher: google
   category: GoogleAds
   author: google-ads-api-team
-  version: "1.0.4"
+  version: "1.0.5"
 ---
 
 # Google Ads API Account Performance Diagnostics Skill
+
+> [!NOTE]
+> **Environment Scope**: The instructions in this skill apply to public Google
+> Ads API integrations via the Google Ads MCP Server.
 
 This skill provides instructions on how to use the Google Ads MCP server tools to diagnose common account performance issues.
 
@@ -57,7 +61,11 @@ When Google Ads MCP tools (`search`, `list_accessible_customers`,
    - Provide all multi-step GAQL queries for the workflow, including current-vs-prior date window comparisons (e.g. traffic, impression share, conversion breakdowns, or change events).
    - Explain all metric conversion and constraint gotchas (`metrics.cost_micros / 1,000,000` for currency, impression share reported as decimals or `"< 0.10"`, `change_event` 30-day window and `LIMIT 10000` without `metrics.*`, and `successful_event_count / total_event_count` plus `status` for upload health).
    - Outline concrete **actionable next steps** for each diagnostic branch (e.g., raising campaign budgets when `search_budget_lost_impression_share` is high vs. improving ad quality or bids when `search_rank_lost_impression_share` is high).
-4. **Do Not Attempt Unauthorized Local Probing**: Do **not** attempt to run shell commands, custom Python scripts, local SQL/database queries, or direct RPC CLI utilities to access account data. These commands lack credentials and API access and will fail.
+4. **Do Not Attempt Unauthorized Local Probing**: When integrating with the
+   public Google Ads API without configured MCP tools, do **not** attempt to run
+   ad-hoc shell commands, custom Python scripts, or local database queries to
+   access account data, as they lack Google Ads API OAuth credentials and will
+   fail.
 
 ### 1. Conversion and Conversion Value Loss
 
