@@ -117,6 +117,20 @@
       "category": "Databases"
     },
     {
+      "name": "data-analytics-migration-agent",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/GoogleCloudPlatform/data-analytics-migration-agent.git",
+        "ref": "0.1.0"
+      },
+      "description": "End-to-end data warehouse migration workflows for Google Data Cloud (BigQuery, Managed Service for Apache Spark, Managed Service for Apache Airflow, and Lakehouse Catalog).",
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Data Warehousing & Data Lakes"
+    },
+    {
       "name": "dataproc",
       "source": {
         "source": "url",
