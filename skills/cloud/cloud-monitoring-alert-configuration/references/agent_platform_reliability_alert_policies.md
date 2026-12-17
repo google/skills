@@ -357,7 +357,9 @@ resource "google_monitoring_alert_policy" "error_rate_fast_burn" {
   conditions {
     display_name = "Error Rate Fast Burn (1h/5m)"
     condition_prometheus_query_language {
-      query    = {error_rate_fast_slo_telemetry_query}
+      query    = <<-EOT
+        {error_rate_fast_slo_telemetry_query}
+      EOT
       duration = "300s" # 5m buffer
     }
   }

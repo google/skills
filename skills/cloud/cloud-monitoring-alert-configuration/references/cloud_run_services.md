@@ -6,20 +6,20 @@ Best-practice observability for HTTP-triggered Cloud Run Services.
 
 ## Review the Table of Contents
 
-*   [Apply Fast-Path Defaults](#apply-fast-path-defaults): Lines 26-52
-    *   [Generate Core SLO and Instance Saturation Alerts](#generate-core-slo-and-instance-saturation-alerts): Lines 33-42
-    *   [Generate Extended Dashboard and Resource Protection Alerts](#generate-extended-dashboard-and-resource-protection-alerts): Lines 43-52
-*   [Apply Default Constants and Override Parameters](#apply-default-constants-and-override-parameters): Lines 53-76
-*   [Delegate SLOs and Apply Fallback Templates](#delegate-slos-and-apply-fallback-templates): Lines 77-114
-*   [Apply PromQL and Terraform Query Templates](#apply-promql-and-terraform-query-templates): Lines 115-888
-    *   [Monitor Container Instance Saturation](#monitor-container-instance-saturation): Lines 117-223
-    *   [Monitor Container Memory and CPU Utilization (OOM Prevention and Throttling)](#monitor-container-memory-and-cpu-utilization-oom-prevention-and-throttling): Lines 224-341
-    *   [Configure Availability SLO Burn Rate Queries](#configure-availability-slo-burn-rate-queries): Lines 342-488
-    *   [Configure Request Latency SLO Queries (P95 and P99)](#configure-request-latency-slo-queries-p95-and-p99): Lines 489-596
-    *   [Detect Client Error Surges (4xx Response Code Storm)](#detect-client-error-surges-4xx-response-code-storm): Lines 597-666
-    *   [Detect Traffic and FinOps Anomalies](#detect-traffic-and-finops-anomalies): Lines 667-876
-    *   [Diagnose Cold Start Latency](#diagnose-cold-start-latency): Lines 877-888
-*   [Map Telemetry Data Sources](#map-telemetry-data-sources): Lines 889-903
+*   [Apply Fast-Path Defaults](#apply-fast-path-defaults): Lines 26-54
+    *   [Generate Core SLO and Instance Saturation Alerts](#generate-core-slo-and-instance-saturation-alerts): Lines 33-44
+    *   [Generate Extended Dashboard and Resource Protection Alerts](#generate-extended-dashboard-and-resource-protection-alerts): Lines 45-54
+*   [Apply Default Constants and Override Parameters](#apply-default-constants-and-override-parameters): Lines 55-78
+*   [Delegate SLOs and Apply Fallback Templates](#delegate-slos-and-apply-fallback-templates): Lines 79-116
+*   [Apply PromQL and Terraform Query Templates](#apply-promql-and-terraform-query-templates): Lines 117-881
+    *   [Monitor Container Instance Saturation](#monitor-container-instance-saturation): Lines 119-223
+    *   [Monitor Container Memory and CPU Utilization (OOM Prevention and Throttling)](#monitor-container-memory-and-cpu-utilization-oom-prevention-and-throttling): Lines 224-339
+    *   [Configure Availability SLO Burn Rate Queries](#configure-availability-slo-burn-rate-queries): Lines 340-487
+    *   [Configure Request Latency SLO Queries (P95 and P99)](#configure-request-latency-slo-queries-p95-and-p99): Lines 488-593
+    *   [Detect Client Error Surges (4xx Response Code Storm)](#detect-client-error-surges-4xx-response-code-storm): Lines 594-662
+    *   [Detect Traffic and FinOps Anomalies](#detect-traffic-and-finops-anomalies): Lines 663-869
+    *   [Diagnose Cold Start Latency](#diagnose-cold-start-latency): Lines 870-881
+*   [Map Telemetry Data Sources](#map-telemetry-data-sources): Lines 882-896
 
 ---
 
@@ -33,7 +33,9 @@ When standard, recommended, or full alerting policies are requested for a Cloud 
 ### Generate Core SLO and Instance Saturation Alerts
 
 1. **Availability SLO (Fast Burn)**: 99.9% target, 1h & 5m windows, $14.4\times$ burn rate, `duration = "300s"` (Critical/Paging).
-2. **Availability SLO (Slow Burn)**: 99.9% target, 3d & 6h windows, $1.0\times$ burn rate, **omit `duration`** (Warning/Ticket).
+2. **Availability SLO (Slow Burn)**: 99.9% target, 3d & 6h windows, $1.0\times$
+   burn rate, **omit `duration`** and set `evaluation_interval = "300s"`
+   (Warning/Ticket).
 3. **Request Latency SLO (P95)**: Window-based 1h lookback, P95 $\le 500\text{ms}$ in 99% of 5m windows (Warning).
 4. **Request Latency SLO (P99)**: Window-based 1h lookback, P99 $\le 1000\text{ms}$ in 99% of 5m windows (Warning).
 5. **Instance Saturation (Warning)**: >80% of service `max_instances` ceiling (Warning).
@@ -70,7 +72,7 @@ All generated Terraform alert policies use explicit default constants. Override 
 | `traffic_surge_min_rate` | `15.0` (15 req/s) | `var.traffic_surge_min_rate` | Minimum 5m request rate guard (req/s) to suppress traffic surge false alarms on low volume. |
 | `billable_time_surge_multiplier` | `3.0` (3x surge) | `var.billable_time_surge_multiplier` | Billable compute time multiplier compared to 1h moving average. |
 | `billable_time_min_rate` | `5.0` (5 s/s) | `var.billable_time_min_rate` | Minimum 5m billable instance-seconds rate guard to prevent FinOps false alarms on low baseline usage. |
-| `retest_duration_buffer` | `"300s"` (5m) | `var.retest_duration_buffer` | Retest window for lookbacks $\le 25$h. Omitted for lookbacks $>25$h. |
+| `retest_duration_buffer` | `"300s"` (5m) | `var.retest_duration_buffer` | Retest window when `lookback + duration` $\le 25$h. Omitted for lookbacks $>25$h (which also require `evaluation_interval >= "300s"` for 25h10m-8d). |
 
 ---
 
@@ -185,7 +187,6 @@ resource "google_monitoring_alert_policy" "instance_saturation_warning" {
     "created-with-google-skill" = "cloud-monitoring-alert-configuration"
   }
 
-  alert_strategy { auto_close = "604800s" }
   notification_channels = var.notification_channels
 }
 
@@ -214,7 +215,6 @@ resource "google_monitoring_alert_policy" "instance_saturation_critical" {
     "created-with-google-skill" = "cloud-monitoring-alert-configuration"
   }
 
-  alert_strategy { auto_close = "604800s" }
   notification_channels = var.notification_channels
 }
 ```
@@ -298,7 +298,6 @@ resource "google_monitoring_alert_policy" "container_memory_saturation_critical"
     "created-with-google-skill" = "cloud-monitoring-alert-configuration"
   }
 
-  alert_strategy { auto_close = "604800s" }
   notification_channels = var.notification_channels
 }
 
@@ -332,7 +331,6 @@ resource "google_monitoring_alert_policy" "container_cpu_saturation_warning" {
     "created-with-google-skill" = "cloud-monitoring-alert-configuration"
   }
 
-  alert_strategy { auto_close = "604800s" }
   notification_channels = var.notification_channels
 }
 ```
@@ -366,7 +364,9 @@ and
 
 #### Configure Availability Slow Burn (3d and 6h Windows)
 > [!WARNING]
-> Lookback windows >25h (like `[3d]`) require **omitting `duration`** in HCL.
+> Lookback windows >25h (like `[3d]`) require **omitting `duration`** (or
+> setting `duration = "0s"`) and setting `evaluation_interval = "300s"` (5m
+> minimum for lookbacks from `25h10m1s` to `<8d`) in HCL.
 
 ```promql
 (
@@ -437,7 +437,6 @@ resource "google_monitoring_alert_policy" "availability_slo_fast_burn" {
     "created-with-google-skill" = "cloud-monitoring-alert-configuration"
   }
 
-  alert_strategy { auto_close = "604800s" }
   notification_channels = var.notification_channels
 }
 
@@ -469,6 +468,7 @@ resource "google_monitoring_alert_policy" "availability_slo_slow_burn" {
           sum(rate(run_googleapis_com:request_count{monitored_resource="cloud_run_revision", service_name="${each.key}"}[6h])) by (service_name, location) > ${var.traffic_min_hourly_rate}
         )
       EOT
+      evaluation_interval = "300s"
     }
   }
 
@@ -479,7 +479,6 @@ resource "google_monitoring_alert_policy" "availability_slo_slow_burn" {
     "created-with-google-skill" = "cloud-monitoring-alert-configuration"
   }
 
-  alert_strategy { auto_close = "604800s" }
   notification_channels = var.notification_channels
 }
 ```
@@ -556,7 +555,6 @@ resource "google_monitoring_alert_policy" "request_latency_slo_p95" {
     "created-with-google-skill" = "cloud-monitoring-alert-configuration"
   }
 
-  alert_strategy { auto_close = "604800s" }
   notification_channels = var.notification_channels
 }
 
@@ -587,7 +585,6 @@ resource "google_monitoring_alert_policy" "request_latency_slo_p99" {
     "created-with-google-skill" = "cloud-monitoring-alert-configuration"
   }
 
-  alert_strategy { auto_close = "604800s" }
   notification_channels = var.notification_channels
 }
 ```
@@ -657,7 +654,6 @@ resource "google_monitoring_alert_policy" "client_error_4xx_surge" {
     "created-with-google-skill" = "cloud-monitoring-alert-configuration"
   }
 
-  alert_strategy { auto_close = "604800s" }
   notification_channels = var.notification_channels
 }
 ```
@@ -727,7 +723,6 @@ resource "google_monitoring_alert_policy" "traffic_drop_anomaly" {
     "created-with-google-skill" = "cloud-monitoring-alert-configuration"
   }
 
-  alert_strategy { auto_close = "604800s" }
   notification_channels = var.notification_channels
 }
 ```
@@ -797,7 +792,6 @@ resource "google_monitoring_alert_policy" "traffic_surge_anomaly" {
     "created-with-google-skill" = "cloud-monitoring-alert-configuration"
   }
 
-  alert_strategy { auto_close = "604800s" }
   notification_channels = var.notification_channels
 }
 ```
@@ -867,7 +861,6 @@ resource "google_monitoring_alert_policy" "billable_instance_time_surge" {
     "created-with-google-skill" = "cloud-monitoring-alert-configuration"
   }
 
-  alert_strategy { auto_close = "604800s" }
   notification_channels = var.notification_channels
 }
 ```
@@ -881,7 +874,7 @@ histogram_quantile(0.95,
   sum(
     rate(run_googleapis_com:container_startup_latencies_bucket{monitored_resource="cloud_run_revision", service_name="[SERVICE_NAME]"}[30m])
   ) by (le, service_name, location)
-) > [STARTUP_LATENCY_SECONDS]
+) > [STARTUP_LATENCY_MS]
 ```
 
 ---

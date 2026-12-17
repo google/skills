@@ -124,7 +124,8 @@ resource "google_monitoring_alert_policy" "job_execution_failure" {
     "created-with-google-skill" = "cloud-monitoring-alert-configuration"
   }
 
-  alert_strategy { auto_close = "604800s" }
+  # PromQL alerting policies ignore alert_strategy.auto_close and auto-close
+  # after the larger of 270s or twice evaluation_interval.
   notification_channels = var.notification_channels
 }
 ```

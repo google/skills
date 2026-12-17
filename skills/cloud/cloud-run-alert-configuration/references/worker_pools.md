@@ -24,7 +24,9 @@ Best-practice observability for Cloud Run Worker Pools.
 When standard alerting is requested or thresholds are unspecified, suggest the following 4-policy standard suite:
 
 1. **Task Success Rate SLO (Fast Burn)**: 99.9% target, 1h & 5m windows, $14.4\times$ burn rate, `duration = "300s"` (Critical/Paging).
-2. **Task Success Rate SLO (Slow Burn)**: 99.9% target, 3d & 6h windows, $1.0\times$ burn rate, **omit `duration`** (Warning/Ticket).
+2. **Task Success Rate SLO (Slow Burn)**: 99.9% target, 3d & 6h windows,
+   $1.0\times$ burn rate, **omit `duration`** and set
+   `evaluation_interval = "300s"` (Warning/Ticket).
 3. **Queue Backlog Drain Time (ETD)**: Estimated time to drain queue exceeds processing SLA threshold (e.g., >30m) with `duration = "300s"` retest buffer (Warning/Paging).
 4. **Oldest Unacked Message Age**: Oldest unacknowledged message age exceeds SLA threshold (Critical/Paging).
 
@@ -43,7 +45,7 @@ All generated Terraform alert policies use explicit default constants. Users can
 | `health_probe_slo_target` | `0.999` (99.9%) | `var.health_probe_slo_target` | Process health probe attempt success target. |
 | `max_drain_time_second` | `1800` (30m) | `var.max_drain_time_second` | Maximum allowed Queue Estimated Time to Drain (ETD) SLA. |
 | `oldest_message_age_second`| `1800` (30m) | `var.oldest_message_age_second`| Maximum allowed unacknowledged message age SLA. |
-| `retest_duration_buffer` | `"300s"` (5m) | `var.retest_duration_buffer` | Retest window for lookbacks $\le 25$h. Omitted for lookbacks $>25$h. |
+| `retest_duration_buffer` | `"300s"` (5m) | `var.retest_duration_buffer` | Retest window (max 24h) when `lookback + duration` $\le 25$h. Omitted (`0s`) for lookbacks $>25$h (which also require `evaluation_interval >= "300s"` for 25h10m-8d). |
 
 ---
 
@@ -61,7 +63,12 @@ Before proposing alerts, ensure the Google Cloud SDK is installed and configured
 
 * **Queue Integration (Direct API & Config Scan)**:
   1. **Worker Pool API**: Run `gcloud run worker-pools describe [NAME] --format="json"` to check container environment variables (`spec.template.spec.containers[].env`) for `PUBSUB_SUBSCRIPTION`, `SUBSCRIPTION_ID`, or `TOPIC_ID`.
-  2. **Service Account IAM Binding**: Extract `serviceAccountName` from the worker pool description and run `gcloud pubsub subscriptions list --format="json"` to check which subscriptions grant `roles/pubsub.subscriber` to that service account.
+  2. **Service Account IAM Binding**: Extract `serviceAccountName` from the
+     worker pool description, list subscriptions with
+     `gcloud pubsub subscriptions list --format="value(name)"`, and run
+     `gcloud pubsub subscriptions get-iam-policy [SUBSCRIPTION] --format="json"`
+     on each subscription to check which ones grant `roles/pubsub.subscriber` to
+     that service account.
   3. **Terraform Scan**: Search `.tf` files for `google_pubsub_subscription` resources associated with the worker pool module.
   * *Outcome*: If a Pub/Sub subscription is identified, apply Task Success SLOs, Backlog Drain Time (ETD), and Message Age alerts.
 * **Non-Pub/Sub & Alternative Consumer Workloads**:
@@ -73,28 +80,42 @@ Before proposing alerts, ensure the Google Cloud SDK is installed and configured
 
 ### 1. Task Success Rate SLO Burn Rate Queries
 
+> [!NOTE]
+> `pubsub.googleapis.com/subscription/nack_requests` is a `GAUGE` metric in
+> Cloud Monitoring and cannot be passed to `rate()` in Cloud Monitoring PromQL.
+> Use `DELTA` counters such as `subscription/dead_letter_message_count` (for
+> undeliverable messages forwarded to a dead-letter topic) or
+> `subscription/expired_ack_deadlines_count` with `rate()` for SLO error-rate
+> burn calculations, or query `subscription/nack_requests` with
+> `avg_over_time()` or `max_over_time()` for standalone nack threshold
+> alerting. Note that `subscription/dead_letter_message_count` only emits points
+> when a dead-letter policy is attached and `max_delivery_attempts` is
+> exhausted; without a DLQ configured, `dead_letter_message_count or vector(0)`
+> silently evaluates to zero and hides failures (use
+> `subscription/expired_ack_deadlines_count` when no DLQ exists).
+
 #### Fast Burn (1h & 5m Windows)
 
 ```promql
 (
-  (sum(rate(pubsub_googleapis_com:subscription_nack_requests{subscription_id="[SUBSCRIPTION_ID]"}[5m])) or vector(0))
+  (sum(rate(pubsub_googleapis_com:subscription_dead_letter_message_count{subscription_id="[SUBSCRIPTION_ID]"}[5m])) or vector(0))
   /
   (
     (sum(rate(pubsub_googleapis_com:subscription_ack_message_count{subscription_id="[SUBSCRIPTION_ID]"}[5m])) or vector(0))
     +
-    (sum(rate(pubsub_googleapis_com:subscription_nack_requests{subscription_id="[SUBSCRIPTION_ID]"}[5m])) or vector(0))
+    (sum(rate(pubsub_googleapis_com:subscription_dead_letter_message_count{subscription_id="[SUBSCRIPTION_ID]"}[5m])) or vector(0))
     + 0.001
   )
   > (1 - [SLO_TARGET]) * 14.4
 )
 and
 (
-  (sum(rate(pubsub_googleapis_com:subscription_nack_requests{subscription_id="[SUBSCRIPTION_ID]"}[1h])) or vector(0))
+  (sum(rate(pubsub_googleapis_com:subscription_dead_letter_message_count{subscription_id="[SUBSCRIPTION_ID]"}[1h])) or vector(0))
   /
   (
     (sum(rate(pubsub_googleapis_com:subscription_ack_message_count{subscription_id="[SUBSCRIPTION_ID]"}[1h])) or vector(0))
     +
-    (sum(rate(pubsub_googleapis_com:subscription_nack_requests{subscription_id="[SUBSCRIPTION_ID]"}[1h])) or vector(0))
+    (sum(rate(pubsub_googleapis_com:subscription_dead_letter_message_count{subscription_id="[SUBSCRIPTION_ID]"}[1h])) or vector(0))
     + 0.001
   )
   > (1 - [SLO_TARGET]) * 14.4
@@ -103,28 +124,30 @@ and
 
 #### Slow Burn (3d & 6h Windows)
 > [!WARNING]
-> Lookback windows >25h (like `[3d]`) require **omitting `duration`** in HCL.
+> Lookback windows >25h (like `[3d]`) require **omitting `duration`** (or
+> setting `duration = "0s"`) and setting `evaluation_interval = "300s"` (5m
+> minimum for lookbacks from 25h10m to 8d) in HCL.
 
 ```promql
 (
-  (sum(rate(pubsub_googleapis_com:subscription_nack_requests{subscription_id="[SUBSCRIPTION_ID]"}[6h])) or vector(0))
+  (sum(rate(pubsub_googleapis_com:subscription_dead_letter_message_count{subscription_id="[SUBSCRIPTION_ID]"}[6h])) or vector(0))
   /
   (
     (sum(rate(pubsub_googleapis_com:subscription_ack_message_count{subscription_id="[SUBSCRIPTION_ID]"}[6h])) or vector(0))
     +
-    (sum(rate(pubsub_googleapis_com:subscription_nack_requests{subscription_id="[SUBSCRIPTION_ID]"}[6h])) or vector(0))
+    (sum(rate(pubsub_googleapis_com:subscription_dead_letter_message_count{subscription_id="[SUBSCRIPTION_ID]"}[6h])) or vector(0))
     + 0.001
   )
   > (1 - [SLO_TARGET]) * 1.0
 )
 and
 (
-  (sum(rate(pubsub_googleapis_com:subscription_nack_requests{subscription_id="[SUBSCRIPTION_ID]"}[3d])) or vector(0))
+  (sum(rate(pubsub_googleapis_com:subscription_dead_letter_message_count{subscription_id="[SUBSCRIPTION_ID]"}[3d])) or vector(0))
   /
   (
     (sum(rate(pubsub_googleapis_com:subscription_ack_message_count{subscription_id="[SUBSCRIPTION_ID]"}[3d])) or vector(0))
     +
-    (sum(rate(pubsub_googleapis_com:subscription_nack_requests{subscription_id="[SUBSCRIPTION_ID]"}[3d])) or vector(0))
+    (sum(rate(pubsub_googleapis_com:subscription_dead_letter_message_count{subscription_id="[SUBSCRIPTION_ID]"}[3d])) or vector(0))
     + 0.001
   )
   > (1 - [SLO_TARGET]) * 1.0
@@ -164,7 +187,7 @@ variable "worker_pools_etd" {
 }
 
 variable "retest_duration_buffer" {
-  description = "Retest duration buffer for lookbacks <= 25h"
+  description = "Retest duration buffer when lookback + duration <= 25h"
   type        = string
   default     = "300s"
 }
@@ -196,7 +219,6 @@ resource "google_monitoring_alert_policy" "queue_backlog_etd" {
     "created-with-google-skill" = "cloud-run-alert-configuration"
   }
 
-  alert_strategy { auto_close = "604800s" }
   notification_channels = var.notification_channels
 }
 ```
@@ -231,7 +253,9 @@ and
 
 #### Slow Burn (3d & 6h Windows)
 > [!WARNING]
-> Lookback windows >25h (like `[3d]`) require **omitting `duration`** in HCL.
+> Lookback windows >25h (like `[3d]`) require **omitting `duration`** (or
+> setting `duration = "0s"`) and setting `evaluation_interval = "300s"` (5m
+> minimum for lookbacks from 25h10m to 8d) in HCL.
 
 ```promql
 (
@@ -256,7 +280,7 @@ and
 <!-- mdformat off -->
 | Signal Indicator | Native Metric | SRE Strategy |
 | :--- | :--- | :--- |
-| **Task Availability** | `pubsub.googleapis.com/subscription/nack_requests` | **SLO Skill (`google-cloud-slo-alert-configuration`)**: Fast Burn (1h/5m) & Slow Burn (3d/6h) |
+| **Task Availability** | `pubsub.googleapis.com/subscription/dead_letter_message_count` (or `subscription/expired_ack_deadlines_count`) | **SLO Skill (`google-cloud-slo-alert-configuration`)**: Fast Burn (1h/5m) & Slow Burn (3d/6h) using `DELTA` counters with `rate()` (`subscription/nack_requests` is a `GAUGE` metric and requires gauge functions such as `avg_over_time()` instead of `rate()`) |
 | **Process Health SLO** | `run.googleapis.com/container/completed_probe_attempt_count` | **SLO Skill (`google-cloud-slo-alert-configuration`)**: Probe Failure Ratio (`is_healthy="false"`) Fast & Slow Burn |
 | **Queue Backlog ETD** | `pubsub.googleapis.com/subscription/num_undelivered_messages` & `pubsub.googleapis.com/subscription/ack_message_count` | **Estimated Time to Drain (ETD)**: Drain time > SLA threshold with `duration = "300s"` retest buffer |
 | **Message Age** | `pubsub.googleapis.com/subscription/oldest_unacked_message_age` | **Threshold Alert**: Message age > SLA limit (e.g., 30m) |
