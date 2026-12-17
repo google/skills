@@ -11,9 +11,9 @@ and automatic event verification.
 
 -   [When to Use This Guide](#when-to-use-this-guide) (Lines 18–58)
 -   [Prerequisites](#prerequisites) (Lines 60–77)
--   [Setup Steps](#setup-steps) (Lines 81–210)
--   [Verification](#verification) (Lines 214–290)
--   [Error Handling & Common Issues](#error-handling-common-issues) (Lines 294–352)
+-   [Setup Steps](#setup-steps) (Lines 81–211)
+-   [Verification](#verification) (Lines 215–291)
+-   [Error Handling & Common Issues](#error-handling-common-issues) (Lines 295–353)
 
 ## When to Use This Guide
 
@@ -108,8 +108,9 @@ version for the Firebase Apple SDK (`firebase-ios-sdk`).
     automated via the
     [xcode-project-setup](https://github.com/firebase/agent-skills/tree/main/skills/xcode-project-setup)
     skill).
-*   **Option B:** [CocoaPods](#option-b-cocoapods) — Supported for existing
-    CocoaPods codebases (note: registry transitions to read-only in late 2026).
+*   **Option B:** [CocoaPods](#option-b-cocoapods) - Supported only for existing
+    CocoaPods codebases on Firebase 12.x and earlier (Firebase 13.0.0+ is
+    distributed exclusively via SPM and binary distributions).
 
 #### Option A: Swift Package Manager (SPM) (Recommended)
 
@@ -153,7 +154,7 @@ version for the Firebase Apple SDK (`firebase-ios-sdk`).
         pod 'FirebaseAnalytics', '~> 12.0'
         ```
 
-    *   **Without IDFA Support (Firebase 12.x+):**
+    *   **Without IDFA Support (Firebase 12.x, final CocoaPods major version):**
 
         ```ruby
         pod 'FirebaseAnalytics/Core', '~> 12.0'

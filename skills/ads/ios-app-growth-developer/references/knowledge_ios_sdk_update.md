@@ -3,19 +3,19 @@
 This guide covers updating and upgrading the Google Analytics for Firebase
 (GA4F) SDK in existing iOS applications written in **Swift** or **Objective-C**.
 It includes migration pathways for upgrading across major versions (**10.x →
-11.x**, **11.x → 12.x**, and **10.x → 12.x**), toolchain requirements, and API
-changes.
+11.x**, **11.x → 12.x / 13.x**, and **10.x → 12.x / 13.x**), toolchain
+requirements, and API changes.
 
 ## Table of Contents
 
 -   [Scope & Framework Support](#scope-framework-support) (Lines 20–49)
--   [Major Version Compatibility Matrix](#major-version-compatibility-matrix) (Lines 53–100)
--   [When to Use This Guide](#when-to-use-this-guide) (Lines 104–117)
--   [Update Steps](#update-steps) (Lines 121–238)
--   [Major Version Migration Pathways](#major-version-migration-pathways) (Lines 242–341)
--   [General Best Practices & Critical Gotchas](#general-best-practices-critical-gotchas) (Lines 345–389)
--   [Build & Runtime Verification](#build-runtime-verification) (Lines 393–422)
--   [Documentation URLs](#documentation-urls) (Lines 426–455)
+-   [Major Version Compatibility Matrix](#major-version-compatibility-matrix) (Lines 53–89)
+-   [When to Use This Guide](#when-to-use-this-guide) (Lines 93–107)
+-   [Update Steps](#update-steps) (Lines 111–232)
+-   [Major Version Migration Pathways](#major-version-migration-pathways) (Lines 236–346)
+-   [General Best Practices & Critical Gotchas](#general-best-practices-critical-gotchas) (Lines 350–394)
+-   [Build & Runtime Verification](#build-runtime-verification) (Lines 398–427)
+-   [Documentation URLs](#documentation-urls) (Lines 431–460)
 
 ## Scope & Framework Support
 
@@ -52,13 +52,16 @@ changes.
 
 ## Major Version Compatibility Matrix
 
-> [!TIP] **Always Target the Latest SDK Version (Firebase 12.x — Recommended)**
+> [!TIP] **Always Target the Latest SDK Version (Firebase 13.x / 12.x)**
 >
 > When updating Firebase Analytics, **always aim to upgrade to the latest
-> available release (Firebase 12.x)**. Upgrading to the latest release provides:
+> available release** (currently **Firebase 13.x** via Swift Package Manager and
+> binary distributions; **Firebase 12.x** is the final major version distributed
+> via CocoaPods). Upgrading to the latest release provides:
 >
-> *   Full compatibility with modern Apple toolchains (Xcode 16.2+, Swift 6.0
->     strict concurrency).
+> *   Full compatibility with modern Apple toolchains (Xcode 26.2+ and Swift
+>     6.2.1 / 6.2.3 compiler for Firebase 13.x; Xcode 16.2+ and Swift 6.0 for
+>     Firebase 12.x).
 > *   Up-to-date compliance with Apple's Required Reason API rules in underlying
 >     utility dependencies, avoiding ITMS-91053 App Store warnings.
 > *   Streamlined analytics architecture (unified `FirebaseAnalytics` module
@@ -68,36 +71,23 @@ changes.
 >
 > If the application is temporarily constrained by a requirement to support iOS
 > 13 or 14 (preventing a bump to iOS 15.0), upgrade to the latest **Firebase
-> 11.x** release as an intermediate step, but plan to adopt Firebase 12.x as
+> 11.x** release as an intermediate step. If the application already supports
+> iOS 15.0+ but is still on CocoaPods or Xcode 16.2-26.1, target **Firebase
+> 12.x** and plan to adopt Firebase 13.x via SPM (or binary distribution) as
 > soon as feasible.
 
 Review minimum platform, Xcode, and API requirements before upgrading:
 
-| Requirement | Firebase 10.x (Legacy)                | Firebase 11.x (Maintenance)           | Firebase 12.x           |
-: / Change    :                                       :                                       : (Recommended / Latest)  :
-| :---------- | :------------------------------------ | :------------------------------------ | :---------------------- |
-| **Minimum   | iOS 11.0                              | **iOS 13.0** (Analytics supported     | **iOS 15.0**            |
-: iOS         :                                       : 12.0)                                 :                         :
-: Target**    :                                       :                                       :                         :
-| **Minimum   | tvOS 12.0                             | tvOS 13.0                             | **tvOS 15.0**           |
-: tvOS        :                                       :                                       :                         :
-: Target**    :                                       :                                       :                         :
-| **Minimum   | macOS 10.13                           | macOS 10.15                           | macOS 10.15             |
-: macOS       :                                       :                                       :                         :
-: Target**    :                                       :                                       :                         :
-| **Minimum   | watchOS 6.0                           | watchOS 7.0                           | watchOS 7.0             |
-: watchOS**   :                                       :                                       :                         :
-| **Xcode /   | Xcode 13.3.1+ (Swift 5.6+)            | Xcode 15.2+ (Swift 5.9+)              | **Xcode 16.2+ (Swift    |
-: Swift       :                                       :                                       : 6.0)**                  :
-: Toolchain** :                                       :                                       :                         :
-| **Swift     | `FirebaseAnalyticsSwift` (deprecated) | **Removed** (merged into              | **Removed**             |
-: Extension   :                                       : `FirebaseAnalytics`)                  :                         :
-: Module**    :                                       :                                       :                         :
-| **ATT /     | `FirebaseAnalyticsWithoutAdIdSupport` | `FirebaseAnalyticsWithoutAdIdSupport` | **Removed** (use        |
-: No-IDFA     :                                       : (deprecated in 11.14.0)               : `FirebaseAnalyticsCore` :
-: Target**    :                                       :                                       : or `FirebaseAnalytics`  :
-:             :                                       :                                       : without                 :
-:             :                                       :                                       : `AdSupport.framework`)  :
+| Requirement / Change | Firebase 10.x (Legacy) | Firebase 11.x (Maintenance) | Firebase 12.x (Final CocoaPods Major) | Firebase 13.x (Latest / SPM & Binary Only) |
+| :---------- | :------------------------------------ | :------------------------------------ | :---------------------- | :---------------------- |
+| **Minimum iOS Target** | iOS 11.0 | **iOS 13.0** (Analytics supported 12.0) | **iOS 15.0** | **iOS 15.0** |
+| **Minimum tvOS Target** | tvOS 12.0 | tvOS 13.0 | **tvOS 15.0** | **tvOS 15.0** |
+| **Minimum macOS Target** | macOS 10.13 | macOS 10.15 | macOS 10.15 | **macOS 11.0** |
+| **Minimum watchOS** | watchOS 6.0 | watchOS 7.0 | watchOS 7.0 | **watchOS 8.0** |
+| **Xcode / Swift Toolchain** | Xcode 13.3.1+ (Swift 5.6+) | Xcode 15.2+ (Swift 5.9+) | Xcode 16.2+ (Swift 6.0) | **Xcode 26.2+ (Swift tools 6.2.1 / Swift 6.2.3)** |
+| **Distribution** | SPM, CocoaPods, Binary | SPM, CocoaPods, Binary | SPM, CocoaPods, Binary | **SPM and Binary only (no CocoaPods)** |
+| **Swift Extension Module** | `FirebaseAnalyticsSwift` (deprecated) | **Removed** (merged into `FirebaseAnalytics`) | **Removed** | **Removed** |
+| **ATT / No-IDFA Target** | `FirebaseAnalyticsWithoutAdIdSupport` | `FirebaseAnalyticsWithoutAdIdSupport` (deprecated in 11.14.0) | **Removed** (use `FirebaseAnalyticsCore` or `FirebaseAnalytics` without `AdSupport.framework`) | **Removed** (use `FirebaseAnalyticsCore` or `FirebaseAnalytics` without `AdSupport.framework`) |
 
 --------------------------------------------------------------------------------
 
@@ -106,12 +96,13 @@ Review minimum platform, Xcode, and API requirements before upgrading:
 *   **Routine Maintenance & Upgrades:** Use this guide when the user asks to
     update, upgrade, or modernize the Google Analytics for Firebase SDK in an
     existing iOS application.
-*   **Major Version Upgrades (10.x → 11.x, 11.x → 12.x, 10.x → 12.x):** Use when
-    navigating breaking changes, updated minimum deployment targets (iOS 13.0+ /
-    15.0+), Swift 6.0 toolchain requirements, or module removals.
+*   **Major Version Upgrades (10.x → 11.x, 11.x → 12.x / 13.x, 10.x → 12.x /
+    13.x):** Use when navigating breaking changes, updated minimum deployment
+    targets (iOS 13.0+ / 15.0+), Swift 6.0 / Xcode 26.2+ toolchain requirements,
+    or module removals.
 *   **CocoaPods to SPM Migration:** Use when transitioning existing iOS projects
-    from CocoaPods to Swift Package Manager as CocoaPods transitions to
-    maintenance mode.
+    from CocoaPods (limited to Firebase 12.x and earlier) to Swift Package
+    Manager for Firebase 13.x+ support.
 *   **Privacy & Compliance:** Use when configuring App Tracking Transparency
     (ATT), Apple App Store Privacy Nutrition Labels, or On-Device Conversion
     Measurement (ODM).
@@ -128,7 +119,9 @@ Before initiating an update, inspect the project environment:
     `YourApp.xcodeproj/project.pbxproj` or inspect the Target Build Settings in
     Xcode for `IPHONEOS_DEPLOYMENT_TARGET`:
     *   If targeting **Firebase 11.x**: Deployment target must be **iOS 13.0+**.
-    *   If targeting **Firebase 12.x**: Deployment target must be **iOS 15.0+**.
+    *   If targeting **Firebase 12.x or 13.x**: Deployment target must be **iOS
+        15.0+** (Firebase 13.x also requires SPM/binary distribution, Xcode
+        26.2+, macOS 11.0+, and watchOS 8.0+).
 2.  **Swift Package Manager (SPM):** Inspect `Package.resolved` (in the project
     root or inside
     `YourApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`):
@@ -194,7 +187,8 @@ curl -s https://api.github.com/repos/firebase/firebase-ios-sdk/releases/latest |
     # For Firebase 11.x (or when retaining WithoutAdIdSupport prior to 12.x):
     pod 'FirebaseAnalyticsWithoutAdIdSupport', '~> 11.14.0'
 
-    # For Firebase 12.x+ (WithoutAdIdSupport removed):
+    # For Firebase 12.x (WithoutAdIdSupport removed; final CocoaPods major):
+    # Firebase 13.0.0+ is distributed via SPM and binary distributions only.
     pod 'FirebaseAnalytics', '~> 12.0.0'
     # Or to ensure no IDFA collection without linking AdSupport:
     pod 'FirebaseAnalytics/Core', '~> 12.0.0'
@@ -207,9 +201,10 @@ curl -s https://api.github.com/repos/firebase/firebase-ios-sdk/releases/latest |
 
 #### Option C: Migrating from CocoaPods to SPM
 
-Because CocoaPods is entering a maintenance phase and Xcode natively supports
-SPM, migrating to Swift Package Manager is recommended **when safe for the
-project's dependency graph**:
+Because Firebase 13.0.0+ is no longer distributed via CocoaPods (Firebase 12.x
+is the final CocoaPods major version) and Xcode natively supports SPM, migrating
+to Swift Package Manager is recommended **when safe for the project's dependency
+graph**:
 
 1.  **Guard Against Multi-Pod Deletion (`Podfile` Audit):** Inspect `Podfile`
     before running `pod deintegrate`:
@@ -241,23 +236,31 @@ project's dependency graph**:
 
 ## Major Version Migration Pathways
 
-Upgrading directly to **Firebase 12.x (Latest)** is strongly recommended for all
-active projects:
+Upgrading directly to **Firebase 13.x (Latest / SPM & Binary Only)** is
+recommended for active Swift Package Manager projects on Xcode 26.2+, while
+**Firebase 12.x** is the final major for CocoaPods or Xcode 16.2-26.1 projects:
 
 *   Follow **Pathway 1** (if on 11.x) or **Pathway 3** (if jumping directly from
-    10.x) as the **primary recommended path** to reach Firebase 12.x.
+    10.x) as the **primary recommended path** to reach Firebase 12.x (final
+    CocoaPods major) or Firebase 13.x (latest, SPM and binary distributions
+    only).
 *   Use **Pathway 2** (10.x → 11.x) only as an intermediate step if the app is
     temporarily blocked from raising its deployment target to iOS 15.0.
 
-### Pathway 1 (Recommended): Upgrading from 11.x to 12.x
+### Pathway 1 (Recommended): Upgrading from 11.x to 12.x / 13.x
 
-When upgrading from Firebase 11.x to 12.x, execute the following checklist:
+When upgrading from Firebase 11.x to 12.x or 13.x, execute the following
+checklist:
 
-1.  **Bump Deployment Target to iOS 15.0+:** Firebase 12 drops support for iOS
+1.  **Bump Deployment Target to iOS 15.0+:** Firebase 12+ drops support for iOS
     13 and 14. In Xcode, set **Minimum Deployments > iOS** to **15.0** or
-    higher.
-2.  **Verify Swift 6.0 Toolchain (Xcode 16.2+):** Firebase 12 requires the Swift
-    6.0 toolchain. Ensure compilation runs in Xcode 16.2 or later.
+    higher (and for Firebase 13.x, ensure macOS 11.0+ and watchOS 8.0+ if
+    applicable).
+2.  **Verify Xcode & Swift Toolchain (and Distribution):** Firebase 12.x
+    requires Xcode 16.2+ (Swift 6.0) and is the final major version available
+    via CocoaPods. Firebase 13.x requires Xcode 26.2+ (Swift tools 6.2.1 /
+    Swift 6.2.3 compiler) and is distributed exclusively via SPM and binary
+    distributions.
 3.  **Remove `WithoutAdIdSupport` and `AdIdSupport` Targets:**
     *   *Change:* The `WithoutAdIdSupport` and `AdIdSupport` subspecs/targets,
         along with `FirebaseAnalyticsOnDeviceConversion`, were removed in
@@ -326,13 +329,16 @@ When upgrading from Firebase 10.x to 11.x:
 
 --------------------------------------------------------------------------------
 
-### Pathway 3 (Recommended Direct Jump): Upgrading Directly from 10.x to 12.x
+### Pathway 3 (Recommended Direct Jump): Upgrading from 10.x to 12.x / 13.x
 
-When skipping Firebase 11 to move directly from 10.x to 12.x, apply the combined
-requirements:
+When skipping Firebase 11 to move directly from 10.x to 12.x (final CocoaPods
+major) or 13.x (latest, SPM / binary only), apply the combined requirements:
 
-1.  **Bump iOS Deployment Target from iOS 11/12 directly to iOS 15.0+**.
-2.  **Use Xcode 16.2+ with Swift 6.0 Toolchain**.
+1.  **Bump iOS Deployment Target from iOS 11/12 directly to iOS 15.0+** (plus
+    macOS 11.0+ and watchOS 8.0+ for Firebase 13.x).
+2.  **Verify Toolchain & Package Manager:** Use Xcode 16.2+ (Swift 6.0) for
+    Firebase 12.x, or Xcode 26.2+ (Swift tools 6.2.1 / Swift 6.2.3) with SPM
+    or binary distribution for Firebase 13.x.
 3.  **Remove `import FirebaseAnalyticsSwift`** (use `import FirebaseAnalytics`).
 4.  **Replace `FirebaseAnalyticsWithoutAdIdSupport`** with `FirebaseAnalytics`
     or `FirebaseAnalyticsCore`.
