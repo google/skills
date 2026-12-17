@@ -2,14 +2,13 @@
 name: cloud-armor-crs-rule-upgrader
 metadata:
   category: Security
-  version: "1.0.3"
+  version: "1.0.4"
   publisher: google
 description: >-
   Upgrades Google Cloud Armor security policies from OWASP CRS 3.0 and 3.3 to OWASP CRS 4.22. Preserves signature opt-in and opt-out lists, translates evaluatePreconfiguredExpr to native evaluatePreconfiguredWaf dictionary parameters, remaps signature IDs to v042200, drops retired signature IDs, and updates structured preconfiguredWafConfig fine-tuning exclusions. Evaluates operational risk (High Breaking Change, Medium Attention Required, Low Clean Upgrade) including Method Enforcement breaking changes (PUT/PATCH/DELETE blocking) and sensitivity coverage expansions. Supports both in-place rule upgrades and smooth preview mode deployments with priority spacing and a 200-rule quota guardrail. Use when a user or agent needs to audit, upgrade, or transition Cloud Armor WAF rules to CRS 4.22. Don't use for non-WAF Cloud Armor rules (IP rate-limiting, geo-blocking, reCAPTCHA) or AWS/Azure WAF migrations.
 ---
 
 # Cloud Armor OWASP Rule Upgrader (CRS 3.0/3.3 -> 4.22)
-
 
 This skill guides Network Security Agents and Google Cloud practitioners through
 auditing, assessing, and upgrading Google Cloud Armor security policies from
@@ -60,8 +59,9 @@ following prerequisites are met:
 6.  **Scope and Regional Availability**:
     -   Cloud Armor security policies can be **Global** (default for global
         external Application Load Balancers) or **Regional** (for regional
-        external Application Load Balancers, for example, `--region=us-central1`;
-        set a default region via `gcloud config set compute/region us-central1`).
+        external Application Load Balancers, for example,
+        `--region=us-central1`; set a default region via `gcloud config set
+        compute/region us-central1`).
         See [Google Cloud Locations](https://cloud.google.com/about/locations)
         for regional availability.
 7.  **Pricing and Resource Cleanup**:
@@ -322,7 +322,7 @@ Instruct the customer to inspect preview logs before cutover:
 gcloud logging read '
   resource.type="http_load_balancer" AND
   jsonPayload.enforcedSecurityPolicy.name="POLICY_NAME" AND
-  jsonPayload.previewSecurityPolicy.matchedRulePriority:*
+  jsonPayload.previewSecurityPolicy.priority:*
 ' --project=PROJECT_ID --limit=20
 ```
 

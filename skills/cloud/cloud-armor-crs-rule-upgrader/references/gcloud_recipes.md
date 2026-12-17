@@ -1,17 +1,16 @@
 # Google Cloud Armor gcloud CLI Recipes Reference
 
-
 This document provides exact, copy-pasteable `gcloud` CLI workflows for
 auditing, upgrading, and monitoring Google Cloud Armor security policies during
 an OWASP CRS 4.22 migration.
 
 ## Table of Contents
 
--   [1. Policy Audit and Inspection](#1-policy-audit-and-inspection): Lines 19-40
--   [2. In-Place Upgrade Recipes](#2-in-place-upgrade-recipes): Lines 43-93
--   [3. Preview Mode Recipes](#3-preview-mode-recipes): Lines 96-176
--   [4. Monitoring and Telemetry in Cloud Logging](#4-monitoring-and-telemetry-in-cloud-logging): Lines 179-208
--   [5. Cutover: Transitioning from Preview Mode to Full Enforcement](#5-cutover-transitioning-from-preview-mode-to-full-enforcement): Lines 211-258
+-   [1. Policy Audit and Inspection](#1-policy-audit-and-inspection): Lines 17-38
+-   [2. In-Place Upgrade Recipes](#2-in-place-upgrade-recipes): Lines 41-91
+-   [3. Preview Mode Recipes](#3-preview-mode-recipes): Lines 94-174
+-   [4. Monitoring and Telemetry in Cloud Logging](#4-monitoring-and-telemetry-in-cloud-logging): Lines 177-206
+-   [5. Cutover: Transitioning from Preview Mode to Full Enforcement](#5-cutover-transitioning-from-preview-mode-to-full-enforcement): Lines 209-256
 
 --------------------------------------------------------------------------------
 
@@ -127,7 +126,7 @@ gcloud compute security-policies rules create PREVIEW_PRIORITY \
 gcloud compute security-policies rules create 1195 \
   --security-policy="my-prod-waf" \
   --expression="evaluatePreconfiguredWaf('rce-v422-stable')" \
-  --action="deny(403)" \
+  --action="deny-403" \
   --preview \
   --description="PREVIEW: Upgraded CRS 4.22 RCE Rule for Priority 1200"
 ```
@@ -188,8 +187,8 @@ Query logs where preview rules triggered:
 gcloud logging read '
   resource.type="http_load_balancer" AND
   jsonPayload.enforcedSecurityPolicy.name="POLICY_NAME" AND
-  jsonPayload.previewSecurityPolicy.matchedRulePriority:*
-' --project=PROJECT_ID --limit=20 --format="table(timestamp, httpRequest.requestUrl, jsonPayload.previewSecurityPolicy.matchedRulePriority, jsonPayload.previewSecurityPolicy.action)"
+  jsonPayload.previewSecurityPolicy.priority:*
+' --project=PROJECT_ID --limit=20 --format="table(timestamp, httpRequest.requestUrl, jsonPayload.previewSecurityPolicy.priority, jsonPayload.previewSecurityPolicy.configuredAction)"
 ```
 
 ### Check for Preview False Positives
@@ -201,7 +200,7 @@ preview rules:
 gcloud logging read '
   resource.type="http_load_balancer" AND
   jsonPayload.enforcedSecurityPolicy.outcome="ACCEPT" AND
-  jsonPayload.previewSecurityPolicy.action="DENY"
+  jsonPayload.previewSecurityPolicy.outcome="DENY"
 ' --project=PROJECT_ID --limit=25
 ```
 
