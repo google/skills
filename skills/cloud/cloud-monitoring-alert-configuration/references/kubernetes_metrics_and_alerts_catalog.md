@@ -25,12 +25,12 @@ Google Cloud Managed Service for Prometheus (GMP) and Cloud Monitoring.
   - [Configure Workload and Container Reliability Alerts](#configure-workload-and-container-reliability-alerts): Lines 205-219
   - [Configure Job CronJob and Storage Alerts](#configure-job-cronjob-and-storage-alerts): Lines 220-230
   - [Configure API Server and Control Plane Alerts](#configure-api-server-and-control-plane-alerts): Lines 231-241
-- [Implement Non KSM Native Alternative Alerts](#implement-non-ksm-native-alternative-alerts): Lines 242-350
+- [Implement Non KSM Native Alternative Alerts](#implement-non-ksm-native-alternative-alerts): Lines 242-357
   - [Alert on Container Memory Saturation and OOM Risk](#alert-on-container-memory-saturation-and-oom-risk): Lines 248-277
   - [Alert on Pod CrashLoopBackOff and Container Restarts](#alert-on-pod-crashloopbackoff-and-container-restarts): Lines 278-297
   - [Alert on Node Readiness and Health](#alert-on-node-readiness-and-health): Lines 298-307
   - [Alert on Multi Window Multi Burn Rate SLO Error Rates](#alert-on-multi-window-multi-burn-rate-slo-error-rates): Lines 308-340
-  - [Detect Traffic Outages](#detect-traffic-outages): Lines 341-350
+  - [Detect Traffic Outages](#detect-traffic-outages): Lines 341-357
 
 ---
 
@@ -265,7 +265,7 @@ sum(
     namespace="${var.namespace}",
     container!=""
   }
-) > 0.90
+) by (pod, container) > 0.90
 ```
 
 > [!NOTE] **Memory Compared to CPU Saturation**: In Kubernetes, CPU is
@@ -340,11 +340,18 @@ and
 
 ### Detect Traffic Outages
 
-Avoid brittle `== 0` comparisons. Use `default 0` or `absent()` to detect total
+Avoid brittle `== 0` comparisons. Use `unless` (for grouped series),
+`or vector(0)` (for ungrouped totals), or `absent()` to detect total
 traffic loss:
 
 ```promql
-(sum(rate(http_requests_total{cluster="${var.cluster_name}", namespace="${var.namespace}"}[5m])) by (service) default 0) == 0
-and
-(sum(rate(http_requests_total{cluster="${var.cluster_name}", namespace="${var.namespace}"}[5m] offset 1w)) by (service)) > 1
+(sum(rate(http_requests_total{cluster="${var.cluster_name}", namespace="${var.namespace}"}[5m] offset 1w)) by (service) > 1)
+unless
+(sum(rate(http_requests_total{cluster="${var.cluster_name}", namespace="${var.namespace}"}[5m])) by (service) > 0)
 ```
+
+*   **Duration & Evaluation Interval**: Omit `duration` and set
+    `evaluation_interval = "300s"` (5m minimum for 25h10m-8d lookbacks) in
+    Terraform policies because `[5m] offset 1w` (`168h5m`) exceeds Cloud
+    Monitoring's 25h lookback window (any non-zero `duration` or sub-minimum
+    `evaluation_interval` is rejected).

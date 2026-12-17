@@ -175,9 +175,9 @@ resource "google_monitoring_alert_policy" "generic_promql_error_rate" {
     }
   }
 
-  alert_strategy {
-    auto_close = "604800s"
-  }
+  # Note: alert_strategy.auto_close applies to threshold/log-based conditions
+  # (Template B / C); PromQL alerting policies ignore auto_close and auto-close
+  # after the larger of 270s or twice evaluation_interval.
 
   user_labels = {
     "created-with-google-skill" = "cloud-monitoring-alert-configuration"

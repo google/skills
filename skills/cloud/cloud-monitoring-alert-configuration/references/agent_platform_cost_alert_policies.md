@@ -9,9 +9,9 @@ rate of tokens based on historical metrics.
     -   [Resolve the Token Usage Workload Pattern](#resolve-the-token-usage-workload-pattern): Lines 18-49
 -   [Follow Critical Rules](#follow-critical-rules): Lines 50-77
     -   [Review Telemetry Metrics](#review-telemetry-metrics): Lines 72-77
--   [Configure Policy Specifications](#configure-policy-specifications): Lines 78-211
-    -   [Configure Rapid Token Burn Rate](#configure-rapid-token-burn-rate): Lines 80-211
--   [Validate and Finalize](#validate-and-finalize): Lines 212-217
+-   [Configure Policy Specifications](#configure-policy-specifications): Lines 78-217
+    -   [Configure Rapid Token Burn Rate](#configure-rapid-token-burn-rate): Lines 80-217
+-   [Validate and Finalize](#validate-and-finalize): Lines 218-223
 
 ## Verify Preconditions
 
@@ -187,8 +187,14 @@ resource "google_monitoring_alert_policy" "rapid_token_burn_rate_{rapid_token_bu
     display_name = "{rapid_token_burn_rate_algorithm_condition_description}"
     condition_prometheus_query_language {
       # Using __name__ for metric with special characters.
-      query    = {rapid_token_burn_rate_telemetry_query}
-      duration = "300s" # 5m buffer
+      query = <<-EOT
+        {rapid_token_burn_rate_telemetry_query}
+      EOT
+      # For lookbacks <= 25h (Short-Window Z-Score, Moving Average):
+      # set duration = "300s" (ensuring lookback + duration <= 25h).
+      # For lookbacks > 25h (Long-Window Z-Score [1w], Seasonal
+      # Decomposition offset 1w): omit duration (or set duration = "0s") AND set
+      # evaluation_interval = "300s" (5m minimum for 25h10m1s to <8d lookbacks).
     }
   }
 

@@ -10,24 +10,24 @@ policies using `condition_prometheus_query_language`.
 
 # Table of Contents
 
-- [Enforce Mandatory Kubernetes and GKE Alerting Guardrails](#enforce-mandatory-kubernetes-and-gke-alerting-guardrails): Lines 32-133
-- [Alert on Latency](#alert-on-latency): Lines 134-177
-  - [Query Standard Prometheus HTTP Latency Metrics](#query-standard-prometheus-http-latency-metrics): Lines 139-153
-  - [Query OpenTelemetry HTTP Latency Metrics](#query-opentelemetry-http-latency-metrics): Lines 154-177
-- [Alert on Traffic Rate and Outages](#alert-on-traffic-rate-and-outages): Lines 178-250
-  - [Query Request Rate](#query-request-rate): Lines 183-195
-  - [Detect Traffic Drops and Outages](#detect-traffic-drops-and-outages): Lines 196-250
-  - [Compare Historical Traffic Using Default Zero](#compare-historical-traffic-using-default-zero): Lines 207-235
-  - [Detect Missing Series Using Absent](#detect-missing-series-using-absent): Lines 236-250
-- [Alert on Multi Window Multi Burn Rate SLO Errors](#alert-on-multi-window-multi-burn-rate-slo-errors): Lines 251-481
-  - [Configure a Fast Burn Rate Alert](#configure-a-fast-burn-rate-alert): Lines 315-370
-  - [Configure a Medium Burn Rate Alert](#configure-a-medium-burn-rate-alert): Lines 371-424
-  - [Configure a Slow Burn Rate Alert](#configure-a-slow-burn-rate-alert): Lines 425-481
-- [Alert on Memory Saturation](#alert-on-memory-saturation): Lines 482-522
-  - [Calculate Memory Utilization Against Limits](#calculate-memory-utilization-against-limits): Lines 491-522
-- [Monitor Cluster Health and Infrastructure](#monitor-cluster-health-and-infrastructure): Lines 523-562
-  - [Alert on Pod CrashLooping and Container Restarts](#alert-on-pod-crashlooping-and-container-restarts): Lines 527-547
-  - [Alert on Unready Kubernetes Nodes](#alert-on-unready-kubernetes-nodes): Lines 548-562
+- [Enforce Mandatory Kubernetes and GKE Alerting Guardrails](#enforce-mandatory-kubernetes-and-gke-alerting-guardrails): Lines 32-136
+- [Alert on Latency](#alert-on-latency): Lines 137-180
+  - [Query Standard Prometheus HTTP Latency Metrics](#query-standard-prometheus-http-latency-metrics): Lines 142-156
+  - [Query OpenTelemetry HTTP Latency Metrics](#query-opentelemetry-http-latency-metrics): Lines 157-180
+- [Alert on Traffic Rate and Outages](#alert-on-traffic-rate-and-outages): Lines 181-259
+  - [Query Request Rate](#query-request-rate): Lines 186-198
+  - [Detect Traffic Drops and Outages](#detect-traffic-drops-and-outages): Lines 199-259
+  - [Compare Historical Traffic Using Set Exclusion](#compare-historical-traffic-using-set-exclusion): Lines 210-244
+  - [Detect Missing Series Using Absent](#detect-missing-series-using-absent): Lines 245-259
+- [Alert on Multi Window Multi Burn Rate SLO Errors](#alert-on-multi-window-multi-burn-rate-slo-errors): Lines 260-492
+  - [Configure a Fast Burn Rate Alert](#configure-a-fast-burn-rate-alert): Lines 324-379
+  - [Configure a Medium Burn Rate Alert](#configure-a-medium-burn-rate-alert): Lines 380-433
+  - [Configure a Slow Burn Rate Alert](#configure-a-slow-burn-rate-alert): Lines 434-492
+- [Alert on Memory Saturation](#alert-on-memory-saturation): Lines 493-533
+  - [Calculate Memory Utilization Against Limits](#calculate-memory-utilization-against-limits): Lines 502-533
+- [Monitor Cluster Health and Infrastructure](#monitor-cluster-health-and-infrastructure): Lines 534-573
+  - [Alert on Pod CrashLooping and Container Restarts](#alert-on-pod-crashlooping-and-container-restarts): Lines 538-558
+  - [Alert on Unready Kubernetes Nodes](#alert-on-unready-kubernetes-nodes): Lines 559-573
 
 ## Enforce Mandatory Kubernetes and GKE Alerting Guardrails
 
@@ -111,6 +111,9 @@ resource "google_monitoring_alert_policy" "k8s_alert_example" {
       query                     = <<-EOT
         # Insert PromQL query filtering by cluster="${var.cluster_name}" and namespace="${var.namespace}"
       EOT
+      # For lookbacks <= 25h: set duration = "300s" (lookback + duration <= 25h).
+      # For lookbacks > 25h (e.g., offset 1w or 3d Slow Burn): omit duration
+      # AND set evaluation_interval = "300s" (5m minimum for 25h10m-8d lookbacks).
       duration                  = "300s"
       disable_metric_validation = true
     }
@@ -201,13 +204,13 @@ sum(
 > `rate(...) == 0` returns an **empty vector** (no data) rather than a `0`
 > value, so the alert will **fail to fire**.
 
-To reliably detect a complete traffic loss, use **`default 0`** or
-**`absent()`**:
+To reliably detect a complete traffic loss, use **`unless`** (for grouped
+series), **`or vector(0)`** (for ungrouped totals), or **`absent()`**:
 
-#### Compare Historical Traffic Using Default Zero
+#### Compare Historical Traffic Using Set Exclusion
 
-Fires if current 5m traffic is zero when historical traffic 1 week ago was
-active (> 1 QPS):
+Fires if current 5m traffic is absent or zero when historical traffic 1 week
+ago was active (> 1 QPS):
 
 ```promql
 (
@@ -216,22 +219,29 @@ active (> 1 QPS):
       http_requests_total{
         cluster="${var.cluster_name}",
         namespace="${var.namespace}"
-      }[5m]
+      }[5m] offset 1w
     )
-  ) by (service) default 0
-) == 0
-and
+  ) by (service) > 1
+)
+unless
 (
   sum(
     rate(
       http_requests_total{
         cluster="${var.cluster_name}",
         namespace="${var.namespace}"
-      }[5m] offset 1w
+      }[5m]
     )
-  ) by (service)
-) > 1
+  ) by (service) > 0
+)
 ```
+
+*   **Duration & Evaluation Interval**: Omit `duration` (or set
+    `duration = "0s"`) and set `evaluation_interval = "300s"` (5m minimum for
+    `25h10m1s` to `<8d` lookbacks). Because `[5m] offset 1w` has a `168h5m`
+    (`> 25h`) lookback window, Cloud Monitoring rejects any non-zero `duration`
+    or explicit sub-minimum `evaluation_interval` when lookback exceeds 25
+    hours.
 
 #### Detect Missing Series Using Absent
 
@@ -426,8 +436,11 @@ and
 
 *   **Burn Rate Factor**: `1.0` (Consumes 10% of error budget in 3 days)
 *   **Windows**: Long window = `3d`, Short window = `6h`
-*   **Duration**: Omit the `duration` field entirely (Cloud Monitoring rejects a
-    retest buffer when the lookback window exceeds 25 hours).
+*   **Duration & Evaluation Interval**: Omit `duration` (or set
+    `duration = "0s"`) and set `evaluation_interval = "300s"` (5m minimum for
+    `25h10m1s` to `<8d` lookbacks; Cloud Monitoring rejects a non-zero retest
+    buffer or explicit sub-minimum `evaluation_interval` when the lookback
+    window exceeds 25 hours).
 
 ```promql
 (

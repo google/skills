@@ -78,7 +78,6 @@ resource "google_monitoring_alert_policy" "job_execution_failure" {
     "created-with-google-skill" = "cloud-run-alert-configuration"
   }
 
-  alert_strategy { auto_close = "604800s" }
   notification_channels = var.notification_channels
 }
 ```
