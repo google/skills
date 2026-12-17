@@ -26,6 +26,10 @@
 	path = plugins/cloud/data-cloud/data-agent-kit-plugin
 	url = https://github.com/GoogleCloudPlatform/data-agent-kit-plugin
 	branch = 1.0.0
+[submodule "data-analytics-migration-agent"]
+	path = plugins/cloud/data-cloud/data-analytics-migration-agent
+	url = https://github.com/GoogleCloudPlatform/data-analytics-migration-agent.git
+	branch = 0.1.0
 [submodule "dataproc"]
 	path = plugins/cloud/data-cloud/dataproc
 	url = https://github.com/GoogleCloudPlatform/dataproc-plugin.git
