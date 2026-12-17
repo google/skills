@@ -1,13 +1,13 @@
 ---
 name: bigquery-migration-validator
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   category: BigDataAndAnalytics
   publisher: google
 description: >-
   Validates that tables migrated to BigQuery match their source (Teradata,
   Snowflake, Oracle, Redshift, Databricks, PostgreSQL, SQL Server, MySQL,
-  MariaDB, Hive, Impala, Vertica) with the BigQuery Migration Service (BQMS)
+  MariaDB, Hive, Impala, Vertica) with the BigQuery Migration Service
   validation tool: schema and data type comparison, column aggregate
   comparison, and row-level data comparison. Use when generating or editing a
   validation config, running a validation, choosing sampling or partitioning,
@@ -28,8 +28,8 @@ runs in two halves:
 
 1.  **Client (this machine)**: Reads the config, queries the source database,
     and stages a row sample, source aggregates, and run metadata in Cloud
-    Storage. It then starts a BigQuery Migration workflow for each table and
-    exits.
+    Storage. It then starts a BigQuery Migration Service workflow for each table
+    and exits.
 2.  **Backend (Google Cloud, asynchronous)**: Loads the staged sample into
     BigQuery, compares it with the target table, and writes the results to
     BigQuery and Cloud Storage.
@@ -78,8 +78,9 @@ MUST read and follow the instructions in
     *   **Runtime and drivers**: Java 11 or later (JRE 11+) first on `PATH`, the
         `bqms` gcloud component (installed on first use or with
         `gcloud components install bqms`), local network access to the source
-        database, and vendor JDBC driver JARs for Teradata (`terajdbc4.jar`),
-        Vertica (`vertica-jdbc.jar`), Impala, and DuckDB in `./drivers` or
+        database, and user-supplied JDBC driver JARs for Teradata
+        (`terajdbc4.jar`), Apache Hive (`hive-jdbc.jar`), Vertica
+        (`vertica-jdbc.jar`), Impala, and DuckDB in `./drivers` or
         `BQMS_DRIVER_DIR` when required (other JDBC drivers download on first
         use; see [connections and drivers](references/connections.md)).
     *   **Google Cloud credentials and IAM**: Authenticate the Google Cloud CLI
@@ -88,13 +89,14 @@ MUST read and follow the instructions in
         `GOOGLE_APPLICATION_CREDENTIALS` for a service account). The identity
         needs write access to the staging Cloud Storage bucket
         (`roles/storage.objectAdmin`), permission to create BigQuery Migration
-        workflows (`roles/bigquerymigration.editor`), and permission to run
-        BigQuery jobs and write validation results in the target project and,
-        if set, the `results.projectId` project (`roles/bigquery.dataEditor`
-        and `roles/bigquery.jobUser`). With Secret Manager passwords, it also
-        needs `roles/secretmanager.secretAccessor` on the secret, or
-        `roles/iam.serviceAccountTokenCreator` on the service account named in
-        `secretImpersonateServiceAccount` (which then needs the accessor role).
+        Service workflows (`roles/bigquerymigration.editor`), and permission to
+        run BigQuery jobs and write validation results in the target project
+        and, if set, the `results.projectId` project
+        (`roles/bigquery.dataEditor` and `roles/bigquery.jobUser`). With Secret
+        Manager passwords, it also needs `roles/secretmanager.secretAccessor` on
+        the secret, or `roles/iam.serviceAccountTokenCreator` on the service
+        account named in `secretImpersonateServiceAccount` (which then needs the
+        accessor role).
 
 4.  **Cost and cleanup**: Review
     [Google Cloud Pricing](https://cloud.google.com/pricing) for BigQuery, Cloud
@@ -109,10 +111,11 @@ MUST read and follow the instructions in
     say so and offer to copy the reports locally first:
 
     ```bash
-    gcloud storage cp GCS_RUN_PATH/results.json \
-        GCS_RUN_PATH/validation_summary.txt GCS_RUN_PATH/column_details.txt \
-        GCS_RUN_PATH/queries.sql LOCAL_DIR/
-    gcloud storage rm --recursive GCS_RUN_PATH
+    gcloud storage cp CLOUD_STORAGE_RUN_PATH/results.json \
+        CLOUD_STORAGE_RUN_PATH/validation_summary.txt \
+        CLOUD_STORAGE_RUN_PATH/column_details.txt \
+        CLOUD_STORAGE_RUN_PATH/queries.sql LOCAL_DIR/
+    gcloud storage rm --recursive CLOUD_STORAGE_RUN_PATH
     bq rm -f -t RESULTS_PROJECT:DATASET.TABLE_NAME
     ```
 
@@ -149,8 +152,8 @@ Cloud CLI, which calls the `bqms` component (Java 11+ required). Arguments after
 > [installation guide][gcloud_install] rather than retrying.
 
 ```bash
-# 1. Generate per-table configs offline from extractor metadata or BQMS
-#    translation output (writes ./validation_config/).
+# 1. Generate per-table configs offline from extractor metadata or BigQuery
+#    Migration Service translation output (writes ./validation_config/).
 gcloud alpha bq migration validation configure \
     --metadata=dwh-migration-oracle-metadata.zip \
     --target-dataset=warehouse \
@@ -170,9 +173,10 @@ gcloud alpha bq migration validation run validation_config/ \
 Then wait for the workflows (Section 4) and investigate (Section 5).
 
 Every answer that runs or recommends `validation run` must tell the user that
-the comparison finishes later in a BigQuery Migration workflow, that exit code 0
-does not mean the data matched, and how to check the workflow before reading
-results. Users who skip this read an empty or stale results dataset as a pass.
+the comparison finishes later in a BigQuery Migration Service workflow, that
+exit code 0 does not mean the data matched, and how to check the workflow before
+reading results. Users who skip this read an empty or stale results dataset as a
+pass.
 
 ## 3. Configure
 
@@ -219,7 +223,7 @@ Details: [configuration reference](references/configuration.md).
     writes `run_state.json` (run ID, Cloud Storage paths, workflow names,
     results dataset) to `--output-dir` (default `/tmp/validation_outputs`,
     passed after `--`). If it instead prints "Could not initiate BigQuery
-    Migration validation workflow", fix the cause it reports (usually
+    Migration Service validation workflow", fix the cause it reports (usually
     permissions or the API not enabled) and re-run, or create the workflow from
     the console link it prints.
 3.  Poll until the workflow finishes:

@@ -121,9 +121,9 @@ jdbc:databricks://HOST:443/default;transportMode=http;ssl=1;AuthMech=3;httpPath=
 Drivers are downloaded on first use from Maven Central, checked against a pinned
 SHA-256, and cached under `~/.cache/google-cloud-bqms/drivers`:
 
-Downloaded automatically                                                              | Supplied by the user
-:------------------------------------------------------------------------------------ | :-------------------
-Oracle, Snowflake, Redshift, Databricks, PostgreSQL, SQL Server, MySQL, MariaDB, Hive | Teradata (`terajdbc4.jar`), Vertica (`vertica-jdbc.jar`), Impala (Cloudera Impala JDBC driver), DuckDB (DuckDB JDBC driver)
+| Downloaded automatically | Supplied by the user |
+| :----------------------- | :------------------- |
+| Oracle, Snowflake, Redshift, Databricks, PostgreSQL, SQL Server, MySQL, MariaDB | Teradata (`terajdbc4.jar`), Hive (standalone uber-JAR such as `hive-jdbc.jar`), Vertica (`vertica-jdbc.jar`), Impala (Cloudera Impala JDBC driver), DuckDB (DuckDB JDBC driver) |
 
 The BigQuery driver is bundled.
 
@@ -132,5 +132,5 @@ The BigQuery driver is bundled.
 *   On machines without internet access, set `BQMS_AUTO_DOWNLOAD_DRIVERS=false`
     and place the JARs in the driver directory, or set `BQMS_MAVEN_MIRROR` to an
     internal Maven mirror.
-*   A "driver not found" error for Teradata, Vertica, Impala, or DuckDB means
-    the JAR is missing from the driver directory; it is never downloaded.
+*   A "driver not found" error for Teradata, Hive, Vertica, Impala, or DuckDB
+    means the JAR is missing from the driver directory; it is never downloaded.

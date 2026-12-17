@@ -1,23 +1,23 @@
 ---
 name: bigquery-migration-sql-translator
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   category: BigDataAndAnalytics
   publisher: google
 description: >-
   Translates SQL queries, DDL schemas, and stored procedures from legacy database
   dialects (Teradata, Oracle, Redshift, Snowflake, SparkSQL, HiveQL) to BigQuery
-  GoogleSQL using the BigQuery Migration Service (BQMS) MCP server. Use when
+  GoogleSQL using the BigQuery Migration Service MCP server. Use when
   translating legacy SQL queries, migrating schemas or metadata zip archives,
-  or configuring BigQuery Migration Service (BQMS) YAML translation settings.
+  or configuring BigQuery Migration Service YAML translation settings.
   Don't use for executing BigQuery queries or managing datasets and tables (use
   bigquery-basics), diagnosing runtime job errors (use bigquery-troubleshooting),
   or tuning slot reservations (use bigquery-optimization).
 ---
 
-# BigQuery Migration Service (BQMS) SQL Translator
+# BigQuery Migration Service SQL Translator
 
-The BigQuery Migration Service (BQMS) translates legacy database SQL scripts,
+The BigQuery Migration Service translates legacy database SQL scripts,
 queries, and schemas into GoogleSQL. This skill coordinates translation
 workflows, Cloud Storage staging, compiler error triage, and YAML configuration.
 
@@ -31,8 +31,8 @@ MUST read and follow the instructions in
 
 Before translating queries or schemas, verify the following prerequisites:
 
-1.  **Google Cloud SDK & Project Setup**: Ensure the
-    [Google Cloud SDK](https://cloud.google.com/sdk/docs/install) is installed,
+1.  **Google Cloud CLI & Project Setup**: Ensure the
+    [Google Cloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md) is installed,
     verify that your Google Cloud project has an active Cloud Billing account
     attached, and select the target project:
 
@@ -53,9 +53,9 @@ Before translating queries or schemas, verify the following prerequisites:
     -   For batch translation, `roles/storage.objectViewer` and
         `roles/storage.objectCreator` (or `roles/storage.objectAdmin`) on the
         Cloud Storage buckets that hold the input and output files.
-4.  **MCP Server Connection**: If BigQuery Migration Service (BQMS) tools (e.g.
+4.  **MCP Server Connection**: If BigQuery Migration Service tools (e.g.
     `translate_query`, `translate_batch_queries`) are not present in your active
-    tool list, configure the remote BigQuery Migration Service (BQMS) MCP
+    tool list, configure the remote BigQuery Migration Service MCP
     server. For setup instructions across clients (Claude, Cursor, Gemini CLI,
     VS Code), see [mcp_config.md](references/mcp_config.md).
 5.  **Cost & Cloud Storage Cleanup**: Review
@@ -116,7 +116,7 @@ compiler logs, and iteratively resolve issues.
 2.  **Poll Status (`get_translation`)**: If the returned `translation_state` is
     `RUNNING` or `PENDING`, poll `get_translation` using the `translation` ID,
     `projectNumber`, and `location` until `translation.state` is `SUCCEEDED` or
-    `FAILED`, at the interval given in the BigQuery Migration Service (BQMS) MCP
+    `FAILED`, at the interval given in the BigQuery Migration Service MCP
     tool descriptions. While the job runs, do work that doesn't need the result
     (e.g. read the dialect gotchas reference).
 
@@ -127,7 +127,7 @@ compiler logs, and iteratively resolve issues.
         `WARNING`), `category` (e.g. `RelationNotFound`), and `effect`
         (`CORRECTNESS`, `COMPLETENESS`, `COMPATIBILITY`).
     -   Check the SQL itself, not only the logs: BigQuery Migration Service
-        (BQMS) emits `ERROR_TYPE(...)` for types it cannot map, sometimes with
+        emits `ERROR_TYPE(...)` for types it cannot map, sometimes with
         no log entry. Treat any `ERROR_TYPE` or inline error comment as an
         error, and when a BigQuery project is available, dry-run the result (`bq
         query --dry_run --use_legacy_sql=false`). A `Not found` or `must be
@@ -135,7 +135,7 @@ compiler logs, and iteratively resolve issues.
         valid; the referenced objects just don't exist in BigQuery yet. Say so
         and move on, even if the error suggests a fix: don't stub tables or
         change the SQL or `bq` flags to get past it.
-    -   A `NoSuchFunction` error means BigQuery Migration Service (BQMS) copied
+    -   A `NoSuchFunction` error means BigQuery Migration Service copied
         that call unchanged, sometimes with the function name in backticks.
         Treat it as untranslated even if BigQuery has a function with that name:
         a dry run that stops at missing tables doesn't check it.
@@ -193,13 +193,13 @@ cross-file dependencies and produces a consolidated translation summary report
     -   **Translating Metadata Zip Files (`translate_metadata`)**: To aid batch
         translation by generating target BigQuery DDL schema definitions from an
         extracted database metadata zip file (`metadata.zip` from Teradata,
-        Oracle, etc.), call `translate_metadata` specifying `sourceBaseUri`
+        Oracle, etc.), call `translate_metadata` specifying `metadataFileUri`
         (Cloud Storage URI to `metadata.zip`) and `targetBaseUri` (destination
         Cloud Storage folder).
 
 3.  **Poll Completion (`fetch_batch_translation`)**: Poll using the returned
     workflow ID until `translation.state` is `SUCCEEDED` or `FAILED`, at the
-    interval given in the BigQuery Migration Service (BQMS) MCP tool
+    interval given in the BigQuery Migration Service MCP tool
     descriptions.
 
 4.  **Retrieve & Inspect Outputs**: Download the generated files from
@@ -240,14 +240,14 @@ Both workflows resolve issues the same way:
     [Troubleshooting by Error Effect](#troubleshooting-by-error-effect) BEFORE
     applying fixes, and follow its resolution workflow.
 -   Fixes can preprocess the input (e.g. prepend DDL) or post-process the
-    BigQuery Migration Service (BQMS) output (e.g. a rewrite that a dialect
-    gotcha calls for). Run BigQuery Migration Service (BQMS) on the preprocessed
-    input rather than translating it yourself.
+    BigQuery Migration Service output (e.g. a rewrite that a dialect gotcha
+    calls for). Run BigQuery Migration Service on the preprocessed input rather
+    than translating it yourself.
 -   Keep the source system's dialect for every re-translation. Another dialect
     may accept the same SQL but translate it with different semantics (e.g.
     return types, numeric types, or identifier case), so don't switch dialects
     to get cleaner output.
--   Rewrites of the BigQuery Migration Service (BQMS) output, including
+-   Rewrites of the BigQuery Migration Service output, including
     optimizations the user asks for, must return the same rows as the source
     query. For example, a filter that runs after a row limit (`TOP`, `LIMIT`)
     can't be merged into the query before the limit.
@@ -276,7 +276,7 @@ Effect          | Common Causes                                                 
 Task                    | Description                                                                                                                                                                                                                                                              | Reference Guide
 :---------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------
 **YAML Configurations** | Database/schema redirection, name mapping, table partitioning and clustering injection, optimizer transformations, statement rewriters, and environment settings. Schemas in `assets/translation_config_schemas/` and examples in `assets/translation_config_examples/`. | [translation_yaml_config.md](references/translation_yaml_config.md)
-**MCP Server Setup**    | Configuring the remote BigQuery Migration Service (BQMS) MCP server, OAuth scopes, and IAM roles.                                                                                                                                                                        | [mcp_config.md](references/mcp_config.md)
+**MCP Server Setup**    | Configuring the remote BigQuery Migration Service MCP server, OAuth scopes, and IAM roles.                                                                                                                                                                               | [mcp_config.md](references/mcp_config.md)
 
 ### Dialect-Specific Gotchas
 

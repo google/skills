@@ -156,7 +156,7 @@ This command gives you an option to also remove obsolete skills.
   - [**BigQuery Migration Data Exporter**](./skills/cloud/bigquery-migration-data-exporter)
   - [**BigQuery Migration Data Loader**](./skills/cloud/bigquery-migration-data-loader)
   - [**BigQuery Migration Metadata Extraction**](./skills/cloud/bigquery-migration-metadata-extractor)
-  - [**BigQuery Migration Service (BQMS) SQL Translator**](./skills/cloud/bigquery-migration-sql-translator)
+  - [**BigQuery Migration Service SQL Translator**](./skills/cloud/bigquery-migration-sql-translator)
   - [**BigQuery Migration Validator**](./skills/cloud/bigquery-migration-validator)
   - [**BigQuery Observability**](./skills/cloud/bigquery-observability)
   - [**BigQuery Optimization Workflow**](./skills/cloud/bigquery-optimization)
