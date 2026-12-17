@@ -188,9 +188,10 @@ commands.
 ### 2. Required Terminal Command Permissions
 
 -   **Skill discovery & REST fallback** (`finding-google-skills`,
-    `retrieving-developer-knowledge`): `curl` (`curl -sSL`, `curl -s -X POST`,
-    `curl -s -G`), `jq`, `grep`, and optionally `npx skills` (only if installing
-    discovered skills locally).
+    `retrieving-developer-knowledge`): `curl` (`curl -fsSL`, `curl -s -X POST`,
+    `curl -s -G`), `mktemp`, `rm` (only to delete the temporary directory the
+    skill creates; do not auto-allow `rm -rf` broadly), `jq`, `grep`, and
+    optionally `npx skills` (only if installing discovered skills locally).
 -   **Read-only `gcloud` checks** (`gcloud`, `google-cloud-recipe-onboarding`):
     `which gcloud`, `gcloud help`, `gcloud topic`, `gcloud cheat-sheet`,
     `gcloud auth list`, `gcloud config get-value`, `gcloud config list`,
