@@ -16,7 +16,7 @@ compatibility: >-
   verification. Conversion tracking tasks optionally use the Firebase CLI to
   fetch app configuration.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   category: GoogleAds
   publisher: google
 ---

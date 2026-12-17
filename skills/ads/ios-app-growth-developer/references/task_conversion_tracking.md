@@ -21,14 +21,14 @@ starting Step 1.
     missing `GoogleService-Info.plist`)
 -   [ ]
     **[Step 3](#step-3-apply-sdk-configuration-event-edits-before-building)**
-    (Lines 142–171): Apply all dependency, plist, `FirebaseApp.configure()`, &
+    (Lines 142–176): Apply all dependency, plist, `FirebaseApp.configure()`, &
     event logging edits before `xcodebuild`
 -   [ ] **[Step 4](#step-4-build-verify-console-logs-clean-up-debug-flags)**
-    (Lines 173–197): Build with `xcodebuild`, run
+    (Lines 178–202): Build with `xcodebuild`, run
     `scripts/verify_on_simulator.sh --conversion_tracking` when Simulator is
     available, & clean up debug flags
 -   [ ] **[Step 5](#step-5-verification-artifact-concise-summary)** (Lines
-    199–218): Write `verification_report.md` & output concise `## Summary` per
+    204–223): Write `verification_report.md` & output concise `## Summary` per
     `SKILL.md`
 
 ## Step 1: Upfront Discovery & Sub-Task Dispatch
@@ -97,7 +97,7 @@ Setup** first):
 *   **SDK Setup** (first-time GA4F integration):
     [knowledge_ios_setup.md](knowledge_ios_setup.md)
 *   **SDK Update** (upgrading an existing Firebase Analytics SDK or migrating
-    `10.x` / `11.x` → `12.x` or CocoaPods → SPM):
+    `10.x` / `11.x` → `12.x` / `13.x` or CocoaPods → SPM):
     [knowledge_ios_sdk_update.md](knowledge_ios_sdk_update.md)
 *   **SDK Usage** (events, user properties, screens, and consent):
     *   **Online Sales & Ecommerce Conversion Events** (recommended 14 ecommerce
@@ -146,10 +146,15 @@ running `xcodebuild` so the project normally compiles once (unless executing
 10-screen build checkpoints in
 [knowledge_ios_screen_views.md](knowledge_ios_screen_views.md)):
 
-*   **Match Existing Package Manager**: Add/update `firebase-ios-sdk` (using the
-    tag from `LATEST_FIREBASE_IOS_SDK`) in the project's active manager
-    (`Package.swift` / Xcode SPM package references or `Podfile`) rather than
-    mixing CocoaPods and SPM.
+*   **Match Existing Package Manager**: Add/update `firebase-ios-sdk` in the
+    project's active manager (`Package.swift` / Xcode SPM package references or
+    `Podfile`) rather than mixing CocoaPods and SPM. For SPM projects on Xcode
+    26.2+ (targeting watchOS 8.0+ / macOS 11.0+ when applicable), use
+    `LATEST_FIREBASE_IOS_SDK` (`13.x`); for SPM projects on Xcode 16.2–26.1 (or
+    targeting watchOS < 8.0 / macOS < 11.0) and for `Podfile` (CocoaPods)
+    projects, cap at `12.x` (the final major version published to CocoaPods) or
+    migrate to SPM per
+    [knowledge_ios_sdk_update.md](knowledge_ios_sdk_update.md).
 *   **Single Entry-Point Initialization (`FirebaseCore`)**: When configuring
     Firebase for the first time (and external `firebase-basics` docs are not
     loaded), `import FirebaseCore` (`@import FirebaseCore;` in Obj-C) and call
