@@ -20,7 +20,7 @@ assets.
 ## Setup Instructions
 
 To connect to the Data Lineage MCP server, see
-[Use the Data Lineage MCP server](https://docs.cloud.google.com/dataplex/docs/use-lineage-mcp).
+[Use the Data Lineage MCP server](https://docs.cloud.google.com/knowledge-catalog/docs/use-lineage-mcp.md).
 
 For client configuration, add the following block to your agent's MCP
 configuration file (e.g., `mcp_config.json`):
@@ -32,7 +32,7 @@ configuration file (e.g., `mcp_config.json`):
       "serverUrl": "https://datalineage.googleapis.com/mcp",
       "authProviderType": "google_credentials",
       "headers": {
-        "x-goog-user-project": "<GCP_PROJECT_ID>"
+        "x-goog-user-project": "<PROJECT_ID>"
       }
     }
   }
