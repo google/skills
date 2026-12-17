@@ -1116,7 +1116,11 @@ def generate_gcloud_commands(
           'PREVIEW: Upgraded CRS 4.22 Rule'
       ):
         prio = shlex.quote(str(r['priority']))
-        action = shlex.quote(str(r.get('action', 'deny(403)')))
+        raw_action = str(r.get('action', 'deny-403'))
+        cli_action = re.sub(
+            r'^deny\((\d+)\)$', r'deny-\1', raw_action
+        ).replace('_', '-')
+        action = shlex.quote(cli_action)
         expr = r.get('match', {}).get('expr', {}).get('expression')
         if not expr:
           continue
