@@ -5,20 +5,20 @@ finds these signatures, see the [investigation workflow](investigation.md).
 
 ## 1. Run errors
 
-Symptom                                                              | Cause                                                                                                       | Fix
-:------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------- | :--
-Exit 1 with a config error                                           | Invalid YAML, connection name with `_` or `-`, `gcsPath` with trailing slash, `;` in a filter or name       | Fix the reported key
-Exit 1: `dataset is required for BigQuery connection`                | `dataset` missing on the BigQuery target connection (required even with fully qualified table names)        | Add `dataset` to the target connection
-Source connection fails; `connections.yaml` has the wrong `dialect`  | `configure` scaffolded another dialect (for example `snowflake` for PostgreSQL metadata)                    | Set the real `dialect` and its properties; see [connections](connections.md)
-Exit 1 with a credentials error                                      | No Application Default Credentials, missing password variable, unreadable secret                            | `gcloud auth application-default login`; set `BQMS_VALIDATION_<CONN>_PASSWORD` or a secret reference
-Driver not found                                                     | Teradata, Vertica, Impala, or DuckDB JAR missing (never downloaded), or downloads blocked for other drivers | Put the JAR in `./drivers` or `BQMS_DRIVER_DIR`; see [connections](connections.md)
-"Could not initiate BigQuery Migration validation workflow" (exit 0) | No permission or API not enabled in the target project                                                      | Fix permissions, then re-run or create the workflow from the printed console link
-Run `ERROR` with a missing table                                     | `targetTable.name` points at the wrong dataset (generated names override the connection dataset)            | Correct `targetTable.name`
-Run `ERROR`, query too complex or resources exceeded                 | Very wide table                                                                                             | Lower `maxColumnsPerTile`; do not exclude columns
-"Planned partition slice count exceeds maxSlices"                    | Range too large for `partitionSize`                                                                         | Increase `partitionSize`, raise `maxSlices`, or narrow `whereClause`
-Client out of memory                                                 | Large sample or many slices in parallel                                                                     | `JAVA_OPTS=-Xmx8g`; lower `maxConcurrency` or `sampleSize`
-No results after exit 0                                              | Backend still running                                                                                       | Wait for the workflow (see [CLI reference](cli.md#6-tracking-the-backend-workflow))
-`results.json` missing, `run_history` row exists                     | Run in progress or failed before the final report                                                           | Check `run_history.status` and `error_message`
+| Symptom | Cause | Fix |
+| :------ | :---- | :-- |
+| Exit 1 with a config error | Invalid YAML, connection name with `_` or `-`, `gcsPath` with trailing slash, `;` in a filter or name | Fix the reported key |
+| Exit 1: `dataset is required for BigQuery connection` | `dataset` missing on the BigQuery target connection (required even with fully qualified table names) | Add `dataset` to the target connection |
+| Source connection fails; `connections.yaml` has the wrong `dialect` | `configure` scaffolded another dialect (for example `snowflake` for PostgreSQL metadata) | Set the real `dialect` and its properties; see [connections](connections.md) |
+| Exit 1 with a credentials error | No Application Default Credentials, missing password variable, unreadable secret | `gcloud auth application-default login`; set `BQMS_VALIDATION_<CONN>_PASSWORD` or a secret reference |
+| Driver not found | Teradata, Hive, Vertica, Impala, or DuckDB JAR missing (never downloaded), or downloads blocked for other drivers | Put the JAR in `./drivers` or `BQMS_DRIVER_DIR`; see [connections](connections.md) |
+| "Could not initiate BigQuery Migration validation workflow" (exit 0) | No permission or API not enabled in the target project | Fix permissions, then re-run or create the workflow from the printed console link |
+| Run `ERROR` with a missing table | `targetTable.name` points at the wrong dataset (generated names override the connection dataset) | Correct `targetTable.name` |
+| Run `ERROR`, query too complex or resources exceeded | Very wide table | Lower `maxColumnsPerTile`; do not exclude columns |
+| "Planned partition slice count exceeds maxSlices" | Range too large for `partitionSize` | Increase `partitionSize`, raise `maxSlices`, or narrow `whereClause` |
+| Client out of memory | Large sample or many slices in parallel | `JAVA_OPTS=-Xmx8g`; lower `maxConcurrency` or `sampleSize` |
+| No results after exit 0 | Backend still running | Wait for the workflow (see [CLI reference](cli.md#6-tracking-the-backend-workflow)) |
+| `results.json` missing, `run_history` row exists | Run in progress or failed before the final report | Check `run_history.status` and `error_message` |
 
 ## 2. Mismatch signatures
 

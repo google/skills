@@ -8,9 +8,9 @@ Apache Spark SQL.
 ## Contents
 
 -   [1. End-to-End Databricks Parquet Export Architecture][s1]: Lines 22-49
--   [2. Databricks and Spark SQL Data Type Mapping Matrix][s2]: Lines 52-79
--   [3. Unity Catalog and Hive Metastore Portability][s3]: Lines 82-106
--   [4. Generated Spark SQL Pattern][s4]: Lines 109-138
+-   [2. Databricks and Spark SQL Data Type Mapping Matrix][s2]: Lines 52-75
+-   [3. Unity Catalog and Hive Metastore Portability][s3]: Lines 78-102
+-   [4. Generated Spark SQL Pattern][s4]: Lines 105-134
 
 [s1]: #1-end-to-end-databricks-parquet-export-architecture
 [s2]: #2-databricks-and-spark-sql-data-type-mapping-matrix
@@ -26,7 +26,7 @@ topologies:
 
 1.  **Catalog-Agnostic SQL Generation (`bigquery-migration-data-exporter` —
     `export_databricks_tables_template.py`)**: Reads BigQuery Migration Service
-    (BQMS) `translation_output/metadata/config/*.yaml` (or extraction
+    `translation_output/metadata/config/*.yaml` (or extraction
     `metadata.zip` files containing `columns.csv`, `tables.jsonl`, or DDL `.sql`
     scripts) and emits type-safe Spark SQL statements using **catalog-agnostic
     2-part `<schema>.<table>` references** by default (or optional 3-part
@@ -51,9 +51,8 @@ topologies:
 
 ## 2. Databricks and Spark SQL Data Type Mapping Matrix
 
-
-Databricks / Spark SQL Source Type                                                  | BQMS `sourceType`             | Parquet / Arrow Type                                          | BigQuery Target Type                  | Export SQL Projection (`format_column_cast`)               | Rationale & Validation Notes
-:---------------------------------------------------------------------------------- | :---------------------------- | :------------------------------------------------------------ | :------------------------------------ | :--------------------------------------------------------- | :---------------------------
+Databricks / Spark SQL Source Type                                                  | BigQuery Migration Service `sourceType` | Parquet / Arrow Type                                          | BigQuery Target Type                  | Export SQL Projection (`format_column_cast`)               | Rationale & Validation Notes
+:---------------------------------------------------------------------------------- | :-------------------------------------- | :------------------------------------------------------------ | :------------------------------------ | :--------------------------------------------------------- | :---------------------------
 **`TINYINT` / `BYTE` / `BYTEINT`**                                                  | `TINYINT` / `BYTE`            | `INT64` (`pa.int64()`)                                        | **`INT64`**                           | `CAST(col AS BIGINT) AS col`                               | Widens 8-bit integer to 64-bit `INT64` to match BigQuery `INT64` target schema.
 **`SMALLINT` / `SHORT`**                                                            | `SMALLINT` / `SHORT`          | `INT64` (`pa.int64()`)                                        | **`INT64`**                           | `CAST(col AS BIGINT) AS col`                               | Widens 16-bit integer to 64-bit `INT64` to match BigQuery `INT64` target schema.
 **`INT` / `INTEGER`**                                                               | `INT` / `INTEGER`             | `INT64` (`pa.int64()`)                                        | **`INT64`**                           | `CAST(col AS BIGINT) AS col`                               | Widens 32-bit integer to 64-bit `INT64` to match BigQuery `INT64` target schema.
@@ -66,14 +65,13 @@ Databricks / Spark SQL Source Type                                              
 **`BOOLEAN`**                                                                       | `BOOLEAN`                     | `BOOLEAN` (`pa.bool_()`)                                      | **`BOOL`**                            | `CAST(col AS BOOLEAN) AS col`                              | Direct 1:1 boolean mapping.
 **`DATE`**                                                                          | `DATE`                        | `DATE` (`pa.date32()`)                                        | **`DATE`**                            | `CAST(col AS DATE) AS col`                                 | Days since Unix epoch (`1970-01-01`).
 **`TIMESTAMP`**                                                                     | `TIMESTAMP`                   | `TIMESTAMP_MICROS` (`pa.timestamp('us', tz='UTC')`)           | **`TIMESTAMP`**                       | `CAST(col AS TIMESTAMP) AS col`                            | Microsecond UTC instant; loads directly into BigQuery `TIMESTAMP`.
-**`TIMESTAMP_NTZ`**                                                                 | `TIMESTAMP_NTZ` / `TIMESTAMP` | `TIMESTAMP_MICROS` (`isAdjustedToUTC=false` or `tz='UTC'`)    | **`DATETIME`** / **`TIMESTAMP`**      | `col` *(if `DATETIME`)* or `CAST(col AS TIMESTAMP) AS col` | When target is `DATETIME`, left uncast (`isAdjustedToUTC=false` maps to BigQuery `DATETIME`). When target is `TIMESTAMP` (or unset), cast to `TIMESTAMP` (run in a UTC session, for example with the SQL warehouse `TIMEZONE` parameter or `spark.sql.session.timeZone` set to `UTC`, for deterministic UTC conversion).
+**`TIMESTAMP_NTZ`**                                                                 | `TIMESTAMP_NTZ` / `TIMESTAMP` | `TIMESTAMP_MICROS` (`isAdjustedToUTC=false` or `tz='UTC'`)    | **`DATETIME`** / **`TIMESTAMP`**      | `col` *(if `DATETIME`)* or `CAST(col AS TIMESTAMP) AS col` | When target is `DATETIME`, left uncast (`isAdjustedToUTC=false`); because `bq load` maps Parquet `TIMESTAMP_MICROS` to BigQuery `TIMESTAMP` by default, provide an explicit `DATETIME` schema via `bq load --schema` or apply a post-load `DATETIME(col)` cast when targeting `DATETIME`. When target is `TIMESTAMP` (or unset), cast to `TIMESTAMP` (run in a UTC session, for example with the SQL warehouse `TIMEZONE` parameter or `spark.sql.session.timeZone` set to `UTC`, for deterministic UTC conversion).
 **`INTERVAL`** *(`YEAR TO MONTH` / `DAY TO SECOND`)*                                | `INTERVAL`                    | `UTF8` (`pa.string()`)                                        | **`STRING`**                          | `CAST(col AS STRING) AS col`                               | Spark `INTERVAL` types cannot be written to Parquet directly; serializes ANSI interval text to UTF-8 `STRING`.
 **`STRING` / `VARCHAR(n)` / `CHAR(n)`**                                             | `STRING` / `VARCHAR` / `CHAR` | `UTF8` (`pa.string()`)                                        | **`STRING`**                          | `col`                                                      | Exported as UTF-8 `STRING`. Note: Since Spark 3.4 (`spark.sql.readSideCharPadding=true`), Spark right-pads `CHAR(n)` on read unless `RTRIM(col)` is projected or `spark.sql.readSideCharPadding=false`.
 **`BINARY`**                                                                        | `BINARY`                      | `BYTE_ARRAY` (`pa.binary()`)                                  | **`BYTES`**                           | `CAST(col AS BINARY) AS col`                               | Raw byte sequence; maps directly to BigQuery `BYTES`.
 **`MAP<K, V>`** *(and `STRUCT` / `ARRAY` when target is `JSON` or `STRING`)*        | `MAP` / `STRUCT` / `ARRAY`    | `UTF8` (`pa.string()`)                                        | **`JSON`** / **`STRING`**             | `TO_JSON(col) AS col`                                      | Native Parquet `MAP` is nested key/value records in BigQuery and `CAST(struct_col AS STRING)` emits non-JSON `{a, b}`; `TO_JSON(col)` guarantees valid RFC-8259 JSON text.
 **`STRUCT<...>` / `ARRAY<...>`** *(when target is `RECORD` / `ARRAY` or unset)*     | `STRUCT` / `ARRAY`            | Parquet `GROUP` / `LIST` (`pa.struct(...)` / `pa.list_(...)`) | **`STRUCT` (`RECORD`)** / **`ARRAY`** | `col`                                                      | Native Parquet nested struct/list passthrough. Note: `bq load --source_format=PARQUET` requires `--parquet_enable_list_inference=true` for native `ARRAY` columns.
 **`VARIANT` / `JSON`**                                                              | `VARIANT` / `JSON`            | `UTF8` (`pa.string()`)                                        | **`JSON`** / **`STRING`**             | `CAST(col AS STRING) AS col`                               | Serializes Spark 4.0+ / Databricks `VARIANT` values to UTF-8 JSON strings.
-
 
 --------------------------------------------------------------------------------
 

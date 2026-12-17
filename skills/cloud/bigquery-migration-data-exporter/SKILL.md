@@ -1,7 +1,7 @@
 ---
 name: bigquery-migration-data-exporter
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
   category: BigDataAndAnalytics
   publisher: google
 description: >-
@@ -29,7 +29,7 @@ All templates in this skill are **pure SQL generators with zero JDBC or database
 connector dependencies**.
 
 > [!TIP]
-> Point directly to the BigQuery Migration Service (BQMS)
+> Point directly to the BigQuery Migration Service
 > **`translation_output/metadata`** directory (local path or Cloud Storage URI).
 > It automatically discovers all physical tables and target BigQuery logical
 > types from `metadata/config/*.yaml`.
@@ -44,7 +44,7 @@ MUST read and follow the instructions in
 
 1.  **Google Cloud CLI & Project Setup**: When reading from `gs://` Cloud
     Storage URIs, verify the
-    [Google Cloud CLI](https://cloud.google.com/sdk/docs/install) is installed,
+    [Google Cloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk.md) is installed,
     your project has active Cloud Billing, and set the project:
     `gcloud config set project {project_id}`.
 2.  **Enable the API**: When reading from Cloud Storage (`gs://`), ask the user
@@ -75,7 +75,7 @@ MUST read and follow the instructions in
 
 ## 1. Direct Consumption of Translation Output Metadata
 
-`bigquery-migration-data-exporter` consumes BigQuery Migration Service (BQMS)
+`bigquery-migration-data-exporter` consumes BigQuery Migration Service
 metadata translation output at
 `translation_output/metadata/config/<database>/<schema>/<table_name>.yaml`. Each
 file specifies `sourceName`, `columns` (source types, precision, scale, and
@@ -186,9 +186,10 @@ references listed after them hold the full per-dialect type matrices:
     `GRAPHIC(n)`)**: `TRIM(TRAILING FROM col) AS col` (Teradata) or
     `RTRIM(col) AS col` (Oracle, PostgreSQL, and Amazon Redshift) to strip
     fixed-width trailing pad spaces.
-6.  **Explicit Target Types**: A BigQuery `TargetType` from the BQMS config
-    (for example a schema override to `INT64`, `NUMERIC`, `DATE`, or
-    `TIMESTAMP`) wins over the source-type defaults above so the Parquet
+6.  **Explicit Target Types**: A BigQuery `TargetType` from the BigQuery
+    Migration Service config (for example a schema override to `INT64`,
+    `NUMERIC`, `DATE`, or `TIMESTAMP`) wins over the source-type defaults above
+    so the Parquet
     column matches the BigQuery DDL. Cross-type overrides that a template
     doesn't convert keep the default projection: `STRING`, `JSON`, and
     `BYTES` in Oracle and Teradata (text columns stay text, binary columns
@@ -344,8 +345,8 @@ qualifiers when metadata omits them.
     (fallback `$PG_SCHEMA`, pass catalog case such as `public`; non-lowercase
     names are double-quoted), repeatable `--schema`, and repeatable
     `--database`. Pass `--metadata-zip` alongside `--translation-metadata-dir`
-    to restore exact `NUMERIC(p, s)` (BQMS YAML uses `NUMERIC(18, 0)`) and `NOT
-    NULL` details:
+    to restore exact `NUMERIC(p, s)` (BigQuery Migration Service YAML uses
+    `NUMERIC(18, 0)`) and `NOT NULL` details:
 
     ```bash
     python3 ./export_postgres_tables.py \
