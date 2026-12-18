@@ -206,3 +206,11 @@ commands.
     `gcloud billing projects link`, `gcloud services enable`. Do not auto-allow
     these commands; keep them gated behind confirmation (**Ask**) or run them
     manually beforehand.
+
+--------------------------------------------------------------------------------
+
+## Privacy
+
+Use of the Developer Knowledge MCP server and Google Cloud services is subject
+to the
+[Google Cloud Privacy Notice](https://cloud.google.com/terms/cloud-privacy-notice).
