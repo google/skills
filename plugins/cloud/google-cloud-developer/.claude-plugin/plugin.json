@@ -1,8 +1,10 @@
 {
   "name": "google-cloud-developer",
-  "version": "1.1.25",
+  "version": "1.1.26",
   "description": "Build, deploy, and manage Google Cloud with gcloud CLI safety, IAM/ADC authentication, project onboarding, and grounded docs. Includes Developer Knowledge MCP and on-demand skills for Cloud Run, GKE, BigQuery, Gemini platform, and more.",
   "author": {
     "name": "Google LLC"
-  }
+  },
+  "privacyPolicyUrl": "https://cloud.google.com/terms/cloud-privacy-notice",
+  "termsOfServiceUrl": "https://cloud.google.com/terms"
 }
