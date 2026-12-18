@@ -155,11 +155,11 @@ mechanisms:
         int(request.headers['content-length']) > 65536`
         alongside application-layer validation. Only add a
         `!has(request.headers['content-length'])` deny clause scoped to specific
-        body-bearing methods and paths (such as `request.method in ['POST',
-        'PUT', 'PATCH']`) after testing in `--preview`, because denying absent
-        `Content-Length` drops legitimate HTTP/1.1 `Transfer-Encoding: chunked`
-        and HTTP/2 or gRPC streaming requests (and all `GET`/`HEAD` requests if
-        unscoped).
+        body-bearing methods and paths (such as `(request.method == 'POST' ||
+        request.method == 'PUT' || request.method == 'PATCH')`) after testing in
+        `--preview`, because denying absent `Content-Length` drops legitimate
+        HTTP/1.1 `Transfer-Encoding: chunked` and HTTP/2 or gRPC streaming
+        requests (and all `GET`/`HEAD` requests if unscoped).
 4.  **Rule Priority Ordering, Hierarchical `goto_next`, and Rate-Limit
     Short-Circuiting**:
     -   Cloud Armor evaluates rules strictly in **ascending numerical priority**
