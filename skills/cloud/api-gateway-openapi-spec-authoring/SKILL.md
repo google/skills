@@ -1,7 +1,7 @@
 ---
 name: api-gateway-openapi-spec-authoring
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
   publisher: google
   category: ApplicationDevelopment
 description: >-

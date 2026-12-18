@@ -535,8 +535,20 @@ def _walk(node: Any) -> Iterator[tuple[tuple[Any, ...], dict[Any, Any]]]:
       stack.append(((*parts, key), child_key, value))
 
 
-def _resolve(spec: dict[str, Any], obj: Any) -> Any:
-  """Follows local '#/...' $ref pointers. Returns obj if it cannot resolve."""
+def _resolve(
+    spec: dict[str, Any], obj: Any, percent_decode: bool = False
+) -> Any:
+  """Follows local '#/...' $ref pointers.
+
+  Args:
+    spec: The OpenAPI document.
+    obj: The value to resolve. It can be a $ref object.
+    percent_decode: Whether to percent-decode each pointer segment. API Gateway
+      does this only for security scheme references.
+
+  Returns:
+    The target of the references, or obj if a reference does not resolve.
+  """
   seen: set[str] = set()
   while isinstance(obj, dict) and isinstance(obj.get('$ref'), str):
     reference = obj['$ref']
@@ -545,6 +557,8 @@ def _resolve(spec: dict[str, Any], obj: Any) -> Any:
     seen.add(reference)
     target: Any = spec
     for part in reference[2:].split('/'):
+      if percent_decode:
+        part = parse.unquote_plus(part)
       part = part.replace('~1', '/').replace('~0', '~')
       if not isinstance(target, dict) or part not in target:
         return obj
@@ -851,30 +865,57 @@ def _check_security(check: _Validation) -> None:
   else:
     schemes = check.spec.get('securityDefinitions')
     parent = ('securityDefinitions',)
-  check.schemes = schemes if isinstance(schemes, dict) else {}
-  for raw_name, scheme in check.schemes.items():
+  raw_schemes = schemes if isinstance(schemes, dict) else {}
+  check.schemes = {}
+  checked_schemes: set[int] = set()
+  ref_entries: list[tuple[str, str, dict[str, Any]]] = []
+  for raw_name, raw_scheme in raw_schemes.items():
     name = str(raw_name)
     location = _loc(*parent, name)
-    if not isinstance(scheme, dict):
+    if not isinstance(raw_scheme, dict):
+      check.schemes[name] = raw_scheme
       check.error(
           'INVALID_STRUCTURE',
           f'Security scheme "{name}" must be a mapping.',
           location,
       )
       continue
-    if check.v3:
-      _check_v2_auth_extensions(check, name, location, scheme)
-    if scheme.get('type') == 'apiKey':
-      _check_api_key_scheme(check, name, location, scheme)
-    elif scheme.get('type') == 'oauth2':
-      _check_scopes(check, name, location, scheme)
-      if check.v3:
-        _check_oauth_scheme(check, name, location, scheme)
-      else:
-        _check_v2_oauth_scheme(check, name, location, scheme)
+    if check.v3 and '$ref' in raw_scheme:
+      ref_entries.append((name, location, raw_scheme))
+      continue
+    check.schemes[name] = raw_scheme
+    checked_schemes.add(id(raw_scheme))
+    _check_security_scheme(check, name, location, raw_scheme)
+  for name, location, raw_scheme in ref_entries:
+    resolved = _resolve(check.spec, raw_scheme, percent_decode=True)
+    check.schemes[name] = resolved
+    if not isinstance(resolved, dict) or '$ref' in resolved:
+      continue
+    if id(resolved) in checked_schemes:
+      if resolved.get('type') == 'apiKey' and _is_api_key_form(resolved):
+        check.api_key_schemes.add(name)
+      continue
+    checked_schemes.add(id(resolved))
+    _check_security_scheme(check, name, location, resolved)
   _check_security_list(
       check, check.spec.get('security'), 'the root', 'security'
   )
+
+
+def _check_security_scheme(
+    check: _Validation, name: str, location: str, scheme: dict[str, Any]
+) -> None:
+  """Checks one security scheme definition."""
+  if check.v3:
+    _check_v2_auth_extensions(check, name, location, scheme)
+  if scheme.get('type') == 'apiKey':
+    _check_api_key_scheme(check, name, location, scheme)
+  elif scheme.get('type') == 'oauth2':
+    _check_scopes(check, name, location, scheme)
+    if check.v3:
+      _check_oauth_scheme(check, name, location, scheme)
+    else:
+      _check_v2_oauth_scheme(check, name, location, scheme)
 
 
 def _check_v2_auth_extensions(
@@ -892,15 +933,23 @@ def _check_v2_auth_extensions(
       )
 
 
+def _is_api_key_form(scheme: dict[str, Any]) -> bool:
+  """Returns whether an apiKey scheme uses an API Gateway key form."""
+  return (
+      str(scheme.get('in', '')).lower(),
+      str(scheme.get('name', '')).lower(),
+  ) in _API_KEY_FORMS
+
+
 def _check_api_key_scheme(
     check: _Validation, name: str, location: str, scheme: dict[str, Any]
 ) -> None:
   """Records an API key scheme that API Gateway reads, or warns."""
-  key_location = str(scheme.get('in', ''))
-  key_name = str(scheme.get('name', ''))
-  if (key_location.lower(), key_name.lower()) in _API_KEY_FORMS:
+  if _is_api_key_form(scheme):
     check.api_key_schemes.add(name)
     return
+  key_location = str(scheme.get('in', ''))
+  key_name = str(scheme.get('name', ''))
   check.warn(
       'IGNORED_API_KEY_SCHEME',
       f'API key scheme "{name}" uses the name "{key_name}" in'
