@@ -1,5 +1,5 @@
 ---
-name: ios-app-growth-developer
+name: google-ads-ios-app-promotion-developer
 description: >-
   Routes and executes native iOS deep linking, URL routing, and Google
   Analytics for Firebase (GA4F) conversion tracking tasks in Swift and
@@ -21,7 +21,7 @@ metadata:
   publisher: google
 ---
 
-# iOS App Growth Developer
+# Google Ads iOS App Promotion Developer
 
 Route and execute developer tasks for iOS deep linking and Google Analytics for
 Firebase (GA4F) conversion tracking.
