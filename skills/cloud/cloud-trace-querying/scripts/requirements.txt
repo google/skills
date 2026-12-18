@@ -1,5 +1,5 @@
 google-cloud-trace==1.20.0
 google-cloud-logging==3.16.0
 google-auth==2.55.1
-urllib3==2.2.1
+urllib3==2.8.1
 
