@@ -178,6 +178,7 @@ This command gives you an option to also remove obsolete skills.
   - [**Spanner Graph Schema Design & Topology Best Practices**](./skills/cloud/spanner-graph-schema-best-practices)
   - [**Spanner Relational-to-Property-Graph Schema Conversion**](./skills/cloud/spanner-relational-to-graph)
 - **Developer tools**
+  - [**Artifact Registry Troubleshooting**](./skills/cloud/artifact-registry-troubleshooting)
   - [**Cloud Build Basics**](./skills/cloud/cloud-build-basics)
   - [**Cloud Deploy Pipelines**](./skills/cloud/google-cicd-release-orchestration)
   - [**Developer Device Platform Device Run**](./skills/cloud/developer-device-platform-device-run)
