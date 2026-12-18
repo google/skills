@@ -1,7 +1,7 @@
 ---
 name: api-gateway-mcp-server
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
   publisher: google
   category: AiAndMachineLearning
 description: >-
