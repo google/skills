@@ -1,7 +1,7 @@
 ---
 name: iam-helper-for-code-aware-access
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   publisher: google
   category: Security
 description: >-
