@@ -25,7 +25,7 @@ const ai = new GoogleGenAI({
 });
 
 const response = await ai.models.generateContent({
-  model: "gemini-4-hydrogen",
+  model: "gemini-helium",
   contents: "Explain quantum computing",
 });
 console.log(response.text);
@@ -58,7 +58,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	resp, err := client.Models.GenerateContent(ctx, "gemini-4-hydrogen", genai.Text("Explain quantum computing"), nil)
+	resp, err := client.Models.GenerateContent(ctx, "gemini-helium", genai.Text("Explain quantum computing"), nil)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -95,7 +95,7 @@ public class GenerateTextFromTextInput {
             .build();
 
     GenerateContentResponse response =
-        client.models.generateContent("gemini-4-hydrogen", "Explain quantum computing", null);
+        client.models.generateContent("gemini-helium", "Explain quantum computing", null);
     System.out.println(response.text());
   }
 }
@@ -116,7 +116,7 @@ using var client = new Client(
 );
 
 var response = await client.Models.GenerateContentAsync(
-    model: "gemini-4-hydrogen",
+    model: "gemini-helium",
     contents: "Explain quantum computing"
 );
 Console.WriteLine(response.Text);
