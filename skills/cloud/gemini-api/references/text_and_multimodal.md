@@ -15,7 +15,7 @@ from google.genai import types
 
 client = genai.Client()
 chat = client.chats.create(
-    model="gemini-4-hydrogen",
+    model="gemini-helium",
     history=[
         types.UserContent(parts=[types.Part.from_text(text="Hello")]),
         types.ModelContent(parts=[types.Part.from_text(text="Hi! How can I help?")]),
@@ -32,7 +32,7 @@ from google import genai
 
 client = genai.Client()
 for chunk in client.models.generate_content_stream(
-    model="gemini-4-hydrogen", contents="Tell me a story in 300 words."
+    model="gemini-helium", contents="Tell me a story in 300 words."
 ):
     print(chunk.text, end="")
 ```
@@ -57,7 +57,7 @@ with open("local_image.jpg", "rb") as f:
     local_image = types.Part.from_bytes(data=f.read(), mime_type="image/jpeg")
 
 response = client.models.generate_content(
-    model="gemini-4-hydrogen",
+    model="gemini-helium",
     contents=[
         "Compare all objects visible in both images.",
         gcs_image,
@@ -76,7 +76,7 @@ from google.genai import types
 
 client = genai.Client()
 response = client.models.generate_content(
-    model="gemini-4-hydrogen",
+    model="gemini-helium",
     contents=[
         types.Part.from_uri(
             file_uri="https://www.youtube.com/watch?v=3KtWfp0UopM",
@@ -101,7 +101,7 @@ client = genai.Client()
 
 async def generate_async() -> None:
     response = await client.aio.models.generate_content(
-        model="gemini-4-hydrogen",
+        model="gemini-helium",
         contents="Summarize the benefits of async I/O in 2 bullets.",
     )
     print(response.text)
@@ -118,14 +118,14 @@ from google import genai
 client = genai.Client()
 
 count = client.models.count_tokens(
-    model="gemini-4-hydrogen",
+    model="gemini-helium",
     contents="Explain quantum computing",
 )
 print("Input tokens:", count.total_tokens)
 # In async handlers, use: count = await client.aio.models.count_tokens(...)
 
 response = client.models.generate_content(
-    model="gemini-4-hydrogen",
+    model="gemini-helium",
     contents="Explain quantum computing in one sentence.",
 )
 # prompt_token_count, candidates_token_count, cached_content_token_count, thoughts_token_count

@@ -10,7 +10,7 @@
 ## Content Caching
 
 Implicit caching is enabled automatically on supported Gemini models and saves cost on repeated prefixes without extra setup. Use **explicit caching** (`client.caches.create`) only when explicitly requested:
-- Explicit caching is **not supported** on `gemini-4-carbon`, `gemini-4-neon`, `gemini-4-argon`, or `gemini-4-hydrogen`; use a supported model such as `gemini-3.8-flash` (and do not use deprecated `gemini-1.5-*` or `gemini-pro` models).
+- Explicit caching is **not supported** on `gemini-helium`, `gemini-4-carbon`, `gemini-4-neon`, `gemini-4-argon`, or `gemini-4-hydrogen`; use a supported model such as `gemini-3.8-flash` (and do not use deprecated `gemini-1.5-*` or `gemini-pro` models).
 
 ```python
 from google import genai
@@ -58,7 +58,7 @@ from google.genai import types
 client = genai.Client()
 
 job = client.batches.create(
-    model="gemini-4-hydrogen",
+    model="gemini-helium",
     src="gs://your-bucket/prompts.jsonl",
     config=types.CreateBatchJobConfig(dest="gs://your-bucket/outputs"),
 )
@@ -75,13 +75,13 @@ while job.state not in terminal_states:
 
 ## Thinking (Reasoning)
 
-Thinking is enabled by default (`MEDIUM` on `gemini-4-carbon` and `gemini-4-argon`; `HIGH` on `gemini-4-hydrogen` and `gemini-4-neon`; `MINIMAL` on `gemini-3.5-flash-lite`). Configure depth and thought summaries via `types.ThinkingConfig`:
+Thinking is enabled by default (`MEDIUM` on `gemini-4-carbon` and `gemini-4-argon`; `HIGH` on `gemini-helium`, `gemini-4-hydrogen`, and `gemini-4-neon`; `MINIMAL` on `gemini-3.5-flash-lite`). Configure depth and thought summaries via `types.ThinkingConfig`:
 
-- **`MINIMAL`**: Lowest thinking budget for simple tasks (**not supported** on `gemini-4-carbon`, `gemini-4-neon`, `gemini-4-argon`, or `gemini-4-hydrogen`).
+- **`MINIMAL`**: Lowest thinking budget for simple tasks (supported on `gemini-helium`; **not supported** on `gemini-4-carbon`, `gemini-4-neon`, `gemini-4-argon`, or `gemini-4-hydrogen`).
 - **`LOW`**: Light reasoning with low latency.
 - **`MEDIUM`**: Balanced reasoning for moderate multi-step tasks.
 - **`HIGH`**: Deep reasoning for complex coding, architecture, math, and research.
-- **`XHIGH`**: Maximum reasoning depth on supported models (`gemini-4-hydrogen`, `gemini-4-neon`).
+- **`XHIGH`**: Maximum reasoning depth on supported models (`gemini-helium`, `gemini-4-hydrogen`, `gemini-4-neon`).
 - **`include_thoughts=True`**: Required in `ThinkingConfig` when reading `part.thought` summaries from response parts.
 
 ```python
@@ -127,7 +127,7 @@ async def run() -> None:
         async with ClientSession(read, write) as session:
             await session.initialize()
             response = await client.aio.models.generate_content(
-                model="gemini-4-hydrogen",
+                model="gemini-helium",
                 contents="What is the current weather in London?",
                 config=types.GenerateContentConfig(tools=[session]),
             )

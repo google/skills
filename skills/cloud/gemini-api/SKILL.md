@@ -1,7 +1,7 @@
 ---
 name: gemini-api
 metadata:
-  version: "1.0.7"
+  version: "1.0.8"
   publisher: google
   category: AiAndMachineLearning
 description: >-
@@ -60,7 +60,7 @@ from google.genai import types  # Only needed when passing optional config
 # Zero-arg Client() reads env vars; explicit: genai.Client(enterprise=True, project="your-project-id", location="global")
 client = genai.Client()
 response = client.models.generate_content(
-    model="gemini-4-hydrogen",
+    model="gemini-helium",
     contents="Explain quantum computing",
     # Optional config:
     # config=types.GenerateContentConfig(
@@ -76,9 +76,15 @@ print(response.text)
 > [!WARNING]
 > **NEVER** recommend deprecated models: `gemini-2.5-*`, `gemini-2.0-*`, `gemini-1.5-*`, `gemini-1.0-*`, `gemini-pro*`, `gemini-pro-vision`, `text-embedding-004`, `multimodal-embedding-001`, `imagen-3.0*`.
 
+> [!NOTE]
+> **Model naming**: Starting after Gemini 4, new Gemini model IDs omit the
+> version number (for example, `gemini-helium`). Existing Gemini 4 model IDs
+> (`gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen`, and `gemini-4-neon`) remain unchanged,
+> while future models will not include a number.
+
 | Capability | Recommended Model(s) | Notes |
 | :--- | :--- | :--- |
-| General text, multimodal, coding, agents | `gemini-4-hydrogen` | Default; 1M ctx, fast & balanced |
+| General text, multimodal, coding, agents | `gemini-helium` | Default; 1M ctx, fast & balanced (`global`, `us`) |
 | Complex reasoning & enterprise SWE | `gemini-4-neon` | 1M ctx, long-term GA, broad regions |
 | Frontier reasoning, security & research | `gemini-4-carbon` | Max reasoning depth; 1M ctx, select regions |
 | High-frequency / lightweight tasks | `gemini-3.5-flash-lite` | Low latency & cost; 1M ctx |
@@ -91,7 +97,7 @@ print(response.text)
 | Text-to-Speech (TTS) | `gemini-3.8-flash-tts`, `gemini-3.8-flash-lite-tts` | Studio (132 langs) or low-latency (103 langs) |
 | Music generation | `lyria-3-pro-preview`, `lyria-3-clip-preview`, `lyria-002` | `<=184s` / `30s` (`interactions.create`); `lyria-002` (GA `:predict`) |
 
-**Use ONLY if explicitly requested** (or required by feature): `gemini-4-argon`, `gemini-3.8-flash` (explicit context caching), `gemini-3.1-pro-preview`, `gemini-3.7-flash`, `gemini-3.6-flash`, `gemini-3.5-flash`, `gemini-3.1-flash-lite` (SFT tuning), `gemini-nano-banana-2.1`, `gemini-3-pro-image`, `gemini-3.1-flash-image`.
+**Use ONLY if explicitly requested** (or required by feature): `gemini-4-hydrogen` (`eu` endpoint), `gemini-4-argon`, `gemini-3.8-flash` (explicit context caching), `gemini-3.1-pro-preview`, `gemini-3.7-flash`, `gemini-3.6-flash`, `gemini-3.5-flash`, `gemini-3.1-flash-lite` (SFT tuning), `gemini-nano-banana-2.1`, `gemini-3-pro-image`, `gemini-3.1-flash-image`.
 
 ## Reference Routing
 
