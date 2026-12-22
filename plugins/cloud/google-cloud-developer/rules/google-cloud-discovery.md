@@ -29,10 +29,12 @@ https://github.com/google/skills/tree/main/skills/cloud
 ## How a catalog skill reaches you
 
 Fetching is the normal path and installs nothing. `finding-google-skills`
-retrieves a skill's `SKILL.md` over the network and you follow it for the current
+downloads the matched skill's folder (`SKILL.md` plus its `references/`,
+`assets/`, and `scripts/`) over the network and you follow it for the current
 request. The only files written to the user's system are temporary copies in
-the system temp directory, which are deleted after they are read. Nothing is
-added to this plugin, and the skill is gone when the session ends. Prefer it.
+the system temp directory, which are deleted once you are done with the skill
+(or immediately if a download fails). Nothing is added to this plugin, and the
+skill is gone when the session ends. Prefer it.
 
 Installing is something the user does with their own tooling. An installed skill
 lands in the user's own skills directory, not in this plugin. Whether it works
