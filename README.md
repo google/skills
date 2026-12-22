@@ -64,6 +64,7 @@ This command gives you an option to also remove obsolete skills.
   - [**Agent Platform RAG Engine Management**](./skills/cloud/agent-platform-rag-engine-management)
   - [**Agent Platform Troubleshooting**](./skills/cloud/agent-platform-troubleshooting)
   - [**Agent Platform Tuning Management**](./skills/cloud/agent-platform-tuning-management)
+  - [**Analyze Google Cloud ML Diagnostics Runs**](./skills/cloud/mldiagnostics-run-analysis)
   - [**API Gateway Remote MCP Server (Public Preview)**](./skills/cloud/api-gateway-mcp-server)
   - [**Apigee as an Agent Gateway Service Extension**](./skills/cloud/apigee-agent-gateway-governance)
   - [**BigQuery AI & ML**](./skills/cloud/bigquery-ai-ml)
