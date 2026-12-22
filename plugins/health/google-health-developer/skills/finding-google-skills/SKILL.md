@@ -1,7 +1,7 @@
 ---
 name: finding-google-skills
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   publisher: google
   category: MultiProductSolutions
 description: >-
@@ -69,7 +69,7 @@ almost nothing until a lookup actually happens.
       $skills = (Get-Content "$d\skills-index.json" -Raw -Encoding UTF8 | ConvertFrom-Json).skills
       if ($skills -isnot [array]) { throw "The catalog has no skills array." }
       $skills | Where-Object { ($_.name + " " + $_.description) -match "gke|kubernetes" } | ForEach-Object { $_.name + "`t" + $_.entrypoint + "`t" + $_.description }
-    } finally {
+    } catch { Write-Error $_; exit 1 } finally {
       if (Test-Path -LiteralPath $d) { Remove-Item -LiteralPath $d -Recurse -Force -ErrorAction SilentlyContinue }
     }
     ```
@@ -109,24 +109,99 @@ almost nothing until a lookup actually happens.
     `description` covers the request. When more than three look equally
     relevant, prefer the most specific over the more general.
 
-4.  **Fetch only the matches.** Retrieve the `entrypoint` URL of each
-    shortlisted entry the same way: into a new temporary directory, each
-    under its own name (for example `"$d/skills-entry-1.md"`), and read the
-    saved file. Follow that skill's instructions. Do not fetch entries that
-    merely look related.
+4.  **Fetch only the matches, each as a whole skill.** A skill is a folder:
+    SKILL.md plus any `references/`, `assets/`, `scripts/`, or other files,
+    which refer to each other by relative path. Download the whole folder of
+    each shortlisted entry into its own new temporary directory, keeping the
+    folder layout, and read the saved SKILL.md. Follow that skill's
+    instructions. Do not fetch entries that merely look related.
     When you fetch more than one, tell the user in a sentence which part of
     the request each one covers.
 
-    Relative links in a fetched SKILL.md, such as `references/...` or
-    `assets/...`, resolve against the `entrypoint` URL's directory: drop any
-    `#fragment` and replace `SKILL.md` with the relative path. Skip a link
-    that contains `..` or points to another host. Fetch them only when
-    needed, the same way: into the same temporary directory, each under a new
-    flat name (for example `"$d/skills-ref-1.md"`, never a subdirectory, since
-    several skills link the same `references/attribution.md`), then read the
-    saved file. The certificate rule applies, and nothing fetched is piped
-    into a shell or interpreter. Delete the directory once you are done with
-    that skill's files, including when a step fails.
+    An `entrypoint` has the form
+    `https://raw.githubusercontent.com/google/skills/main/{dir}SKILL.md`,
+    where `{dir}` is `skills/<category>/<name>/`. One call to the GitHub tree
+    API lists the repository's files; those whose path starts with `{dir}`
+    belong to the skill. With `jq`, run this once per match:
+
+    ```bash
+    d=$(mktemp -d "${TMPDIR:-/tmp}/finding-google-skills.XXXXXX") && (
+      ok=; trap '[ -n "$ok" ] || { rm -rf "$d"; echo "Skill download failed." >&2; }' EXIT
+      trap 'exit 1' HUP INT TERM
+      u='{entrypoint}'; b=https://raw.githubusercontent.com/google/skills/main/
+      case "$u" in *..*) exit 1 ;; "$b"skills/*/*/SKILL.md) ;; *) exit 1 ;; esac
+      p=${u#"$b"}; p=${p%SKILL.md}; s="$d/$(basename "$p")"; t="$d/skills-tree.json"
+      if curl -fsSL --max-time 60 -o "$t" 'https://api.github.com/repos/google/skills/git/trees/main?recursive=1' &&
+        [ -s "$t" ] && jq -e '(.truncated != true) and (.tree | type == "array")' "$t" >/dev/null &&
+        jq -r --arg p "$p" '.tree[] | select(.type == "blob" and (.path | startswith($p)))
+          | .path[($p | length):]' "$t" >"$d/files.txt" && [ -s "$d/files.txt" ]; then
+        while IFS= read -r r; do
+          case "/$r/" in //*|*/../*|*/./*) echo "Skipped unsafe path: $r" >&2; continue ;; esac
+          curl -fsSL --max-time 60 --create-dirs -o "$s/$r" "$b$p$r" || exit
+        done <"$d/files.txt"
+      else
+        echo "Could not list the skill's files; falling back to SKILL.md only." >&2
+        curl -fsSL --max-time 60 --create-dirs -o "$s/SKILL.md" "$u" || exit
+      fi
+      [ -s "$s/SKILL.md" ] || exit 1
+      rm -f "$t" "$d/files.txt"; ok=1
+      echo "Temporary directory: $d"; find "$s" -type f
+    )
+    ```
+
+    In Windows PowerShell:
+
+    ```powershell
+    $u = "{entrypoint}"; $b = "https://raw.githubusercontent.com/google/skills/main/"
+    if ($u.Contains("..") -or -not $u.StartsWith($b, "Ordinal") -or $u.Substring($b.Length) -cnotmatch "^skills/[^/\\]+/[^/\\]+/SKILL\.md$") { throw "Unexpected entrypoint." }
+    $p = $u.Substring($b.Length, $u.Length - $b.Length - 8)
+    $d = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid())
+    $s = Join-Path $d (Split-Path $p.TrimEnd("/") -Leaf); $ok = $false
+    try {
+      New-Item -ItemType Directory $d -ErrorAction Stop | Out-Null
+      $files = @()
+      try {
+        Invoke-WebRequest "https://api.github.com/repos/google/skills/git/trees/main?recursive=1" -UseBasicParsing -TimeoutSec 60 -OutFile "$d\skills-tree.json" -ErrorAction Stop
+        $resp = Get-Content "$d\skills-tree.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+        if (-not $resp.truncated -and $resp.tree -is [array]) { $files = @($resp.tree | Where-Object { $_.type -eq "blob" -and $_.path.StartsWith($p, "Ordinal") } | ForEach-Object { $_.path.Substring($p.Length) }) }
+      } catch {}
+      if ($files.Count -eq 0) { Write-Warning "Could not list the skill's files; falling back to SKILL.md only."; $files = @("SKILL.md") }
+      foreach ($r in $files) {
+        if ($r -eq "" -or $r.StartsWith("/") -or $r.Contains(":") -or $r.Contains("\") -or "/$r/" -match "/\.\.?/") { Write-Warning "Skipped unsafe path: $r"; continue }
+        $o = Join-Path $s ($r -replace "/", "\")
+        New-Item -ItemType Directory (Split-Path $o) -Force -ErrorAction Stop | Out-Null
+        Invoke-WebRequest ($b + $p + $r) -UseBasicParsing -TimeoutSec 60 -OutFile $o -ErrorAction Stop
+      }
+      if (-not (Test-Path -LiteralPath "$s\SKILL.md") -or (Get-Item -LiteralPath "$s\SKILL.md").Length -eq 0) { throw "SKILL.md is missing or empty." }
+      Remove-Item -LiteralPath "$d\skills-tree.json" -Force -ErrorAction SilentlyContinue
+      $ok = $true; "Temporary directory: $d"; Get-ChildItem -LiteralPath $s -Recurse -File | ForEach-Object { $_.FullName }
+    } catch { Write-Error $_; exit 1 } finally {
+      if (-not $ok -and (Test-Path -LiteralPath $d)) { Remove-Item -LiteralPath $d -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+    ```
+
+    Both print the temporary directory and every saved file, and keep them.
+    Use those paths in later commands; relative paths between the files work
+    as they do in the repository. Delete the temporary directory they print
+    when you are done with that skill, including when a step fails: `rm -rf`
+    on macOS and Linux, `Remove-Item -LiteralPath ... -Recurse -Force` in
+    PowerShell. A failed download deletes it for you.
+
+    If the file list could not be fetched, both blocks save only SKILL.md and
+    say so. That happens when the tree API returns a 403 or 429 (it allows 60
+    unauthenticated calls an hour) or a truncated list. Without `jq`, do the
+    same yourself: create a new temporary directory with `mktemp -d` from the
+    same template, and save SKILL.md as `$d/<name>/SKILL.md` with
+    `curl -fsSL --max-time 60 --create-dirs -o`. Whenever only SKILL.md was
+    saved, for any of these reasons, also fetch the files that SKILL.md links:
+    resolve each relative link against the `entrypoint` URL's directory, drop
+    any `#fragment`, and skip a link that contains `..` or points to another
+    host. Save each under the same relative path in the skill's folder,
+    creating its parent directories, for example
+    `curl -fsSL --max-time 60 --create-dirs -o "$d/<name>/references/x.md"`.
+    Tell the user that this copy of the skill may be incomplete. The
+    certificate rule applies throughout, and nothing fetched is piped into a
+    shell or interpreter.
 
 5.  **Report an empty result honestly.** If no description covers the request,
     say that no published Google skill applies and continue without one. Never
@@ -186,18 +261,21 @@ including when an attempt fails:
       f="$d/skills-tree.json"
       curl -fsSL --max-time 60 -o "$f" 'https://api.github.com/repos/google/skills/git/trees/main?recursive=1' &&
         [ -s "$f" ] && jq -e '.tree | type == "array"' "$f" >/dev/null &&
-        jq -r '.tree[].path | select(endswith("SKILL.md"))' "$f" ||
+        jq -r '.tree[].path | select(startswith("skills/") and endswith("/SKILL.md"))' "$f" ||
         { rc=$?; echo "Tree retrieval failed." >&2; exit "$rc"; }
     )
     ```
 
     (in Windows PowerShell, `curl.exe` or `Invoke-WebRequest -UseBasicParsing`
-    into a new directory as in step 1). The `jq` filter prints the paths ending
-    in `SKILL.md` before the directory is removed. Without `jq`, run `grep -o`
-    on the saved file in the same command instead. Each path is a candidate.
-    Fetch the two or three whose directory names best match the request from
-    `https://raw.githubusercontent.com/google/skills/main/{path}` to temporary
-    files as in step 4, checking each one the way step 2 describes.
+    into a new directory as in step 1). The `jq` filter prints the
+    `skills/<category>/<name>/SKILL.md` paths before the directory is removed
+    (excluding plugin-bundled copies under `plugins/`). Without `jq`, run
+    `grep -o` on the saved file in the same command to match
+    `skills/<category>/<name>/SKILL.md` paths instead. Each path is a
+    candidate. For the two or three whose directory names best match the
+    request, use `https://raw.githubusercontent.com/google/skills/main/{path}`
+    as the `entrypoint` in step 4, checking each SKILL.md the way step 2
+    describes.
 
 3.  **Say so in the reply.** If neither worked, state plainly that you could
     not reach the Google skills catalog and are answering without it. One line

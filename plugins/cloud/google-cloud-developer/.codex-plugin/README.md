@@ -124,8 +124,8 @@ commands.
 
 | Domain / Endpoint | Used By | Purpose |
 | :--- | :--- | :--- |
-| https://raw.githubusercontent.com (`githubusercontent.com`) | `finding-google-skills` | Fetches the `index.json` catalog and on-demand `SKILL.md` / reference files from `google/skills`. |
-| https://github.com and https://api.github.com | Installer, `finding-google-skills`, `google-cloud-discovery` | Installs the plugin and queries the GitHub Trees API fallback (`/repos/google/skills/git/trees/main`). |
+| https://raw.githubusercontent.com (`githubusercontent.com`) | `finding-google-skills` | Fetches the `index.json` catalog and every file of each matched skill (`SKILL.md`, references, assets, scripts) from `google/skills`. |
+| https://github.com and https://api.github.com | Installer, `finding-google-skills`, `google-cloud-discovery` | Installs the plugin and lists repository files with the GitHub Trees API (`/repos/google/skills/git/trees/main`). |
 | https://developerknowledge.googleapis.com | `developer-knowledge` MCP, `retrieving-developer-knowledge` | Connects to the remote MCP server (`/mcp`) and REST API v1 fallback (`/v1/documents:*`, `/v1:answerQuery`). |
 | `https://*.googleapis.com` | `gcloud`, `google-cloud-recipe-auth`, `google-cloud-recipe-onboarding` | Authenticates and executes `gcloud` CLI commands against Google Cloud APIs. |
 | https://docs.cloud.google.com and https://developers.google.com | `gcloud`, `google-cloud-recipe-auth`, `google-cloud-recipe-onboarding` | Reads official Google Cloud documentation (`*.md`). |
@@ -135,8 +135,9 @@ commands.
 -   **Skill discovery & REST fallback** (`finding-google-skills`,
     `retrieving-developer-knowledge`): `curl` (`curl -fsSL`, `curl -s -X POST`,
     `curl -s -G`), `mktemp`, `rm` (only to delete the temporary directory the
-    skill creates; do not auto-allow `rm -rf` broadly), `jq`, `grep`, and
-    optionally `npx skills` (only if installing discovered skills locally).
+    skill creates; do not auto-allow `rm -rf` broadly), `jq`, `grep`, `find`,
+    `basename`, and optionally `npx skills` (only if installing discovered
+    skills locally).
 -   **Read-only `gcloud` checks** (`gcloud`, `google-cloud-recipe-onboarding`):
     `which gcloud`, `gcloud help`, `gcloud topic`, `gcloud cheat-sheet`,
     `gcloud auth list`, `gcloud config get-value`, `gcloud config list`,
