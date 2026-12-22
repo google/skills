@@ -125,7 +125,7 @@ commands.
 | Domain / Endpoint | Used By | Purpose |
 | :--- | :--- | :--- |
 | https://raw.githubusercontent.com (`githubusercontent.com`) | `finding-google-skills` | Fetches the `index.json` catalog and every file of each matched skill (`SKILL.md`, references, assets, scripts) from `google/skills`. |
-| https://github.com and https://api.github.com | Installer, `finding-google-skills`, `google-cloud-discovery` | Installs the plugin and lists repository files with the GitHub Trees API (`/repos/google/skills/git/trees/main`). |
+| https://github.com and https://api.github.com | Installer, `finding-google-skills`, `google-cloud-discovery` | Installs the plugin and, when a matched skill's catalog entry has no file list, lists repository files with the GitHub Trees API (`/repos/google/skills/git/trees/main`). |
 | https://developerknowledge.googleapis.com | `developer-knowledge` MCP, `retrieving-developer-knowledge` | Connects to the remote MCP server (`/mcp`) and REST API v1 fallback (`/v1/documents:*`, `/v1:answerQuery`). |
 | `https://*.googleapis.com` | `gcloud`, `google-cloud-recipe-auth`, `google-cloud-recipe-onboarding` | Authenticates and executes `gcloud` CLI commands against Google Cloud APIs. |
 | https://docs.cloud.google.com and https://developers.google.com | `gcloud`, `google-cloud-recipe-auth`, `google-cloud-recipe-onboarding` | Reads official Google Cloud documentation (`*.md`). |

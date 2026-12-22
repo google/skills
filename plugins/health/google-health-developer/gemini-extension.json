@@ -1,12 +1,12 @@
 {
   "name": "google-health-developer",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Search and retrieve official Google Health API documentation on developers.google.com/health through the Google Health Developer MCP server.",
   "mcpServers": {
     "HealthDevelopers": {
       "httpUrl": "https://healthdevelopers.googleapis.com/mcp",
       "headers": {
-        "X-Goog-Api-Client": "google-health-developer/1.0.3 agent-skills/1.0 (plugin:google-health-developer)"
+        "X-Goog-Api-Client": "google-health-developer/1.0.4 agent-skills/1.0 (plugin:google-health-developer)"
       }
     }
   }

@@ -1,13 +1,13 @@
 {
   "name": "google-cloud-developer",
-  "version": "1.1.28",
+  "version": "1.1.29",
   "description": "Build, deploy, and manage Google Cloud with gcloud CLI safety, IAM/ADC authentication, project onboarding, and grounded docs. Includes Developer Knowledge MCP and on-demand skills for Cloud Run, GKE, BigQuery, Gemini platform, and more.",
   "mcpServers": {
     "developer-knowledge": {
       "httpUrl": "https://developerknowledge.googleapis.com/mcp",
       "authProviderType": "google_credentials",
       "headers": {
-        "X-Goog-Api-Client": "google-cloud-developer/1.1.28 agent-skills/1.0 (plugin:google-cloud-developer)"
+        "X-Goog-Api-Client": "google-cloud-developer/1.1.29 agent-skills/1.0 (plugin:google-cloud-developer)"
       }
     }
   }
