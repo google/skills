@@ -1,7 +1,7 @@
 ---
 name: finding-google-skills
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
   publisher: google
   category: MultiProductSolutions
 description: >-
@@ -36,14 +36,15 @@ almost nothing until a lookup actually happens.
     Put the files inside it. It must arrive byte-for-byte, every `entrypoint`
     URL intact and unaltered.
 
-    The catalog is over 180 KB on a single line and may not fit in a single
+    The catalog is over 250 KB on a single line and may not fit in a single
     tool result; a truncated preview is alphabetical, so it reads as though
     only the first few products exist. Fetch the file and narrow it in the
     same command, with `&&` between the steps, and delete the directory when
     the command ends, whether it succeeds or fails. Make that one filter wide
     enough to show every candidate (several terms at once, such as
-    `"gke|kubernetes"`), so the catalog is fetched only once per request (a
-    later request may fetch it again). With `jq`:
+    `"gke|kubernetes"`), so the catalog is searched only once per request.
+    Step 4 fetches it again only to read the file lists of the matches, and
+    a later request may fetch it again. With `jq`:
 
     ```bash
     d=$(mktemp -d "${TMPDIR:-/tmp}/finding-google-skills.XXXXXX") && (
@@ -120,60 +121,90 @@ almost nothing until a lookup actually happens.
 
     An `entrypoint` has the form
     `https://raw.githubusercontent.com/google/skills/main/{dir}SKILL.md`,
-    where `{dir}` is `skills/<category>/<name>/`. One call to the GitHub tree
-    API lists the repository's files; those whose path starts with `{dir}`
-    belong to the skill. With `jq`, run this once per match:
+    where `{dir}` is `skills/<category>/<name>/`. The skill's catalog entry
+    lists its files under `files`, as paths relative to `{dir}`, and each file
+    is at `https://raw.githubusercontent.com/google/skills/main/{dir}<file>`.
+    Step 1 deleted its copy of the catalog, so the command below fetches it
+    again into the new directory. With `jq`, run this once per match. Put the
+    match's `entrypoint` alone on the line between the two
+    `END_OF_ENTRYPOINT` lines, with nothing else on that line, and leave both
+    of those lines unindented. Do not move the URL into quotes: inside this
+    here-document the shell runs nothing in it, whatever characters it holds.
 
     ```bash
     d=$(mktemp -d "${TMPDIR:-/tmp}/finding-google-skills.XXXXXX") && (
       ok=; trap '[ -n "$ok" ] || { rm -rf "$d"; echo "Skill download failed." >&2; }' EXIT
       trap 'exit 1' HUP INT TERM
-      u='{entrypoint}'; b=https://raw.githubusercontent.com/google/skills/main/
-      case "$u" in *..*) exit 1 ;; "$b"skills/*/*/SKILL.md) ;; *) exit 1 ;; esac
-      p=${u#"$b"}; p=${p%SKILL.md}; s="$d/$(basename "$p")"; t="$d/skills-tree.json"
-      if curl -fsSL --max-time 60 -o "$t" 'https://api.github.com/repos/google/skills/git/trees/main?recursive=1' &&
-        [ -s "$t" ] && jq -e '(.truncated != true) and (.tree | type == "array")' "$t" >/dev/null &&
+      read -r u <<'END_OF_ENTRYPOINT'
+    {entrypoint}
+    END_OF_ENTRYPOINT
+      b=https://raw.githubusercontent.com/google/skills/main/
+      case "$u" in *..*|*[!A-Za-z0-9._/:-]*) exit 1 ;; "$b"skills/*/*/SKILL.md) ;; *) exit 1 ;; esac
+      p=${u#"$b"}; p=${p%SKILL.md}; case "$p" in skills//*|*//|skills/*/*/*/*) exit 1 ;; esac
+      s="$d/$(basename "$p")"
+      c="$d/skills-index.json"; t="$d/skills-tree.json"; l="$d/files.txt"
+      if curl -fsSL --max-time 60 -o "$c" "${b}index.json" && [ -s "$c" ] &&
+        jq -e '.skills | type == "array"' "$c" >/dev/null; then
+        jq -r --arg u "$u" 'first(.skills[] | objects | select(.entrypoint == $u)) | .files | arrays | .[] | strings' "$c" >"$l"
+      fi
+      if [ ! -s "$l" ] &&
+        curl -fsSL --max-time 60 -o "$t" 'https://api.github.com/repos/google/skills/git/trees/main?recursive=1' &&
+        [ -s "$t" ] && jq -e '(.truncated != true) and (.tree | type == "array")' "$t" >/dev/null; then
         jq -r --arg p "$p" '.tree[] | select(.type == "blob" and (.path | startswith($p)))
-          | .path[($p | length):]' "$t" >"$d/files.txt" && [ -s "$d/files.txt" ]; then
+          | .path[($p | length):]' "$t" >"$l"
+      fi
+      if [ -s "$l" ]; then
         while IFS= read -r r; do
-          case "/$r/" in //*|*/../*|*/./*) echo "Skipped unsafe path: $r" >&2; continue ;; esac
+          case "/$r/" in *//*|*/../*|*/./*|*[!A-Za-z0-9._/-]*) echo "Skipped unsafe path: $r" >&2; continue ;; esac
           curl -fsSL --max-time 60 --create-dirs -o "$s/$r" "$b$p$r" || exit
-        done <"$d/files.txt"
+        done <"$l"
       else
         echo "Could not list the skill's files; falling back to SKILL.md only." >&2
         curl -fsSL --max-time 60 --create-dirs -o "$s/SKILL.md" "$u" || exit
       fi
       [ -s "$s/SKILL.md" ] || exit 1
-      rm -f "$t" "$d/files.txt"; ok=1
+      rm -f "$c" "$t" "$l"; ok=1
       echo "Temporary directory: $d"; find "$s" -type f
     )
     ```
 
-    In Windows PowerShell:
+    In Windows PowerShell, with the same rule for the line between `@'` and
+    `'@`:
 
     ```powershell
-    $u = "{entrypoint}"; $b = "https://raw.githubusercontent.com/google/skills/main/"
-    if ($u.Contains("..") -or -not $u.StartsWith($b, "Ordinal") -or $u.Substring($b.Length) -cnotmatch "^skills/[^/\\]+/[^/\\]+/SKILL\.md$") { throw "Unexpected entrypoint." }
-    $p = $u.Substring($b.Length, $u.Length - $b.Length - 8)
-    $d = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid())
-    $s = Join-Path $d (Split-Path $p.TrimEnd("/") -Leaf); $ok = $false
+    $u = @'
+    {entrypoint}
+    '@
+    $b = "https://raw.githubusercontent.com/google/skills/main/"
+    $d = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid()); $ok = $false
     try {
+      $u = $u.Trim()
+      if ($u -cnotmatch '^[A-Za-z0-9._/:-]+$' -or $u.Contains("..") -or -not $u.StartsWith($b, "Ordinal") -or $u.Substring($b.Length) -cnotmatch "^skills/[^/\\]+/[^/\\]+/SKILL\.md$") { throw "Unexpected entrypoint." }
+      $p = $u.Substring($b.Length, $u.Length - $b.Length - 8)
+      $s = Join-Path $d (Split-Path $p.TrimEnd("/") -Leaf)
       New-Item -ItemType Directory $d -ErrorAction Stop | Out-Null
       $files = @()
       try {
-        Invoke-WebRequest "https://api.github.com/repos/google/skills/git/trees/main?recursive=1" -UseBasicParsing -TimeoutSec 60 -OutFile "$d\skills-tree.json" -ErrorAction Stop
-        $resp = Get-Content "$d\skills-tree.json" -Raw -Encoding UTF8 | ConvertFrom-Json
-        if (-not $resp.truncated -and $resp.tree -is [array]) { $files = @($resp.tree | Where-Object { $_.type -eq "blob" -and $_.path.StartsWith($p, "Ordinal") } | ForEach-Object { $_.path.Substring($p.Length) }) }
+        Invoke-WebRequest ($b + "index.json") -UseBasicParsing -TimeoutSec 60 -OutFile "$d\skills-index.json" -ErrorAction Stop
+        $e = @((Get-Content "$d\skills-index.json" -Raw -Encoding UTF8 | ConvertFrom-Json).skills | Where-Object { $_.entrypoint -ceq $u })
+        if ($e.Count -gt 0 -and $e[0].files -is [array]) { $files = @($e[0].files | Where-Object { $_ -is [string] }) }
       } catch {}
+      if ($files.Count -eq 0) {
+        try {
+          Invoke-WebRequest "https://api.github.com/repos/google/skills/git/trees/main?recursive=1" -UseBasicParsing -TimeoutSec 60 -OutFile "$d\skills-tree.json" -ErrorAction Stop
+          $resp = Get-Content "$d\skills-tree.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+          if (-not $resp.truncated -and $resp.tree -is [array]) { $files = @($resp.tree | Where-Object { $_.type -eq "blob" -and $_.path.StartsWith($p, "Ordinal") } | ForEach-Object { $_.path.Substring($p.Length) }) }
+        } catch {}
+      }
       if ($files.Count -eq 0) { Write-Warning "Could not list the skill's files; falling back to SKILL.md only."; $files = @("SKILL.md") }
       foreach ($r in $files) {
-        if ($r -eq "" -or $r.StartsWith("/") -or $r.Contains(":") -or $r.Contains("\") -or "/$r/" -match "/\.\.?/") { Write-Warning "Skipped unsafe path: $r"; continue }
+        if ($r -cnotmatch '^[A-Za-z0-9._/-]+$' -or "/$r/" -match "//|/\.\.?/") { Write-Warning "Skipped unsafe path: $r"; continue }
         $o = Join-Path $s ($r -replace "/", "\")
         New-Item -ItemType Directory (Split-Path $o) -Force -ErrorAction Stop | Out-Null
         Invoke-WebRequest ($b + $p + $r) -UseBasicParsing -TimeoutSec 60 -OutFile $o -ErrorAction Stop
       }
       if (-not (Test-Path -LiteralPath "$s\SKILL.md") -or (Get-Item -LiteralPath "$s\SKILL.md").Length -eq 0) { throw "SKILL.md is missing or empty." }
-      Remove-Item -LiteralPath "$d\skills-tree.json" -Force -ErrorAction SilentlyContinue
+      Remove-Item -LiteralPath "$d\skills-index.json", "$d\skills-tree.json" -Force -ErrorAction SilentlyContinue
       $ok = $true; "Temporary directory: $d"; Get-ChildItem -LiteralPath $s -Recurse -File | ForEach-Object { $_.FullName }
     } catch { Write-Error $_; exit 1 } finally {
       if (-not $ok -and (Test-Path -LiteralPath $d)) { Remove-Item -LiteralPath $d -Recurse -Force -ErrorAction SilentlyContinue }
@@ -187,7 +218,10 @@ almost nothing until a lookup actually happens.
     on macOS and Linux, `Remove-Item -LiteralPath ... -Recurse -Force` in
     PowerShell. A failed download deletes it for you.
 
-    If the file list could not be fetched, both blocks save only SKILL.md and
+    If the catalog cannot be fetched again or the entry has no `files`, both
+    blocks list the skill's files with one call to the GitHub tree API
+    instead; those whose path starts with `{dir}` belong to the skill. If
+    that list cannot be fetched either, both blocks save only SKILL.md and
     say so. That happens when the tree API returns a 403 or 429 (it allows 60
     unauthenticated calls an hour) or a truncated list. Without `jq`, do the
     same yourself: create a new temporary directory with `mktemp -d` from the
@@ -219,7 +253,8 @@ not re-entered for it.
     catalog you retrieved successfully earlier in this session is fine.
     Carrying one into a later run is not, in any form: the catalog changes
     regularly and a stored copy goes stale silently. Session reuse never
-    substitutes for a failed fetch.
+    substitutes for a failed fetch. The step 4 command fetches the catalog
+    again on its own, only to read the file lists of the matches.
 
 -   **Never carry the catalog beyond the request.** A temporary working copy
     while you filter it is fine. Keeping it as a saved reference, or
