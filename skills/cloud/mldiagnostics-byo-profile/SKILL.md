@@ -1,20 +1,19 @@
 ---
 name: mldiagnostics-byo-profile
 description: >-
-  Imports existing standalone XProf .xplane.pb traces from Cloud Storage or
-  local disk into managed Cloud XProf as read-only Bring-Your-Own-Profile
-  MachineLearningRuns (list_existing_sessions_only=true) using gcloud alpha
-  mldiagnostics. Use when viewing existing GCS or local .xplane.pb traces in
-  managed XProf without a live workload, staging local or bucket-root traces
-  into a scanned GCS prefix, diagnosing empty scanned session lists, bucket-root
-  or 30-second timeout edge cases, or P4SA storage permission errors, or tearing
-  down imported BYO runs. Don't use for live on-demand, continuous, or snapshot
-  profiling on active runs (use mldiagnostics-profile-capture), deep HLO or
-  roofline trace analysis, discovering existing training runs (use
-  mldiagnostics-mlrun-discovery), or cluster and daemon setup (use
-  mldiagnostics-infra-setup).
+  Opens and imports existing standalone XProf .xplane.pb trace files from Cloud
+  Storage (GCS) or local disk into managed Cloud XProf as Bring-Your-Own-Profile
+  (BYO) runs using gcloud alpha mldiagnostics. Use when viewing offline TPU or
+  GPU .xplane.pb traces in managed XProf without a live workload, staging local
+  or bucket-root traces into a scanned GCS prefix, fixing empty scanned session
+  lists, 30-second timeouts, or P4SA GCS permission errors, or cleaning up
+  imported BYO runs. Don't use for live profiling on active training runs (use
+  mldiagnostics-profile-capture), failure, hang, or automated profile analysis
+  (use mldiagnostics-run-analysis), deep HLO/roofline analysis, discovering
+  existing training runs (use mldiagnostics-mlrun-discovery), or cluster and
+  daemon setup (use mldiagnostics-infra-setup).
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   category: AiAndMachineLearning
   publisher: google
 ---
@@ -43,17 +42,21 @@ down imported BYO runs. Decline out-of-scope requests directly:
 
 -   **Live on-demand, continuous, or snapshot profile capture:** Out of scope —
     BYO runs are created in `COMPLETED` phase and reject live capture with
-    `FAILED_PRECONDITION`. Hand off live profiling on active workloads to
-    `mldiagnostics-profile-capture` (or see
-    [Managed profiling with XProf](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/xprof)
-    if that skill is not yet available).
+    `FAILED_PRECONDITION`. Transition directly to
+    `mldiagnostics-profile-capture` for live profiling on active workloads.
+-   **Run-failure, hang, slowdown, `MonitoredEvent`, or automated `/analysis`
+    diagnosis:** Out of scope — if `{run_id}` is not yet known, transition to
+    `mldiagnostics-mlrun-discovery` first; otherwise transition directly to
+    `mldiagnostics-run-analysis` with `{project_id}`, `{region}`, and `{run_id}`
+    (plus optional post-import `storageFolderUri` and `dashboardUri` if already
+    known).
 -   **Deep HLO, roofline, memory, or trace bottleneck analysis:** Out of scope —
     direct the user to open `dashboardUri` in Cloud XProf or use an XProf trace
     analysis workflow.
--   **Discovering or inspecting existing training runs:** Hand off to
+-   **Discovering or inspecting existing training runs:** Transition directly to
     `mldiagnostics-mlrun-discovery`.
--   **Project, IAM, Log Analytics, or cluster/VM daemon onboarding:** Hand off
-    to `mldiagnostics-infra-setup`.
+-   **Project, IAM, Log Analytics, or cluster/VM daemon onboarding:** Transition
+    directly to `mldiagnostics-infra-setup`.
 
 ## Prerequisites
 
@@ -81,7 +84,7 @@ Verify these prerequisites before importing traces:
             or DNF), the `alpha` component must be installed through that
             package manager instead (for full installation flows, defer to the
             `gcloud` skill or the
-            [Google Cloud CLI installation guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)).
+            [Google Cloud CLI installation guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md)).
         3.  **Do NOT** proactively recommend IAM role bindings (such as
             `roles/hypercomputecluster.editor`, `roles/storage.bucketViewer`, or
             `roles/storage.objectUser`) or fabricate run/session results when
@@ -302,8 +305,8 @@ Request **explicit user confirmation** before executing teardown commands:
 
 ## Official Documentation
 
--   [Google Cloud CLI installation](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt)
--   [ML Diagnostics overview](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/overview.md.txt)
--   [Managed profiling with XProf](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/xprof)
--   [ML Diagnostics CLI reference](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md.txt)
--   [View ML Diagnostics runs](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/view-runs.md.txt)
+-   [Google Cloud CLI installation](https://docs.cloud.google.com/sdk/docs/install-sdk.md)
+-   [ML Diagnostics overview](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/overview.md)
+-   [Managed profiling with XProf](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/xprof.md)
+-   [ML Diagnostics CLI reference](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md)
+-   [View ML Diagnostics runs](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/view-runs.md)

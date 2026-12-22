@@ -1,18 +1,19 @@
 ---
 name: mldiagnostics-mlrun-discovery
 description: >-
-  Discovers, lists, filters, and inspects Google Cloud ML Diagnostics
-  MachineLearningRuns, workload mappings, profiler targets, and XProf profiler
-  sessions across GKE, Slurm (Cluster Director), and Compute Engine / Custom
-  workloads using gcloud alpha mldiagnostics. Use when locating a training run
-  or run ID from a GKE Job/JobSet, Slurm job ID, or TPU/GPU VM workload name,
-  inspecting an existing mlrun ID, listing recent or active runs, comparing run
-  configs, or retrieving GCS profile paths, host topology, and Cloud Console or
-  XProf URIs. Don't use for triggering live profile captures, root-cause or
-  monitored-event analysis, importing standalone GCS traces, or cluster and
-  daemon setup.
+  Finds, lists, filters, and inspects TPU and GPU training runs, workload
+  mappings, profiler targets, and XProf sessions in Google Cloud ML Diagnostics
+  across GKE, Slurm (Cluster Director), and Compute Engine VMs using gcloud
+  alpha mldiagnostics. Use when locating a training run or mlrun ID from a GKE
+  Job/JobSet, Slurm job ID, or VM workload name, listing active, failed, or
+  recent runs, comparing run configs, or retrieving GCS profile paths, host
+  topology, and Cloud Console or XProf dashboard URIs. Don't use for triggering
+  live profile captures (use mldiagnostics-profile-capture), root-cause or
+  monitored-event analysis (use mldiagnostics-run-analysis), importing
+  standalone GCS or local traces (use mldiagnostics-byo-profile), or cluster
+  and daemon setup (use mldiagnostics-infra-setup).
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
   publisher: google
   category: AiAndMachineLearning
 ---
@@ -23,6 +24,16 @@ Discover and inspect Google Cloud ML Diagnostics `MachineLearningRun`
 inventories, orchestrator workload mappings, profiler targets, and captured
 profiler sessions using the **Cluster Director API**
 (`hypercomputecluster.googleapis.com`).
+
+**Scope boundary:** This skill handles only read-only run discovery and
+inspection. When a discovered run has `runPhase == FAILED` or non-empty
+`errorDetails`, finish the discovery report first (surfacing `run_id`,
+`runPhase`, verbatim `errorDetails`, `artifacts.gcsPath`, and
+`workloadDetails`), explicitly state that root-cause diagnosis is out of scope
+for `mldiagnostics-mlrun-discovery`, and hand off to
+`mldiagnostics-run-analysis`—**NEVER** execute or prescribe
+`monitored-events list`/`describe`, `/analysis` requests, or delete commands
+inside this discovery skill.
 
 ## Usage Attribution
 
@@ -223,18 +234,22 @@ Verify before replying:
 -   [ ] Persisted `workloadDetails.targets[]` checked whenever `profiler-target list` is `[]`.
 -   [ ] Every session lists `storageFolderUri`, `dashboardUri`, and `autoCaptured` status.
 
-Hand off cleanly instead of exceeding discovery scope:
+Transition cleanly to the matching sibling skill rather than exceeding discovery
+scope:
 
-| User Need or Discovery Finding | Next Step / Reference | Identifiers to Pass |
+| User Need or Discovery Finding | Next Step / Target Skill | Identifiers to Pass |
 | :--- | :--- | :--- |
-| `runPhase == FAILED`, non-empty `errorDetails`, hang/slowdown investigation, or root-cause analysis | Report verbatim `errorDetails` and stop discovery; for GKE TPU hangs or slowdowns refer to `gke-ai-troubleshooting-tpu-mxla-hang` / `gke-ai-troubleshooting-tpu-performance-degradation` or [GKE Workload Monitoring](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/workload-monitoring.md), and for Slurm or Compute Engine refer to [View ML Diagnostics runs](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/view-runs.md) | `{run_id}`, `{region}`, `{project_id}`, `workloadDetails` |
-| Trigger a new on-demand, continuous, or snapshot profile capture | [Managed profiling with XProf](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/xprof) | `{run_id}`, `{region}`, `{project_id}`, live target IDs |
-| Import or scan existing `.xplane.pb` traces already stored in Cloud Storage | [ML Diagnostics CLI reference](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md) | `{project_id}`, `{region}`, GCS trace path |
-| API disabled, IAM denied, missing charts, or daemon not registering targets | [ML Diagnostics overview](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/overview.md) | `{project_id}`, target orchestrator |
+| `runPhase == FAILED`, non-empty `errorDetails`, hang/slowdown investigation, or root-cause analysis | Report verbatim `errorDetails`, state that root-cause diagnosis is out of scope for `mldiagnostics-mlrun-discovery`, and hand off to `mldiagnostics-run-analysis` (for GKE TPU hangs or slowdowns see also `gke-ai-troubleshooting-tpu-mxla-hang` / `gke-ai-troubleshooting-tpu-performance-degradation` or [GKE Workload Monitoring](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/workload-monitoring.md), and for Slurm or Compute Engine see [View ML Diagnostics runs](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/view-runs.md)) | `{run_id}`, `{region}`, `{project_id}`, `workloadDetails` |
+| Trigger a new on-demand, continuous, or snapshot profile capture | Transition directly to `mldiagnostics-profile-capture` (or see [Managed profiling with XProf](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/xprof.md)) | `{run_id}`, `{region}`, `{project_id}`, live target IDs |
+| Import or scan existing `.xplane.pb` traces already stored in Cloud Storage or local disk | Transition directly to `mldiagnostics-byo-profile` (or see [ML Diagnostics CLI reference](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md)) | `{project_id}`, `{region}`, GCS or local trace path |
+| API disabled, IAM denied, missing charts, or daemon not registering targets | Transition directly to `mldiagnostics-infra-setup` (or see [ML Diagnostics overview](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/overview.md)) | `{project_id}`, target orchestrator |
 
-**NEVER** execute `monitored-events list`/`describe` or agentic AI profile
-analysis requests inside this skill; root-cause analysis is out of scope for
-run discovery.
+**NEVER** execute or prescribe `monitored-events list`/`describe` or agentic AI
+profile analysis commands inside this discovery skill—and do not load sibling
+skill workflows to run root-cause analysis on a failed run during discovery;
+finish the discovery report (surfacing `runPhase`, verbatim `errorDetails`, and
+`artifacts.gcsPath`) and hand off `{run_id}`, `{region}`, `{project_id}`, and
+`workloadDetails` to `mldiagnostics-run-analysis` instead.
 
 ## Read-Only Scope
 
@@ -247,3 +262,4 @@ not modify or delete `MachineLearningRun` records.
 -   [ML Diagnostics CLI reference](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md)
 -   [View ML Diagnostics runs](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/view-runs.md)
 -   [GKE Workload Monitoring](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/workload-monitoring.md)
+-   [Managed profiling with XProf](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/xprof.md)

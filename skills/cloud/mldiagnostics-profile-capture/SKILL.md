@@ -1,20 +1,21 @@
 ---
 name: mldiagnostics-profile-capture
 description: >-
-  Captures live on-demand XProf profiles, starts or stops Preview continuous
-  profiling sweeps, takes continuous profiling snapshots, and troubleshoots
-  live capture or target failures for active Google Cloud ML Diagnostics runs
-  across GKE, Slurm (Cluster Director), and Compute Engine / Custom workloads
-  using gcloud alpha mldiagnostics. Use when triggering an on-demand profile
-  capture, managing a continuous profiling sweep, taking a snapshot from an
-  active sweep, or diagnosing missing targets, port 9999 errors, or failed
-  captures on an active run. Don't use for listing or discovering ML runs
-  without a capture request (use mldiagnostics-mlrun-discovery), importing
-  existing Cloud Storage or local .xplane.pb traces into BYO runs, analyzing
-  profile bottlenecks or monitored events, cluster or daemon installation (use
-  mldiagnostics-infra-setup), or framework SDK code edits.
+  Profiles active TPU and GPU training workloads on GKE, Slurm (Cluster
+  Director), and Compute Engine VMs using managed Cloud XProf and gcloud alpha
+  mldiagnostics: triggers live on-demand XProf captures, manages Preview
+  continuous profiling sweeps and snapshots, and troubleshoots failed captures.
+  Use when profiling a running JAX, PyTorch, or TorchTPU job, taking a live
+  XProf trace or continuous snapshot, or fixing missing profiler targets,
+  port 9999 errors, or FAILED_PRECONDITION capture errors. Don't use for
+  discovering ML runs without a capture request (use
+  mldiagnostics-mlrun-discovery), importing existing GCS or local .xplane.pb
+  traces (use mldiagnostics-byo-profile), diagnosing run failures, hangs, or
+  monitored events (use mldiagnostics-run-analysis), deep HLO or roofline trace
+  analysis, cluster or daemon setup (use mldiagnostics-infra-setup), or SDK code
+  edits.
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   publisher: google
   category: AiAndMachineLearning
 ---
@@ -28,10 +29,22 @@ and **Compute Engine / Custom** workloads using the **Cluster Director API**
 (`hypercomputecluster.googleapis.com`).
 
 **Scope boundary:** This skill handles only live `on-demand`, `continuous`, and
-`snapshot` captures on active runs. If asked to upload local `.xplane.pb` files
-into a BYO run or analyze HLO or step-time bottlenecks, then decline out of
-scope immediately (without reading local files), state this live-capture-only
-scope, and link the public Step 4 docs (never link local repository files).
+`snapshot` captures on active runs with a known `{run_id}`. If `{run_id}` is
+unknown, do not guess it or run `machine-learning-run list` inside this skill;
+explicitly name and route run discovery to `mldiagnostics-mlrun-discovery`
+(passing `{project_id}`, `{region}`, and the workload name or job ID), ask in
+one bundled prompt for the resolved `{run_id}` (and optional target IDs or
+tracer overrides), and state that once `{run_id}` is provided,
+`mldiagnostics-profile-capture` will run read-only `machine-learning-run
+describe` and `profiler-target list` pre-flight checks before requesting capture
+confirmation. If asked to upload local `.xplane.pb` files into a BYO run,
+analyze deep HLO or step-time trace bottlenecks, or diagnose run failures and
+monitored events, then decline out of scope immediately (without reading local
+files), state this live-capture-only scope, and route to the matching Step 4
+target (`mldiagnostics-byo-profile` for BYO imports, managed XProf UI /
+`xprof.md` for deep HLO/trace drill-downs, or `mldiagnostics-run-analysis` for
+run-failure, monitored-event, and automated `/analysis` triage; never link local
+repository files).
 
 ## Usage Attribution
 
@@ -54,7 +67,7 @@ MUST read and follow the instructions in
         or `alpha` autonomously because host tool changes require user consent.
         If `gcloud` or `alpha` is missing, then report that `alpha` is missing,
         mention the APT or DNF system package manager caveat, include
-        [Google Cloud CLI installation guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md.txt),
+        [Google Cloud CLI installation guide](https://docs.cloud.google.com/sdk/docs/install-sdk.md),
         ask for explicit confirmation, and stop before running
         `gcloud components install alpha --quiet` (defer full installation flows
         to the `gcloud` skill).
@@ -97,12 +110,14 @@ Execute these steps in order using concrete runtime values.
 ### Step 1: Run Mandatory Read-Only Pre-Flight Checks
 
 If `{project_id}`, `{region}`, or `{run_id}` is missing, then do not guess
-identifiers: route `{run_id}` lookup from a GKE JobSet, Slurm job ID, or VM
-name to `mldiagnostics-mlrun-discovery`, ask in one bundled prompt for the
-missing identifiers (plus any target or tracer overrides), and note that once
-`{run_id}` is provided, you will run read-only `machine-learning-run describe`
-and `profiler-target list` pre-flight checks before requesting capture
-confirmation.
+identifiers or emit `machine-learning-run list` inside this skill: explicitly
+name and route `{run_id}` lookup from a GKE JobSet, Slurm job ID, or VM name to
+`mldiagnostics-mlrun-discovery` (passing `{project_id}`, `{region}`, and the
+workload name or job ID), ask in one bundled prompt for the missing identifiers
+(plus any target or tracer overrides), and note that once `{run_id}` is
+provided, `mldiagnostics-profile-capture` will run read-only
+`machine-learning-run describe` and `profiler-target list` pre-flight checks
+before requesting capture confirmation.
 
 After resolving identifiers, run both read-only pre-flight commands before
 proposing any capture or sweep mutation:
@@ -264,10 +279,12 @@ Verify before completing (validate -> fix -> repeat):
 **Cleanup and Teardown (ONLY after explicit user confirmation):** Standard
 [Cloud Storage pricing](https://cloud.google.com/storage/pricing) applies to
 saved traces. Stop an active sweep only on request (`stop-continuous-profiling`
-in Step 2). Delete a saved profile only on request (never pass `gs://{bucket}/`;
-breaks `dashboardUri`): delete `{storage_folder_uri}` first, then remove the
-`ProfilerSession` entry with the REST `DELETE` escape hatch in
-[REST Escape Hatches](references/tracer-levels.md) (`gcloud` has no
+in Step 2). Delete a saved profile only after explicit user confirmation,
+warning that deleting a saved profile's Cloud Storage artifacts permanently
+breaks `dashboardUri` playback and **NEVER** passing a bucket root
+(`gs://{bucket}/`) to `gcloud storage rm -r`: delete `{storage_folder_uri}`
+first, then remove the `ProfilerSession` entry with the REST `DELETE` escape
+hatch in [REST Escape Hatches](references/tracer-levels.md) (`gcloud` has no
 `profiler-session delete` command):
 ```bash
 CLOUDSDK_METRICS_REQUEST_ATTRIBUTION="agent-skills/1.0 (skill:mldiagnostics-profile-capture)" \
@@ -278,18 +295,19 @@ Hand off out-of-scope requests:
 
 | User Need | Target Skill or Reference | Identifiers to Pass |
 | :--- | :--- | :--- |
-| Analyze bottlenecks, traces, HLO ops, or monitored events | Open `dashboardUri` in managed XProf UI and consult [Managed profiling with XProf](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/xprof) or [GKE Workload Monitoring](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/workload-monitoring.md.txt) | `{run_id}`, `{region}`, `{project_id}`, `storageFolderUri`, `dashboardUri` |
-| Import existing Cloud Storage or local `.xplane.pb` traces | Stage with `gcloud storage cp` and create a read-only BYO run (`list_existing_sessions_only=true`) per [ML Diagnostics CLI reference](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md.txt) and [Managed profiling with XProf](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/xprof) | `{project_id}`, `{region}`, trace path |
-| Locate `{run_id}` from a GKE JobSet, Slurm job ID, or VM | `mldiagnostics-mlrun-discovery` | `{project_id}`, `{region}`, workload name or job ID |
-| Install daemons, enable APIs, or fix node/cluster IAM | `mldiagnostics-infra-setup` | `{project_id}`, target orchestrator |
-| Edit Python training code or framework SDK calls | [ML Diagnostics SDK guide](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/sdk.md.txt) | Framework and XProf server port finding |
+| Diagnose run failures, hangs, slowdowns, monitored events, or automated `/analysis` reports | Transition directly to `mldiagnostics-run-analysis` (or consult [GKE Workload Monitoring](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/workload-monitoring.md)) | `{run_id}`, `{region}`, `{project_id}`, optional `storageFolderUri`, `dashboardUri` |
+| Analyze deep HLO ops, roofline, memory, or raw trace timelines | Open `dashboardUri` in managed XProf UI and consult [Managed profiling with XProf](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/xprof.md) | `dashboardUri`, `storageFolderUri` |
+| Import existing Cloud Storage or local `.xplane.pb` traces | Transition directly to `mldiagnostics-byo-profile` (see also [ML Diagnostics CLI reference](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md) and [Managed profiling with XProf](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/xprof.md)) | `{project_id}`, `{region}`, trace path |
+| Locate `{run_id}` from a GKE JobSet, Slurm job ID, or VM | Hand off to `mldiagnostics-mlrun-discovery` (explicitly naming the skill rather than emitting `machine-learning-run list` inside live capture) | `{project_id}`, `{region}`, workload name or job ID |
+| Install daemons, enable APIs, or fix node/cluster IAM | Transition directly to `mldiagnostics-infra-setup` | `{project_id}`, target orchestrator |
+| Edit Python training code or framework SDK calls | [ML Diagnostics SDK guide](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/sdk.md) | Framework and XProf server port finding |
 
 ## Official Documentation
 
--   [ML Diagnostics overview](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/overview.md.txt)
--   [ML Diagnostics CLI reference](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md.txt)
--   [Managed profiling with XProf](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/xprof)
--   [ML Diagnostics SDK guide](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/sdk.md.txt)
--   [GKE Workload Monitoring](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/workload-monitoring.md.txt)
+-   [ML Diagnostics overview](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/overview.md)
+-   [ML Diagnostics CLI reference](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md)
+-   [Managed profiling with XProf](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/xprof.md)
+-   [ML Diagnostics SDK guide](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/sdk.md)
+-   [GKE Workload Monitoring](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/workload-monitoring.md)
 -   [Google Cloud locations](https://cloud.google.com/about/locations)
 -   [Cloud Storage pricing](https://cloud.google.com/storage/pricing)

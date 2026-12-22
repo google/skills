@@ -15,7 +15,7 @@ failures without modifying user workload source code.
 
 | Exact API Error Pattern | Root Cause | Safe Remediation |
 | :--- | :--- | :--- |
-| `metric only run does not support profiler session creation` | Run has label `metric_only_run=true` (metrics-only workload). | Live profiling is unsupported on metric-only runs. Create a run with profiling enabled (see [ML Diagnostics SDK guide](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/sdk.md.txt)). |
+| `metric only run does not support profiler session creation` | Run has label `metric_only_run=true` (metrics-only workload). | Live profiling is unsupported on metric-only runs. Create a run with profiling enabled (see [ML Diagnostics SDK guide](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/sdk.md)). |
 | `Xprof tool is not enabled for run` | `tools[]` on the `MachineLearningRun` does not include `xprof` (where automatic XProf provisioning is not enabled). | Partial REST `updateMask=tools` is unsupported. Either run a full `gcloud alpha mldiagnostics machine-learning-run update` (preserving all existing fields alongside `--etag`, `--tools=xprof`, and `--gcs-path`) or re-create the run with `--tools=xprof` (CLI) / `on_demand_xprof=True` (SDK). |
 | `run artifacts are not configured` | `artifacts.gcsPath` is empty on the `MachineLearningRun`. | Strictly required for `start-continuous-profiling` (default bucket auto-resolution does not run on continuous sweeps). Re-create or update the run with a Cloud Storage `--gcs-path` artifact path. |
 | `cannot start ON_DEMAND profiler session: continuous profiling is already active or starting` | `continuousProfilingSweep` is in `STATE_UNSPECIFIED`, `ACTIVE`, or `SUCCEEDED`. | If the sweep is `SUCCEEDED`, then offer `capture --kind=snapshot` (omitting `--duration`). Only if the user explicitly confirms stopping the sweep, then run `stop-continuous-profiling` first. |
@@ -24,7 +24,7 @@ failures without modifying user workload source code.
 | `target ... is not in the active continuous profiling sweep` | One or more `--targets` passed to `--kind=snapshot` are missing from `continuousProfilingSweep.profilerTargets`. | Restrict `--targets` to a strict subset of `continuousProfilingSweep.profilerTargets`. To profile additional targets, obtain user confirmation to stop and restart the sweep. |
 | `continuous profiling is not enabled` or `snapshot session is not supported` | Project or region is not allowlisted for Preview Continuous Profiling, or the run environment does not support snapshots. | Fall back to confirmed `capture --kind=on-demand` with `--duration`, or verify Preview allowlisting for the project. |
 | `ACS supports profiling at most one pod per node` | The request targets a secondary pod sharing a GKE node with the primary profiled pod. | The node daemon binds only to the single primary pod per GKE node returned by `profiler-target list`. Secondary pods on the same node fail even when captured sequentially; schedule one workload pod per node if independent profiling is required. |
-| `FAILED_PRECONDITION` on `COMPLETED` or `FAILED` run | Live captures require `runPhase == "ACTIVE"`. | Report that the run has finished (bring-your-own runs also remain `COMPLETED`). Inspect existing sessions by opening `dashboardUri` in managed XProf UI (see [Managed profiling with XProf](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/xprof)), or import existing `.xplane.pb` traces using a BYO run (`list_existing_sessions_only=true`) per [ML Diagnostics CLI reference](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md.txt). |
+| `FAILED_PRECONDITION` on `COMPLETED` or `FAILED` run | Live captures require `runPhase == "ACTIVE"`. | Report that the run has finished (bring-your-own runs also remain `COMPLETED`). Inspect existing sessions by transitioning directly to `mldiagnostics-run-analysis` (or opening `dashboardUri` in managed XProf UI; see [Managed profiling with XProf](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/xprof.md)), or transition directly to `mldiagnostics-byo-profile` to import existing `.xplane.pb` traces using a BYO run (`list_existing_sessions_only=true`; see [ML Diagnostics CLI reference](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/cli.md)). |
 
 ## Empty Profiler Targets Diagnosis
 
@@ -58,7 +58,7 @@ Diagnose connection-refused or timeout failures without editing user code:
 -   **Verify the XProf profiler server is running:** Confirm the framework
     started the XProf server (for JAX, `jax.profiler.start_server(9999)` or ML
     Diagnostics SDK initialization with `on_demand_xprof=True`; refer users to
-    [ML Diagnostics SDK guide](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/sdk.md.txt)).
+    [ML Diagnostics SDK guide](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/sdk.md)).
 -   **Non-default server port:** If the workload runs its XProf server on a port
     other than `9999`, then pass `--xprof-server-port={port}` on
     `start-continuous-profiling` or use the `v1alpha` REST escape hatch in
@@ -80,7 +80,7 @@ Diagnose connection-refused or timeout failures without editing user code:
         runtime findings, route daemon, IAM, or cluster and firewall
         infrastructure remediation to `mldiagnostics-infra-setup`, and point the
         user to
-        [ML Diagnostics SDK guide](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/sdk.md.txt)
+        [ML Diagnostics SDK guide](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/sdk.md)
         for any code changes.
 
 ## Session Polling and Per-Target Failure Inspection
