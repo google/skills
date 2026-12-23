@@ -100,11 +100,11 @@ def validate_policy_duration(policy: dict) -> list[str]:
           f" Found duration='{policy['duration']}'."
       )
   elif max_lookback > 25:
-    if policy["duration"] is not None:
+    if policy["duration"] not in (None, "0s"):
       errors.append(
           "Duration Error: Long-lookback alerts (>25h) must NOT set a"
-          f" duration. Found duration='{policy['duration']}' for lookback of"
-          f" {max_lookback}h."
+          f" non-zero duration. Found duration='{policy['duration']}' for"
+          f" lookback of {max_lookback}h."
       )
   elif max_lookback > 0:  # It's a short-lookback PromQL alert
     if policy["duration"] != "300s":

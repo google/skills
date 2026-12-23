@@ -80,7 +80,10 @@ Before finalizing alert thresholds, label matchers, or Terraform variables, grou
     agent_googleapis_com:memory_percent_used{monitored_resource="gce_instance", state="used"}
   ) >= 90
   ```
-  *Alternatively, sum non-free states: `sum by (instance_id, zone) (agent_googleapis_com:memory_percent_used{monitored_resource="gce_instance", state!="free"}) >= 90`. Never sum across all states, which always equals 100%.*
+  *Always filter `state="used"` for active Linux memory utilization. Do **not**
+  filter `state!="free"` (which includes reclaimable Linux page cache:
+  `buffered`, `cached`, `slab`, causing false-positive alerts on healthy VMs),
+  and never sum across all states, which always equals 100%.*
 
 ### Monitor Mounted Filesystem Disk Space
 

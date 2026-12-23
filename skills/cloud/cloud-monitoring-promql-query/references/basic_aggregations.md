@@ -126,7 +126,7 @@ aggregation preference is underspecified:
     monitor all instances.
     *   **Example**:
         `agent_googleapis_com:memory_percent_used{monitored_resource="gce_instance",
-        state!="free"}`
+        state="used"}`
 *   **Aggregation Constraints**:
     *   **No Summing**: Do NOT use `sum()`. Utilization metrics represent ratios
         or percentages; summing them yields mathematically invalid values.

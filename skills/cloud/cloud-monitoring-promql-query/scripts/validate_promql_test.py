@@ -65,7 +65,7 @@ class ValidatePromqlTest(unittest.TestCase):
     query = (
         'topk(10,'
         ' avg_over_time(agent_googleapis_com:memory_percent_used'
-        '{monitored_resource="gce_instance", state!="free"}[5m]))'
+        '{monitored_resource="gce_instance", state="used"}[5m]))'
     )
     self.assertEqual(validate_promql.validate_promql_query(query), ([], []))
 
@@ -178,7 +178,7 @@ class ValidatePromqlTest(unittest.TestCase):
     )
     errors, _ = validate_promql.validate_promql_query(query)
     self.assertTrue(
-        any('missing the \'state!="free"\'' in err for err in errors),
+        any("missing a 'state' label filter" in err for err in errors),
         f'Expected state filter missing error, got: {errors}',
     )
 
@@ -189,39 +189,44 @@ class ValidatePromqlTest(unittest.TestCase):
     )
     errors, _ = validate_promql.validate_promql_query(query)
     self.assertTrue(
-        any('missing the \'state!="free"\'' in err for err in errors),
+        any("missing a 'state' label filter" in err for err in errors),
         f'Expected state filter missing error, got: {errors}',
     )
 
   def test_state_filtered_metric_using_state_used(self):
-    # Test memory metric using state="used"
+    # Test memory metric using state="used" is valid
     query = (
         'avg(agent_googleapis_com:memory_percent_used'
         '{monitored_resource="gce_instance", state="used"})'
     )
-    errors, _ = validate_promql.validate_promql_query(query)
-    self.assertTrue(
-        any('must not use \'state="used"\'' in err for err in errors),
-        f'Expected state="used" error, got: {errors}',
-    )
+    self.assertEqual(validate_promql.validate_promql_query(query), ([], []))
 
-    # Test disk metric using state="used"
+    # Test disk metric using state="used" is valid
     query = (
         'avg(agent_googleapis_com:disk_percent_used'
         '{monitored_resource="gce_instance", state="used"})'
     )
-    errors, _ = validate_promql.validate_promql_query(query)
+    self.assertEqual(validate_promql.validate_promql_query(query), ([], []))
+
+  def test_state_filtered_memory_not_free_warns(self):
+    query = (
+        'agent_googleapis_com:memory_percent_used'
+        '{monitored_resource="gce_instance", state!="free"}'
+    )
+    errors, warnings = validate_promql.validate_promql_query(query)
+    self.assertEqual(errors, [])
     self.assertTrue(
-        any('must not use \'state="used"\'' in err for err in errors),
-        f'Expected state="used" error, got: {errors}',
+        any('reclaimable Linux page cache' in w for w in warnings),
+        f'Expected Linux page cache warning, got: {warnings}',
     )
 
   def test_state_filtered_metric_valid_disk(self):
-    query = (
-        'avg(agent_googleapis_com:disk_percent_used'
-        '{monitored_resource="gce_instance", state!="free"})'
-    )
-    self.assertEqual(validate_promql.validate_promql_query(query), ([], []))
+    for state_filter in ('state="used"', 'state="free"', 'state!="free"'):
+      query = (
+          'avg(agent_googleapis_com:disk_percent_used'
+          f'{{monitored_resource="gce_instance", {state_filter}}})'
+      )
+      self.assertEqual(validate_promql.validate_promql_query(query), ([], []))
 
   # --- Query Extractor Markdown & Macro Parsing Tests ---
 

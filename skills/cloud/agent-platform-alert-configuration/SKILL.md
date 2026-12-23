@@ -1,7 +1,7 @@
 ---
 name: agent-platform-alert-configuration
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   publisher: google
   category: AiAndMachineLearning
 description: >-

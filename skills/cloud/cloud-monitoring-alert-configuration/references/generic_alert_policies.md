@@ -414,8 +414,10 @@ regarding notification channel configuration.
     SQL, Spanner, Memorystore Redis, or custom workloads), always provide
     alert policies covering **at least Error Rate** (or failed operations,
     evictions, or rejected connections) **and Saturation/Latency**.
-3.  **Evaluation Window**: Ensure PromQL queries specify an evaluation duration
-    of at least `300s` (5 minutes) to avoid flapping.
+3.  **Evaluation Window**: For standard short-lookback golden-signal PromQL
+    alerts (`<= 25h`), specify an evaluation duration of at least `300s` (5
+    minutes) to avoid flapping (exception: multi-window SLO Fast Burn alerts
+    default to `0s`, and `> 25h` lookbacks must omit `duration` or set `"0s"`).
 4.  **SLOs**: Delegate dedicated Service Level Objective tracking and error
     budget burn-rate alerting to the `google-cloud-slo-alert-configuration`
     skill, handing off the SLI metric resolved by schema discovery (see

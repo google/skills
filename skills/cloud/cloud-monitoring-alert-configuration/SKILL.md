@@ -1,7 +1,7 @@
 ---
 name: cloud-monitoring-alert-configuration
 metadata:
-  version: "1.0.7"
+  version: "1.0.8"
   publisher: google
   category: CloudObservabilityAndMonitoring
   support_tier: team
@@ -44,7 +44,10 @@ commands with this skill, follow the instructions in
 3.  **Default to PromQL**: Use Prometheus Query Language (PromQL) for metric
     conditions, and use log-based alerts
     (`condition_matched_log` or `google_logging_metric`) for lifecycle and
-    audit events.
+    audit events. **Exception**: For `DISTRIBUTION` / `OnlineEvaluator` AI agent
+    quality metrics (`aiplatform.googleapis.com/online_evaluator/scores`), use
+    `condition_threshold` with `ALIGN_PERCENTILE_50` instead of PromQL — see
+    [Quality](references/agent_platform_quality_alert_policies.md).
 4.  **Attach Skill Attribution Labels**: Always include `user_labels` with
     `created-with-google-skill = "cloud-monitoring-alert-configuration"` on
     every generated `google_monitoring_alert_policy` resource.
@@ -150,15 +153,20 @@ When delegating, you MUST also:
     entry-point skill, not whichever skill supplied the template. Do **NOT**
     set `created-with-google-skill = "google-cloud-slo-alert-configuration"` on
     policies generated through this delegation.
-3.  Preserve the burn-rate `duration` and `evaluation_interval` contract,
-    which `google-cloud-slo-alert-configuration` does not specify: Fast Burn
-    (`1h` and `5m` windows, factor `14.4`) carries `duration = "300s"` (with
-    `lookback + duration <= 25h`), and Slow Burn (`[3d]` and `[6h]` lookback,
-    factor `1.0`) **omits the `duration` field** (or sets `duration = "0s"`)
-    and sets `evaluation_interval = "300s"` (5m minimum for `25h10m1s` to `<8d`
-    lookbacks; exact `8d` requires `1h`). Cloud Monitoring rejects a non-zero
-    retest buffer or an explicit sub-minimum `evaluation_interval` when the
-    lookback window exceeds 25 hours.
+3.  Preserve the burn-rate `duration` and `evaluation_interval` contract:
+    *   **Fast Burn (`1h` and `5m` windows, factor `14.4`)**: Default to
+        `duration = "0s"` for general workloads and GKE (the `5m` short window
+        already suppresses transient spikes; adding `"300s"` double-buffers
+        MTTD). Use `duration = "300s"` (with `lookback + duration <= 25h`)
+        **only** for Cloud Run (HTTP services and worker pools) and Agent
+        Platform workloads, where a 5-minute buffer absorbs scale-up and
+        cold-start lag.
+    *   **Slow Burn (`[3d]` and `[6h]` lookback, factor `1.0`)**: **Omit the
+        `duration` field** (or set `duration = "0s"`) and set
+        `evaluation_interval = "300s"` (5m minimum for `25h10m1s` to `<8d`
+        lookbacks; exact `8d` requires `1h`). Cloud Monitoring rejects a
+        non-zero retest buffer or an explicit sub-minimum `evaluation_interval`
+        when the lookback window exceeds 25 hours.
 4.  When no notification channels are provided, inform the user that no
     notification channels are attached to the alerting policies, advise them to
     configure and attach notification channels, and ask if they want to
