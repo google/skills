@@ -135,28 +135,32 @@ def validate_promql_query(query: str) -> tuple[list[str], list[str]]:
 
       # Rule 4: GCE Agent memory/disk utilization state label filtering
       if metric_name in STATE_FILTERED_METRICS:
+        has_state_filter = False
         has_state_not_free = False
-        has_state_used = False
         for m in matcher_list:
           m_name = getattr(m, "name", "")
           m_value = getattr(m, "value", "")
           m_op = getattr(m, "op", None)
 
           if m_name == "state":
+            has_state_filter = True
             if m_op == promql_parser.MatchOp.NotEqual and m_value == "free":
               has_state_not_free = True
-            if m_op == promql_parser.MatchOp.Equal and m_value == "used":
-              has_state_used = True
 
-        if not has_state_not_free:
+        if not has_state_filter:
           errors.append(
-              f"Metric selector '{metric_name}' is missing the"
-              " 'state!=\"free\"' filter to exclude free memory/disk state."
+              f"Metric selector '{metric_name}' is missing a 'state' label"
+              " filter (for example, 'state=\"used\"')."
           )
-        if has_state_used:
-          errors.append(
-              f"Metric selector '{metric_name}' must not use 'state=\"used\"'"
-              " as it ignores cached and buffered memory/disk."
+        elif (
+            metric_name == "agent_googleapis_com:memory_percent_used"
+            and has_state_not_free
+        ):
+          warnings.append(
+              f"Metric selector '{metric_name}' uses 'state!=\"free\"', which"
+              " returns four series including reclaimable Linux page cache"
+              " (buffered, cached, slab); use 'state=\"used\"' for active"
+              " memory utilization and OOM diagnosis."
           )
 
     # Recurse children AST nodes

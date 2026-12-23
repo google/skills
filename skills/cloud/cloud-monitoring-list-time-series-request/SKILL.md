@@ -1,7 +1,7 @@
 ---
 name: cloud-monitoring-list-time-series-request
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   publisher: google
   category: CloudObservabilityAndMonitoring
 description: >-
@@ -98,7 +98,7 @@ labels:
     *   Prefix metric-level dimensions, such as state, command, response code,
         or instance name metadata when stored on the metric, with the
         `metric.labels.` prefix. For example:
-        *   `metric.labels.state != "free"`
+        *   `metric.labels.state = "used"`
         *   `metric.labels.instance_name = "instance-1"`
 
 5.  **Resource Name versus ID Resolution**:
@@ -118,11 +118,22 @@ labels:
     formatted as `<project_id>:<instance_name>`. For example:
     `resource.labels.database_id = "my-project:foo"`.
 
-7.  **Ops Agent Metrics State Label Filtering**: For
-    `agent.googleapis.com/memory/percent_used` and
-    `agent.googleapis.com/disk/percent_used` metrics, you MUST use
-    `metric.labels.state != "free"`. Do NOT filter by `metric.labels.state =
-    "used"`.
+7.  **Ops Agent Metrics State Label Filtering**:
+    *   For `agent.googleapis.com/memory/percent_used` (which emits five Linux
+        states: `buffered`, `cached`, `free`, `slab`, `used`), filter with
+        `metric.labels.state = "used"` to measure active non-cache process
+        memory utilization and diagnose OOM pressure. Do NOT use
+        `metric.labels.state != "free"` for Linux memory utilization: it returns
+        four separate series and includes reclaimable page cache (`buffered`,
+        `cached`, `slab`), which is routinely 90–99% on healthy Linux VMs and
+        causes false-positive high-memory alerts.
+    *   For `agent.googleapis.com/disk/percent_used` (which emits three states:
+        `free`, `used`, `reserved`, where `used` is
+        `used / (free + used + reserved)`), filter with
+        `metric.labels.state = "used"` for active disk utilization, or inspect
+        `metric.labels.state = "free"` (or aggregate `used` and `reserved` via
+        `metric.labels.state != "free"` with `REDUCE_SUM` grouped by instance
+        and device) when measuring available headroom or total non-free space.
 
 --------------------------------------------------------------------------------
 
@@ -138,7 +149,7 @@ Select the `perSeriesAligner`, `crossSeriesReducer`, `groupByFields`, and
     to select the exact `perSeriesAligner` and `crossSeriesReducer` combinations
     for your metric's Metric Kind and Value Type pairing, and to apply mandatory
     SRE rules for utilization metrics, counters, distributions, and state-based
-    gauges such as memory filtered by `state != "free"`.
+    gauges such as memory filtered by `state = "used"`.
 2.  **Grouping Fields and Resource Granularity**: When `crossSeriesReducer` is
     specified as anything other than `REDUCE_NONE`, list the exact labels to
     preserve. When querying multi-instance resources like VMs, databases, or

@@ -550,8 +550,9 @@ Where:
             start/deployment spikes.
         *   For long-lookback alerts querying data longer than 25 hours (such as
             Long-Window Z-Score, Seasonal Decomposition, Slow Burn SLO),
-            duration/retest windows are disabled by the platform. You must **not
-            set a duration** (omit it entirely).
+            non-zero duration/retest windows are rejected by the platform
+            (`INVALID_ARGUMENT`). **Omit `duration`** (recommended;
+            `duration = "0s"` is also accepted).
 *   **Dynamic Baseline Adaptation Blind Spot**: Explain to users that dynamic
     statistical Z-score thresholds compare current rates to a moving statistical
     baseline. If a system degrades slowly over days, the standard baseline curve

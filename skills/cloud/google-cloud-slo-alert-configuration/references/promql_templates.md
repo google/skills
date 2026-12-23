@@ -346,7 +346,13 @@ resource "google_monitoring_alert_policy" "slo_burn_rate_alert" {
       query    = <<EOT
 {promql_query}
 EOT
-      duration = "300s" # Omit duration for lookback windows > 25h (e.g., 3d)
+      # Fast Burn (1h/5m): default to "0s" for general and GKE workloads (the
+      # 5m short window already smooths transient spikes); use "300s" only for
+      # Cloud Run or Agent Platform workloads to absorb scale-up/cold-start
+      # lag.
+      # Slow Burn (> 25h lookback, e.g., 3d): omit duration (or set "0s") and
+      # set evaluation_interval = "300s" (5m minimum for 25h10m1s to <8d).
+      duration = "0s"
     }
   }
 

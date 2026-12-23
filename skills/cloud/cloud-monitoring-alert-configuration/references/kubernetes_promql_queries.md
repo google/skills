@@ -111,10 +111,14 @@ resource "google_monitoring_alert_policy" "k8s_alert_example" {
       query                     = <<-EOT
         # Insert PromQL query filtering by cluster="${var.cluster_name}" and namespace="${var.namespace}"
       EOT
-      # For lookbacks <= 25h: set duration = "300s" (lookback + duration <= 25h).
-      # For lookbacks > 25h (e.g., offset 1w or 3d Slow Burn): omit duration
-      # AND set evaluation_interval = "300s" (5m minimum for 25h10m-8d lookbacks).
-      duration                  = "300s"
+      # Multi-window SLO Fast/Medium Burn and increase() alerts: set
+      # duration = "0s" (dual/range windows already smooth transient spikes).
+      # Single-window threshold alerts (lookbacks <= 25h): set
+      # duration = "300s" (with lookback + duration <= 25h).
+      # Lookbacks > 25h (e.g., offset 1w or 3d Slow Burn): omit duration (or
+      # set duration = "0s") AND set evaluation_interval = "300s" (5m minimum
+      # for 25h10m-8d lookbacks).
+      duration                  = "0s"
       disable_metric_validation = true
     }
   }

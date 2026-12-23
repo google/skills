@@ -237,14 +237,15 @@ class ConfigUtilsTest(unittest.TestCase):
     )
 
   def test_validate_policy_duration_long_lookback(self):
-    # Long-lookback alerts (>25h): must NOT set a duration (duration is None).
+    # Long-lookback alerts (>25h): no non-zero duration (None or "0s" ok).
     query = "sum(rate(workload_googleapis_com:gen_ai_invoke_agent_duration_count[2d]))"
-    policy_ok = {
-        "signal_type": "latency",
-        "queries": [query],
-        "duration": None,
-    }
-    self.assertEqual(config_utils.validate_policy_duration(policy_ok), [])
+    for valid_duration in (None, "0s"):
+      policy_ok = {
+          "signal_type": "latency",
+          "queries": [query],
+          "duration": valid_duration,
+      }
+      self.assertEqual(config_utils.validate_policy_duration(policy_ok), [])
 
     policy_err = {
         "signal_type": "latency",
@@ -255,7 +256,7 @@ class ConfigUtilsTest(unittest.TestCase):
         config_utils.validate_policy_duration(policy_err),
         [
             "Duration Error: Long-lookback alerts (>25h) must NOT set a"
-            " duration. Found duration='300s' for lookback of 48h."
+            " non-zero duration. Found duration='300s' for lookback of 48h."
         ],
     )
 
