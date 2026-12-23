@@ -20,6 +20,8 @@ catalog skill and fetch it. Catalog names are predictable:
 - `genkit-*`, `gemini-*` - Genkit SDKs, Gemini APIs
 - `cloud-logging-*`, `cloud-monitoring-*` - observability
 - `<product>-basics` - BigQuery, Bigtable, Spanner, AlloyDB, Cloud SQL, Cloud Run, Firebase, Storage
+- `*-troubleshooting` - diagnosing service errors and runtime failures across
+  products
 
 If `finding-google-skills` is available to you, use it to search the catalog
 rather than guessing from the prefixes above; it fetches the current index and
