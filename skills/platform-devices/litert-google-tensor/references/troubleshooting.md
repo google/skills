@@ -72,7 +72,7 @@ Vague/unknown compiler error                                                    
 | With `--allow-mismatch`: model loads, delegate attaches, then every run logs `Failed to invoke SB invocation context`, `FAILED_PRECONDITION: A request is already in-flight`, `Node number 1 (DELEGATE) failed to invoke`, ending in `Benchmarking failed.` (exit 6) | A model compiled for another Tensor SoC (seen: G6 model on a G5 phone) | Recompile for the attached SoC; there is no runtime fallback. |
 | `ro.soc.model` unrecognised | Unexpected device | Verify it is a Pixel 10/11; the script still runs but cannot validate the target. |
 | `adb push` fails with "No space left on device" | Full phone storage | Free space or pick a different `--device-dir`. |
-| Remote DDP device: `localhost:<port>` disappears or turns `offline` mid-run, or the script exits 3 | The DDP session expired (its lifetime ran out) or its ADB connection stopped | Check the session with `developer-device-platform-basics`. If it is still active, restart its ADB connection; if more time is needed, extend it (ask first: it adds cost). After cancelling, remove a leftover `offline` entry with `adb disconnect localhost:<port>`. Never `adb kill-server`. |
+| Remote DDP device: `localhost:<port>` disappears or turns `offline` mid-run, or the script exits 3 | The DDP session expired (its lifetime ran out) or its ADB connection stopped | Check the session with `developer-device-platform-device-streaming`. If it is still active, restart its ADB connection; if more time is needed, extend it (ask first: it adds cost). After cancelling, remove a leftover `offline` entry with `adb disconnect localhost:<port>`. Never `adb kill-server`. |
 | User asks to clean a custom `--device-dir` that also holds their own files | Leftovers of interrupted runs are always `<base>/run-<timestamp>-<pid>/`; everything else in the base belongs to the user | `adb shell ls -la <base>` first, then remove only the `run-*` entries (by name or `rm -rf <base>/run-*`); never the base itself. The script's own run dir is created and removed per run. |
 
 ## Host-side binaries (benchmark_model, dispatch library)
@@ -204,7 +204,7 @@ Symptom | Cause | Fix
 Symptom | Cause | Fix
 ------- | ----- | ---
 `no ready adb device` | Phone not connected, unauthorized, or the DDP forwarder stopped | USB: re-plug, enable USB debugging, accept the prompt. DDP: check that the session is ACTIVE and its forwarder still runs; `adb connect localhost:<port>` again.
-`device ... is 'unauthorized'` / `'offline'` | Prompt not accepted, or a dropped connection | Accept the prompt; for DDP restart the forwarder with `developer-device-platform-basics`.
+`device ... is 'unauthorized'` / `'offline'` | Prompt not accepted, or a dropped connection | Accept the prompt; for DDP restart the forwarder with `developer-device-platform-device-streaming`.
 `more than one phone connected (...)` | Several phones and none, or more than one, matches the bundle's SoC | Pass `--serial` with one from the list (with exactly one matching phone the script picks it itself).
 `not enough space in <folder>` | Bundle larger than the free space where `--device-dir` lives | Free space on the phone (never in `litert_lm_benchmark/` outside `run-*`), pass a `--device-dir` on a partition with more room, or use another phone.
 `adb command timed out` during the push | Slow link (DDP) or a stalled connection | Retry; on DDP extend the session first (with the user's OK) if it is close to expiring.

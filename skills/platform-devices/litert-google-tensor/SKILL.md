@@ -16,7 +16,7 @@ description: >-
   Samsung NPUs, GPU-only benchmarking, compiling .litertlm bundles, on-device
   JIT compilation, non-Gradle builds, or publishing to Google Play.
 metadata:
-  version: "2.0.1"
+  version: "2.0.2"
   publisher: google
   category: AiAndMachineLearning
 ---
@@ -79,7 +79,7 @@ Python with `ai-edge-litert` (the compile venv works; no Beta SDK needed).
 | Host OS | Linux **x86_64**, >= 16 GB RAM | any OS (`colab` CLI on PATH; runs on a remote Colab Linux `x86_64` VM) | any OS with `adb` | any OS where `ai-edge-litert` installs (the compile venv's Linux `x86_64` host works) |
 | Python environment | Local venv with `ai-edge-litert` + `ai-edge-litert-sdk-google-tensor` at the version in `versions.json` (`compile_model.py --print-install`) | Any local `python3` + `google-colab-cli` (`compile_model.py --print-install --colab`); SDK is installed on the Colab VM automatically | any `python3` (stdlib only) | a Python with `ai-edge-litert` (the compile venv works; the SDK package is not needed) |
 | `adb` on PATH, Pixel 10/11 with USB debugging enabled | - | - | required | step 7 (install and check the app) |
-| No Pixel of your own: a remote Pixel in Developer Device Platform (DDP), billed to your Google Cloud project, via the `developer-device-platform-basics` skill ([references/remote-devices-ddp.md](references/remote-devices-ddp.md)) | - | - | instead of USB | instead of USB (step 7) |
+| No Pixel of your own: a remote Pixel in Developer Device Platform (DDP), billed to your Google Cloud project, via the `developer-device-platform-device-streaming` skill ([references/remote-devices-ddp.md](references/remote-devices-ddp.md)) | - | - | instead of USB | instead of USB (step 7) |
 | A JDK the app's Gradle supports (`JAVA_HOME`), the Android SDK, the project's `./gradlew` | - | - | - | steps 6-7 (build, install); bundletool is downloaded once |
 | `libLiteRtDispatch_GoogleTensor.so` - downloaded automatically from the public LiteRT binaries bucket (same directory as `benchmark_model`), or supplied with `--dispatch-lib` | - | - | required | - (the app gets it from Google Maven) |
 | Internet | once for `pip install` | required (Colab VM + `pip install`) | once to fetch `benchmark_model` + dispatch lib (cached in `~/.cache/litert-google-tensor/`) unless supplied locally | - (the app's Gradle build downloads the LiteRT Maven artifacts) |

@@ -6,29 +6,30 @@ for step 3 (benchmark) and step 7 (install and check the app) when the user has
 no qualifying Pixel connected over USB, or asks to use DDP / Google Cloud.
 
 This skill does not reserve devices itself. The
-`developer-device-platform-basics` skill handles Google Cloud sign-in, the
-device catalog, reservation, the ADB connection and cancellation. This page
-only adds what this skill needs on top: which devices to pick, what to tell the
-user, and how to run the scripts.
+`developer-device-platform-device-streaming` skill handles Google Cloud
+sign-in, the device catalog, reservation, the ADB connection and cancellation.
+This page only adds what this skill needs on top: which devices to pick, what
+to tell the user, and how to run the scripts.
 
 ## Contents
 
-- [Requirements](#requirements): Lines 23-36
-- [Devices](#devices): Lines 38-57
-- [Workflow](#workflow): Lines 59-94
-- [Plan only or dry run](#plan-only-or-dry-run): Lines 96-101
-- [What differs from a USB phone](#what-differs-from-a-usb-phone): Lines 103-115
-- [LiteRT-LM bundles](#litert-lm-bundles): Lines 117-142
+- [Requirements](#requirements): Lines 23-37
+- [Devices](#devices): Lines 39-59
+- [Workflow](#workflow): Lines 61-97
+- [Plan only or dry run](#plan-only-or-dry-run): Lines 99-105
+- [What differs from a USB phone](#what-differs-from-a-usb-phone): Lines 107-119
+- [LiteRT-LM bundles](#litert-lm-bundles): Lines 121-146
 
 ## Requirements
 
-- The `developer-device-platform-basics` skill. If it is not installed, do not
-  write your own DDP commands or ADB tunnel. Finish the steps that need no
-  device (step 1 checks, step 2 compile, `--dry-run`, steps 5-6), then give the
-  user this command and say the agent may need a restart to load the skill:
+- The `developer-device-platform-device-streaming` skill. If it is not
+  installed, do not write your own DDP commands or ADB tunnel. Finish the steps
+  that need no device (step 1 checks, step 2 compile, `--dry-run`, steps 5-6),
+  then give the user this command and say the agent may need a restart to load
+  the skill:
 
   ```bash
-  npx skills add google/skills --skill developer-device-platform-basics
+  npx skills add google/skills --skill developer-device-platform-device-streaming
   ```
 
 - A Google Cloud project with billing enabled. Device time is billed to the
@@ -38,8 +39,9 @@ user, and how to run the scripts.
 ## Devices
 
 Pick the device from the **model's SoC stamp** (`check_compiled.py`), then find
-its catalog ID in the live DDP catalog with `developer-device-platform-basics`
-(never from memory). The device must be physical and support Device Streaming.
+its catalog ID in the live DDP catalog with
+`developer-device-platform-device-streaming` (never from memory). The device
+must be physical and support Device Streaming.
 
 Model SoC   | DDP devices to use (checked 2026-12-04)
 ----------- | ---------------------------------------
@@ -73,11 +75,12 @@ one after the other.
     minutes). One benchmark of a model up to a few hundred MB, with tile time,
     usually takes under 5 minutes; add time for a CPU baseline of a large model
     or several runs. Step 7 with a prebuilt app usually takes under 5 minutes.
-    If more time is needed later, extend with `developer-device-platform-basics`
-    (ask the user first; it adds cost).
-4.  **Reserve and connect** with `developer-device-platform-basics`. Keep its
-    Python environment separate from this skill's compile venv. It prints the
-    ADB address `localhost:<port>`.
+    If more time is needed later, extend with
+    `developer-device-platform-device-streaming` (ask the user first; it adds
+    cost).
+4.  **Reserve and connect** with `developer-device-platform-device-streaming`.
+    Keep its Python environment separate from this skill's compile venv. It
+    prints the ADB address `localhost:<port>`.
 5.  **Run the step with the explicit serial** (also needed when a USB phone is
     attached too):
 
@@ -89,16 +92,17 @@ one after the other.
     The ADB connection must stay up while the script runs; this is the one
     background process this skill allows.
 6.  **Cancel the session right after the step finishes or fails** with
-    `developer-device-platform-basics` ("Stopping a Device Session"), which also
-    stops its ADB connection. Keep it only if the user asked to, and report the
-    session name and that it was cancelled.
+    `developer-device-platform-device-streaming` ("Stopping a Device Session"),
+    which also stops its ADB connection. Keep it only if the user asked to, and
+    report the session name and that it was cancelled.
 
 ## Plan only or dry run
 
-Never reserve a device. Show the handoff to `developer-device-platform-basics`
-as a step, use `localhost:<port>` as the serial in the commands, include the
-billing and upload notes from workflow step 2, and end by asking the user to
-approve them before any device is reserved.
+Never reserve a device. Show the handoff to
+`developer-device-platform-device-streaming` as a step, use `localhost:<port>`
+as the serial in the commands, include the billing and upload notes from
+workflow step 2, and end by asking the user to approve them before any device
+is reserved.
 
 ## What differs from a USB phone
 
