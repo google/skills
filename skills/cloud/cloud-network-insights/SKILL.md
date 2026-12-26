@@ -2,7 +2,7 @@
 name: cloud-network-insights
 metadata:
   category: Networking
-  version: "2.0.5"
+  version: "2.1.0"
   publisher: google
 description: >-
   Guides and automates setup, onboarding, synthetic monitoring operations, and
@@ -35,7 +35,8 @@ check-first command, and follow only the linked steps.
 | :--- | :--- | :--- |
 | Enable Cloud Network Insights or check its status | `providers list` | [1. Enable](#1-enable-cloud-network-insights) |
 | Deploy a container (c50) MP or the Compute Engine appliance | `monitoring-points list` | [2. Deploy](#2-deploy-monitoring-points) |
-| Deploy an MP on Kubernetes, AWS, Azure, VMware, or KVM | `monitoring-points list` | [Platform Summary](references/monitoring-point-deployment.md#2-platform-summary) |
+| Deploy an MP on AWS or Azure (CloudFormation, Bicep, or Terraform) | `monitoring-points list` | [2. Deploy](#2-deploy-monitoring-points) |
+| Deploy an MP on Kubernetes, VMware, or KVM | `monitoring-points list` | [Platform Summary](references/monitoring-point-deployment.md#2-platform-summary) |
 | Create Network or Web monitoring policies | AppNeta reachability probe | [3. Policies](#3-monitoring-policies-and-alarm-rules) |
 | Verify Monitoring Points and paths | `monitoring-points list` | [4. Verify](#4-verify-monitoring-points-and-paths) |
 | Remove specific policies or Monitoring Points, or everything you set up | `monitoring-points list`; list and confirm first (Rule 4) | [5. Clean Up](#5-clean-up) |
@@ -107,7 +108,8 @@ gcloud network-management network-monitoring-providers monitoring-points list \
     Intelligence Center features use it. Why: `--quiet` skips gcloud's own
     prompt, and an AppNeta deletion also erases its paths' history.
 5.  **Keep secrets private.** Run `mktemp -d` once and use the printed path as
-    `WORK_DIR` for install bundles, `mp-config` files, and tokens. Never print,
+    `WORK_DIR` for install bundles, `mp-config` files, and tokens (a Terraform
+    package stays with its state in its own private directory). Never print,
     echo, or paste tokens, device keys, bundles, or `mp-config` contents, not
     even a few lines with `head`. Monitoring Point VMs hold their device key or
     bundle in instance metadata, so describe them only with a `--format` that
@@ -219,7 +221,8 @@ becomes the Monitoring Point name (`HOSTNAME`).
     | Container MP on a new Compute Engine VM (default on Google Cloud; no SSH needed) | [Path B: startup script](references/monitoring-point-deployment.md#path-b-new-compute-engine-vm-no-ssh) |
     | Container MP on an existing Linux host that you can log in to | [Path A: existing host](references/monitoring-point-deployment.md#path-a-existing-host) |
     | Compute Engine appliance | [Step 1: `gcloud`](references/monitoring-point-deployment.md#step-1-gcloud); Terraform or Google Cloud Marketplace only if the user asks |
-    | Kubernetes, AWS, Azure, VMware, or KVM | [Platform Summary](references/monitoring-point-deployment.md#2-platform-summary) |
+    | AWS or Azure VM: unless the user already chose, ask whether to deploy with the native template (AWS CloudFormation or Azure Bicep) or with Terraform | [AWS and Azure](references/monitoring-point-deployment.md#5-aws-and-azure) |
+    | Kubernetes, VMware, or KVM | [Platform Summary](references/monitoring-point-deployment.md#2-platform-summary) |
 
     Deploy the Compute Engine appliance yourself with `gcloud`. Don't ask the
     user to open Google Cloud Marketplace or to accept its terms: this path
@@ -362,7 +365,8 @@ the previous one.
     --location=INFRA_MANAGER_LOCATION` (all with `--project=PROJECT_ID`; the
     Infrastructure Manager deployment location can differ from the VM's Compute
     Engine region, so check the deployment's configured Infrastructure Manager
-    location). Then run the AppNeta
+    location). For Terraform deployments, also list what their destroy plans
+    delete (see step 4). Then run the AppNeta
     probe ([3. Policies](#3-monitoring-policies-and-alarm-rules), step 1); if
     AppNeta is reachable, look up the IDs of this organization's policies and
     Monitoring Point records
@@ -381,7 +385,7 @@ the previous one.
     --location=INFRA_MANAGER_LOCATION --project=PROJECT_ID --quiet` (it also
     removes its VM and firewall rules; don't delete its VM separately), and
     other VMs as shown below; for Terraform, Helm, and hosts that stay, see
-    [Host Cleanup](references/monitoring-point-deployment.md#6-host-cleanup):
+    [Host Cleanup](references/monitoring-point-deployment.md#7-host-cleanup):
 
     ```bash
     gcloud compute instances delete HOSTNAME_1 HOSTNAME_2 --zone=ZONE --project=PROJECT_ID --quiet
@@ -497,8 +501,8 @@ alert policy file, path scoping, log queries, and metric queries. Always:
     Monitoring Point records, with names, IDs, and `ORG_ID`; a `404` confirmed
     absent) and what the user still has to do, each with its exact script,
     commands, or click path.
-3.  Note that Monitoring Point VMs, disks, and external IPs are billed by
-    Compute Engine until deleted, and delete `WORK_DIR` when you're done.
+3.  Note that Monitoring Point VMs, disks, and external IPs are billed until
+    deleted, and delete `WORK_DIR` (not a Terraform directory) when you're done.
 4.  If you created a proxy VM for AppNeta calls, ask whether to delete it (and
     its firewall rule) or keep it for later policy changes.
 
