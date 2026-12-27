@@ -9,11 +9,11 @@ Service Attachments, PSC NEG backends, and PSC interfaces.
 
 - [1. Scoped Control-Plane Snapshot and Triage Order](#1-scoped-control-plane-snapshot-and-triage-order): Lines 18-93
 - [2. Layer 1: Connection State (`pscConnectionStatus`) and NAT Capacity](#2-layer-1-connection-state-pscconnectionstatus-and-nat-capacity): Lines 95-150
-- [3. Layer 2: Reachability, Global Access, Transitivity, Hybrid, and DNS](#3-layer-2-reachability-global-access-transitivity-hybrid-and-dns): Lines 152-237
-- [4. Layer 3: Producer Subnets, Firewalls, Health, and Proxy Protocol](#4-layer-3-producer-subnets-firewalls-health-and-proxy-protocol): Lines 239-336
-- [5. Layer 4: PSC Metrics, Flow Logs, and Bounded Data-Plane Checks](#5-layer-4-psc-metrics-flow-logs-and-bounded-data-plane-checks): Lines 338-466
-- [6. Remediation and Resource Mutability](#6-remediation-and-resource-mutability): Lines 468-488
-- [7. Reference Documentation](#7-reference-documentation): Lines 490-504
+- [3. Layer 2: Reachability, Global Access, Transitivity, Hybrid, and DNS](#3-layer-2-reachability-global-access-transitivity-hybrid-and-dns): Lines 152-253
+- [4. Layer 3: Producer Subnets, Firewalls, Health, and Proxy Protocol](#4-layer-3-producer-subnets-firewalls-health-and-proxy-protocol): Lines 255-352
+- [5. Layer 4: PSC Metrics, Flow Logs, and Bounded Data-Plane Checks](#5-layer-4-psc-metrics-flow-logs-and-bounded-data-plane-checks): Lines 354-482
+- [6. Remediation and Resource Mutability](#6-remediation-and-resource-mutability): Lines 484-505
+- [7. Reference Documentation](#7-reference-documentation): Lines 507-525
 
 ## 1. Scoped Control-Plane Snapshot and Triage Order
 
@@ -196,10 +196,26 @@ yet client connections time out before reaching the producer:
      --format="yaml(name,network,bgp,bgpPeers)"
    ```
    Check both router-level `bgp.advertiseMode` / `bgp.advertisedIpRanges` and
-   any peer-level overrides on `bgpPeers[]`. For NCC spokes, check `exportPsc`
-   and `exportPscConfig` (`publishedServicesAndRegionalGoogleApis`, and
-   `globalGoogleApis` (Preview)) with `gcloud network-connectivity hubs describe
-   {hub_name} --project={project_id} --quiet`.
+   any peer-level overrides on `bgpPeers[]`. For NCC spokes, also consult
+   `references/ncc-analysis.md` and inspect `exportPsc`, `exportPscConfig`
+   (`publishedServicesAndRegionalGoogleApis`, and `globalGoogleApis` (Preview)),
+   spoke membership, and propagation status via `gcloud network-connectivity
+   hubs describe {hub_name} --project={project_id} --quiet`, `gcloud
+   network-connectivity hubs list-spokes {hub_name} --project={project_id}
+   --view=detailed --spoke-locations=global --limit=100 --quiet
+   --format="table(name.basename(),state,linkedVpcNetwork.uri.basename())"`
+   (compare `linkedVpcNetwork.uri` with `routingVpcs[].uri` from `hubs
+   describe`), and `gcloud network-connectivity hubs query-status {hub_name}
+   --project={project_id} --limit=100 --quiet`. Reaching propagated PSC
+   endpoints from hybrid spokes requires two conditions: (1) the routing VPC
+   containing those hybrid spokes must also be attached as a VPC spoke to the
+   NCC hub, and (2) on-premises must receive a BGP route to the endpoint's
+   subnet (`DEFAULT` router mode advertises only subnets in the Cloud Router's
+   own VPC, so for an endpoint in another spoke either add that subnet to the
+   hybrid spoke's `--include-import-ranges` or advertise it as a custom range on
+   the Cloud Router). `--include-import-ranges` replaces the whole list: restate
+   every current entry, plus the other sites' prefixes if
+   `siteToSiteDataTransfer` is true.
 4. **Private DNS and Global Google APIs Endpoints (`all-apis` / `vpc-sc`)**: If
    callers fail name resolution (`NXDOMAIN` / `SERVFAIL`) or resolve public IPs
    instead of the PSC endpoint VIP, inspect Cloud DNS private zones to verify A
@@ -486,6 +502,7 @@ Google APIs NCC propagation, which is in Preview):
 | **Cloud Router BGP Advertisement** | **In-place** (`DEFAULT` mode and `CUSTOM` mode with `ALL_SUBNETS` already advertise regular-subnet regional PSC endpoints) | Inspect `routers describe` first (`bgp.advertiseMode` and each peer's `bgpPeers[].advertiseMode`): (1) if the affected peer is already in `CUSTOM` mode, update the peer (`gcloud compute routers update-bgp-peer {router_name} --peer-name={peer_name} --region={region} --project={project_id} --add-advertisement-ranges={endpoint_ip_or_subnet_cidr}`—router-level updates are silently ignored by `CUSTOM` peers); (2) if the peer is `DEFAULT` and the router is `CUSTOM`, use `gcloud compute routers update {router_name} --region={region} --project={project_id} --add-advertisement-ranges={endpoint_ip_or_subnet_cidr}` (affects all `DEFAULT` peers on the router); (3) **only** when both router and peer are `DEFAULT` with empty `advertisedIpRanges` (for example, global Google APIs `/32` VIPs), switch via `--advertisement-mode=CUSTOM --set-advertisement-groups=ALL_SUBNETS --set-advertisement-ranges={endpoint_ip}/32`—never use `--set-advertisement-ranges` on an already-`CUSTOM` router/peer without restating all existing ranges, and never switch a single `DEFAULT` peer on a `CUSTOM` router to `CUSTOM` without copying all router-level groups and ranges it still needs. |
 | **Producer Health Check & VPC Ingress Firewall** | **In-place** | Confirm whether the health check is shared by other backend services before editing in place (create a dedicated health check if shared); match the exact protocol subcommand (`tcp`, `http`, `https`, `http2`, `ssl`, `grpc`, or `grpc-with-tls`; `--global` for cross-region LBs) and preserve `USE_SERVING_PORT` (`--use-serving-port` for NEGs) or `USE_NAMED_PORT` (`--port-name`) rather than unconditionally passing `--port={backend_port}` (which overwrites `portSpecification` to `USE_FIXED_PORT` and clears `portName`). Create or update a producer ingress firewall rule scoped to the backend's `--target-tags` / `--target-service-accounts` and `--rules=tcp:{backend_port}` (avoiding widening shared multi-port rules) allowing `natSubnets` CIDRs (`INTERNAL` passthrough NLB) or the `REGIONAL_MANAGED_PROXY` / `GLOBAL_MANAGED_PROXY` subnet CIDR (`INTERNAL_MANAGED` proxy LB). |
 | **NCC Hub** (`exportPsc` / `exportPscConfig`) | **In-place** (`--export-psc` and `--export-psc-*` flags are mutually exclusive) | Published services & regional Google APIs: `gcloud network-connectivity hubs update {hub_name} --project={project_id} --export-psc`; global Google APIs endpoints (Preview): `gcloud network-connectivity hubs update {hub_name} --project={project_id} --export-psc-global-google-apis [--export-psc-published-services-and-regional-google-apis]`. |
+| **NCC Routing VPC Spoke Attachment** (for hybrid PSC propagation) | **In-place** (adds a VPC spoke) | Before attaching, check for overlapping subnet CIDRs across hub spokes and conflicting VPC Network Peerings with other hub spokes (peering between spokes is only allowed between `STAR` `groups/edge` spokes; auto-mode VPCs are also unsupported—see [VPC spokes overview](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/vpc-spokes-overview.md) and [Work with hubs and spokes](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/how-to/working-with-hubs-spokes.md)). After user confirmation, run `gcloud network-connectivity spokes linked-vpc-network create {spoke_name} --hub={hub_name} --vpc-network={routing_vpc_uri} --global --project={routing_vpc_project_id}`. On `STAR` hubs, also pass `--group` with the group that the routing VPC's hybrid spokes are already in. If the hub is in another project, pass its full URI in `--hub`; a hub administrator must accept the spoke unless its project is in `autoAcceptProjects`. VPC spokes are billed per hour and per GiB they send through the hub. By default, a new VPC spoke exports every private subnet in its VPC to the hub (limit exposure with `--exclude-export-ranges`). |
 
 ## 7. Reference Documentation
 
@@ -499,6 +516,10 @@ Google APIs NCC propagation, which is in Preview):
 - [Access Google APIs through endpoints](https://docs.cloud.google.com/vpc/docs/configure-private-service-connect-apis.md)
 - [Private Service Connect interfaces](https://docs.cloud.google.com/vpc/docs/about-private-service-connect-interfaces.md)
 - [Connection propagation with NCC](https://docs.cloud.google.com/vpc/docs/about-propagated-connections.md)
+- [PSC propagated connections in NCC](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/psc-propagated-connection-overview.md)
+- [VPC spokes overview](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/vpc-spokes-overview.md)
+- [Work with hubs and spokes](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/how-to/working-with-hubs-spokes.md)
+- [Spoke export filters](https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/spoke-filters-overview.md)
 - [Monitor Private Service Connect connections](https://docs.cloud.google.com/vpc/docs/monitor-private-service-connect-connections.md)
 - [VPC Firewall Rules Logging overview](https://docs.cloud.google.com/firewall/docs/vpc-firewall-rules-logging-overview.md)
 - [Use VPC Firewall Rules Logging](https://docs.cloud.google.com/firewall/docs/manage-vpc-firewall-rules-logging.md)

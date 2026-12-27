@@ -14,8 +14,8 @@ substituting placeholders into shell commands or log/metric filters.
 -   [2. Runtime Pool Status and Per-VM Port Mappings](#2-runtime-pool-status-and-per-vm-port-mappings) (lines 62-121)
 -   [3. Cloud NAT Logs (`compute.googleapis.com/nat_flows`)](#3-cloud-nat-logs-computegoogleapiscomnat_flows) (lines 123-168)
 -   [4. Cloud NAT Monitoring Metrics](#4-cloud-nat-monitoring-metrics) (lines 170-248)
--   [5. Root-Cause Triage Matrix](#5-root-cause-triage-matrix) (lines 250-267)
--   [6. Reference Documentation](#6-reference-documentation) (lines 269-276)
+-   [5. Root-Cause Triage Matrix](#5-root-cause-triage-matrix) (lines 250-268)
+-   [6. Reference Documentation](#6-reference-documentation) (lines 270-278)
 
 ## 1. Gateway Discovery and Configuration Inspection
 
@@ -265,10 +265,12 @@ Cloud Monitoring metrics, and VPC routes/firewalls before proposing a fix:
 | Long-lived idle TCP sessions reset (`ECONNRESET` / `RST`); `0` `dropped_sent_packets_count`, often rising `dropped_received_packets_count` (peer packets arriving after mapping expiry), low `port_usage`, `tcpEstablishedIdleTimeoutSec` below workload idle interval (default `1200s`) | Cloud NAT evicting idle TCP mapping before session resumes | Raise `--tcp-established-idle-timeout` (default `1200s`) and/or enable OS/application TCP keepalives shorter than the NAT timeout |
 | Zero `nat_flows` entries for the destination IP, `0` NAT drops, and a custom static route (`compute routes list`), BGP dynamic route (`routers get-status` `result.bestRoutes`, such as `0.0.0.0/0` or `0.0.0.0/1`+`128.0.0.0/1`), Policy-Based Route (`network-connectivity policy-based-routes list`), or egress firewall (`networks get-effective-firewalls`) intercepts traffic | Higher-precedence route or egress firewall/policy rule blocks or redirects traffic before Cloud NAT | Remove or narrow the shadowing static/BGP/Policy-Based Route, or adjust the blocking egress firewall/policy rule |
 | `nat_flows` (or `reporter="SRC"` VPC Flow Logs) shows `OK` translation with a literal `nat_ip` to the destination IP, `0` NAT drops, and VPC egress firewalls/routes are clean | External destination or upstream network blocking or not allowlisting the NAT egress IP (outside Google Cloud) | Share the literal active NAT IPs from `routers get-status` (`userAllocatedNatIps`, `autoAllocatedNatIps`, `ruleStatus[].activeNatIps`; note `nats describe` `natIps` holds URLs and `AUTO_ONLY` future IPs cannot be predicted—use `MANUAL_ONLY` for peer allowlists) |
+| Calls to other external HTTPS endpoints log `OK` with the Cloud NAT IPv4 in `nat_flows`, while calls to global Google APIs (`*.googleapis.com`, not `*.rep.googleapis.com`) fail with HTTP `403` source-IP rejections | Public Cloud NAT never translates traffic to global Google APIs, and Private Google Access stays in effect on every subnet range the gateway covers (even with `--no-enable-private-ip-google-access`), so Google APIs never see the Cloud NAT IPv4 | Prefer IAM, OAuth 2.0, or service account authentication (or VPC Service Controls) over source-IP restrictions. To keep an IP-restricted API key, add the VPC's `/96` IPv6 prefix, [taken from the address in the error message](https://developers.google.com/maps/api-security-best-practices), to the key's allowlist with `gcloud services api-keys update projects/{project_id}/locations/global/keys/{key_id} --append --allowed-ips={prefix}` (without `--append`, the flag replaces every existing entry). Never use a prefix shorter than `/96`, which would authorize other VPCs, and expect the range to change without notice. If a fixed IPv4 source is required, send the Google API calls through an explicit forward proxy VM that has a static external IPv4 address. Assigning one to the VM itself also works, but moves the VM's other internet traffic off the Cloud NAT IPv4 and breaks any allowlist that expects it. Google Cloud does not support routing Google API traffic to an NVA or other custom next hop |
 
 ## 6. Reference Documentation
 
 -   [Cloud NAT logs and metrics](https://docs.cloud.google.com/nat/docs/monitoring.md)
+-   [Cloud NAT product interactions](https://docs.cloud.google.com/nat/docs/nat-product-interactions.md)
 -   [Troubleshoot Cloud NAT](https://docs.cloud.google.com/nat/docs/troubleshooting.md)
 -   [Cloud NAT ports and IP addresses](https://docs.cloud.google.com/nat/docs/ports-and-addresses.md)
 -   [Tune Cloud NAT configuration](https://docs.cloud.google.com/nat/docs/tune-nat-configuration.md)

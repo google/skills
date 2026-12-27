@@ -22,10 +22,10 @@ into shell commands or filters.
 - [1. Hub, Group, and Spoke Discovery (Step 1)](#1-hub-group-and-spoke-discovery-step-1) (lines 32-90)
 - [2. Spoke Route Export, Import, and Topology Checks (Step 2)](#2-spoke-route-export-import-and-topology-checks-step-2) (lines 94-171)
 - [3. Hybrid Spokes, Site-to-Site Transfer, and Dynamic Routing Mode (Step 3)](#3-hybrid-spokes-site-to-site-transfer-and-dynamic-routing-mode-step-3) (lines 175-246)
-- [4. Policy-Based Routes, VPC Network Peering, and PSC Propagation (Step 4)](#4-policy-based-routes-vpc-network-peering-and-psc-propagation-step-4) (lines 250-307)
-- [5. Hub Quota and Hybrid Data-Transfer Metrics (Cloud Monitoring REST)](#5-hub-quota-and-hybrid-data-transfer-metrics-cloud-monitoring-rest) (lines 311-380)
-- [6. Common Root Causes and Remediations](#6-common-root-causes-and-remediations) (lines 384-398)
-- [Reference Documentation](#reference-documentation) (lines 402-414)
+- [4. Policy-Based Routes, VPC Network Peering, and PSC Propagation (Step 4)](#4-policy-based-routes-vpc-network-peering-and-psc-propagation-step-4) (lines 250-306)
+- [5. Hub Quota and Hybrid Data-Transfer Metrics (Cloud Monitoring REST)](#5-hub-quota-and-hybrid-data-transfer-metrics-cloud-monitoring-rest) (lines 310-379)
+- [6. Common Root Causes and Remediations](#6-common-root-causes-and-remediations) (lines 383-397)
+- [Reference Documentation](#reference-documentation) (lines 401-413)
 
 ---
 
@@ -296,10 +296,9 @@ gcloud network-connectivity hubs query-status {hub_name} \
   targeting a service attachment) works only with VPC spokes and requires
   `exportPsc: true` on the hub, plus `--allow-psc-global-access` on the
   consumer forwarding rule cross-region. Reaching propagated PSC endpoints
-  from on-premises over hybrid spokes requires the hub to have a **single**
-  routing VPC (`routingVpcs.len() == 1` in Step 1) that is itself attached as a
-  VPC spoke (hubs with two or more routing VPCs cannot attach those routing
-  VPCs as VPC spokes and cannot propagate PSC connections to on-premises). Use
+  from on-premises over hybrid spokes requires the routing VPC that contains
+  those hybrid spokes to also be attached as a VPC spoke (a hub can have
+  multiple routing VPCs that are also VPC spokes). Use
   `hubs query-status` (`READY`, `PROPAGATING`, or `ERROR_*` codes) and verify
   the endpoint IP is not inside the hosting spoke's `excludeExportRanges`, does
   not use a PUPI address, and is not in `groups/edge` of a `STAR` hub (which
@@ -394,7 +393,7 @@ so Cloud Monitoring uses its `100,000`-point default per page (paginate with
 | Hybrid dynamic routes appear only in the hybrid spoke's region (`routes list --effective-location={other_region}` omits them) while the routing VPC has `routingMode: REGIONAL` | Routing VPC's `REGIONAL` dynamic routing mode restricts dynamic routes to the hybrid spoke's region | List all Cloud Routers in `{routing_vpc_name}` first to assess blast radius (switching to `global` advertises and programs dynamic routes across every region and can interrupt traffic), then run `gcloud compute networks update {routing_vpc_name} --bgp-routing-mode=global --project={project_id}` |
 | Subnets in a third VPC peered to an NCC VPC spoke are missing from hub route tables (even with `exportCustomRoutes: true`) | Standard VPC Network Peering is non-transitive with NCC VPC spokes | Attach the third VPC directly to the NCC hub as a VPC spoke (keep peering only if both spokes are in `STAR` `groups/edge`, or use `linked-producer-vpc-network` for Private Services Access [PSA] producer networks). **Outage warning**: deleting an active VPC Network Peering drops live VPC-to-VPC traffic until the spoke is active and breaks GKE/PSA service peerings, custom static routes, and non-NCC hybrid attachments relying on that peering—verify no dependencies remain, schedule a maintenance window (or stage temporary HA VPN transit tunnels), and pre-coordinate cross-project `hubs accept-spoke` |
 | Hub route is `ACTIVE`, yet `policy-based-routes list` matches the workload VM tags/scope and `destRange` | Policy-Based Route overrides NCC subnet routing (for example, redirecting traffic to an unhealthy or misconfigured next-hop ILB `nextHopIlbIp`) | Repair forwarding on the next-hop ILB/NVA if inspection is intended; otherwise stage a narrower replacement PBR before running `gcloud network-connectivity policy-based-routes delete {pbr_name} --project={project_id}`, or create a higher-priority `--next-hop-other-routes=DEFAULT_ROUTING` skip rule **explicitly scoped** with `--source-range`, `--destination-range`, and `--tags` or `--interconnect-attachment-region` (omitting them defaults to `0.0.0.0/0` VPC-wide and bypasses inspection) |
-| PSC endpoint is `ACCEPTED` in its consumer VPC spoke, but remote hub spokes or on-premises hybrid peers cannot reach it | `exportPsc` false, `--allow-psc-global-access` missing cross-region, multi-routing-VPC or unattached routing VPC for hybrid access, `excludeExportRanges` / PUPI / `STAR` `edge` group blocker, or `hubs query-status` error | Check `hubs query-status {hub_name}`; enable hub propagation with `gcloud network-connectivity hubs update {hub_name} --export-psc --project={project_id}`, enable cross-region access on the consumer forwarding rule with `gcloud compute forwarding-rules update {forwarding_rule_name} --region={region} --allow-psc-global-access --project={consumer_project_id}`, ensure the endpoint IP is private and unexcluded, place shared PSC endpoints in `groups/center` on `STAR` hubs, and for hybrid spokes ensure a single routing VPC is also attached as a VPC spoke |
+| PSC endpoint is `ACCEPTED` in its consumer VPC spoke, but remote hub spokes or on-premises hybrid peers cannot reach it | `exportPsc` false, `--allow-psc-global-access` missing cross-region, unattached routing VPC for hybrid access, `excludeExportRanges` / PUPI / `STAR` `edge` group blocker, or `hubs query-status` error | Check `hubs query-status {hub_name}`; enable hub propagation with `gcloud network-connectivity hubs update {hub_name} --export-psc --project={project_id}`, enable cross-region access on the consumer forwarding rule with `gcloud compute forwarding-rules update {forwarding_rule_name} --region={region} --allow-psc-global-access --project={consumer_project_id}`, ensure the endpoint IP is private and unexcluded, place shared PSC endpoints in `groups/center` on `STAR` hubs, and for hybrid spokes ensure the routing VPC containing those hybrid spokes is also attached as a VPC spoke |
 | Spoke attachment fails with overlapping CIDR conflict, or `dynamic_route_prefixes_per_hub_route_table_per_route_region/exceeded` is non-zero | Overlapping subnet CIDRs across hub spokes or hub route-table quota exhaustion | Exclude conflicting CIDRs via `--exclude-export-ranges` or re-address overlapping subnets; for route-table quota exhaustion, aggregate/filter hybrid BGP prefixes or scope `--include-import-ranges` / `--include-export-ranges` (all spoke filter flags replace the entire existing list—describe the spoke first and restate every entry to preserve, and accept cross-project updates via `hubs accept-spoke-update`) |
 
 ---

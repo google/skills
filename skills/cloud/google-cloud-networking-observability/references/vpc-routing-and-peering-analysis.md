@@ -12,12 +12,12 @@ shell commands or filters.
 
 ## Contents
 
-- [1. VPC Routing, Policy-Based Routes, Next-Hop NVAs, and Private Google Access (Step 1)](#1-vpc-routing-policy-based-routes-next-hop-nvas-and-private-google-access-step-1) (lines 24-115)
-- [2. VPC Network Peering Diagnostics (Step 2)](#2-vpc-network-peering-diagnostics-step-2) (lines 119-154)
-- [3. Shared VPC IAM, Subnet Exhaustion, and Stale Dependencies (Step 3)](#3-shared-vpc-iam-subnet-exhaustion-and-stale-dependencies-step-3) (lines 158-247)
-- [4. Bisecting VPC vs. Guest OS Drops, Conntrack, Queues, and MTU (Step 4)](#4-bisecting-vpc-vs-guest-os-drops-conntrack-queues-and-mtu-step-4) (lines 251-408)
-- [5. Common Root Causes and Remediations](#5-common-root-causes-and-remediations) (lines 412-422)
-- [Reference Documentation](#reference-documentation) (lines 426-440)
+- [1. VPC Routing, Policy-Based Routes, Next-Hop NVAs, and Private Google Access (Step 1)](#1-vpc-routing-policy-based-routes-next-hop-nvas-and-private-google-access-step-1) (lines 24-118)
+- [2. VPC Network Peering Diagnostics (Step 2)](#2-vpc-network-peering-diagnostics-step-2) (lines 122-170)
+- [3. Shared VPC IAM, Subnet Exhaustion, and Stale Dependencies (Step 3)](#3-shared-vpc-iam-subnet-exhaustion-and-stale-dependencies-step-3) (lines 174-263)
+- [4. Bisecting VPC vs. Guest OS Drops, Conntrack, Queues, and MTU (Step 4)](#4-bisecting-vpc-vs-guest-os-drops-conntrack-queues-and-mtu-step-4) (lines 267-424)
+- [5. Common Root Causes and Remediations](#5-common-root-causes-and-remediations) (lines 428-438)
+- [Reference Documentation](#reference-documentation) (lines 442-457)
 
 ---
 
@@ -91,7 +91,10 @@ gcloud compute instances list \
    `restricted.googleapis.com` `199.36.153.4/30`) require **all five**
    conditions:
    - `privateIpGoogleAccess: true` on the VM's regional subnetwork (the API
-     returns an explicit `false` when disabled),
+     returns an explicit `false` when disabled), or a Public Cloud NAT gateway
+     that covers the VM's subnet range (Private Google Access stays in effect
+     whatever the subnet setting says; for source-IP `403` errors to Google
+     APIs behind Public Cloud NAT, load `references/cloud-nat-analysis.md`),
    - DNS resolution (`*.googleapis.com` CNAME -> `private.googleapis.com` `A`
      `199.36.153.8`–`.11`, or default Google DNS when resolving public Google
      VIPs; requires optional `dns.googleapis.com` and `roles/dns.reader`),
@@ -144,14 +147,27 @@ gcloud compute networks describe {vpc_name} \
    (`VPC-A <-> VPC-C`), Network Connectivity Center VPC spokes, Private Service
    Connect, or an NVA/HA VPN transit hop is required.
 3. **Symmetric Custom Route Exchange (`exportCustomRoutes` +
-   `importCustomRoutes`) and Unexportable Routes**: Local subnet routes exchange
-   automatically once a peering is `ACTIVE`, while eligible static and dynamic
-   custom routes propagate from Hub VPC to Spoke VPC **only** when the Hub
-   peering sets `--export-custom-routes` **and** the Spoke peering sets
-   `--import-custom-routes` (verify both sides and check `networks peerings
-   list-routes` in Step 1c). Static routes scoped with network `tags` and static
-   routes whose next hop is `default-internet-gateway` **cannot** be exported or
-   imported over VPC Network Peering regardless of those flags.
+   `importCustomRoutes`) and Unexportable Routes**: Local private subnet routes
+   (except PUPI; see Rule 4) exchange automatically once a peering is `ACTIVE`,
+   while eligible static and dynamic custom routes propagate from Hub VPC to
+   Spoke VPC **only** when the Hub peering sets `--export-custom-routes` **and**
+   the Spoke peering sets `--import-custom-routes` (verify both sides and check
+   `networks peerings list-routes` in Step 1c). Static routes scoped with
+   network `tags` and static routes whose next hop is `default-internet-gateway`
+   **cannot** be exported or imported over VPC Network Peering regardless of
+   those flags.
+4. **Privately Used Public IPv4 (PUPI) Clients to Cloud SQL over Private
+   Services Access**: The consumer peering does not export PUPI subnet routes
+   by default (run the Step 1c `networks peerings list-routes` command with
+   `--direction=OUTGOING` to check). After user confirmation, enable
+   `--export-subnet-routes-with-public-ip` on it; Google's side imports the
+   routes automatically. The Cloud SQL instance must also list the PUPI range in
+   its authorized networks, unless clients use the Cloud SQL Auth Proxy
+   (`--authorized-networks` replaces the whole list, so restate every existing
+   entry). The export flag applies to every PUPI subnet in the VPC and every
+   service on that peering, so first check that Apigee, which needs it off, is
+   not on the same peering. AlloyDB and Memorystore do not accept PUPI clients
+   over Private Services Access.
 
 ---
 
@@ -417,7 +433,7 @@ curl -sS -i --max-time 3 -- "http://127.0.0.1:{port}/" | head -n 1
 | NVA health check passes, transit packets drop silently | NVA VM has `canIpForward: false` in Compute Engine (even with guest `ip_forward=1`) | Enable `canIpForward: true` in place (`gcloud compute instances export`, set `canIpForward: true` while keeping all exported properties intact, dry-run with `gcloud compute instances update-from-file {vm_name} --zone={zone} --source={file} --most-disruptive-allowed-action=NO_EFFECT`, then apply `REFRESH` using `gcloud beta` if the VM has beta properties so full-object `PUT` does not delete them; for MIG NVAs update the instance template) |
 | Secondary-interface traffic fails outside its local subnet | Missing guest source-based policy routing (`ip rule` + dedicated routing table for secondary NIC) | On Linux (unsupported on Windows), enable serial console first, then configure and persist both routes (`{nic_gateway} src {nic_ip} dev {nic} table {rt_id}` first, then `default via {nic_gateway} dev {nic} table {rt_id}`), both rules (`ip rule add from {nic_ip}/32 table {rt_id}` and `to {nic_ip}/32 table {rt_id}`), and `ip route flush cache` |
 | Traffic diverted or dropped despite clean `compute routes list` | Policy-Based Route intercepts destination before VPC subnet/static routes | If inspection redirect is intended, repair the next-hop ILB or its backends' `canIpForward`. Otherwise stage a narrower replacement PBR before running `policy-based-routes delete {pbr_name}` (Policy-Based Routes cannot be updated in place), or create a higher-priority `--next-hop-other-routes=DEFAULT_ROUTING` skip rule **explicitly scoped** with `--source-range`, `--destination-range`, and `--tags` or `--interconnect-attachment-region` (omitting them defaults to `0.0.0.0/0` VPC-wide and bypasses inspection) |
-| No-external-IP VM cannot reach Google APIs (`private.googleapis.com` / `restricted.googleapis.com`) despite clean egress firewalls | `privateIpGoogleAccess` is `false` on the VM's subnet (or a Policy-Based Route / custom route intercepts Google API VIP ranges) | Enable Private Google Access (`gcloud compute networks subnets update {subnet_name} --region={region} --enable-private-ip-google-access`) and exempt Google API VIP ranges (`199.36.153.8/30` or `199.36.153.4/30`) from custom/Policy-Based Routes |
+| No-external-IP VM cannot reach Google APIs (`private.googleapis.com` / `restricted.googleapis.com`) despite clean egress firewalls | `privateIpGoogleAccess` is `false` on the VM's subnet with no covering Public Cloud NAT gateway (or a Policy-Based Route / custom route intercepts Google API VIP ranges) | Enable Private Google Access (`gcloud compute networks subnets update {subnet_name} --region={region} --enable-private-ip-google-access`) and exempt Google API VIP ranges (`199.36.153.8/30` or `199.36.153.4/30`) from custom/Policy-Based Routes |
 | Custom static or dynamic routes missing across `ACTIVE` VPC Network Peering | `exportCustomRoutes` disabled on hub VPC, `importCustomRoutes` disabled on spoke VPC, or static route uses network `tags` / `default-internet-gateway` (unexportable) | Verify `networks peerings list-routes`; remove network `tags` if export is needed, check hub custom/default routes and peering dynamic route quota (`--export-custom-routes` exports all eligible static and dynamic routes together), then enable `--export-custom-routes` on `{hub_vpc}` (`gcloud compute networks peerings update {hub_peering_name} --network={hub_vpc} --export-custom-routes`) and `--import-custom-routes` on `{spoke_vpc}` (`gcloud compute networks peerings update {spoke_peering_name} --network={spoke_vpc} --import-custom-routes`) |
 | VM or IP creation fails with `IP_SPACE_EXHAUSTED` on a small subnet | Primary range has 4 unusable IPv4 addresses (e.g., 4 usable IPs in a `/29`), all consumed by VMs + reserved static internal IPs across host/service projects | Release unused reserved static internal addresses, expand the primary subnet CIDR (`expand-ip-range`—**irreversible**, primary range only, not secondary or proxy-only subnets; verify no CIDR overlap with future, peered, or NCC ranges first), or deploy to a larger subnet |
 
@@ -434,6 +450,7 @@ curl -sS -i --max-time 3 -- "http://127.0.0.1:{port}/" | head -n 1
 - [Provision Shared VPC](https://docs.cloud.google.com/vpc/docs/provisioning-shared-vpc.md)
 - [Deprovision Shared VPC](https://docs.cloud.google.com/vpc/docs/deprovisioning-shared-vpc.md)
 - [Private access options for services](https://docs.cloud.google.com/vpc/docs/private-access-options.md)
+- [Configure private services access for Cloud SQL](https://docs.cloud.google.com/sql/docs/mysql/configure-private-services-access.md)
 - [Configure Private Google Access](https://docs.cloud.google.com/vpc/docs/configure-private-google-access.md)
 - [Maximum transmission unit (MTU)](https://docs.cloud.google.com/vpc/docs/mtu.md)
 - [Troubleshoot multiple network interfaces](https://docs.cloud.google.com/vpc/docs/troubleshoot-multiple-interfaces.md)
