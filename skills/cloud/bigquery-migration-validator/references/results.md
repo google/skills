@@ -8,12 +8,12 @@ order in which to read it, see the [investigation workflow](investigation.md).
 *   [1. Statuses](#1-statuses): Lines 18-37
 *   [2. Where results live](#2-where-results-live): Lines 39-48
 *   [3. Cloud Storage artifacts](#3-cloud-storage-artifacts): Lines 50-98
-*   [4. BigQuery observability tables](#4-bigquery-observability-tables): Lines 100-142
-*   [5. BigQuery per-run tables](#5-bigquery-per-run-tables): Lines 144-185
-*   [6. Cloud Storage versus BigQuery](#6-cloud-storage-versus-bigquery): Lines 187-204
-*   [7. Row and cell classification](#7-row-and-cell-classification): Lines 206-221
-*   [8. Diff methods and distances](#8-diff-methods-and-distances): Lines 223-251
-*   [9. Type compatibility notes](#9-type-compatibility-notes): Lines 253-271
+*   [4. BigQuery observability tables](#4-bigquery-observability-tables): Lines 100-153
+*   [5. BigQuery per-run tables](#5-bigquery-per-run-tables): Lines 155-196
+*   [6. Cloud Storage versus BigQuery](#6-cloud-storage-versus-bigquery): Lines 198-215
+*   [7. Row and cell classification](#7-row-and-cell-classification): Lines 217-232
+*   [8. Diff methods and distances](#8-diff-methods-and-distances): Lines 234-262
+*   [9. Type compatibility notes](#9-type-compatibility-notes): Lines 264-282
 
 ## 1. Statuses
 
@@ -99,22 +99,25 @@ same numbers from `results.json` or BigQuery instead of parsing the text.
 
 ## 4. BigQuery observability tables
 
-All in the results dataset. Query the views; the `_raw` tables back them.
+All in the results dataset. Query the views (`run_history`, `run_metrics`); the
+`_raw` tables are append-only backing storage and can hold multiple rows per key
+(`IN_PROGRESS` plus terminal rows, retries, and rollup updates).
 
-Object                               | Grain                                     | Key columns
-:----------------------------------- | :---------------------------------------- | :----------
-`run_history` (view)                 | One row per run (one table pair)          | `run_id`, `status`, `started_at`, `finished_at`, `source_table`, `target_table`, `source_connection`, `target_connection`, `gcs_uri`, `config_hash`, `config_json`, `error_message`, `labels`
-`run_metrics` (view)                 | One row per write per (run, slice)        | `run_id`, `slice_id`, `validation_pillar`, `status`, `timestamp`, `metrics_json`, plus projected scalar columns
-`column_history`                     | One row per (run, column), whole run only | `run_id`, `source_table`, `target_table`, `source_column_name`, `target_column_name`, `status` (`MATCH`/`MISMATCH`), `mismatch_count`, `run_timestamp`
-`run_history_raw`, `run_metrics_raw` | Storage behind the views                  | `history_json`, `metrics_json`
+Object                               | Grain                                                                   | Key columns
+:----------------------------------- | :---------------------------------------------------------------------- | :----------
+`run_history` (view)                 | One row per run (one table pair); view deduplicates append-only writes  | `run_id`, `status`, `started_at`, `finished_at`, `source_table`, `target_table`, `source_connection`, `target_connection`, `gcs_uri`, `config_hash`, `config_json`, `error_message`, `labels`
+`run_metrics` (view)                 | One row per (run, slice); view deduplicates append-only writes          | `run_id`, `slice_id`, `validation_pillar`, `status`, `timestamp`, `metrics_json`, plus projected scalar columns
+`column_history`                     | Append-only per (run, column), whole run only (no deduplicating view)   | `run_id`, `source_table`, `target_table`, `source_column_name`, `target_column_name`, `status` (`MATCH`/`MISMATCH`), `mismatch_count`, `run_timestamp`
+`run_history_raw`, `run_metrics_raw` | Append-only storage behind the views (query the views instead)          | `history_json`, `metrics_json`
 
 Rules for querying `run_metrics`:
 
 *   **`slice_id = 'HEAD'`** is the whole-run row. Partitioned runs also have one
     row per slice (other `slice_id` values).
-*   **Deduplicate**: Retries append rows. Keep the latest per (run, slice):
-    `QUALIFY ROW_NUMBER() OVER (PARTITION BY run_id, slice_id ORDER BY timestamp
-    DESC) = 1`.
+*   **Deduplicate**: Retries append rows. Current `run_metrics` views
+    deduplicate automatically, and keeping the latest per (run, slice) remains
+    safe across older datasets: `QUALIFY ROW_NUMBER() OVER (PARTITION BY run_id,
+    slice_id ORDER BY timestamp DESC) = 1`.
 *   **Read fields from `metrics_json`**: Some projected view columns are not
     populated. `JSON_VALUE(metrics_json, '$.<field>')` with the field names
     below always works. Numbers come back as strings; `CAST` them.
@@ -137,6 +140,14 @@ arrays:
 *   `aggregate_metrics[]`: `column_name`, `function`, `source_value`,
     `target_value`, `diff`, `match_result`
 *   `sql_sections[]`: `title`, `code`
+
+Rules for querying `column_history`:
+
+*   **Deduplicate**: `column_history` has no deduplicating view, and retries or
+    rollup updates can append multiple rows for the same `(run_id,
+    source_column_name, target_column_name)`. Keep the latest row per key:
+    `QUALIFY ROW_NUMBER() OVER (PARTITION BY run_id, source_column_name,
+    target_column_name ORDER BY run_timestamp DESC NULLS LAST) = 1`.
 
 `run_history.config_json` holds the effective table config, comparison keys,
 column settings, and source and target column types for the run.

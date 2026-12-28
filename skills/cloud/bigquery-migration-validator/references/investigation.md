@@ -19,8 +19,8 @@ list query in Section 5 of the [results reference](results.md).
 *   [3. Partitions](#3-partitions): Lines 166-198
 *   [4. Rows](#4-rows): Lines 200-241
 *   [5. Diagnose](#5-diagnose): Lines 243-261
-*   [6. Fix, re-run, compare](#6-fix-re-run-compare): Lines 263-285
-*   [7. Report](#7-report): Lines 287-301
+*   [6. Fix, re-run, compare](#6-fix-re-run-compare): Lines 263-290
+*   [7. Report](#7-report): Lines 292-306
 
 ## 0. Before starting
 
@@ -278,6 +278,11 @@ migration, and the finding should be reported as a defect.
     SELECT source_column_name, target_column_name, run_id, status, mismatch_count, run_timestamp
     FROM `PROJECT.DATASET.column_history`
     WHERE source_table = 'SOURCE_TABLE'
+    QUALIFY
+      ROW_NUMBER() OVER (
+        PARTITION BY run_id, source_column_name, target_column_name
+        ORDER BY run_timestamp DESC NULLS LAST
+      ) = 1
     ORDER BY source_column_name, run_timestamp DESC;
     ```
 

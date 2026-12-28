@@ -1,7 +1,7 @@
 ---
 name: bigquery-migration-validator
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
   category: BigDataAndAnalytics
   publisher: google
 description: >-
@@ -72,11 +72,11 @@ MUST read and follow the instructions in
     gcloud services enable secretmanager.googleapis.com
     ```
 
-3.  **Local runtime, authentication, and IAM permissions** (ask before
-    installing software):
+3.  **Local runtime, authentication, and Identity and Access Management (IAM)
+    permissions** (ask before installing software):
 
     *   **Runtime and drivers**: Java 11 or later (JRE 11+) first on `PATH`, the
-        `bqms` gcloud component (installed on first use or with
+        `bqms` gcloud CLI component (installed on first use or with
         `gcloud components install bqms`), local network access to the source
         database, and user-supplied JDBC driver JARs for Teradata
         (`terajdbc4.jar`), Apache Hive (`hive-jdbc.jar`), Vertica
@@ -142,10 +142,10 @@ Cloud CLI, which calls the `bqms` component (Java 11+ required). Arguments after
 `--` are forwarded unchanged to the validation client.
 
 > [!IMPORTANT]
-> The commands are in the alpha track. If gcloud reports an invalid choice or
-> unknown command, ask the user before running `gcloud components update` (or
-> `gcloud components install alpha bqms`). If the Google Cloud CLI was
-> installed with a system package manager such as `apt` or `yum`, the
+> The commands are in the alpha track. If the gcloud CLI reports an invalid
+> choice or unknown command, ask the user before running `gcloud components
+> update` (or `gcloud components install alpha bqms`). If the Google Cloud CLI
+> was installed with a system package manager such as `apt` or `yum`, the
 > component manager is disabled; have the user upgrade `google-cloud-cli`
 > through that package manager instead. If the command is still unavailable,
 > stop and point the user to the [CLI reference](references/cli.md) and the
@@ -225,7 +225,7 @@ Details: [configuration reference](references/configuration.md).
     passed after `--`). If it instead prints "Could not initiate BigQuery
     Migration Service validation workflow", fix the cause it reports (usually
     permissions or the API not enabled) and re-run, or create the workflow from
-    the console link it prints.
+    the Google Cloud console link it prints.
 3.  Poll until the workflow finishes:
 
     ```bash
@@ -283,6 +283,10 @@ Guide                                                         | Read when
 [Dialects and types](references/dialect_mapping.md)           | Default aggregates, type compatibility, dialect quirks
 [Troubleshooting](references/troubleshooting.md)              | Mismatch signatures and their config fixes, run errors
 
+For general product overview, standard status tables, and Cloud Storage report
+descriptions, see the
+[BigQuery migration validation documentation][validation_docs].
+
 ## 7. Operating principles
 
 1.  **Read-only**: Validation only runs `SELECT` on the source and target. Never
@@ -307,4 +311,5 @@ Guide                                                         | Read when
     of changing it.
 
 [cloud_locations]: https://cloud.google.com/about/locations
-[gcloud_install]: https://cloud.google.com/sdk/docs/install
+[gcloud_install]: https://docs.cloud.google.com/sdk/docs/install-sdk.md
+[validation_docs]: https://docs.cloud.google.com/bigquery/docs/migration/migration-validation.md
