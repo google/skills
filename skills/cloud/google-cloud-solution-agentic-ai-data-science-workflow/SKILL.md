@@ -1,7 +1,7 @@
 ---
 name: google-cloud-solution-agentic-ai-data-science-workflow
 metadata:
-  version: "1.0.5"
+  version: "1.0.6"
   publisher: google
   category: Hidden
 description: >-
