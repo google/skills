@@ -1,7 +1,7 @@
 ---
 name: google-cloud-filestore-autoscale
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
   publisher: google
   category: Storage
 description: >-
@@ -64,9 +64,8 @@ For purely conceptual, educational, or informational questions (e.g., "What are 
 
 If the user prompt contains constraints like "Do not execute commands", "without executing", or "read-only":
 
-*   **Rule**: **Strictly avoid calling the `run_command` tool** to execute any
-    shell, `gcloud`, or code search (`cs`) commands (including read-only
-    list/describe commands).
+*   **Rule**: **Strictly avoid running any shell or `gcloud` commands**
+    (including read-only list/describe commands).
 *   **Discovery**:
     1.  Whenever outputting or recommending a `gcloud` command (including when
         evaluating instance values provided directly in the user prompt), read
