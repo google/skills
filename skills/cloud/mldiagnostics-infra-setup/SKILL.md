@@ -15,7 +15,7 @@ description: >-
   mldiagnostics-byo-profile), or diagnosing run failures and monitored events
   (use mldiagnostics-run-analysis).
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   publisher: google
   category: AiAndMachineLearning
 ---

@@ -15,7 +15,7 @@ description: >-
   analysis, cluster or daemon setup (use mldiagnostics-infra-setup), or SDK code
   edits.
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
   publisher: google
   category: AiAndMachineLearning
 ---
@@ -91,6 +91,11 @@ MUST read and follow the instructions in
     ```bash
     gcloud services enable hypercomputecluster.googleapis.com --project={project_id}
     ```
+    Append `</dev/null` to read-only `gcloud alpha mldiagnostics` commands so
+    `gcloud` fails fast instead of blocking on an interactive API-enablement
+    prompt (`Would you like to enable and retry ... (y/N)?`) on unconfigured
+    projects where `hypercomputecluster.googleapis.com` is disabled, ensuring a
+    clean handoff to `mldiagnostics-infra-setup`.
 3.  **IAM permissions (check access first):** Run the read-only Step 1
     pre-flight first without binding IAM roles proactively. Only if an API call
     returns `PERMISSION_DENIED`, then recommend granting
@@ -125,11 +130,11 @@ proposing any capture or sweep mutation:
 ```bash
 CLOUDSDK_METRICS_REQUEST_ATTRIBUTION="agent-skills/1.0 (skill:mldiagnostics-profile-capture)" \
 gcloud alpha mldiagnostics machine-learning-run describe {run_id} \
-  --location={region} --project={project_id} --format=json
+  --location={region} --project={project_id} --format=json </dev/null
 
 CLOUDSDK_METRICS_REQUEST_ATTRIBUTION="agent-skills/1.0 (skill:mldiagnostics-profile-capture)" \
 gcloud alpha mldiagnostics profiler-target list \
-  --machine-learning-run={run_id} --location={region} --project={project_id} --format=json
+  --machine-learning-run={run_id} --location={region} --project={project_id} --format=json </dev/null
 ```
 
 Validate all six conditions before proceeding:
@@ -244,11 +249,11 @@ the node daemon while the session is still `state: "ACTIVE"`. Wait for
 ```bash
 CLOUDSDK_METRICS_REQUEST_ATTRIBUTION="agent-skills/1.0 (skill:mldiagnostics-profile-capture)" \
 gcloud alpha mldiagnostics profiler-session describe {session_id} \
-  --machine-learning-run={run_id} --location={region} --project={project_id} --format=json
+  --machine-learning-run={run_id} --location={region} --project={project_id} --format=json </dev/null
 
 CLOUDSDK_METRICS_REQUEST_ATTRIBUTION="agent-skills/1.0 (skill:mldiagnostics-profile-capture)" \
 gcloud alpha mldiagnostics profiler-session list \
-  --machine-learning-run={run_id} --location={region} --project={project_id} --format=json
+  --machine-learning-run={run_id} --location={region} --project={project_id} --format=json </dev/null
 ```
 
 Report `state`, per-target entries in the `targetSessions` map (keyed by target
@@ -282,13 +287,16 @@ saved traces. Stop an active sweep only on request (`stop-continuous-profiling`
 in Step 2). Delete a saved profile only after explicit user confirmation,
 warning that deleting a saved profile's Cloud Storage artifacts permanently
 breaks `dashboardUri` playback and **NEVER** passing a bucket root
-(`gs://{bucket}/`) to `gcloud storage rm -r`: delete `{storage_folder_uri}`
-first, then remove the `ProfilerSession` entry with the REST `DELETE` escape
-hatch in [REST Escape Hatches](references/tracer-levels.md) (`gcloud` has no
-`profiler-session delete` command):
+(`gs://{bucket}/`) or wildcards to `gcloud storage rm -r`: validate
+`{project_id}`, `{storage_folder_uri}`, `{region}`, `{run_id}`, and
+`{session_id}` against the allowlists in
+[REST Escape Hatches](references/tracer-levels.md) first, delete
+`{storage_folder_uri}` with single quotes, then remove the `ProfilerSession`
+entry with the REST `DELETE` escape hatch (`gcloud` has no `profiler-session
+delete` command):
 ```bash
 CLOUDSDK_METRICS_REQUEST_ATTRIBUTION="agent-skills/1.0 (skill:mldiagnostics-profile-capture)" \
-gcloud storage rm -r --project={project_id} {storage_folder_uri}
+gcloud storage rm -r --project='{project_id}' -- '{storage_folder_uri}'
 ```
 
 Hand off out-of-scope requests:

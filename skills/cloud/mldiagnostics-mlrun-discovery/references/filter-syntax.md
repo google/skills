@@ -5,8 +5,8 @@
 -   [1. Pagination and Filtering Defaults](#1-pagination-and-filtering-defaults) (lines 11–24)
 -   [2. Why `--sort-by` Is Omitted on Default Queries](#2-why---sort-by-is-omitted-on-default-queries) (lines 26–35)
 -   [3. Client-Side `gcloud --filter` Expressions](#3-client-side-gcloud---filter-expressions) (lines 37–66)
--   [4. Server-Side REST Escape Hatch](#4-server-side-rest-escape-hatch) (lines 68–102)
--   [5. Cross-Run Configuration Comparison](#5-cross-run-configuration-comparison) (lines 104–131)
+-   [4. Server-Side REST Escape Hatch](#4-server-side-rest-escape-hatch) (lines 68–113)
+-   [5. Cross-Run Configuration Comparison](#5-cross-run-configuration-comparison) (lines 115–143)
 
 ## 1. Pagination and Filtering Defaults
 
@@ -62,21 +62,32 @@ gcloud alpha mldiagnostics machine-learning-run list \
   --page-size=50 \
   --filter='orchestrator=SLURM AND workloadDetails.slurm.jobId=42' \
   --limit=25 \
-  --format=json
+  --format=json </dev/null
 ```
 
 ## 4. Server-Side REST Escape Hatch
 
 When a project holds thousands of runs and a sparse `gcloud --filter` would
 scan too many pages, query the Cluster Director REST endpoint directly using
-**snake_case** REST filter fields and include the attribution `User-Agent`
-suffix from [Usage Attribution](attribution.md):
+**snake_case** REST filter fields. First validate `{project_id}` and `{region}`
+against strict identifier allowlists (rejecting `.`, `..`, `/`, `?`, `#`,
+quotes, and whitespace) before interpolating them into the URL:
+
+-   `{project_id}`: `^[a-z][-a-z0-9]{4,28}[a-z0-9]$`
+-   `{region}`: `^[a-z]+-[a-z]+[0-9]+$`
+
+Then follow [Usage Attribution](attribution.md) and call the `v1alpha` REST
+endpoint with `--proto =https --proto-redir =https`, passing the bearer token
+via `curl --config -` on `stdin` (or a `0600` `mktemp` file passed to `-K` and
+removed with `trap`, never on CLI `argv`):
 
 ```bash
-ACCESS_TOKEN="$(CLOUDSDK_METRICS_REQUEST_ATTRIBUTION="agent-skills/1.0 (skill:mldiagnostics-mlrun-discovery)" gcloud auth print-access-token)"
+ACCESS_TOKEN="$(CLOUDSDK_METRICS_REQUEST_ATTRIBUTION="agent-skills/1.0 (skill:mldiagnostics-mlrun-discovery)" gcloud auth print-access-token </dev/null)" || exit 1
+[ -n "${ACCESS_TOKEN}" ] || exit 1
 
-curl -sS \
-  -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+printf 'header = "Authorization: Bearer %s"\n' "${ACCESS_TOKEN}" | \
+curl -sS --proto =https --proto-redir =https \
+  --config - \
   -H "User-Agent: curl agent-skills/1.0 (skill:mldiagnostics-mlrun-discovery)" \
   --get \
   --data-urlencode "orderBy=update_time desc" \
@@ -113,7 +124,7 @@ gcloud alpha mldiagnostics machine-learning-run list \
   --project={project_id} \
   --page-size=50 \
   --filter='runGroup="{run_group}"' \
-  --format='table(name.basename():label=RUN_ID,displayName,runPhase,orchestrator,updateTime)'
+  --format='table(name.basename():label=RUN_ID,displayName,runPhase,orchestrator,updateTime)' </dev/null
 ```
 
 Then run the following command on each candidate run and diff:
@@ -123,7 +134,7 @@ CLOUDSDK_METRICS_REQUEST_ATTRIBUTION="agent-skills/1.0 (skill:mldiagnostics-mlru
 gcloud alpha mldiagnostics machine-learning-run describe {run_id} \
   --location={region} \
   --project={project_id} \
-  --format=json
+  --format=json </dev/null
 ```
 
 -   `configs.hardwareConfigs` (accelerator topology, chip count, slice shape)

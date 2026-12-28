@@ -2,9 +2,9 @@
 
 ## Table of Contents
 
--   [1. Slurm Clusters (Cluster Director and Self-Managed)](#1-slurm-clusters-cluster-director-and-self-managed) (lines 9–217)
--   [2. Compute Engine and Custom Orchestrators](#2-compute-engine-and-custom-orchestrators) (lines 219–359)
--   [3. Teardown](#3-teardown) (lines 361–439)
+-   [1. Slurm Clusters (Cluster Director and Self-Managed)](#1-slurm-clusters-cluster-director-and-self-managed) (lines 9–234)
+-   [2. Compute Engine and Custom Orchestrators](#2-compute-engine-and-custom-orchestrators) (lines 236–403)
+-   [3. Teardown](#3-teardown) (lines 405–483)
 
 ## 1. Slurm Clusters (Cluster Director and Self-Managed)
 
@@ -179,6 +179,10 @@ OAuth credentials in `/etc/apt/auth.conf.d/mldiagnostics.conf`.)*
     Prolog scripts (`prologBashScripts`)**, add the script, and click **Save**;
     or call `PATCH /v1/projects/{project_id}/locations/{region}/clusters/{cluster}?updateMask=orchestrator.slurm.prolog_bash_scripts`
     after a `GET` to preserve existing `prologBashScripts[]` entries.)*
+-   **5,000-character prolog limit (Cluster Director):** Cluster Director
+    enforces a 5,000-character limit per `prologBashScripts` entry. The bundled
+    prolog script above is ~4,182 characters (leaving ~818 characters of
+    headroom), so keep any custom additions compact.
 -   **Self-managed Slurm cluster:** Place the script on shared storage (for
     example, `/home/slurm/diagon_prolog.sh` with `chmod 755`), add to
     `/etc/slurm/slurm.conf` on the controller:
@@ -215,6 +219,19 @@ OAuth credentials in `/etc/apt/auth.conf.d/mldiagnostics.conf`.)*
     include `https://www.googleapis.com/auth/cloud-platform`, and job shells
     expose `SLURM_CLUSTER_NAME`, `SLURM_JOB_ID`, `SLURM_NODELIST`, and
     `SLURM_JOB_START_TIME`.
+-   **Zero-SSH, zero-sudo serial console fallback (Cluster Director OS Login):**
+    On default OS Login Cluster Director Slurm nodes where `journalctl` denies
+    permission (`No journal files were opened due to insufficient permissions`)
+    and non-interactive `sudo` requires a password, verify daemon logs from the
+    operator workstation by reading serial port output:
+    ```bash
+    CLOUDSDK_METRICS_REQUEST_ATTRIBUTION="agent-skills/1.0 (skill:mldiagnostics-infra-setup)" \
+    gcloud compute instances get-serial-port-output {compute_node} \
+      --zone={zone} --project={project_id}
+    ```
+    Confirm the output contains `Stream established.`,
+    `Received successful DaemonRegistrationResponse from backend`, and recurring
+    `Sending DaemonHeartbeatRequest` entries.
 
 ## 2. Compute Engine and Custom Orchestrators
 
@@ -337,6 +354,22 @@ Confirm logs contain `Stream established.`,
 `Sending DaemonHeartbeatRequest` entries, and `docker inspect` shows
 `-channel=hypercomputecluster.googleapis.com/diagnostics`.
 
+**Cloud TPU VM verification nuances:**
+
+-   Cloud TPU VM SSH with IAP requires the `alpha` track:
+    ```bash
+    CLOUDSDK_METRICS_REQUEST_ATTRIBUTION="agent-skills/1.0 (skill:mldiagnostics-infra-setup)" \
+    gcloud alpha compute tpus tpu-vm ssh {tpu_vm_name} \
+      --zone={zone} \
+      --project={project_id} \
+      --tunnel-through-iap
+    ```
+-   On OS Login Cloud TPU VMs, `docker` commands typically require `sudo`
+    (`sudo docker ps`, `sudo docker inspect`, `sudo docker logs`), and
+    `journalctl` for `google-startup-scripts.service` may deny non-root access;
+    check startup logs via Cloud Logging (`serial_port_1_output`) or serial
+    console output instead.
+
 ### Escape Hatches (Non-Default Deployments)
 
 -   **Compute Engine OS Policy Assignment:** Requires `osconfig.googleapis.com`
@@ -349,14 +382,25 @@ Confirm logs contain `Stream established.`,
     (for example, KubeRay with `CUSTOM` orchestrator), where pods cannot reach
     the host VM identity metadata or share node-scoped profiling ports cleanly.
 
-### Multi-Host Run Grouping Context
+### Multi-Host Run Grouping and Non-SDK Registration Context
 
-Standalone Compute Engine and Custom workloads register with
-`--orchestrator=custom` (and optional `--workload-targets` when creating runs by
-using the CLI). Export a shared `RUN_WORKLOAD_ID` environment variable across
-workers when grouping multi-host VM runs; for Python SDK parameters, refer to
-the
-[ML Diagnostics SDK documentation](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/sdk.md).
+-   **Daemon scope and non-SDK registration:** The ML Diagnostics node daemon
+    (`diagon-daemon`) handles daemon registration, heartbeats, and XProf
+    profiling RPCs only—it does **not** auto-discover workloads. On **Cluster
+    Director Slurm** clusters, the control plane automatically creates `SLURM`
+    runs for running GPU and TPU jobs when listing runs
+    (`machine-learning-run list`). Workloads without the ML Diagnostics SDK on
+    **Compute Engine / Custom VMs**, **self-managed Slurm**, or **CPU-only
+    Cluster Director Slurm jobs** must register runs explicitly via
+    `gcloud alpha mldiagnostics machine-learning-run create {run_id}
+    --location={region} --project={project_id} --orchestrator=custom
+    --workload-targets=...` (for `--orchestrator=slurm`, also pass required
+    `--slurm-cluster-name={cluster_resource_name}` and
+    `--slurm-job-id={slurm_job_id}`).
+-   **Multi-host grouping:** Export a shared `RUN_WORKLOAD_ID` environment
+    variable across workers when grouping multi-host VM runs; for Python SDK
+    parameters, refer to the
+    [ML Diagnostics SDK documentation](https://docs.cloud.google.com/tpu/docs/ml-diagnostics/sdk.md).
 
 ## 3. Teardown
 

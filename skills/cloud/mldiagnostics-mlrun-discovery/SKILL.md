@@ -13,7 +13,7 @@ description: >-
   standalone GCS or local traces (use mldiagnostics-byo-profile), or cluster
   and daemon setup (use mldiagnostics-infra-setup).
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   publisher: google
   category: AiAndMachineLearning
 ---
@@ -84,6 +84,11 @@ Verify these prerequisites before running discovery commands:
     ```bash
     gcloud services enable hypercomputecluster.googleapis.com --project={project_id}
     ```
+    Append `</dev/null` to read-only `gcloud alpha mldiagnostics` commands so
+    `gcloud` fails fast instead of blocking on an interactive API-enablement
+    prompt (`Would you like to enable and retry ... (y/N)?`) on unconfigured
+    projects where `hypercomputecluster.googleapis.com` is disabled, ensuring a
+    clean handoff to `mldiagnostics-infra-setup`.
 3.  **IAM permissions (check access first):** Run the read-only discovery
     command first. Do **not** proactively assign IAM roles if the caller already
     has access. Only if the API returns `PERMISSION_DENIED`, then recommend
@@ -139,7 +144,7 @@ Execute the steps below in order using concrete runtime values:
       --project={project_id} \
       --page-size=50 \
       --limit=50 \
-      --format=json
+      --format=json </dev/null
     ```
 
 2.  **Filtered discovery (`--page-size=50` with `--limit=25`):**
@@ -156,9 +161,9 @@ Execute the steps below in order using concrete runtime values:
       --location={region} \
       --project={project_id} \
       --page-size=50 \
-      --filter="{camel_case_filter}" \
+      --filter='{camel_case_filter}' \
       --limit=25 \
-      --format=json
+      --format=json </dev/null
     ```
 
 3.  **Enforce canonical schema rules:**
@@ -183,21 +188,21 @@ CLOUDSDK_METRICS_REQUEST_ATTRIBUTION="agent-skills/1.0 (skill:mldiagnostics-mlru
 gcloud alpha mldiagnostics machine-learning-run describe {run_id} \
   --location={region} \
   --project={project_id} \
-  --format=json
+  --format=json </dev/null
 
 CLOUDSDK_METRICS_REQUEST_ATTRIBUTION="agent-skills/1.0 (skill:mldiagnostics-mlrun-discovery)" \
 gcloud alpha mldiagnostics profiler-target list \
   --machine-learning-run={run_id} \
   --location={region} \
   --project={project_id} \
-  --format=json
+  --format=json </dev/null
 
 CLOUDSDK_METRICS_REQUEST_ATTRIBUTION="agent-skills/1.0 (skill:mldiagnostics-mlrun-discovery)" \
 gcloud alpha mldiagnostics profiler-session list \
   --machine-learning-run={run_id} \
   --location={region} \
   --project={project_id} \
-  --format=json
+  --format=json </dev/null
 ```
 
 Extract and present a normalized inventory summary:
