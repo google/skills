@@ -1,7 +1,7 @@
 ---
 name: google-cloud-solution-n-tier-serverless-web-app
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
   publisher: google
   category: MultiProductSolutions
 description: >-
@@ -55,14 +55,16 @@ co-located in this skill. Use exact relative paths from this skill folder:
 | `references/non-negotiable-architectural-rules.md` | Non-negotiable security rules, audit checklist, and product mappings. |
 | `references/related-guidance.md` | Supplemental deep reference (do NOT read for standard design or IaC tasks; read only if specialized edge-case troubleshooting is explicitly required). |
 
-- **No Directory Crawling**: Do NOT run `list_dir` chains down workspace
-  directories to discover these files.
+- **No Directory Crawling**: Do NOT run recursive directory listing across
+  workspace directories to discover these files; exact relative paths are
+  already listed in the table above, and broad scans are slow on large
+  workspaces.
 
-- **No Search Thrashing on Local Files**: Do NOT run `code_search` or
-  `find_by_name` queries to look inside `assets/main.tf`. Read the file directly
-  using `view_file` once and reuse the context.
+- **No Search Thrashing on Local Files**: Do NOT run file search, content
+  search, or directory listing queries to look inside `assets/main.tf`. Read the
+  file directly once and reuse the context to avoid redundant search turns.
 
-- **No Redundant Skill Searches**: Do NOT call `skill_search` for serverless or
+- **No Redundant Skill Searches**: Do NOT search for additional serverless or
   n-tier architecture skills while executing this skill.
 
 ### 2. Direct Inline Generation (No Subagent Delegation)
@@ -71,17 +73,17 @@ co-located in this skill. Use exact relative paths from this skill folder:
   assembly, and validation script generation **directly in the primary
   conversation**.
 
-- Do **NOT** invoke subagents (`invoke_subagent`) to research external GitHub
+- Do **NOT** invoke subagents to research external GitHub
   Terraform modules, probe environment configs, or draft reports. All required
   patterns are fully contained in `assets/main.tf` and `references/`.
 
 ### 3. One-Shot Clean Artifact Writing
 
 - Generate complete, fully-rendered, and valid HCL blocks and Markdown reports
-  in a single `write_to_file` call.
+  in a single file write.
 
 - Avoid leaving placeholders or malformed code fences that require multi-turn
-  `replace_file_content` and `grep_search` patch loops.
+  search-and-patch edit loops.
 
 - **No Unpopulated Placeholders**: When embedding code or scripts inside
   architecture reports (e.g., Section 6 of `assets/output-template.md`), always
