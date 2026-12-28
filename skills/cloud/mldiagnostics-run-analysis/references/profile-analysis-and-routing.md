@@ -21,13 +21,13 @@ gcloud alpha mldiagnostics profiler-session list \
   --machine-learning-run={run_id} \
   --location={region} \
   --project={project_id} \
-  --format=json
+  --format=json </dev/null
 ```
 
 If you need full details for a single session (such as one linked from
 `autoCaptureDetails[].profilerSession`), then run `profiler-session describe
 {session_id} --machine-learning-run={run_id} --location={region}
---project={project_id} --format=json`.
+--project={project_id} --format=json </dev/null`.
 
 ### Key Session Fields and Allowlist Gating
 

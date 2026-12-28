@@ -9,8 +9,8 @@ record using REST.
 
 -   [CLI Flag Matrix and Defaults](#cli-flag-matrix-and-defaults): Lines 15-64
 -   [Circular Buffer and Target Sizing](#circular-buffer-and-target-sizing): Lines 65-83
--   [Custom Port REST Escape Hatch for On-Demand Captures](#custom-port-rest-escape-hatch-for-on-demand-captures): Lines 84-119
--   [Delete a Single Profiler Session with REST](#delete-a-single-profiler-session-with-rest): Lines 120-147
+-   [Custom Port REST Escape Hatch for On-Demand Captures](#custom-port-rest-escape-hatch-for-on-demand-captures): Lines 84-132
+-   [Delete a Single Profiler Session with REST](#delete-a-single-profiler-session-with-rest): Lines 134-181
 
 ## CLI Flag Matrix and Defaults
 
@@ -87,16 +87,29 @@ The `gcloud alpha mldiagnostics profiler-session capture` CLI does not expose
 `--xprof-server-port` for `on-demand` captures (unlike
 `start-continuous-profiling`). If the workload XProf profiler server listens on
 a custom port other than `9999` and the user confirms an on-demand capture, then
-call the **Cluster Director API** `v1alpha` REST endpoint directly with full
-resource names and the skill `User-Agent` suffix (from
-[Usage Attribution](attribution.md)):
+validate every interpolated identifier against strict allowlists (rejecting `.`,
+`..`, `/`, `?`, `#`, quotes, and whitespace) before constructing the request:
+
+-   `{project_id}`: `^[a-z][-a-z0-9]{4,28}[a-z0-9]$`
+-   `{region}`: `^[a-z]+-[a-z]+[0-9]+$`
+-   `{run_id}` and `{target_id}`: `^[A-Za-z0-9][A-Za-z0-9._-]{0,255}$` (must not
+    be `.` or `..`)
+-   `{session_id}` (new `POST` capture): `^[a-z]([-a-z0-9]{0,61}[a-z0-9])?$`
+-   `{port}`: integer in `1..65535`
+-   `{duration_seconds}`: `^[0-9]+(\.[0-9]+)?s$`
+
+Then follow [Usage Attribution](attribution.md) and call the **Cluster Director
+API** `v1alpha` REST endpoint with `--proto =https --proto-redir =https`,
+passing the bearer token via `curl --config -` on `stdin` (or a `0600` `mktemp`
+file passed to `-K` and removed with `trap`, never on CLI `argv`):
 
 ```bash
-ACCESS_TOKEN="$(CLOUDSDK_METRICS_REQUEST_ATTRIBUTION="agent-skills/1.0 (skill:mldiagnostics-profile-capture)" gcloud auth print-access-token)"
+ACCESS_TOKEN="$(CLOUDSDK_METRICS_REQUEST_ATTRIBUTION="agent-skills/1.0 (skill:mldiagnostics-profile-capture)" gcloud auth print-access-token </dev/null)" || exit 1
+[ -n "${ACCESS_TOKEN}" ] || exit 1
 
-curl -sS -X POST \
-  "https://hypercomputecluster.googleapis.com/v1alpha/projects/{project_id}/locations/{region}/machineLearningRuns/{run_id}/profilerSessions?profilerSessionId={session_id}" \
-  -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+printf 'header = "Authorization: Bearer %s"\n' "${ACCESS_TOKEN}" | \
+curl -sS --proto =https --proto-redir =https -X POST \
+  --config - \
   -H "Content-Type: application/json" \
   -H "User-Agent: curl agent-skills/1.0 (skill:mldiagnostics-profile-capture)" \
   -d '{
@@ -109,7 +122,8 @@ curl -sS -X POST \
     "hostTracerLevel": "HOST_TRACER_LEVEL_INFO",
     "deviceTracerLevel": "DEVICE_TRACER_LEVEL_ENABLED",
     "pythonTracerLevel": "PYTHON_TRACER_LEVEL_DISABLED"
-  }'
+  }' \
+  "https://hypercomputecluster.googleapis.com/v1alpha/projects/{project_id}/locations/{region}/machineLearningRuns/{run_id}/profilerSessions?profilerSessionId={session_id}"
 ```
 
 Omit `CLOUDSDK_METRICS_REQUEST_ATTRIBUTION` and the custom `User-Agent` suffix
@@ -123,19 +137,39 @@ The `gcloud alpha mldiagnostics profiler-session` command group exposes `list`,
 `describe`, and `capture` only; there is no CLI command to delete a single
 profiler session (only `machine-learning-run delete` exists in `gcloud`).
 
-When a user explicitly confirms deleting a saved profile, remove the trace
-folder in Cloud Storage (`gcloud storage rm -r --project={project_id}
-{storage_folder_uri}`) first, then delete the `ProfilerSession` metadata entry
-using the **Cluster Director API** `v1alpha` REST endpoint (requires
-`roles/hypercomputecluster.editor`):
+When a user explicitly confirms deleting a saved profile, **first** validate all
+identifiers and the Cloud Storage folder URI against strict allowlists before
+running any deletion command so storage artifacts are never orphaned or
+wildcard-deleted:
+
+-   `{project_id}`, `{region}`, and `{run_id}`: same allowlists as above.
+-   `{session_id}` (existing `DELETE` target):
+    `^[A-Za-z0-9][A-Za-z0-9._-]{0,255}$` (must not be `.` or `..`; accepts
+    existing scanned, programmatic, and disaggregated RL session IDs such as
+    timestamped or underscore-separated names).
+-   `{storage_folder_uri}`:
+    `` ^gs://[a-z0-9][a-z0-9._-]{1,220}[a-z0-9]/[^\s"'$`*?\[\]{}\\]+$ `` (must not
+    contain `..`; requires a non-empty folder prefix after the bucket name and
+    rejects bucket roots `gs://{bucket}/`, wildcards, shell metacharacters, and
+    whitespace).
+
+After validation succeeds, remove the Cloud Storage trace folder using single
+quotes (`gcloud storage rm -r --project='{project_id}' --
+'{storage_folder_uri}'`) first, then delete the `ProfilerSession` metadata
+entry using the **Cluster Director API** `v1alpha` REST endpoint (requires
+`roles/hypercomputecluster.editor`). Pass the bearer token via `curl --config -`
+on `stdin` (or a `0600` `mktemp` file via `-K`, never on CLI `argv`) with
+`--proto =https --proto-redir =https`:
 
 ```bash
-ACCESS_TOKEN="$(CLOUDSDK_METRICS_REQUEST_ATTRIBUTION="agent-skills/1.0 (skill:mldiagnostics-profile-capture)" gcloud auth print-access-token)"
+ACCESS_TOKEN="$(CLOUDSDK_METRICS_REQUEST_ATTRIBUTION="agent-skills/1.0 (skill:mldiagnostics-profile-capture)" gcloud auth print-access-token </dev/null)" || exit 1
+[ -n "${ACCESS_TOKEN}" ] || exit 1
 
-curl -sS -X DELETE \
-  "https://hypercomputecluster.googleapis.com/v1alpha/projects/{project_id}/locations/{region}/machineLearningRuns/{run_id}/profilerSessions/{session_id}" \
-  -H "Authorization: Bearer ${ACCESS_TOKEN}" \
-  -H "User-Agent: curl agent-skills/1.0 (skill:mldiagnostics-profile-capture)"
+printf 'header = "Authorization: Bearer %s"\n' "${ACCESS_TOKEN}" | \
+curl -sS --proto =https --proto-redir =https -X DELETE \
+  --config - \
+  -H "User-Agent: curl agent-skills/1.0 (skill:mldiagnostics-profile-capture)" \
+  "https://hypercomputecluster.googleapis.com/v1alpha/projects/{project_id}/locations/{region}/machineLearningRuns/{run_id}/profilerSessions/{session_id}"
 ```
 
 Deleting the `ProfilerSession` removes ML Diagnostics database session and

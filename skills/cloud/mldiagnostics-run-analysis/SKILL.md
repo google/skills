@@ -16,7 +16,7 @@ description: >-
   mldiagnostics-infra-setup), or raw trace timeline and HLO analysis in XProf
   UI.
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   publisher: google
   category: AiAndMachineLearning
 ---
@@ -95,6 +95,12 @@ read and follow the instructions in [Usage Attribution](references/attribution.m
     gcloud services enable hypercomputecluster.googleapis.com --project={project_id}
     ```
 
+    Append `</dev/null` to read-only `gcloud alpha mldiagnostics` commands so
+    `gcloud` fails fast instead of blocking on an interactive API-enablement
+    prompt (`Would you like to enable and retry ... (y/N)?`) on unconfigured
+    projects where `hypercomputecluster.googleapis.com` is disabled, ensuring a
+    clean handoff to `mldiagnostics-infra-setup`.
+
     Check read access first before recommending IAM roles:
     -   **`roles/hypercomputecluster.viewer`:** Read-only access (including
         `hypercomputecluster.locations.analysis` and `monitoredEvents.get`/
@@ -122,7 +128,7 @@ Run the attributed read-only baseline check:
 
 ```bash
 gcloud alpha mldiagnostics machine-learning-run describe {run_id} \
-  --location={region} --project={project_id} --format=json
+  --location={region} --project={project_id} --format=json </dev/null
 ```
 
 Extract `runPhase`, `orchestrator`, `errorDetails`, `createTime`, `endTime`
@@ -172,7 +178,7 @@ strips `analyzerReports[]` (`RemoveAnalyzerReports` hook):
 
 ```bash
 gcloud alpha mldiagnostics monitored-events list \
-  --machine-learning-run={run_id} --location={region} --project={project_id} --format=json
+  --machine-learning-run={run_id} --location={region} --project={project_id} --format=json </dev/null
 ```
 
 If `monitored-events list` returns `[]` on a `FAILED` run (common on non-GKE
@@ -183,7 +189,7 @@ directly to Step 3. Otherwise, for each relevant event (prioritizing `HANG`,
 
 ```bash
 gcloud alpha mldiagnostics monitored-events describe {event_id} \
-  --machine-learning-run={run_id} --location={region} --project={project_id} --format=json
+  --machine-learning-run={run_id} --location={region} --project={project_id} --format=json </dev/null
 ```
 
 Report **all** `analyzerReports[]` entries verbatim: group **`DETECTED`**
@@ -226,7 +232,7 @@ and list sessions:
 
 ```bash
 gcloud alpha mldiagnostics profiler-session list \
-  --machine-learning-run={run_id} --location={region} --project={project_id} --format=json
+  --machine-learning-run={run_id} --location={region} --project={project_id} --format=json </dev/null
 ```
 
 Flag **`autoCaptured: true`** sessions (and linked `monitoredEvents[]`), group

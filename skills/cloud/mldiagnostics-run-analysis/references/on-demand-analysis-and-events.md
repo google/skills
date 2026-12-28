@@ -81,13 +81,13 @@ gcloud alpha mldiagnostics monitored-events list \
   --machine-learning-run={run_id} \
   --location={region} \
   --project={project_id} \
-  --format=json
+  --format=json </dev/null
 
 gcloud alpha mldiagnostics monitored-events describe {event_id} \
   --machine-learning-run={run_id} \
   --location={region} \
   --project={project_id} \
-  --format=json
+  --format=json </dev/null
 ```
 
 ### Public `MonitoredEvent.type` Values
@@ -132,7 +132,7 @@ strict identifier allowlists (rejecting `.`, `..`, `/`, `?`, `#`, quotes, and
 whitespace) before interpolating into a mutating URL:
 
 -   `{project_id}`: `^[a-z][-a-z0-9]{4,28}[a-z0-9]$`
--   `{region}`: `^[a-z]+-[a-z]+[0-9]$`
+-   `{region}`: `^[a-z]+-[a-z]+[0-9]+$`
 -   `{run_id}`: `^[A-Za-z0-9][A-Za-z0-9._-]{0,255}$` (must not be `.` or `..`)
 -   `{monitored_event_id}`: `^[a-z]([-a-z0-9]{0,61}[a-z0-9])?$`
 
