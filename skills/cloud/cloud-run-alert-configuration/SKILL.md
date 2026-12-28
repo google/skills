@@ -1,7 +1,7 @@
 ---
 name: cloud-run-alert-configuration
 metadata:
-  version: "1.0.6"
+  version: "1.0.7"
   publisher: google
   category: Serverless
 description: >-
@@ -42,16 +42,21 @@ and append `agent-skills/1.0 (skill:cloud-run-alert-configuration)` to
         job, or worker pool name** (e.g., `'video-encoder'`,
         `'nightly-reconciliation'`, `'web-frontend'`, `'catalog-service'`,
         `'api-gateway'`, `'order-processor'`), **SKIP all workspace `.tf` file
-        scanning (`find_by_name`, `code_search`, `list_dir`) and `gcloud` CLI
-        discovery commands entirely**.
-    *   Do NOT run `gcloud`, `terraform`, or file search tools when the target
-        name is already provided in the prompt. Instead, parameterize the
-        project ID (`variable "scoping_project_id" { default = "my-gcp-project"
-        }`) and target resource name in Terraform variables and proceed
-        immediately to **Step 2 (Configure Alerts)**.
+        scanning (file search, content search, or directory listing) and
+        `gcloud` CLI discovery commands entirely**.
+    *   Do NOT run `gcloud`, `terraform`, or workspace scanning (file search,
+        content search, or directory listing) when the target name is already
+        provided in the prompt. Instead, parameterize the project ID
+        (`variable "scoping_project_id" { default = "my-gcp-project" }`) and
+        target resource name in Terraform variables and proceed immediately to
+        **Step 2 (Configure Alerts)**.
 *   **Autonomous Discovery (Only When Target Name is Omitted)**:
     *   **Never Scan Root Monorepo or Unbounded Directories**: Never run
-        `find_by_name` or `ls` across root workspace directories.
+        recursive workspace scans (file search, content search, or directory
+        listing) across the repository root or other unbounded directories.
+        These scans are slow on large workspaces. Config First needs only a
+        non-recursive check for `.tf` files in the immediate working directory,
+        which is allowed.
     *   **Config First**: Only if the prompt omits the resource name, check
         `.tf` files in the immediate working directory for
         `google_cloud_run_v2_service`, `google_cloud_run_service`, or
@@ -114,7 +119,8 @@ and append `agent-skills/1.0 (skill:cloud-run-alert-configuration)` to
 
 *   **Fast Path (Target Named in Prompt)**: If the user prompt names the target
     Cloud Run service, job, or worker pool, **skip all discovery commands and
-    file searches** and proceed directly to **Step 2**.
+    workspace scanning (file search, content search, or directory listing)**
+    and proceed directly to **Step 2**.
 *   **Discovery Fallback (Target Unnamed)**: Only if no resource name is
     provided in the prompt, check local `.tf` files or run `gcloud` to identify
     the target workload type and name. If `gcloud` auth fails, fall back
