@@ -18,10 +18,10 @@ hypervisors (`container`, `helm`, `gce-vm`, `aws-ec2`, `azure-vm`, `vmware`, and
     -   [Step 2: Terraform Bundle](#step-2-terraform-bundle): Lines 355-412
     -   [Step 3: Google Cloud Marketplace](#step-3-google-cloud-marketplace): Lines 414-444
     -   [Appliance Notes](#appliance-notes): Lines 446-472
--   [5. AWS and Azure](#5-aws-and-azure): Lines 476-637
-    -   [Terraform](#terraform): Lines 494-637
--   [6. Registration and Status](#6-registration-and-status): Lines 641-657
--   [7. Host Cleanup](#7-host-cleanup): Lines 661-702
+-   [5. AWS and Azure](#5-aws-and-azure): Lines 476-642
+    -   [Terraform](#terraform): Lines 494-642
+-   [6. Registration and Status](#6-registration-and-status): Lines 646-662
+-   [7. Host Cleanup](#7-host-cleanup): Lines 666-707
 
 ## 1. Download the Bundle
 
@@ -545,8 +545,11 @@ Check these first, and ask the user to fix anything that's missing:
     `terraform` commands below set `umask 077` for the plan and state files.
     Never print them or run `terraform show` (except as in step 4), `terraform
     state show`, or `terraform console` there; `terraform output` and
-    `terraform state list` are safe. The VM's user data holds the key too, so
-    don't read it (`aws ec2 describe-instance-attribute --attribute userData`,
+    `terraform state list` are safe. To see which variables `terraform.tfvars`
+    sets, print only their names: `grep -oE '^[a-z_]+ *=' terraform.tfvars`.
+    Don't print the file with masked values: `mp_config` spans several lines,
+    so a mask can miss the key. The VM's user data holds the key too, so don't
+    read it (`aws ec2 describe-instance-attribute --attribute userData`,
     `az vm show --include-user-data`).
 
 3.  Write the user's values to `cni.auto.tfvars` in that directory (with a
@@ -613,7 +616,9 @@ Check these first, and ask the user to fix anything that's missing:
 
 4.  Initialize, save the plan without printing it (a printed plan shows the
     device key), and list what it will create. Confirm that list with the
-    user, with its billing and security impact (`SKILL.md` Rule 4):
+    user, with its billing and security impact, even if the request was
+    detailed: the plan also creates resources that the user didn't name, such
+    as a public IP, so the shortcut in `SKILL.md` Rule 4 doesn't apply:
 
     ```bash
     cd ~/cni-mp-HOSTNAME && umask 077 && terraform init -input=false &&
