@@ -7,21 +7,21 @@ hypervisors (`container`, `helm`, `gce-vm`, `aws-ec2`, `azure-vm`, `vmware`, and
 
 ## Contents
 
--   [1. Download the Bundle](#1-download-the-bundle): Lines 26-61
--   [2. Platform Summary](#2-platform-summary): Lines 65-75
--   [3. Container (c50) Monitoring Point](#3-container-c50-monitoring-point): Lines 79-239
-    -   [Path A: Existing Host](#path-a-existing-host): Lines 88-133
-    -   [Path B: New Compute Engine VM, No SSH](#path-b-new-compute-engine-vm-no-ssh): Lines 135-211
-    -   [Container Notes](#container-notes): Lines 213-239
--   [4. Compute Engine Appliance](#4-compute-engine-appliance): Lines 243-430
-    -   [Step 1: gcloud](#step-1-gcloud): Lines 262-319
-    -   [Step 2: Terraform Bundle](#step-2-terraform-bundle): Lines 321-373
-    -   [Step 3: Google Cloud Marketplace](#step-3-google-cloud-marketplace): Lines 375-404
-    -   [Appliance Notes](#appliance-notes): Lines 406-430
--   [5. AWS and Azure](#5-aws-and-azure): Lines 434-595
-    -   [Terraform](#terraform): Lines 452-595
--   [6. Registration and Status](#6-registration-and-status): Lines 599-615
--   [7. Host Cleanup](#7-host-cleanup): Lines 619-660
+-   [1. Download the Bundle](#1-download-the-bundle): Lines 26-70
+-   [2. Platform Summary](#2-platform-summary): Lines 74-84
+-   [3. Container (c50) Monitoring Point](#3-container-c50-monitoring-point): Lines 88-252
+    -   [Path A: Existing Host](#path-a-existing-host): Lines 98-143
+    -   [Path B: New Compute Engine VM, No SSH](#path-b-new-compute-engine-vm-no-ssh): Lines 145-224
+    -   [Container Notes](#container-notes): Lines 226-252
+-   [4. Compute Engine Appliance](#4-compute-engine-appliance): Lines 256-472
+    -   [Step 1: gcloud](#step-1-gcloud): Lines 275-353
+    -   [Step 2: Terraform Bundle](#step-2-terraform-bundle): Lines 355-412
+    -   [Step 3: Google Cloud Marketplace](#step-3-google-cloud-marketplace): Lines 414-444
+    -   [Appliance Notes](#appliance-notes): Lines 446-472
+-   [5. AWS and Azure](#5-aws-and-azure): Lines 476-637
+    -   [Terraform](#terraform): Lines 494-637
+-   [6. Registration and Status](#6-registration-and-status): Lines 641-657
+-   [7. Host Cleanup](#7-host-cleanup): Lines 661-702
 
 ## 1. Download the Bundle
 
@@ -49,6 +49,15 @@ hypervisors (`container`, `helm`, `gce-vm`, `aws-ec2`, `azure-vm`, `vmware`, and
     -   `aws-ec2` and `azure-vm` also take `--cloud-deployment-type=terraform`
         (`gcloud` 595.0.0 or later) for a Terraform package instead of the
         CloudFormation or Bicep template (Section 5).
+    -   `gce-vm` (only) takes `--enable-private-connectivity` (`gcloud` 597.0.0
+        or later) for a Terraform package that connects through Private Service
+        Connect instead of the public internet (`container` and `helm` bundles
+        already include `.private.env` and `values.appneta.private.yaml`, so
+        `gcloud` rejects that flag for them). Private Service Connect is
+        supported only for `gce-vm`, `container`, and `helm` Monitoring Points
+        inside Google Cloud VPCs (not `vmware`, `kvm`, `aws-ec2`, or
+        `azure-vm`); see
+        [Broadcom Private Service Connect](https://techdocs.broadcom.com/us/en/ca-enterprise-software/it-operations-management/appneta-for-google-cloud-network-insights/GA/appliance-overview/managing-monitoring-points/appliance-private-connections.html).
 
 2.  **Keep the Bundle Private**: Save it in `WORK_DIR` (a private directory from
     `mktemp -d`). It contains the Monitoring Point's keys, so never print it or
@@ -80,10 +89,11 @@ hypervisors (`container`, `helm`, `gce-vm`, `aws-ec2`, `azure-vm`, `vmware`, and
 
 The container Monitoring Point runs two containers (`sequencer` and `talos`) on
 a Linux host with Docker or Podman. It authenticates to AppNeta with the keys in
-its bundle, so its host needs outbound internet access but no service account.
-On Google Cloud without a suitable host, confirm with the user before creating a
-small VM (for example `e2-medium` with Debian 12, in the zone they want to
-measure from), and use Path B.
+its bundle, so its host needs outbound internet access (or Private Service
+Connect in a Google Cloud VPC) but no service account. On Google Cloud without a
+suitable host, confirm with the user before creating a small VM (for example
+`e2-medium` with Debian 12, in the zone they want to measure from), and use
+Path B.
 
 ### Path A: Existing Host
 
@@ -152,8 +162,8 @@ read access to the VM can read its metadata.
     ```
 
 2.  Save this startup script unchanged as `WORK_DIR/c50-startup.sh`, for example
-    with a file-writing tool. It installs Docker, unpacks the bundle from
-    metadata, runs `setup.sh install` from inside the bundle directory, and
+    with a file-writing tool. It installs Docker if missing, unpacks the bundle
+    from metadata, runs `setup.sh install` from inside the bundle directory, and
     retries once if the installer exits with code 5 after updating itself:
 
 ```bash
@@ -162,7 +172,7 @@ read access to the VM can read its metadata.
 set -o pipefail
 [ -f /opt/cni/.installed ] && exit 0
 export DEBIAN_FRONTEND=noninteractive
-apt-get update && apt-get -o DPkg::Lock::Timeout=300 install -y docker.io || exit 1
+command -v docker >/dev/null 2>&1 || { apt-get update && apt-get -o DPkg::Lock::Timeout=300 install -y docker.io; } || exit 1
 umask 077
 install -d -m 700 /opt/cni && cd /opt/cni || exit 1
 curl -sf --max-time 30 -H "Metadata-Flavor: Google" \
@@ -179,10 +189,13 @@ exit "$rc"
 
 3.  Confirm VM creation and billing with the user (`SKILL.md` Rule 4), then
     create the VM. It gets an ephemeral external IP for outbound access; add
-    `--no-address` when the subnet uses Cloud NAT or external IPs are forbidden
-    (note: if you switch from `--network`/`--subnet` to `--network-interface`,
-    put `,no-address` inside `--network-interface=...` instead because top-level
-    `--no-address` is ignored):
+    `--no-address` when the subnet uses Cloud NAT or forbids external IPs (on a
+    Private Service Connect subnet without internet egress, deploy the `gce-vm`
+    appliance in Section 4 instead, because `debian-12` cannot run
+    `apt-get install docker.io` without egress; if you switch from
+    `--network`/`--subnet` to `--network-interface`, put `,no-address` inside
+    `--network-interface=...` instead because top-level `--no-address` is
+    ignored):
 
     ```bash
     gcloud services enable compute.googleapis.com --project=PROJECT_ID
@@ -294,9 +307,30 @@ metadata, so its VM needs no service account.
     `grep -c '^configurations:' WORK_DIR/mp-config.yaml` (expect `1`). To add
     another appliance, reuse this file or generate it again; don't read it back
     from an existing VM's metadata.
+
+    For Private Service Connect (requires the three PSC endpoints in the VPC;
+    see
+    [Broadcom: Google CE Private Service Connect](https://techdocs.broadcom.com/us/en/ca-enterprise-software/it-operations-management/appneta-for-google-cloud-network-insights/GA/appliance-overview/gce-mp-intro/gce-configuration/gce-mp-private-connections.html)),
+    copy the snippet from the Google Cloud console with **Connect via Private
+    Service Connect (PSC)** selected, or call `generateMonitoringPointConfig`
+    with `GCP_TOKEN` from [Terraform](#terraform), step 1 (`gcloud` has no
+    Private Service Connect flag on `generate-monitoring-point-config`; never
+    pass the bearer token in `-H`):
+
+    ```bash
+    curl -sSf --connect-timeout 10 --max-time 30 \
+      -K <(printf 'header = "Authorization: Bearer %s"\n' "$GCP_TOKEN") \
+      "https://networkmanagement.googleapis.com/v1/projects/PROJECT_ID/locations/global/networkMonitoringProviders/PROVIDER_ID:generateMonitoringPointConfig?privateConnectivityEnabled=true" \
+      | python3 -c 'import json,sys,yaml; sys.stdout.write(yaml.safe_dump(json.load(sys.stdin)["config"], default_flow_style=False, sort_keys=False))' \
+      > WORK_DIR/mp-config.yaml
+    ```
+
+    If Python's `yaml` module is missing, copy the console snippet with
+    **Connect via Private Service Connect (PSC)** selected instead.
 3.  Confirm VM creation and billing with the user (`SKILL.md` Rule 4), then
-    create the VM. To omit the external IP (for example, on a Cloud NAT subnet
-    or when external IPs are forbidden), append `,no-address` **inside**
+    create the VM. To omit the external IP (for example, on a Cloud NAT or
+    Private Service Connect subnet, or when external IPs are forbidden), append
+    `,no-address` **inside**
     `--network-interface=network=NETWORK,subnet=SUBNET,nic-type=GVNIC,no-address`
     — passing top-level `--no-address` alongside `--network-interface` is
     silently ignored by `gcloud` and still attaches a public IP:
@@ -326,7 +360,12 @@ device key, so deploy it like the AWS and Azure packages
 not `WORK_DIR`, with a saved plan whose output is never printed.
 
 1.  Extract `terraform.HOSTNAME.zip` (Step 1, item 1) into its own directory,
-    following the notes in [Terraform](#terraform), step 2:
+    following the notes in [Terraform](#terraform), step 2. For Private Service
+    Connect, pass `--enable-private-connectivity` (`gcloud` 597.0.0 or later)
+    to `download-install-script`, or on older `gcloud` run the `GCP_TOKEN` and
+    `curl -K` command from [Terraform](#terraform), step 1 with
+    `monitoringPointType=GCE_VM`, `hostname=HOSTNAME`, and
+    `privateConnectivityEnabled=true`:
 
     ```bash
     mkdir -m 700 ~/cni-mp-HOSTNAME && unzip -q WORK_DIR/terraform.HOSTNAME.zip -d ~/cni-mp-HOSTNAME &&
@@ -348,9 +387,9 @@ not `WORK_DIR`, with a saved plan whose output is never printed.
     Keep `create_firewall_rules = false` unless the user explicitly approves
     the module's default, `true`, which opens `0.0.0.0/0` and `::/0`
     dual-ended ingress (`SKILL.md` Rule 7). The module assigns no external IP
-    by default, so keep `external_ipv4_addresses` unless the subnet has Cloud
-    NAT. It uses the Compute Engine default service account unless
-    `service_account_email` is set.
+    by default, so keep `external_ipv4_addresses` unless the subnet uses Cloud
+    NAT or Private Service Connect. It uses the Compute Engine default service
+    account unless `service_account_email` is set.
 
 3.  Initialize, save the plan without printing it, list what it will create,
     and confirm that list with the user (`SKILL.md` Rule 4):
@@ -381,10 +420,11 @@ the exact error:
 1.  In the Google Cloud console, open **Network Intelligence Center** > **Cloud
     Network Insights** > **Monitoring Points**, click **Add Monitoring Point**,
     set **Platform Type** to **Google Cloud**, click **Continue**, enter
-    `HOSTNAME` as the **Hostname**, click **Continue**, select **Google Cloud
-    Marketplace** and the project, copy the **Monitoring point configuration**
-    snippet with its copy button, and click **Open through Google Cloud
-    Marketplace**.
+    `HOSTNAME` as the **Hostname**, optionally select **Connect via Private
+    Service Connect (PSC)** if your VPC has the PSC endpoints, click
+    **Continue**, select **Google Cloud Marketplace** and the project, copy the
+    **Monitoring point configuration** snippet with its copy button, and click
+    **Open through Google Cloud Marketplace**.
 2.  Click **Get Started**. If the listing asks you to accept its terms, follow
     `SKILL.md` Rule 3: with a browser tool, summarize their main points (who
     provides the product, pricing, and license), say that the listing's full
@@ -393,10 +433,10 @@ the exact error:
     enable the Infrastructure Manager API (`config.googleapis.com`) if
     prompted.
 3.  Select a deployment service account and an instance service account. Under
-    **Network interfaces**, assign an external IP unless the subnet has Cloud
-    NAT, paste the snippet into **Monitoring Point configuration**, and click
-    **Deploy**. Choosing **New account** grants IAM roles, so confirm that with
-    the user first.
+    **Network interfaces**, assign an external IP unless the subnet uses Cloud
+    NAT or Private Service Connect, paste the snippet into **Monitoring Point
+    configuration**, and click **Deploy**. Choosing **New account** grants IAM
+    roles, so confirm that with the user first.
 
 Success signal: the deployment finishes and `HOSTNAME` appears in
 `monitoring-points list`. If the form can't detect the default service account,
@@ -413,7 +453,9 @@ offer Step 1 instead of retrying.
     fails. Don't hand-copy `mp_config` out of `terraform.tfvars` either; it's
     HCL (unicode escapes such as `\u003d`, no commas between some keys).
 -   **Networking**: The appliance needs outbound internet access to AppNeta
-    (see [Broadcom Firewall Configuration](https://techdocs.broadcom.com/us/en/ca-enterprise-software/it-operations-management/appneta-for-google-cloud-network-insights/GA/appliance-firewall.html)).
+    (see [Broadcom Firewall Configuration](https://techdocs.broadcom.com/us/en/ca-enterprise-software/it-operations-management/appneta-for-google-cloud-network-insights/GA/appliance-firewall.html)),
+    or Private Service Connect endpoints in the VPC (see
+    [Broadcom Private Service Connect](https://techdocs.broadcom.com/us/en/ca-enterprise-software/it-operations-management/appneta-for-google-cloud-network-insights/GA/appliance-overview/managing-monitoring-points/appliance-private-connections.html)).
     `gcloud compute instances create` assigns an ephemeral external IP unless
     you pass `no-address` (and when `--network-interface=...` is used,
     `,no-address` MUST be embedded inside `--network-interface=...`, because
