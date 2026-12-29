@@ -2,7 +2,7 @@
 name: cloud-network-insights
 metadata:
   category: Networking
-  version: "2.1.1"
+  version: "2.1.2"
   publisher: google
 description: >-
   Guides and automates setup, onboarding, synthetic monitoring operations, and
