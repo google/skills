@@ -2,7 +2,7 @@
 name: cloud-network-insights
 metadata:
   category: Networking
-  version: "2.1.2"
+  version: "2.2.0"
   publisher: google
 description: >-
   Guides and automates setup, onboarding, synthetic monitoring operations, and
@@ -37,6 +37,7 @@ check-first command, and follow only the linked steps.
 | Deploy a container (c50) MP or the Compute Engine appliance | `monitoring-points list` | [2. Deploy](#2-deploy-monitoring-points) |
 | Deploy an MP on AWS or Azure (CloudFormation, Bicep, or Terraform) | `monitoring-points list` | [2. Deploy](#2-deploy-monitoring-points) |
 | Deploy an MP on Kubernetes, VMware, or KVM | `monitoring-points list` | [Platform Summary](references/monitoring-point-deployment.md#2-platform-summary) |
+| Bring back (recreate) an `OFFLINE` MP whose VM or host is gone or broken | `monitoring-points list` | [Recreate](references/monitoring-point-deployment.md#8-recreate-an-offline-monitoring-point) |
 | Create Network or Web monitoring policies | AppNeta reachability probe | [3. Policies](#3-monitoring-policies-and-alarm-rules) |
 | Verify Monitoring Points and paths | `monitoring-points list` | [4. Verify](#4-verify-monitoring-points-and-paths) |
 | Remove specific policies or Monitoring Points, or everything you set up | `monitoring-points list`; list and confirm first (Rule 4) | [5. Clean Up](#5-clean-up) |
@@ -59,8 +60,7 @@ gcloud network-management network-monitoring-providers monitoring-points list \
 
 1.  **Confirm the project** and pass `--project=PROJECT_ID` to every command.
     Without a user preference, use region `us-central1` and zone
-    `us-central1-a` (others:
-    [Google Cloud locations](https://cloud.google.com/about/locations)).
+    `us-central1-a` ([others](https://cloud.google.com/about/locations)).
 2.  **Automate first.** Run `gcloud`, `curl`, and `ssh` yourself whenever your
     environment and the user allow them, and prefer them to console pages.
     Hand a step to the user only when it needs a browser you don't have (the
@@ -212,7 +212,10 @@ becomes the Monitoring Point name (`HOSTNAME`).
 
 1.  Create `WORK_DIR` if needed and run the `monitoring-points list`
     check-first command. If `HOSTNAME` is already listed, even as `OFFLINE`,
-    pick an unused name (ask first if the user chose it).
+    pick an unused name. If the user chose `HOSTNAME`, ask first; for an
+    `OFFLINE` Compute Engine, AWS, or Azure MP, ask whether to
+    [recreate it](references/monitoring-point-deployment.md#8-recreate-an-offline-monitoring-point),
+    which keeps its ID and history, or to use another name.
 2.  Follow the matching path in the
     [Monitoring Point Deployment Reference](references/monitoring-point-deployment.md):
 
@@ -220,14 +223,13 @@ becomes the Monitoring Point name (`HOSTNAME`).
     | :--- | :--- |
     | Container MP on a new Compute Engine VM (default on Google Cloud; no SSH needed) | [Path B: startup script](references/monitoring-point-deployment.md#path-b-new-compute-engine-vm-no-ssh) |
     | Container MP on an existing Linux host that you can log in to | [Path A: existing host](references/monitoring-point-deployment.md#path-a-existing-host) |
-    | Compute Engine appliance | [Step 1: `gcloud`](references/monitoring-point-deployment.md#step-1-gcloud); Terraform or Google Cloud Marketplace only if the user asks |
+    | Compute Engine appliance | [Step 1: `gcloud`](references/monitoring-point-deployment.md#step-1-gcloud); [Terraform](references/monitoring-point-deployment.md#step-2-terraform-bundle) or [Google Cloud Marketplace](references/monitoring-point-deployment.md#step-3-google-cloud-marketplace) only if the user asks |
     | AWS or Azure VM: unless the user already chose, ask whether to deploy with the native template (AWS CloudFormation or Azure Bicep) or with Terraform | [AWS and Azure](references/monitoring-point-deployment.md#5-aws-and-azure) |
     | Kubernetes, VMware, or KVM | [Platform Summary](references/monitoring-point-deployment.md#2-platform-summary) |
 
     Deploy the Compute Engine appliance yourself with `gcloud`. Don't ask the
     user to open Google Cloud Marketplace or to accept its terms: this path
-    has no terms step. Use the Marketplace page only when the user asks for it
-    ([Step 3](references/monitoring-point-deployment.md#step-3-google-cloud-marketplace)).
+    has no terms step. Use the Marketplace page only when the user asks for it.
 3.  Wait for `connectionStatus: ONLINE` with the polling loop below:
 
     | After | Poll every | Usually `ONLINE` |
@@ -363,12 +365,11 @@ the previous one.
     `gcloud compute firewall-rules list`, and, if anything came from Google
     Cloud Marketplace, `gcloud infra-manager deployments list
     --location=INFRA_MANAGER_LOCATION` (all with `--project=PROJECT_ID`; the
-    Infrastructure Manager deployment location can differ from the VM's Compute
-    Engine region, so check the deployment's configured Infrastructure Manager
-    location). For Terraform deployments, also list what their destroy plans
-    delete (see step 4). Then run the AppNeta
-    probe ([3. Policies](#3-monitoring-policies-and-alarm-rules), step 1); if
-    AppNeta is reachable, look up the IDs of this organization's policies and
+    deployment's location can differ from its VM's region). For Terraform
+    deployments, also list what their destroy plans delete (see step 4). Then
+    run the AppNeta probe
+    ([3. Policies](#3-monitoring-policies-and-alarm-rules), step 1); if AppNeta
+    is reachable, look up the IDs of this organization's policies and
     Monitoring Point records
     ([Delete by ID](references/monitoring-policies.md#4-delete-policies-and-monitoring-point-records)).
 2.  **Confirm** (Rule 4): reply with what you'll delete: the policies (name
@@ -477,12 +478,10 @@ alert policy file, path scoping, log queries, and metric queries. Always:
 
 ## 7. Troubleshoot Monitoring Points
 
-1.  **Google Cloud Registration**: Check that `connectionStatus` is `ONLINE` in
-    `monitoring-points list` (or `describe`).
+1.  **Registration**: `monitoring-points list` or `describe` must say `ONLINE`.
 2.  **Workload, Host, and Appliance Health**: Inspect the Monitoring Point
     runtime, container or Kubernetes workload, startup-script log (serial port
-    output), or v35 Web Admin status (log in to its Web Admin UI) with the
-    model-specific guides in
+    output), or v35 status (log in to its Web Admin UI) with the guides in
     [Monitoring Point Deployment Reference](references/monitoring-point-deployment.md),
     [Broadcom Troubleshooting Monitoring Points](https://techdocs.broadcom.com/us/en/ca-enterprise-software/it-operations-management/appneta-for-google-cloud-network-insights/GA/troubleshooting-section/troubleshooting.html), and
     [Troubleshooting Cloud Network Insights](https://docs.cloud.google.com/network-intelligence-center/docs/cloud-network-insights/troubleshooting.md).
@@ -492,6 +491,9 @@ alert policy file, path scoping, log queries, and metric queries. Always:
     `comms.na1.cni.appneta.com`, or `.p.` endpoints for Private Service Connect)
     against [Broadcom Firewall Configuration](https://techdocs.broadcom.com/us/en/ca-enterprise-software/it-operations-management/appneta-for-google-cloud-network-insights/GA/appliance-firewall.html) and
     [Add Monitoring Points](https://docs.cloud.google.com/network-intelligence-center/docs/cloud-network-insights/add-monitoring-points.md).
+4.  **VM Gone or Beyond Repair**: Don't delete the MP's record.
+    [Recreate the MP](references/monitoring-point-deployment.md#8-recreate-an-offline-monitoring-point)
+    to keep its ID and history (not possible for VMware and KVM).
 
 ## 8. Before Reporting
 
