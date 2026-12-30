@@ -6,10 +6,10 @@ logs, and path performance metrics. Follow the rules in
 
 ## Contents
 
--   [1. Alarm and Event Logs](#1-alarm-and-event-logs): Lines 14-41
--   [2. Alert Policy File](#2-alert-policy-file): Lines 43-98
--   [3. Scope to One Path or Target](#3-scope-to-one-path-or-target): Lines 100-122
--   [4. Path Metrics in Cloud Monitoring](#4-path-metrics-in-cloud-monitoring): Lines 124-190
+-   [1. Alarm and Event Logs](#1-alarm-and-event-logs): Lines 14-48
+-   [2. Alert Policy File](#2-alert-policy-file): Lines 50-105
+-   [3. Scope to One Path or Target](#3-scope-to-one-path-or-target): Lines 107-129
+-   [4. Path Metrics in Cloud Monitoring](#4-path-metrics-in-cloud-monitoring): Lines 131-197
 
 ## 1. Alarm and Event Logs
 
@@ -26,6 +26,13 @@ or `.../MonitoringPoint` (fields:
 -   **`insights_event`**: `jsonPayload.event_type` is
     `MONITORING_POINT_OFFLINE`, `MONITORING_POINT_ONLINE`, `ROUTE_CHANGE`,
     `MTU_CHANGE`, `QOS_CHANGE`, or `FORWARDING_LOSS_CLEAR`.
+-   **Always filter by `logName`**: keep `logName =~ "insights_alarm"` (or
+    `"insights_event"`) in every `gcloud logging read` filter. Without it,
+    Cloud Logging scans all of the project's logs, which can take more than 10
+    minutes over a long `--freshness`. If nothing matches, no matching entry
+    exists in that window: widen `--freshness` once (entries older than the
+    log bucket's retention, 30 days for `_Default` unless changed, are gone)
+    or report that, but keep `logName`.
 -   **Active alarms**: each state change is a separate entry with the same
     `jsonPayload.alarm_id`; an alarm is active only if its latest entry isn't
     `CLEARED`. `gcloud logging read` lists newest entries first and looks back
