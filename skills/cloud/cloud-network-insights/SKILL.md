@@ -2,7 +2,7 @@
 name: cloud-network-insights
 metadata:
   category: Networking
-  version: "2.2.0"
+  version: "2.2.1"
   publisher: google
 description: >-
   Guides and automates setup, onboarding, synthetic monitoring operations, and
@@ -473,8 +473,8 @@ alert policy file, path scoping, log queries, and metric queries. Always:
     they appear in the Cloud Network Insights alert policies view.
 -   Add `AND NOT jsonPayload.noise_conditions:*` to `insights_alarm` alert
     policy filters unless the user asks to include noisy alarms.
--   Treat an alarm as active only if the latest entry for its
-    `jsonPayload.alarm_id` isn't `CLEARED`.
+-   Filter every log query by `logName`, and treat an alarm as active only if
+    the latest entry for its `jsonPayload.alarm_id` isn't `CLEARED`.
 
 ## 7. Troubleshoot Monitoring Points
 
