@@ -12,12 +12,12 @@ shell commands or filters.
 
 ## Contents
 
-- [1. VPC Routing, Policy-Based Routes, Next-Hop NVAs, and Private Google Access (Step 1)](#1-vpc-routing-policy-based-routes-next-hop-nvas-and-private-google-access-step-1) (lines 24-118)
-- [2. VPC Network Peering Diagnostics (Step 2)](#2-vpc-network-peering-diagnostics-step-2) (lines 122-170)
-- [3. Shared VPC IAM, Subnet Exhaustion, and Stale Dependencies (Step 3)](#3-shared-vpc-iam-subnet-exhaustion-and-stale-dependencies-step-3) (lines 174-263)
-- [4. Bisecting VPC vs. Guest OS Drops, Conntrack, Queues, and MTU (Step 4)](#4-bisecting-vpc-vs-guest-os-drops-conntrack-queues-and-mtu-step-4) (lines 267-424)
-- [5. Common Root Causes and Remediations](#5-common-root-causes-and-remediations) (lines 428-438)
-- [Reference Documentation](#reference-documentation) (lines 442-457)
+- [1. VPC Routing, Policy-Based Routes, Next-Hop NVAs, and Private Google Access (Step 1)](#1-vpc-routing-policy-based-routes-next-hop-nvas-and-private-google-access-step-1) (lines 24-123)
+- [2. VPC Network Peering Diagnostics (Step 2)](#2-vpc-network-peering-diagnostics-step-2) (lines 127-175)
+- [3. Shared VPC IAM, Subnet Exhaustion, and Stale Dependencies (Step 3)](#3-shared-vpc-iam-subnet-exhaustion-and-stale-dependencies-step-3) (lines 179-268)
+- [4. Bisecting VPC vs. Guest OS Drops, Conntrack, Queues, and MTU (Step 4)](#4-bisecting-vpc-vs-guest-os-drops-conntrack-queues-and-mtu-step-4) (lines 272-429)
+- [5. Common Root Causes and Remediations](#5-common-root-causes-and-remediations) (lines 433-443)
+- [Reference Documentation](#reference-documentation) (lines 447-462)
 
 ---
 
@@ -54,7 +54,12 @@ gcloud compute routers get-status {router_name} \
 
 *(If the matching route uses `nextHopVpnTunnel`, or the issue involves Cloud VPN
 tunnel negotiation, VPN MTU, or Cloud Router BGP sessions and route policies,
-load the **Cloud VPN and Cloud Router** guide in `SKILL.md` Section 2.)*
+load the **Cloud VPN and Cloud Router** guide in `SKILL.md` Section 2. If
+`nextHopHub` appears, NCC hubs or spokes manage cross-VPC or hybrid routing, or
+a target endpoint relies on NCC PSC propagation, load the **Network Connectivity
+Center (NCC)** guide (`references/ncc-analysis.md`); if the destination IP is a
+Private Service Connect endpoint forwarding rule without NCC, load
+`references/psc-analysis.md`.)*
 
 ### Static Route Next-Hop, NVA, and Private Google Access Checks
 
