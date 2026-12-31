@@ -85,6 +85,7 @@ This command gives you an option to also remove obsolete skills.
   - [**LiveAPI Service Skill**](./skills/cloud/gemini-live-api)
   - [**Migrating from Gemini API in AI Studio to Agent Platform**](./skills/cloud/agent-platform-migrate-from-ai-studio)
   - [**Pathways on Cloud Workload Debugging Skill**](./skills/cloud/pathways-workload)
+  - [**Semantic Governance with agents-cli**](./skills/cloud/agent-platform-semantic-governance)
   - [**Set Up Google Cloud ML Diagnostics Infrastructure**](./skills/cloud/mldiagnostics-infra-setup)
   - [**Skill Registry**](./skills/cloud/agent-platform-skill-registry)
 - **Infrastructure**
